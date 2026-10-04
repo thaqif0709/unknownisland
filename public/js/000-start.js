@@ -22,7 +22,8 @@
     net: {
       handlers: new Map(),
       on(type, fn) { if (!this.handlers.has(type)) this.handlers.set(type, []); this.handlers.get(type).push(fn); },
-      emit(m) { for (const fn of this.handlers.get(m.t) || []) fn(m); },
+      // each part's handler on its own: one that throws is reported and the rest still run
+      emit(m) { for (const fn of this.handlers.get(m.t) || []) { try { fn(m); } catch (e) { console.error(`[${m.t}]`, e); } } },
     },
     frameFns: [],
     onFrame(fn) { this.frameFns.push(fn); },

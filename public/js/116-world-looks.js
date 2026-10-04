@@ -57,7 +57,7 @@
       if (p !== scene) { if (a.seen) live.delete(a); continue; }
       a.seen = true;
       a.obj.getWorldPosition(wp);
-      if (wp.distanceToSquared(camera.position) < 3600) a.fn(t);
+      if (wp.distanceToSquared(camera.position) < 3600) { try { a.fn(t); } catch (e) { live.delete(a); console.error('[world2 anim]', e); } }
     }
   });
 
@@ -333,17 +333,23 @@
       return { g, parts: { fish: fsh } };
     },
   };
+  // A remade model that fails falls back to the old one (reported once per kind), never stalls the game.
+  const failed = new Set();
+  const safe = (name, fn) => (...a) => {
+    if (failed.has(name)) return null;
+    try { return fn(...a); } catch (e) { failed.add(name); console.error(`[world2 ${name}]`, e); return null; }
+  };
   for (const [type, make] of Object.entries(THINGS)) {
     const th = UI.things[type]; if (!th) continue;
-    const old = th.make;
-    th.make = (r, o) => (on() ? make(r, o) : old(r, o));
+    const old = th.make, remade = safe(type, make);
+    th.make = (r, o) => (on() && remade(r, o)) || old(r, o);
   }
 
   // ---------- fires (140-fires.js) ----------
   // The ring, the logs and the ash; the game's own layered flames go on top.
   function fireBase(g, kind) {
     if (!on()) return false;
-    const b = new THREE.Group(); g.add(b);
+    const b = new THREE.Group();
     R(P(b, new THREE.CircleGeometry(.48, 16), M(0x3e342e), 0, .012, 0), -PI / 2, 0, 0);
     if (kind === 'hearth') {
       stones(b, 11, .66, 21, .12, 0xa9a193, 0x7e776d);
@@ -356,7 +362,7 @@
     } else stones(b, 9, .58, 11);
     const n = kind === 'hearth' ? 3 : 4;
     for (let i = 0; i < n; i++) { const a = i / n * PI * 2 + .4; log(b, [Math.cos(a) * .4, .03, Math.sin(a) * .4], [Math.cos(a) * .06, .46, Math.sin(a) * .06], .055); }
-    done(b); shadows(b);
+    done(b); shadows(b); g.add(b);
     return true;
   }
   // a bucket boiling on a fire: two forked sticks and a crossbar, the bucket hanging from it
@@ -416,21 +422,21 @@
   // The stone around the carved face; returns how far out the face sits.
   function carvingStone(g) {
     if (!on()) return 0;
-    const b = new THREE.Group(); g.add(b);
+    const b = new THREE.Group();
     const geo = new THREE.CylinderGeometry(.6, .78, 2.1, 7, 4), p = geo.attributes.position, r = rng(9);
     for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i)) < 1.04) p.setXYZ(i, p.getX(i) * (1 + (r() - .5) * .08), p.getY(i), p.getZ(i) * (1 + (r() - .5) * .08));
     const body = P(b, geo.toNonIndexed(), F(0x8e877c), 0, 1.03, 0); body.geometry.computeVertexNormals(); body.scale.z = .55; geo.dispose();
     S(P(b, cyl(.3, .6, .4, 7), F(0x8e877c), 0, 2.27, 0), 1, 1, .55);
     stones(b, 7, .95, 51, .2, 0x8a8378, 0x6f685f);
     for (let i = 0; i < 9; i++) { const a = r() * PI * 2, y = .3 + r() * 1.8, m = P(b, new THREE.CircleGeometry(.03 + r() * .05, 6), M(i % 3 ? 0xb7c27a : 0xd8d2a0), Math.sin(a) * .64, y, Math.cos(a) * .37); m.lookAt(Math.sin(a) * 3, y, Math.cos(a) * 3); if (Math.abs(m.position.x) < .4 && m.position.z > 0) b.remove(m); }
-    done(b);
+    done(b); g.add(b);
     return .455;
   }
 
   // ---------- the driftwood board and dropped sacks (190) ----------
   function board(g) {
     if (!on()) return false;
-    const b = new THREE.Group(); g.add(b);
+    const b = new THREE.Group();
     const drift = [0xa59f92, 0x968f83, 0xb3ad9f];
     for (const s of [-1, 1]) { stick(b, [[s * .82, -.05, 0], [s * .84, 1, .01], [s * .81, 2.06, 0]], .075, .06, F(0x8f887c), 6, 6); for (let i = 0; i < 3; i++) P(b, rockC(.1, 0, 40 + s * 3 + i, .25, [1.2, .65, 1], 0xb8b0a2, 0x857e73), VCF(), s * .82 + (i - 1) * .14, .03, (i % 2 - .5) * .16); }
     [[1.55, 2.12, .02], [1.2, 1.92, -.03], [.85, 2.02, .015]].forEach(([y, w, rz], i) => {
@@ -438,7 +444,7 @@
       for (const s of [-1, 1]) P(b, ball(.014, 5, 4), M(0x3e3632), s * .82, y, .06);
     });
     R(P(b, roundBox(2.3, .05, .36, .02, 2), M(0x857c70), 0, 2.08, 0), .28, 0, 0);
-    done(b);
+    done(b); g.add(b);
     return true;
   }
   const noteTexs = [];
@@ -456,12 +462,12 @@
   // a dropped sack: a tool poking out of the top and stitches on its patch
   function sackExtras(g, id) {
     if (!on()) return;
-    const b = new THREE.Group(); g.add(b);
+    const b = new THREE.Group();
     stick(b, [[.04, .45, .02], [.1, .7, -.03], [.14, .88, -.06]], .016, .018, M(C.handle), 4, 5);
     R(P(b, slab(s => { s.moveTo(-.1, .02); s.quadraticCurveTo(0, -.03, .1, .02); s.lineTo(.1, -.005); s.quadraticCurveTo(0, -.05, -.1, -.005); s.lineTo(-.1, .02); }, .03, .006), F(C.stone), .145, .9, -.06), 0, PI / 2, -.4);
     stick(b, [[.08, .52, .06], [.13, .44, .09], [.12, .34, .1]], .013, .011, M(0x7a5a45), 4, 4);
     for (let i = 0; i < 4; i++) R(P(b, new THREE.BoxGeometry(.004, .016, .004), M(0x4a3628), -.06 + i * .04 + .015 * .15, .22 + .062, .348), -.08, 0, .15);
-    done(b);
+    done(b); g.add(b);
   }
 
   // ---------- planted torches (138) ----------
@@ -691,7 +697,8 @@
       done(g); g.position.set(sp.x, 0, sp.z); shadows(g); scene.add(g);
     });
   }
-  UI.net.on('welcome', () => springs());
+  UI.net.on('welcome', safe('springs', springs));
 
-  UI.world2 = { bush, rock, ore, dig, fireBase, pot, pennant, lantern, carvingStone, board, noteMat, sackExtras, plantedTorch, washup, raft, zip, echo };
+  UI.world2 = {};
+  for (const [name, fn] of Object.entries({ bush, rock, ore, dig, fireBase, pot, pennant, lantern, carvingStone, board, noteMat, sackExtras, plantedTorch, washup, raft, zip, echo })) UI.world2[name] = safe(name, fn);
   })();
