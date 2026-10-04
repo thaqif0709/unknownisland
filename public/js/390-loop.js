@@ -338,7 +338,9 @@
       camera.lookAt(px, py + 1.3 + Math.tan(Math.min(up * 1.1, 1.3)) * dist, pz);
     }
 
-    for (const fn of UI.frameFns) fn(dt);
+    for (const fn of UI.frameFns) {   // (one part that throws doesn't stop the frame: reported once, the rest still run)
+      try { fn(dt); } catch (e) { if (!fn.failed) { fn.failed = true; console.error('[frame]', e); } }
+    }
     if (Cut.on) { camera.position.copy(cutCam); camera.lookAt(cutLook); }
     if (window.__dbg && __dbg.camOverride) { const c = __dbg.camOverride; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateMatrixWorld(); }   // debug only
     // Lights waiting unused (fires out, torches unlit) are switched off: every light in the scene costs every pixel.

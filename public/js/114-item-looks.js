@@ -488,6 +488,7 @@
     bake(out, [g.userData.flame]);
     return out;
   }
-  UI.items2 = { held };
+  const broken = new Set();   // (a remade item that fails falls back to the old model, reported once)
+  UI.items2 = { held: key => { if (broken.has(key)) return null; try { return held(key); } catch (e) { broken.add(key); console.error(`[items2 ${key}]`, e); return null; } } };
   UI.looks = { V3, PI, rng, M, F, B, P, R, S, cyl, ball, torus, along, tubeGeo, stick, slab, rockGeo, lump, roundBox, wrap, leafShape, C, fish, bucket };
   })();

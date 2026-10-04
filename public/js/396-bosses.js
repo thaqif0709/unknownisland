@@ -92,7 +92,7 @@
     const echo = bossesOn() && state === 'play' ? nearEcho() : null;
     echoTag.classList.toggle('hidden', !echo);
     if (echo) echoTag.textContent = `Press ${keyLabel(prefs.binds.act)} to touch the echo of ${echo.name.replace(/^The /, 'the ')}`;
-    bossList.forEach(b => { if (b.echo) { b.echo.rotation.y += dt * .8; b.echo.material.opacity = .3 + Math.sin(performance.now() / 700) * .12; } });
+    bossList.forEach(b => { if (b.echo) { b.echo.rotation.y += dt * .8; if (b.echo.material) b.echo.material.opacity = .3 + Math.sin(performance.now() / 700) * .12; } });   // (world2's echo is a group of shells that pulse on their own)
     if (bossShake > 0) {
       bossShake -= dt;
       const k = Math.max(0, bossShake) * .5;
