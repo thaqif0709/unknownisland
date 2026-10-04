@@ -5,6 +5,7 @@
   const lanternStoneM = soft(0xA59E92), lanternDarkM = soft(0x7E776D);
   const glowOnM = new THREE.MeshBasicMaterial({ color: 0xF3C35A }), glowOffM = new THREE.MeshBasicMaterial({ color: 0x3A3230 });
   function makeLantern(big) {
+    const remade = UI.world2 && UI.world2.lantern(big, glowOffM); if (remade) return remade;   // (flag world2: 116-world-looks.js)
     const g = new THREE.Group(), k = big ? 1.8 : 1;
     const add = (geo, m, y) => { const mesh = new THREE.Mesh(geo, m); mesh.position.y = y * k; mesh.scale.setScalar(k); g.add(mesh); return mesh; };
     add(new THREE.CylinderGeometry(.55, .62, .18, 6), lanternDarkM, .09);

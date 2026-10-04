@@ -16,6 +16,7 @@
   // ---- the look of things ----
   const raftLogM = softShared(0x9A7055), zipRopeM = new THREE.LineBasicMaterial({ color: 0x5A4632 });
   function raftModel() {
+    const remade = UI.world2 && UI.world2.raft(); if (remade) return remade;   // (flag world2: 116-world-looks.js)
     const g = new THREE.Group();
     for (let i = -2; i <= 2; i++) {
       const log = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, 2.2, 8), i % 2 ? logM : raftLogM);
@@ -26,6 +27,7 @@
     return g;
   }
   function zipModel(z) {
+    const remade = UI.world2 && UI.world2.zip(z); if (remade) return remade;
     const g = new THREE.Group();
     for (const [x, y, zz] of [[z.ax, z.ay, z.az], [z.bx, z.by, z.bz]]) {
       const gy = groundAt(x, zz), post = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, y - gy + .25, 7), logM);

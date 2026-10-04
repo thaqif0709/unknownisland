@@ -131,6 +131,8 @@
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived
       torchlight: false, // torches burn above ground too: light, fog pushed back, warmth; G plants one (E takes it back)
       fasttravel: false, // W10: travel between lit lanterns you've stood by, paying lamp oil
+      items2: true,      // every held item remade in the toon-and-ink look ("Unknown Island Items" studies, 114-item-looks.js); off: the old blocky ones and the sack cube
+      world2: true,      // every world object you press E on remade the same way ("Unknown Island World Objects" studies, 116-world-looks.js): fires, lanterns, bushes, rocks, ores, tide finds, the regions' things
       inknear: true,     // ink lines only on things near you (RULES.INK); farther off, the colours alone
       grass2: true,      // grass grown from the tree studies' parts (091-grass.js): crown tufts, blade fans, meadow stalks, ferns, moss & clover, in patches of random thickness; replaces the cone tufts
       treeheights: true, // trees of many heights: the small ones (trunk still taller than a frog) can be cut, ones 2.5 frogs tall or more can't (RULES.TREES)

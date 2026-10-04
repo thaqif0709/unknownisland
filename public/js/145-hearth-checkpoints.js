@@ -31,8 +31,10 @@
     owner.forEach((pid, fid) => {
       const f = fires.get(fid); if (!f) return;
       const g = new THREE.Group();
-      const pole = new THREE.Mesh(pennantPole, logM); pole.position.y = .55; g.add(pole);
-      const cloth = new THREE.Mesh(pennantCloth, soft(colorFor(pid), { side: THREE.DoubleSide })); cloth.position.set(.02, 1.08, 0); g.add(cloth);
+      if (!(UI.world2 && UI.world2.pennant(g, colorFor(pid)))) {   // (flag world2: a flag that flaps, 116-world-looks.js)
+        const pole = new THREE.Mesh(pennantPole, logM); pole.position.y = .55; g.add(pole);
+        const cloth = new THREE.Mesh(pennantCloth, soft(colorFor(pid), { side: THREE.DoubleSide })); cloth.position.set(.02, 1.08, 0); g.add(cloth);
+      }
       g.position.set(f.x + .95, groundAt(f.x + .95, f.z + .3), f.z + .3); g.userData.fire = fid; shadows(g);
       scene.add(g); pennants.push(g);
     });

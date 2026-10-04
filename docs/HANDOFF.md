@@ -644,6 +644,24 @@ up it) and moves every branch, card and lump above the cut up whole. Lifted vari
 per lift, so a tree's fuller levels are only grown when it's first shown near (`fill`); its
 leaf spread for bumping into leaves comes from `userData.leafR`. Far pictures are the tree's
 own width and height (they no longer stick up above wide trees).
+Held items (flag `items2`, on): `public/js/114-item-looks.js` builds every item the way the hand
+holds it (fist at the origin, a tool's head down -y, the axe's edge toward -x, the picks' points
+along z), from shared shape helpers (`tubeGeo`, `stick`, `slab` with [face, edge] materials split
+into one mesh each, `rockGeo`, `lump`, `roundBox`, `wrap`) exported as `UI.looks`. heldModel
+(120) asks `UI.items2.held(key)` first; fish hang by the tail, lumps sit centred in the palm, and
+the result is merged with `bake` (100; `mergeGeos` now carries vertex colours). The torch keeps
+its flame group (`userData.flame`, for the torchlight flicker) and the rod gives `userData.tip`
+for the fishing line (393).
+World objects (flag `world2`, on): `public/js/116-world-looks.js`. Each part that draws a thing
+asks `UI.world2` first and keeps its old shapes when the flag is off: bush/rock/ore/dig (100),
+fireBase and pot (140), pennant (145), lantern (150, its core is the one glow mesh), carvingStone
+(180, returns the face's z), board, noteMat and sackExtras (190), plantedTorch (138), washup
+(160; the bell group is `userData.bell` for 390's swing), raft and zip (394), echo (396). The
+regions' things are wrapped in place (`UI.things[type].make`), keeping the same `parts` so the
+state code is untouched (amber lumps, ice slabs and crystal points are still one child per
+piece). Springs are built at load in 040 (`springMeshes`) and swapped on welcome. Small animated
+bits (pennant flag, vines, the fish under an ice hole, boss echo shells) run from one `UI.onFrame`
+while in the scene and within 60 m. No additive glows, so nothing new needs `noInk`.
 Grass (flag `grass2`, on): `public/js/091-grass.js` grows five kinds of clump from the tree
 studies' parts (lumpy `blob`s, leaf `cards` with drawn veins, twig `stalk`s, `frond`s; canvases
 `blade`, `wisp`, `needle`, `clover`): crowns, fans, meadow, ferns, carpet. Each is grown once and

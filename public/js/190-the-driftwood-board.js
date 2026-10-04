@@ -6,9 +6,12 @@
     if (board) scene.remove(board.mesh);
     board = null; if (!b) return;
     const g = new THREE.Group(), add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
-    for (const sx of [-.8, .8]) add(new THREE.CylinderGeometry(.07, .09, 2, 7), driftM, sx, 1, 0).rotation.z = sx * .03;
-    for (const [y, w, rz] of [[1.55, 2.1, .02], [1.2, 1.9, -.03], [.85, 2, .015]]) add(new THREE.BoxGeometry(w, .32, .08), driftM, 0, y, 0).rotation.z = rz;
-    const scraps = new THREE.Group(); g.add(scraps);
+    const remade = UI.world2 && UI.world2.board(g);   // (flag world2: posts, planks and a little roof, 116-world-looks.js)
+    if (!remade) {
+      for (const sx of [-.8, .8]) add(new THREE.CylinderGeometry(.07, .09, 2, 7), driftM, sx, 1, 0).rotation.z = sx * .03;
+      for (const [y, w, rz] of [[1.55, 2.1, .02], [1.2, 1.9, -.03], [.85, 2, .015]]) add(new THREE.BoxGeometry(w, .32, .08), driftM, 0, y, 0).rotation.z = rz;
+    }
+    const scraps = new THREE.Group(); g.add(scraps); if (remade) scraps.position.z = .02;
     g.position.set(b.x, groundAt(b.x, b.z), b.z); g.rotation.y = -.6;
     shadows(g); scene.add(g);
     board = { type: 'board', x: b.x, z: b.z, r: .9, mesh: g, scraps, state: {} };
@@ -18,7 +21,7 @@
     if (!board) return;
     board.scraps.clear();
     notes.slice(-7).forEach((n, i) => {
-      const r = mulberry32(n.id * 17 + 3), m = new THREE.Mesh(new THREE.PlaneGeometry(.34, .26), paperM);
+      const r = mulberry32(n.id * 17 + 3), m = new THREE.Mesh(new THREE.PlaneGeometry(.34, .26), (UI.world2 && UI.world2.noteMat(n.id)) || paperM);
       m.position.set(-.75 + (i % 4) * .5 + r() * .08, 1.45 - Math.floor(i / 4) * .45 + r() * .06, .05); m.rotation.z = (r() - .5) * .4;
       board.scraps.add(m);
     });
@@ -71,6 +74,7 @@
     const tie = new THREE.Mesh(new THREE.TorusGeometry(.095, .022, 6, 14), tieM); tie.rotation.x = Math.PI / 2; tie.position.y = .52; g.add(tie);
     const end = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .2, 5), tieM); end.position.set(.1, .44, .06); end.rotation.z = .5; g.add(end);
     const patch = new THREE.Mesh(new THREE.PlaneGeometry(.14, .12), sackPatchM); patch.position.set(0, .22, .345); patch.rotation.set(-.08, 0, .15); g.add(patch);
+    if (UI.world2) UI.world2.sackExtras(g, d.id);   // (flag world2: a tool poking out, stitches)
     shadows(g);
     // the glow: a slightly larger back-facing shell (reads as a white outline) and a soft light on the ground
     const halo = new THREE.Mesh(sackBodyGeo(), sackGlowM.clone()); halo.scale.set(1.2, 1.12, 1.12); halo.position.y = -.03; g.add(halo);

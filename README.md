@@ -211,6 +211,11 @@ The grass (crown tufts, blade fans, meadow stalks, ferns, moss and clover, in th
 growing in patches of random thickness and swaying in the wind) is the `grass2` flag, on; it
 replaces the old cone tufts.
 
+Every held item has its own toon-and-ink model (the "Unknown Island Items" studies) with the
+`items2` flag, on; every world object you press E on (fires, lanterns, the board, bushes, rocks,
+ores, soft soil, springs, tide finds, rafts, zip lines, the regions' things) is remade the same way
+with `world2`, on. Off, the old shapes come back.
+
 Torches working above ground (light, fog, warmth, burning down; G plants one) are the `torchlight` flag.
 
 Hearth checkpoints are the `checkpoints` flag: hold V by a lit clay hearth to sleep there, and wake there after a

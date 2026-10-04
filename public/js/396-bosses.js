@@ -25,7 +25,7 @@
   const echoM = new THREE.MeshBasicMaterial({ color: 0xE8E2F4, transparent: true, opacity: .45, depthWrite: false });
   function setEcho(b) {
     if (b.state === 'beaten' && !b.echo) {
-      b.echo = new THREE.Mesh(new THREE.ConeGeometry(.45, 1.6, 9, 1, true), echoM);
+      b.echo = (UI.world2 && UI.world2.echo()) || new THREE.Mesh(new THREE.ConeGeometry(.45, 1.6, 9, 1, true), echoM);   // (flag world2: twisting shells, 116-world-looks.js)
       b.echo.position.set(b.x, Math.max(groundAt(b.x, b.z), 0) + .9, b.z);
       scene.add(b.echo);
     } else if (b.state !== 'beaten' && b.echo) { scene.remove(b.echo); b.echo = null; }

@@ -35,11 +35,12 @@
   function addFire(src) {
     const g = new THREE.Group();
     const kind = WG.FIRES[src.kind] ? src.kind : 'campfire';
-    if (kind === 'hearth') {
+    const remade = UI.world2 && UI.world2.fireBase(g, kind);   // the remade ring and logs (flag world2: 116-world-looks.js)
+    if (remade) { /* (built) */ } else if (kind === 'hearth') {
       const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .2, 12, 28), clayM); ring.rotation.x = -Math.PI / 2; ring.position.y = .14;
       ring.castShadow = true; g.add(ring);
     } else for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; const s = ball(.15, rockM[i % 2], 10, 8); s.scale.y = .7; s.position.set(Math.cos(a) * .55, .08, Math.sin(a) * .55); s.castShadow = true; g.add(s); }
-    for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .9, 10), logM); l.rotation.set(Math.PI / 2 - .35, i * 2.1, 0); l.position.y = .18; l.castShadow = true; g.add(l); }
+    if (!remade) for (let i = 0; i < 3; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .9, 10), logM); l.rotation.set(Math.PI / 2 - .35, i * 2.1, 0); l.position.y = .18; l.castShadow = true; g.add(l); }
     const fg = new THREE.Group(); g.add(fg);
     const flames = makeFlames(fg);
     g.position.set(src.x, groundAt(src.x, src.z), src.z);
@@ -56,8 +57,11 @@
     if (f.potTag) { f.potTag.remove(); f.potTag = null; }
     f.pot = pot ? { mat: pot.mat, left: pot.left } : null;
     if (!pot) return;
-    const g = new THREE.Group(), b = bucketModel(pot.mat, pot.left > 0 ? 'sea' : 'clean', 1.3); b.position.y = .62; g.add(b);
-    for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1.2, 6), logM); st.position.set(sx * .28, .5, 0); st.rotation.z = sx * .35; g.add(st); }
+    let g = UI.world2 && UI.world2.pot(pot.mat, pot.left > 0 ? 'sea' : 'clean');   // (flag world2: on two forked sticks)
+    if (!g) {
+      g = new THREE.Group(); const b = bucketModel(pot.mat, pot.left > 0 ? 'sea' : 'clean', 1.3); b.position.y = .62; g.add(b);
+      for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1.2, 6), logM); st.position.set(sx * .28, .5, 0); st.rotation.z = sx * .35; g.add(st); }
+    }
     f.mesh.add(g); f.potMesh = g;
     f.potTag = document.createElement('div'); f.potTag.className = 'pottag'; ui.tags.appendChild(f.potTag);
   }

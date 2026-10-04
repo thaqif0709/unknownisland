@@ -7,6 +7,8 @@
   const planted = new Map();   // id -> { id, type: 'torch', x, z, r, left, mesh, flame, state }
   const plantStickM = soft(0x7A5A45), plantRagM = soft(0x8A6A52);
   function makePlanted(t) {
+    const remade = UI.world2 && UI.world2.plantedTorch(t);   // (flag world2: in a mound of earth, 116-world-looks.js)
+    if (remade) { remade.g.position.set(t.x, groundAt(t.x, t.z), t.z); shadows(remade.g); scene.add(remade.g); return remade; }
     const g = new THREE.Group();
     const stick = new THREE.Mesh(new THREE.CylinderGeometry(.03, .04, .9, 6), plantStickM); stick.position.y = .45; g.add(stick);
     const rag = new THREE.Mesh(new THREE.SphereGeometry(.075, 8, 6), plantRagM); rag.scale.set(1, 1.35, 1); rag.position.y = .92; g.add(rag);
