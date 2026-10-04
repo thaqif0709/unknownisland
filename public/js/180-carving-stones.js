@@ -5,13 +5,16 @@
   let carvings = new Map();
   function makeCarvingStone(c) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(.62, .8, 2.1, 7), carveStoneM); body.scale.z = .55; body.position.y = 1.05; g.add(body);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(.3, .62, .4, 7), carveStoneM); top.scale.z = .55; top.position.y = 2.3; g.add(top);
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, .2, 7), carveDarkM); foot.position.y = .08; g.add(foot);
+    const faceZ = UI.world2 && UI.world2.carvingStone(g);   // (flag world2: the remade stone, 116-world-looks.js)
+    if (!faceZ) {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(.62, .8, 2.1, 7), carveStoneM); body.scale.z = .55; body.position.y = 1.05; g.add(body);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(.3, .62, .4, 7), carveStoneM); top.scale.z = .55; top.position.y = 2.3; g.add(top);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.1, .2, 7), carveDarkM); foot.position.y = .08; g.add(foot);
+    }
     const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 400;
     const tex = new THREE.CanvasTexture(canvas);
     const face = new THREE.Mesh(new THREE.PlaneGeometry(.96, 1.5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
-    face.position.set(0, 1.25, .47); g.add(face); noInk.add(face);
+    face.position.set(0, 1.25, faceZ || .47); g.add(face); noInk.add(face);
     g.position.set(c.x, groundAt(c.x, c.z) - .05, c.z); g.rotation.y = c.face;
     shadows(g); face.castShadow = false; scene.add(g);
     return { mesh: g, face, canvas, tex };

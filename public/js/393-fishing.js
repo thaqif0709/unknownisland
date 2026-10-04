@@ -145,7 +145,7 @@
       const dx = l.s === 'fight' ? Math.sin(l.t * 2.3) * .4 : 0, dz = l.s === 'fight' ? Math.cos(l.t * 1.7) * .4 : 0;
       l.bob.position.set(l.x + dx, l.y + .04 + wob, l.z + dz);
       // the line, from the rod's rodTip (or the hand) to the bobber
-      if (av.held) { av.held.updateMatrixWorld(); rodTip.set(0, .42, 1.12).applyMatrix4(av.held.matrixWorld); }
+      if (av.held) { av.held.updateMatrixWorld(); (av.held.userData.tip ? rodTip.copy(av.held.userData.tip) : rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld); }
       else rodTip.set(av.root.position.x, av.root.position.y + 1.4, av.root.position.z);
       const pos = l.line.geometry.attributes.position;
       pos.setXYZ(0, rodTip.x, rodTip.y, rodTip.z); pos.setXYZ(1, l.bob.position.x, l.bob.position.y, l.bob.position.z);

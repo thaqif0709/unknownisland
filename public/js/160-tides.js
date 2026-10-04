@@ -4,6 +4,8 @@
     doorM = soft(0x6E5646), bellM = soft(0xC9A04A), plankM = soft(0x8A6A52), printM = new THREE.MeshBasicMaterial({ color: 0x5E4A3A, transparent: true, opacity: .55, depthWrite: false });
   const glassMats = { glass_green: 0x7FBF8A, glass_blue: 0x6FA3D0, glass_amber: 0xE0A33A, glass_violet: 0xA88BD8 };
   function makeWashup(w) {
+    const remade = UI.world2 && UI.world2.washup(w, printM);   // (flag world2: 116-world-looks.js)
+    if (remade) { remade.position.set(w.x, groundAt(w.x, w.z), w.z); if (w.key !== 'footprints') shadows(remade); return remade; }
     const g = new THREE.Group(), r = mulberry32(w.id * 31 + 7);
     const add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
     switch (w.key) {

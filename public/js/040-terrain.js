@@ -76,16 +76,17 @@
 
   // Springs: a pool ringed with stones in each basin.
   const pondMat = soft(0x8FB3BF), pondRock = soft(0xB3AC9F);
+  const springMeshes = [];   // (with world2 they're swapped for the remade springs: 116-world-looks.js)
   for (const sp of WG.SPRINGS) {
     const pond = new THREE.Mesh(new THREE.CircleGeometry(2.25, 40), pondMat);
     pond.rotation.x = -Math.PI / 2; pond.position.set(sp.x, 1.72, sp.z); pond.receiveShadow = true;
-    scene.add(pond);
+    scene.add(pond); springMeshes.push(pond);
     for (let i = 0; i < 9; i++) {
       const a = i / 9 * Math.PI * 2 + .2, r = 2.45;
       const m = ball(.35 + (i % 3) * .1, pondRock, 12, 10); m.scale.y = .7;
       const x = sp.x + Math.cos(a) * r, z = sp.z + Math.sin(a) * r;
       m.position.set(x, heightAt(x, z) + .1, z); m.castShadow = true;
-      scene.add(m);
+      scene.add(m); springMeshes.push(m);
     }
   }
 

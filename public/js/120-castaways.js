@@ -65,6 +65,7 @@
   const torchFlameM = new THREE.MeshBasicMaterial({ color: 0xFFB347 });
   // The item in your right hand: a small model of whatever is selected.
   function heldModel(key) {
+    const remade = UI.items2 && UI.items2.held(key); if (remade) { shadows(remade); return remade; }   // (flag items2: 114-item-looks.js)
     if (key.startsWith('bucket:')) { const [, mat, water] = key.split(':'), b = bucketModel(mat, water, .8); b.position.y = -.22; const g0 = new THREE.Group(); g0.add(b); return g0; }
     const g = new THREE.Group(), add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
     switch (key) {

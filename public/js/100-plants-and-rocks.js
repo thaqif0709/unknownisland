@@ -227,11 +227,13 @@
   function mergeGeos(geos) {
     let n = 0; geos.forEach(g => { n += g.attributes.position.count; });
     const pos = new Float32Array(n * 3), nrm = new Float32Array(n * 3), withUv = geos.every(g => g.attributes.uv), uv = withUv ? new Float32Array(n * 2) : null;
+    const col = geos.every(g => g.attributes.color) ? new Float32Array(n * 3) : null;   // (vertex colours: the remade world objects, 116-world-looks.js)
     let off = 0;
-    geos.forEach(g => { pos.set(g.attributes.position.array, off * 3); nrm.set(g.attributes.normal.array, off * 3); if (uv) uv.set(g.attributes.uv.array, off * 2); off += g.attributes.position.count; g.dispose(); });
+    geos.forEach(g => { pos.set(g.attributes.position.array, off * 3); nrm.set(g.attributes.normal.array, off * 3); if (uv) uv.set(g.attributes.uv.array, off * 2); if (col) col.set(g.attributes.color.array, off * 3); off += g.attributes.position.count; g.dispose(); });
     const out = new THREE.BufferGeometry();
     out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
     if (uv) out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    if (col) out.setAttribute('color', new THREE.BufferAttribute(col, 3));
     out.computeBoundingSphere();
     return out;
   }
@@ -242,11 +244,11 @@
     const grown = UI.trees && WG.feature('trees2');   // the lighter new models (101-tree-models.js)
     if (o.type === 'palm') { const p = studies ? UI.treeStudies.make(o, rng) : grown ? UI.trees.palm(rng, o) : makePalm(rng); o.mesh = p.g; o.nuts = p.nuts; }
     else if (o.type === 'tree') o.mesh = studies ? UI.treeStudies.make(o, rng).g : grown ? UI.trees.tree(rng, o) : makeTree(rng, o.species);
-    else if (o.type === 'bush') { const b = makeBush(rng, o.species); o.mesh = b.g; o.berryMesh = b.berries; }
-    else if (o.type === 'ore') o.mesh = makeOre(rng, o.s || 1, o.ore);
-    else if (o.type === 'dig') { const d = makeDig(rng); o.mesh = d.g; o.mound = d.mound; o.hole = d.hole; }
+    else if (o.type === 'bush') { const b = (UI.world2 && UI.world2.bush(rng, o)) || makeBush(rng, o.species); o.mesh = b.g; o.berryMesh = b.berries; }
+    else if (o.type === 'ore') o.mesh = (UI.world2 && UI.world2.ore(rng, o.s || 1, o.ore)) || makeOre(rng, o.s || 1, o.ore);
+    else if (o.type === 'dig') { const d = (UI.world2 && UI.world2.dig(rng)) || makeDig(rng); o.mesh = d.g; o.mound = d.mound; o.hole = d.hole; }
     else if (UI.things[o.type]) { const t = UI.things[o.type].make(rng, o); o.mesh = t.g; o.parts = t.parts || {}; }   // a region's own (C3 ...)
-    else o.mesh = makeRock(rng, o.s || 1, o.species);
+    else o.mesh = (UI.world2 && UI.world2.rock(rng, o.s || 1, o.species)) || makeRock(rng, o.s || 1, o.species);   // (flag world2: 116-world-looks.js)
     if (o.berryMesh) bake(o.berryMesh);
     if (o.mound) bake(o.mound);
     if (!o.mesh.userData.prebaked) bake(o.mesh, [...(o.nuts || []), o.berryMesh, o.mound, o.hole, ...Object.values(o.parts || {})]);   // (the tree studies come merged, in levels of detail)
