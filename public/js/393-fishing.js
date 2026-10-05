@@ -1,5 +1,5 @@
   // ================= Fishing (P7, flag fishing) =================
-  // With a rod in hand, hold E (or the Act button) to charge a cast and let go to throw: the
+  // With a rod in hand, hold the left mouse button (or E, or the Act button) to charge a cast and let go to throw: the
   // longer you hold, the further it goes ('cast'). The bobber floats where it lands; when it
   // goes under, E within a second hooks the fish ('hook') and a minigame (285) decides the
   // catch. E while nothing bites reels in. Beside a friend landing a fish, E grabs the line
@@ -76,7 +76,11 @@
       return true;
     },
   };
+  UI.fishing.rod = () => fishingOn() && rodInHand();   // the left click fishes, not attacks (392-combat.js)
   window.addEventListener('keyup', e => { if (e.code === prefs.binds.act) releaseCast(); });
+  // the left mouse button does what E does with a rod in hand: hold to cast, click to hook or reel in (UI-2)
+  stage.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse' && pointerLocked() && UI.fishing.rod() && !blocksInput()) UI.fishing.act(); });
+  window.addEventListener('pointerup', e => { if (e.button === 0 && e.pointerType === 'mouse') releaseCast(); });
   $('btnAct').addEventListener('pointerdown', () => { if (fishingOn() && rodInHand() && state === 'play' && !(me && fishLines.has(me.id))) startCast(); });
   ['pointerup', 'pointercancel'].forEach(t => $('btnAct').addEventListener(t, releaseCast));
 
@@ -134,7 +138,7 @@
     const f = fishingOn() && state === 'play' ? friendToHelp() : null;
     const biting = biteUntil > now;
     fishTag.classList.toggle('hidden', !biting && !f);
-    if (biting) fishTag.textContent = `A bite! Press ${keyLabel(prefs.binds.act)}!`;
+    if (biting) fishTag.textContent = `A bite! Click (or press ${keyLabel(prefs.binds.act)})!`;
     else if (f) fishTag.textContent = `Press ${keyLabel(prefs.binds.act)} to help ${f.name} with the line`;
     fishLines.forEach((l, id) => {
       const av = me && id === me.id ? hero : remotes.get(id) && remotes.get(id).av;

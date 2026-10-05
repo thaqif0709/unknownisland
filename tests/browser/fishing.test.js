@@ -15,7 +15,7 @@ let tid = 9600;
 const test_ = (what, args = {}) => send({ t: 'test', do: what, id: tid++, ...args });
 
 before(async () => {
-  server = await startServer({ env: { FEATURES: 'fishing' } });
+  server = await startServer({ env: { FEATURES: 'fishing,mouselook' } });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   await page.addInitScript(() => { try { localStorage.setItem('unknown-island-prefs', JSON.stringify({ quality: 'low' })); } catch (e) {} });
@@ -68,6 +68,34 @@ test('hold E with a rod to cast; a bite, E, a game; then the line comes in', asy
   await page.waitForFunction(() => /won|lost/.test(document.getElementById('mgRes').className), null, { timeout: 10000 });
   // landed or snapped, the line comes back in
   await page.waitForFunction(() => window.__dbg.fishing().lines.length === 0, null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
+});
+
+test('with a rod in hand the left mouse button fishes, not attacks (UI-2)', async () => {
+  const at = shoreSpot(0);
+  const there = () => page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at);
+  for (let i = 0; i < 5 && !(i && await there()); i++) { await test_('place', { x: at.x, z: at.z }); await page.waitForTimeout(700); }
+  if (!(await page.evaluate(() => (window.__dbg.stats.slots || []).some(s => s && s.k === 'rod')))) await test_('give', { inv: { rod: 1 } });
+  await page.waitForFunction(() => (window.__dbg.stats.slots || []).some(s => s && s.k === 'rod'), null, { timeout: 10000 });
+  const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'rod'));
+  if (!(await page.evaluate(() => window.UI.fishing.rod()))) await page.keyboard.press(`Digit${slot + 1}`);   // (the key toggles)
+  await page.waitForFunction(() => window.UI.fishing.rod(), null, { timeout: 5000 });
+  await page.mouse.click(450, 300);   // lock the pointer
+  await page.waitForFunction(() => !!document.pointerLockElement, null, { timeout: 5000 });
+  await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), { x: at.x + Math.sin(at.face) * 8, z: at.z + Math.cos(at.face) * 8 });
+  await page.waitForTimeout(500);
+  const from = bot.messages.length;
+  const seen = bot.next(m => m.t === 'fishing' && m.s === 'wait', { timeout: 10000 });
+  await page.mouse.down();
+  await page.waitForTimeout(WG.RULES.FISHING.CAST.CHARGE * 500);
+  await page.mouse.up();
+  await seen;
+  await page.waitForFunction(() => window.__dbg.fishing().lines.length === 1, null, { timeout: 5000 });
+  // a click while nothing bites reels it in
+  await page.waitForTimeout(600);
+  await page.mouse.click(450, 300);
+  await page.waitForFunction(() => window.__dbg.fishing().lines.length === 0, null, { timeout: 5000 });
+  assert.ok(!bot.messages.slice(from).some(m => m.t === 'fx' && /attack|heavy/.test(m.k)), 'no attack swung');
   assert.deepEqual(errors, []);
 });
 

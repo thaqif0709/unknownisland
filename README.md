@@ -76,7 +76,7 @@ Environment*). Existing players aren't affected.
   Rafts and zip lines (the `rafts` flag, on): make a raft, set it on the water with E, climb
   aboard with E (two fit; the first paddles with the walking keys); string a zip line with a kit
   (E at the top, E at the bottom) and anyone can ride it down with E by the top post.
-  Fishing (the `fishing` flag, on): make a rod, hold E facing the sea or a spring to cast, E again when
+  Fishing (the `fishing` flag, on): make a rod, hold the left mouse button (or E) facing the sea or a spring to cast, click again when
   it bites, and land it with a little game; cook fish at a fire.
   Tools are items too (the `tools` flag, on): hold one (1-8) to use it. They wear out, break
   into one of their material, and can be mended at a lit hearth (hold it, press E).
