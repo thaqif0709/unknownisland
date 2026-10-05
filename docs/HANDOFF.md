@@ -737,6 +737,12 @@ somewhere to go opens its panel (`UI.lanternTravel.open`, hooked into `act()`). 
 The Hidden Pages have a search box (top of the contents; the script at the end of
 `public/hiddenpages.html`): it filters sections, list items and table rows by word starts,
 keeps spoilers closed (tagged), and skips text for flags that are off.
+Its creature viewer (UI-15, section `#creatures`, behind a spoiler) is the game itself in a frame:
+`/?mobview=<kind>` (`public/js/397-mob-viewer.js`) hides everything but the picture, never joins,
+stands one creature (`MOB_KINDS[kind].make`, posed by its own `pose` with a stand-in mob) on the
+title screen's spot with the props around it hidden, and turns the camera round it (drag, wheel).
+The page picks the creature with `postMessage({ mobview })`; a new mob kind needs a button there
+(inside its flag's `data-feature`) and, if its idle pose needs it, an entry in `POSED`.
 Torches above ground (flag `torchlight`): `server/systems/torches.js` burns a torch in hand
 outside caves too, adds torches (in hand and planted) to `lights()` and to warmth
 (`torchWarm`), and keeps planted torches in `island.torches` (not saved: they last minutes).

@@ -9,7 +9,7 @@ const { startServer } = require('../helpers/server');
 let server, browser, page;
 const errors = [];
 before(async () => {
-  server = await startServer({ env: { FEATURES: 'fasttravel' } });
+  server = await startServer({ env: { FEATURES: 'fasttravel,caves' } });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -53,5 +53,23 @@ test('a match inside a spoiler leaves it closed, tagged', async () => {
   if (caves) assert.ok(closedTagged, 'tagged, still closed');
   await page.fill('#q', 'Veil');
   await page.waitForTimeout(400);
+  assert.deepEqual(errors, []);
+});
+
+test('the creature viewer loads only when opened, shows the Stilled, and switches creature (UI-15)', async () => {
+  await page.fill('#q', '');
+  assert.equal(await page.getAttribute('#mobFrame', 'src'), null, 'nothing loaded while closed');
+  // only creatures whose features are on get a button
+  await page.click('#mobViewer summary');
+  assert.ok(await page.locator('[data-mob="crawler"]').isVisible(), 'caves on: the Crawler');
+  assert.ok(!(await page.locator('[data-mob="hung"]').isVisible()), 'the Wood off: no Hung');
+  const frame = page.frameLocator('#mobFrame');
+  await page.waitForFunction(() => { const w = document.getElementById('mobFrame').contentWindow; return w && w.__mobview && w.__mobview.kind() === 'stilled'; }, null, { timeout: 30000 });
+  assert.ok(await frame.locator('#stage canvas').isVisible(), 'the picture');
+  assert.ok(!(await frame.locator('#overlay').isVisible()), 'none of the game around it');
+  await page.click('[data-mob="crawler"]');
+  await page.waitForFunction(() => document.getElementById('mobFrame').contentWindow.__mobview.kind() === 'crawler', null, { timeout: 5000 });
+  assert.match(await page.textContent('#mobNote'), /Crawler/);
+  if (process.env.SHOT) { await page.waitForTimeout(2000); await page.locator('#creatures').screenshot({ path: process.env.SHOT.replace(/\.png$/, '') + '-creatures.png' }); }
   assert.deepEqual(errors, []);
 });

@@ -66,6 +66,14 @@ code{font:13.5px ui-monospace,Menlo,Consolas,monospace;background:var(--chip);bo
 .s-hide{display:none!important}
 nav a.s-dim{opacity:.35}
 mark.hit{background:#F3D27A;color:inherit;border-radius:3px;padding:0 1px}
+/* the creature viewer (UI-15): the game's own look, in a frame */
+.mobpick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.mobpick span{display:contents}
+.mobpick button{font:inherit;font-size:14px;padding:4px 10px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}
+.mobpick button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.mobpick button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#mobFrame{display:block;width:100%;aspect-ratio:16/10;border:2px solid var(--ink);border-radius:12px;background:#BFD6E0}
+#mobNote{margin:6px 2px 0}
 .s-inside{display:inline-block;margin-left:6px;font-size:12px;font-weight:600;color:var(--rose);border:1.5px solid var(--rose);border-radius:8px;padding:0 6px}
 details.spoiler{border:2px dashed var(--line);border-radius:12px;margin:8px 0;padding:0 12px}
 details.spoiler[open]{border-style:solid;padding-bottom:8px}
@@ -101,7 +109,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <b>Start</b><a href="#start">Getting started</a><a href="#controls">Controls</a><a href="#hud">The screen</a>
     <b>Surviving</b><a href="#survival">Food, water, health</a><a href="#water">Clean water &amp; buckets</a><a href="#moving">Moving, jumping, sitting</a><a href="#rafts" data-feature="rafts">Rafts &amp; zip lines</a><a href="#time">Day, night, moon, weather</a>
     <b>Making things</b><a href="#gather">Gathering</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#items">Inventory &amp; giving</a>
-    <b>The dark</b><a href="#fog">Fog &amp; dread</a><a href="#stilled">The Stilled</a><a href="#fighting" data-feature="combat">Fighting</a><a href="#bosses" data-feature="bosses">Bosses</a><a href="#torches" data-feature="torchlight">Torches</a><a href="#lanterns">Stone lanterns</a><a href="#sleeper">Carving stones</a>
+    <b>The dark</b><a href="#fog">Fog &amp; dread</a><a href="#stilled">The Stilled</a><a href="#fighting" data-feature="combat">Fighting</a><a href="#bosses" data-feature="bosses">Bosses</a><a href="#creatures">Creature viewer</a><a href="#torches" data-feature="torchlight">Torches</a><a href="#lanterns">Stone lanterns</a><a href="#sleeper">Carving stones</a>
     <b>Collecting</b><a href="#tides">Tides</a><a href="#journal">Journal &amp; rarity</a><a href="#cloak">Cloak patches</a><a href="#fishing" data-feature="fishing">Fishing</a><a href="#minigames" data-feature="fishing">Landing a fish</a>
     <b>Together</b><a href="#friends">Friends &amp; chat</a><a href="#map">The map</a><a href="#world" data-feature="bigworld">Beyond the Landing</a><a href="#caves" data-feature="caves">Caves</a><a href="#stairs" data-feature="region-stair">The Stairs</a><a href="#wood" data-feature="region-wood">The Weeping Wood</a><a href="#teeth" data-feature="region-teeth">The Teeth</a><a href="#death">Getting hurt &amp; dying</a><a href="#settings">Settings</a>
     <b>History</b><a href="#changelog">Changelog</a>
@@ -436,6 +444,24 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <p class="muted">(Admins can also try the boss system on a practice boss, the Straw Giant: <code>/boss practice</code>. Fire hurts it twice over.)</p></details>
     </section>
 
+    <section id="creatures"><h2>Creature viewer</h2>
+      <p>Every creature up close, drawn just as it is on the island. Drag it to turn it round; scroll to come closer.</p>
+      <details class="spoiler" id="mobViewer"><summary><span class="warn">Spoiler</span> Show the creatures <span class="muted">(click to show)</span></summary>
+        <div class="mobpick" role="group" aria-label="Pick a creature">
+          <button type="button" data-mob="stilled" data-note="The Stilled: they stand in the fog at night, and move only while no frog faces them." aria-pressed="true">The Stilled</button>
+          <span data-feature="caves"><button type="button" data-mob="crawler" data-note="The Crawler: it hangs from the roof deep in the sea cave, and drops to the floor to hunt." aria-pressed="false">The Crawler</button></span>
+          <span data-feature="region-stair"><button type="button" data-mob="leaning" data-note="The Leaning: the Stairs' own Stilled, leaning back into the wind. They move when it gusts." aria-pressed="false">The Leaning</button></span>
+          <span data-feature="region-wood"><button type="button" data-mob="hung" data-note="The Hung: the Weeping Wood's own Stilled, hanging from the giants' branches by their long arms." aria-pressed="false">The Hung</button></span>
+          <span data-feature="region-teeth"><button type="button" data-mob="frozen" data-note="The Frozen: the Teeth's own Stilled, white with frost. They only come with a blizzard." aria-pressed="false">The Frozen</button></span>
+          <span data-feature="bosses"><button type="button" data-mob="boss_tidewife" data-note="The Tidewife: the Landing's boss, a crab built from a wreck." aria-pressed="false">The Tidewife</button></span>
+          <span data-feature="bosses"><span data-feature="region-wood"><button type="button" data-mob="boss_mother" data-note="The Hanging Mother: the Weeping Wood's boss." aria-pressed="false">The Hanging Mother</button></span></span>
+          <span data-feature="bosses"><span data-feature="region-teeth"><button type="button" data-mob="boss_ram" data-note="The White Ram: the Teeth's boss, an elder ram the size of a hill." aria-pressed="false">The White Ram</button></span></span>
+        </div>
+        <iframe id="mobFrame" title="The creature, turning slowly" loading="lazy"></iframe>
+        <p id="mobNote" class="muted"></p>
+      </details>
+    </section>
+
     <section id="lanterns"><h2>Stone lanterns</h2>
       <p>Old stone lanterns stand all over the island. Light one and it pushes the fog back in a wide circle, warms you, and makes a safe camp.</p>
       <ul>
@@ -709,6 +735,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>Creature viewer:</b> a new section shows every creature you can meet, drawn just as it is on the island, turning slowly. Drag to turn it, scroll to come closer. It's behind a spoiler.</li>
         <li data-feature="fishing"><b>Rod and bites:</b> a rod in hand has its line and a little bobber hanging from the tip, and a bite is hard to miss: the water splashes round the bobber, a big <b>!</b> pops up over it, the rod jerks, and the "A bite!" tag pulses.</li>
         <li data-feature="combat"><b>Swinging where you face:</b> attacks go the way your frog faces, not where the camera looks, so a click no longer spins you round. Axes and pickaxes are held like a sword now, in a closed fist pointing forward.</li>
         <li data-feature="combat"><b>Down, then gone:</b> if you die while knocked down (the cold, at night), you get up properly when you respawn, and friends are no longer asked to pick you up. Sitting or asleep, a click no longer turns and swings your body under the blanket.</li>
@@ -853,6 +880,21 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     if (d.chains && d.chains.landing) $('chainLen').textContent = d.chains.landing;
     $('liveNote').textContent = `(Live numbers; the island is on day ${d.day}.)`;
   }).catch(() => { $('liveNote').textContent = '(The island is asleep; the journal list will show once it wakes.)'; });
+
+  // ---- the creature viewer (UI-15): the game itself, in a frame, showing one creature
+  // (/?mobview, public/js/397-mob-viewer.js). It only loads once the spoiler is opened.
+  {
+    const box = $('mobViewer'), frame = $('mobFrame'), note = $('mobNote');
+    let cur = 'stilled';
+    const pick = b => {
+      cur = b.dataset.mob; note.textContent = b.dataset.note;
+      box.querySelectorAll('.mobpick button').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+      if (frame.src) frame.contentWindow.postMessage({ mobview: cur }, location.origin);
+    };
+    box.addEventListener('toggle', () => { if (box.open && !frame.src) frame.src = '/?mobview=' + encodeURIComponent(cur); });
+    box.querySelectorAll('.mobpick button').forEach(b => b.addEventListener('click', () => pick(b)));
+    pick(box.querySelector('.mobpick button'));
+  }
 
   // ---- search: as you type, show only the sections and lines that mention it, highlighted.
   // Spoilers stay closed (a "match inside" tag says there's something in one), and text for

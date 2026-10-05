@@ -227,7 +227,8 @@ Hearth checkpoints are the `checkpoints` flag: hold V by a lit clay hearth to sl
 knockdown or collapsing.
 
 When you switch something on for players, add a line to the Hidden Pages changelog (linked
-from Settings). Switching a flag off again is safe: anyone whose saved spot isn't
+from Settings). A new creature also gets a button in the Hidden Pages' creature viewer
+(`/?mobview=<kind>` draws it alone, the game's own look). Switching a flag off again is safe: anyone whose saved spot isn't
 walkable any more (the sea where the big world was, say) comes back on the Landing's beach.
 
 ## Trying it on your own computer (optional)
