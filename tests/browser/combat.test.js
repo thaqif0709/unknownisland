@@ -38,19 +38,20 @@ after(async () => {
   if (server) await server.stop();
 });
 
-test('R swings the sword in your hand at the dummy you aim at', async () => {
+test('R swings the sword in your hand the way the frog faces, wherever the camera looks (UI-5)', async () => {
   await test_('give', { inv: { sword_wood: 1 } });
   await page.waitForFunction(() => (window.__dbg.stats.slots || []).some(s => s && s.k === 'sword_wood'), null, { timeout: 10000 });
   const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'sword_wood'));
   await page.keyboard.press(`Digit${slot + 1}`);
-  const p = await page.evaluate(() => window.__dbg.pos());
-  const at = { x: p.x + 1.5, z: p.z };
+  const p = await page.evaluate(() => window.__dbg.pos()), f = await page.evaluate(() => window.__dbg.face());
+  const at = { x: p.x + Math.sin(f) * 1.5, z: p.z + Math.cos(f) * 1.5 };   // in front of the frog
   await test_('spawn', { kind: 'dummy', x: at.x, z: at.z });
-  await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), at);
+  await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), { x: p.x - Math.sin(f) * 5, z: p.z - Math.cos(f) * 5 });   // the camera looks the other way
   await page.waitForTimeout(400);
   const hit = bot.next(m => m.t === 'mobhit', { timeout: 10000 });
   await page.keyboard.press('KeyR');
   assert.ok((await hit).dmg >= 6, 'hit with the sword');
+  assert.ok(Math.abs((await page.evaluate(() => window.__dbg.face())) - f) < .01, 'the frog did not turn to the camera');
 });
 
 test('holding R with a torch in hand throws it, and it bursts into fire', async () => {

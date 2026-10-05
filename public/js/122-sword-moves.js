@@ -100,13 +100,18 @@
    }
   }
   const MOVES = [fullBodyAttack, fullBodyAttack2, fullBodyAttack3];
+  const GRIPPED_TOOLS = new Set(['axe', 'pickaxe', 'ironpick']);
   UI.swords = {
     // swords, the spear and the club are all held and swung this way (for the spear and club the
     // moves are just variety: only a sword's third quick hit is harder, on the server)
     on: key => !!key && (key.startsWith('sword_') || key === 'spear' || key === 'club') && WG.feature('swords2'),
+    // held like a sword (the closed fist, pointing forward), whether or not it swings like one:
+    // also the axes and pickaxes, which keep their own chop and strike
+    held: key => UI.swords.on(key) || (!!key && GRIPPED_TOOLS.has(key) && WG.feature('swords2')),
     REST, rest,
     pose(P, n, p) { MOVES[n](P, Math.max(0, Math.min(1, p))); },
     // the grip: the fist closed round the hilt, the blade forward, its flat side out
-    grip: { pos: [-.015, -.405, .01], rot: [-Math.PI / 2, 0, 0], spin: Math.PI / 2, fingers: [[-.032, .018, -.35], [0, .028, 0], [.032, .018, .35]] },
+    // (a pickaxe isn't spun: its points stay up and down, the plane its strike comes down in)
+    grip: { pos: [-.015, -.405, .01], rot: [-Math.PI / 2, 0, 0], spin: Math.PI / 2, spinFor: key => key === 'pickaxe' || key === 'ironpick' ? 0 : Math.PI / 2, fingers: [[-.032, .018, -.35], [0, .028, 0], [.032, .018, .35]] },
   };
   })();

@@ -113,18 +113,18 @@
     shadows(g);
     return g;
   }
-  // Put an item's model in the right hand: as before, or (flag swords2) a sword in the closed
-  // fist, blade forward and its flat side out (122-sword-moves.js).
+  // Put an item's model in the right hand: as before, or (flag swords2) a sword, axe or pickaxe
+  // in the closed fist, pointing forward, a sword's flat side out (122-sword-moves.js).
   function holdIn(av, key) {
     const g = heldModel(key);
-    if (!(UI.swords && UI.swords.on(key))) { g.position.set(0, -.5, .07); av.armR.add(g); return g; }
+    if (!(UI.swords && UI.swords.held(key))) { g.position.set(0, -.5, .07); av.armR.add(g); return g; }
     const G = UI.swords.grip, pivot = new THREE.Group();
-    pivot.position.set(...G.pos); pivot.rotation.set(...G.rot); g.rotation.y = G.spin;
+    pivot.position.set(...G.pos); pivot.rotation.set(...G.rot); g.rotation.y = G.spinFor(key);
     pivot.add(g); pivot.userData = g.userData; av.armR.add(pivot);
     return pivot;
   }
   function showGrip(av) {   // the fist closes round a sword in hand, and opens again after
-    const u = av.armR.userData, closed = !!(UI.swords && UI.swords.on(av.swingTool ? av.swingKey : av.heldKey));
+    const u = av.armR.userData, closed = !!(UI.swords && UI.swords.held(av.swingTool ? av.swingKey : av.heldKey));
     if (u.grip) { u.grip.visible = closed; u.open.visible = !closed; }
   }
   function setHeld(av, key) {
@@ -314,7 +314,8 @@
         const yaw = p < .4 ? 1.2 * ease(p / .4)
           : p < .62 ? 1.2 - 2.2 * ((p - .4) / .22) ** 2
           : -(1 - ease((p - .62) / .38));
-        av.armR.rotation.x = -1.45 * lift;
+        // (an axe in the closed fist points forward already: the arm stays lower, the axe level)
+        av.armR.rotation.x = (UI.swords && UI.swords.held(av.swingKey || av.heldKey) ? -.3 : -1.45) * lift;
         av.armR.rotation.y = side * yaw;
         av.body.rotation.y = side * yaw * .25;   // the shoulders turn into it a little
       } else av.armR.rotation.x = -2.4 * Math.sin(k * Math.PI);
@@ -324,7 +325,7 @@
         if (av.swingTool) setSwingTool(av, null);
       }
     }
-    else if (av.held && UI.swords && UI.swords.on(av.heldKey)) { av.armR.rotation.x = UI.swords.REST.armX + s * .2; av.armR.rotation.y = UI.swords.REST.armY; }   // a sword held low, blade forward (flag swords2)
+    else if (av.held && UI.swords && UI.swords.held(av.heldKey)) { av.armR.rotation.x = UI.swords.REST.armX + s * .2; av.armR.rotation.y = UI.swords.REST.armY; }   // a sword held low, blade forward (flag swords2)
     else { av.armR.rotation.x = av.held ? -.6 + s * .25 : s * .9; av.armR.rotation.y = 0; }   // holding something: arm forward
     // bouncy walk, gentle breathing when idle
     av.body.position.y = moving ? Math.abs(Math.cos(av.walk)) * .08 : Math.sin(elapsed * 2.2) * .015;

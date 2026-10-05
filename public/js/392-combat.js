@@ -1,7 +1,8 @@
   // ================= Fighting (P6, flag combat) =================
   // Attack with a left click while the mouse is locked (or the attack key, R, or the Attack
   // button on a phone); hold it for a heavy swing. You swing whatever is in your hand (a
-  // weapon, a tool, or your fist) where you're aiming, and the server decides what it hits
+  // weapon, a tool, or your fist) the way your frog faces (not where the camera looks: UI-5),
+  // and the server decides what it hits
   // ('attack'). Double-tap Shift (or swipe the Attack button) to roll out of the way
   // ('dodge'). Knocked down by a blow that would have killed you, you're down until a friend
   // holds E beside you ('revive'), or you wake at your hearth.
@@ -28,7 +29,6 @@
     const now = performance.now(), gap = w.swing * (heavy ? K().HEAVY.SWING : 1) * 1000;
     if (now - lastSwingAt < gap - 50) return;
     lastSwingAt = now;
-    face = aimFace();
     if (heavy) nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY);
     if (net) net.send({ t: 'attack', heavy, a: +face.toFixed(3) });
     if (UI.swords && UI.swords.on(weaponNow())) startSwing(hero, 'sword', heavy ? .76 : Math.min(.76, Math.max(.6, w.swing)), heavy);   // (flag swords2: the combo's moves, 122-sword-moves.js; the slower club takes longer)
