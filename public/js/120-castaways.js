@@ -302,7 +302,7 @@
       av.swingT -= dt;
       const k = Math.max(0, av.swingT) / .35, p = 1 - k, ease = x => x * x * (3 - 2 * x);
       if (av.swingKind === 'sword') { /* (posed at the end: swordPose) */ }
-      else if (av.swingKind === 'mine' || (av.swingKind === 'chop' && UI.swords && UI.swords.held(av.swingKey || av.heldKey))) {   // (an axe in the closed fist chops with the pickaxe's strike)
+      else if (av.swingKind === 'mine') {
         // raise the pickaxe up over the head, then bring it straight down onto the stone
         av.armR.rotation.x = p < .45 ? -2.9 * ease(p / .45)
           : p < .62 ? -2.9 + 2.5 * ((p - .45) / .17) ** 2
@@ -314,11 +314,16 @@
         const yaw = p < .4 ? 1.2 * ease(p / .4)
           : p < .62 ? 1.2 - 2.2 * ((p - .4) / .22) ** 2
           : -(1 - ease((p - .62) / .38));
-        av.armR.rotation.x = -1.45 * lift;
+        // (an axe in the closed fist, flag swords2: it points forward already, so the arm stays low and
+        // the axe level, its blade turned from down to sideways so the edge leads into the trunk)
+        const tool = UI.swords && UI.swords.held(av.swingKey || av.heldKey) ? (av.swingTool || av.held) : null;
+        av.armR.rotation.x = (tool ? -.3 : -1.45) * lift;
+        if (tool && tool.children[0]) tool.children[0].rotation.y = UI.swords.grip.spinFor(av.swingKey || av.heldKey) * (1 - lift);
         av.armR.rotation.y = side * yaw;
         av.body.rotation.y = side * yaw * .25;   // the shoulders turn into it a little
       } else av.armR.rotation.x = -2.4 * Math.sin(k * Math.PI);
       if (av.swingT <= 0) {   // swing over: square up and put the tool away
+        if (av.held && av.held.children[0] && UI.swords && UI.swords.held(av.heldKey)) av.held.children[0].rotation.y = UI.swords.grip.spinFor(av.heldKey);   // (a cut-short chop leaves the axe turned)
         av.armR.rotation.y = 0; av.body.rotation.y = 0; av.swingKind = null;
         if (av.atk) { av.atk = null; av.body.position.x = av.body.position.z = 0; av.body.rotation.z = 0; av.head.rotation.y = 0; av.armL.rotation.z = -.18; }
         if (av.swingTool) setSwingTool(av, null);
