@@ -594,7 +594,9 @@ cloak carried, the `fleece_patch`), given back by `p.warm` (fires, lanterns, tor
 leaving the cold; at 0, `FREEZE` health a second (cause `'freeze'`); `chill(p, n)`; sent as
 `warmth {v}` and `welcome.warmth`. Its Stilled, `server/mobs/frozen.js`: only in blizzards above
 the snow line, walk at a frog who isn't warm, in light or `onBareRock`; touch `chill`s
-`FROZEN.DRAIN`; a flame near melts them. Its boss, the White Ram (`server/bosses/ram.js`,
+`FROZEN.DRAIN`; a flame near melts them. Its boss, the White Ram (model: the "White Ram V3.27" study, part for part, in `public/js/mobs/ram.js`:
+body, a head part pivoting at the neck with the horns, four leg parts swinging at the hip, each merged
+per material; `radius` 2.5 to match its body) (`server/bosses/ram.js`,
 `next: 'ash'`, at (802, -2994): a snowfield with rock 10-28 m off in every direction): from
 nightfall to daybreak; fleece lets `FLEECE` of a blow through; `stalk` then `paw` (a line
 telegraph) then `charge` along it, trampling; `rockAhead` (steep ground or a boulder) ends a

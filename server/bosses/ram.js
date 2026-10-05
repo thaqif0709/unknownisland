@@ -34,7 +34,7 @@ module.exports = {
   leaveSay: 'Day breaks. The blizzard blows itself out, and the White Ram goes back up into the peaks, whole again. It will come back at nightfall.',
   phases: [{ below: .5, name: 'The White Ram bellows. The blizzard thickens around it.' }],
   trophy: { relic: 'ram_horn', patch: 'ram_fleece' },
-  radius: 1.5,
+  radius: 2.5,   // (as wide as its body: the mountain-ram model, public/js/mobs/ram.js)
   weak: { fire: 1.5, silver: 1.5 },
   start: 'stalk',
   tune: { CHARGE, DAZED, FLEECE, SKULL },
