@@ -265,7 +265,7 @@ planned separately by Thaqif):
   uses). Walking `REACH` m off, putting the rod away or being knocked down reels in. A friend's
   `fish-help` adds `HELP` s (`minigames.extend`). `cookFish` (asked first by `fires.js`, before the pot or wood) turns a raw
   fish into `cooked_fish`. Fish in `server/content/fish.js` (silverfin, pool minnow, lantern
-  fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), bobbers and lines for
+  fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), a line and bobber hanging from a rod not cast (`dangles`), and on a bite splash rings, a "!" sprite and a pulsing tag, bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
 - **Fighting (P6, flag `combat`, on).** `server/systems/combat.js`: `attack` (the

@@ -51,6 +51,9 @@ test('hold E with a rod to cast; a bite, E, a game; then the line comes in', asy
   await page.keyboard.press(`Digit${slot + 1}`);
   await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), { x: at.x + Math.sin(at.face) * 8, z: at.z + Math.cos(at.face) * 8 });
   await page.waitForTimeout(300);
+  // in hand, not cast: a little line and bobber hang from the tip (UI-3)
+  await page.waitForFunction(() => window.__dbg.fishing().dangles === 1, null, { timeout: 5000 });
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/rod-in-hand.png` });
   // hold E, let go: the cast (a friend sees the line go out)
   const seen = bot.next(m => m.t === 'fishing' && m.s === 'wait', { timeout: 10000 });
   await page.keyboard.down('KeyE');
@@ -62,6 +65,9 @@ test('hold E with a rod to cast; a bite, E, a game; then the line comes in', asy
   // a bite, and E hooks it into a game
   await test_('bite', { fish: 'silverfin', game: 'trivia' });
   await page.waitForFunction(() => window.__dbg.fishing().biting, null, { timeout: 5000 });
+  // a bite you can't miss: a splash, and the tag pulsing (UI-3); the hanging line is gone while cast
+  assert.ok(await page.evaluate(() => window.__dbg.fishing().splashes > 0 && document.querySelector('.revivetag.bite:not(.hidden)') && window.__dbg.fishing().dangles === 0));
+  if (process.env.SHOT) { await page.waitForTimeout(250); await page.screenshot({ path: `${process.env.SHOT}/bite.png` }); }
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => { const el = document.getElementById('minigame'); return !el.classList.contains('gone') && el.dataset.type === 'trivia'; }, null, { timeout: 5000 });
   await page.locator('#mgBody .mgbtn').first().click();

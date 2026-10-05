@@ -16,6 +16,7 @@
     const d = new THREE.Vector3(0, .35, .94).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
     add(new THREE.CylinderGeometry(.012, .022, 1.3, 6), logM, d.x * .55, d.y * .55, d.z * .55).quaternion.copy(q);
     add(new THREE.CylinderGeometry(.04, .04, .03, 10), softShared(0x8C8F94), .04, .06, .12).rotation.z = Math.PI / 2;
+    g.userData.tip = d.clone().multiplyScalar(1.2);   // where the line leaves the rod
   };
   Object.assign(UI.itemIcons, {
     rod(g, fill) {
@@ -104,21 +105,80 @@
   }
   function dropLine(id) {
     const l = fishLines.get(id); if (!l) return;
-    scene.remove(l.bob, l.line); l.line.geometry.dispose();
+    scene.remove(l.bob, l.line); l.line.geometry.dispose(); if (l.bang) scene.remove(l.bang);
     fishLines.delete(id); helped.delete(id);
   }
   function setLine(m) {
     if (!m.s) { dropLine(m.id); if (me && m.id === me.id) biteUntil = 0; return; }
     const l = lineFor(m.id);
+    const bit = m.s === 'bite' && l.s !== 'bite';
     l.x = m.x; l.z = m.z; l.s = m.s;
     const sp = WG.nearestSpring(m.x, m.z);
     l.y = Math.hypot(m.x - sp.x, m.z - sp.z) < FR().SPRING_R ? 1.72 : 0;   // a spring's pool, or the sea
+    if (bit) { splash(l.x, l.y, l.z); l.biteAt = performance.now(); }   // (UI-3: everyone sees the splash)
   }
   UI.net.on('fishing', setLine);
   UI.net.on('welcome', m => { [...fishLines.keys()].forEach(dropLine); castCharge = 0; biteUntil = 0; (m.fishing || []).forEach(setLine); });
   UI.net.on('fish-bite', m => { biteUntil = performance.now() + m.ms; });
   // the minigame's clock gets longer when a friend helps (P8's panel keeps the total in ms)
   UI.net.on('minigame-time', m => { const g = UI.minigames.current(); if (g && g.id === m.id) g.ms = m.ms; });
+
+  // ---- a rod in hand, not cast: a little line and bobber hang from its tip (UI-3) ----
+  const dangles = new Map();   // avatar -> { line, bob }
+  function dangleFor(av) {
+    let d = dangles.get(av);
+    if (d) return d;
+    const geo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+    const line = new THREE.Line(geo, lineM); line.frustumCulled = false;
+    const bob = new THREE.Group();
+    bob.add(new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), bobTop),
+      new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), bobBottom));
+    scene.add(line, bob);
+    d = { line, bob, sway: 0 };
+    dangles.set(av, d);
+    return d;
+  }
+  const dangleV = new THREE.Vector3();
+  function updateDangles(t) {
+    const want = new Set();
+    if (fishingOn()) {
+      const consider = (id, av) => { if (av && av.heldKey === 'rod' && av.held && av.root.visible && !fishLines.has(id)) want.add(av); };
+      if (me) consider(me.id, hero);
+      remotes.forEach((r, id) => consider(id, r.av));
+    }
+    dangles.forEach((d, av) => { if (!want.has(av)) { scene.remove(d.line, d.bob); d.line.geometry.dispose(); dangles.delete(av); } });
+    want.forEach(av => {
+      const d = dangleFor(av);
+      av.held.updateMatrixWorld();
+      dangleV.copy(av.held.userData.tip || rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld);
+      const sw = Math.sin(t * 2.4 + av.root.id) * .05, pos = d.line.geometry.attributes.position;
+      d.bob.position.set(dangleV.x + sw, dangleV.y - .55, dangleV.z + sw * .5);
+      pos.setXYZ(0, dangleV.x, dangleV.y, dangleV.z); pos.setXYZ(1, d.bob.position.x, d.bob.position.y + .045, d.bob.position.z); pos.needsUpdate = true;
+    });
+  }
+
+  // ---- a bite: rings of splash round the bobber and a "!" over it (UI-3) ----
+  const splashM = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false });
+  const splashes = [];   // { mesh, t }
+  function splash(x, y, z) {
+    for (let i = 0; i < 2; i++) {
+      const m = new THREE.Mesh(new THREE.RingGeometry(.22, .34, 28), splashM.clone());
+      m.rotation.x = -Math.PI / 2; m.position.set(x, y + .2, z); scene.add(m);   // (above the waves, up to .18 high)
+      splashes.push({ mesh: m, t: -i * .18 });
+    }
+  }
+  const bangTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 128;
+    const g = c.getContext('2d');
+    g.fillStyle = '#F2C14E'; g.strokeStyle = '#2B211F'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(20, 8); g.lineTo(44, 8); g.lineTo(38, 84); g.lineTo(26, 84); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(32, 108, 11, 0, 7); g.fill(); g.stroke();
+    return new THREE.CanvasTexture(c);
+  })();
+  function bangFor(l) {
+    if (!l.bang) { l.bang = new THREE.Sprite(new THREE.SpriteMaterial({ map: bangTex, transparent: true, depthTest: false, fog: false })); l.bang.scale.set(.6, 1.2, 1); l.bang.renderOrder = 5; scene.add(l.bang); }
+    return l.bang;
+  }
 
   // ---- every frame ----
   const fishTag = document.createElement('div');
@@ -138,6 +198,7 @@
     const f = fishingOn() && state === 'play' ? friendToHelp() : null;
     const biting = biteUntil > now;
     fishTag.classList.toggle('hidden', !biting && !f);
+    fishTag.classList.toggle('bite', biting);
     if (biting) fishTag.textContent = `A bite! Click (or press ${keyLabel(prefs.binds.act)})!`;
     else if (f) fishTag.textContent = `Press ${keyLabel(prefs.binds.act)} to help ${f.name} with the line`;
     fishLines.forEach((l, id) => {
@@ -145,7 +206,7 @@
       if (!av) return;
       l.t += dt;
       // the bobber: floating, gone under when it bites, dragged about while landing it
-      const wob = l.s === 'bite' ? -.1 + Math.sin(l.t * 30) * .04 : l.s === 'fight' ? Math.sin(l.t * 9) * .05 : Math.sin(l.t * 2.2) * .02;
+      const wob = l.s === 'bite' ? -.22 + Math.sin(l.t * 30) * .07 : l.s === 'fight' ? Math.sin(l.t * 9) * .05 : Math.sin(l.t * 2.2) * .02;
       const dx = l.s === 'fight' ? Math.sin(l.t * 2.3) * .4 : 0, dz = l.s === 'fight' ? Math.cos(l.t * 1.7) * .4 : 0;
       l.bob.position.set(l.x + dx, l.y + .04 + wob, l.z + dz);
       // the line, from the rod's rodTip (or the hand) to the bobber
@@ -154,8 +215,21 @@
       const pos = l.line.geometry.attributes.position;
       pos.setXYZ(0, rodTip.x, rodTip.y, rodTip.z); pos.setXYZ(1, l.bob.position.x, l.bob.position.y, l.bob.position.z);
       pos.needsUpdate = true;
-      // holding the rod out; reeling hard while landing one
-      av.armR.rotation.x = l.s === 'fight' ? -1.2 + Math.sin(l.t * 14) * .2 : -.95;
+      // the "!" over a biting bobber, bobbing (UI-3)
+      const bang = l.s === 'bite' ? bangFor(l) : l.bang;
+      if (bang) { bang.visible = l.s === 'bite'; bang.position.set(l.bob.position.x, l.y + 1.3 + Math.abs(Math.sin(l.t * 8)) * .25, l.bob.position.z); }
+      if (l.s === 'bite' && performance.now() - (l.biteAt || 0) > 550) { splash(l.bob.position.x, l.y, l.bob.position.z); l.biteAt = performance.now(); }   // splashing the whole time it bites
+      // holding the rod out; tugged down when it bites; reeling hard while landing one
+      av.armR.rotation.x = l.s === 'fight' ? -1.2 + Math.sin(l.t * 14) * .2 : l.s === 'bite' ? -.75 + Math.sin(l.t * 25) * .12 : -.95;
     });
+    // the splash rings spread and fade
+    for (let i = splashes.length - 1; i >= 0; i--) {
+      const s = splashes[i]; s.t += dt;
+      if (s.t < 0) { s.mesh.visible = false; continue; }
+      s.mesh.visible = true;
+      const k = s.t / 1.1; s.mesh.scale.setScalar(1 + k * 5); s.mesh.material.opacity = .9 * (1 - k);
+      if (k >= 1) { scene.remove(s.mesh); s.mesh.geometry.dispose(); s.mesh.material.dispose(); splashes.splice(i, 1); }
+    }
+    updateDangles(now / 1000);
   });
-  if (window.__dbg) __dbg.fishing = () => ({ lines: [...fishLines.entries()].map(([id, l]) => ({ id, s: l.s, x: l.x, z: l.z })), charging: !!castCharge, biting: biteUntil > performance.now() });
+  if (window.__dbg) __dbg.fishing = () => ({ dangles: dangles.size, splashes: splashes.length, lines: [...fishLines.entries()].map(([id, l]) => ({ id, s: l.s, x: l.x, z: l.z })), charging: !!castCharge, biting: biteUntil > performance.now() });
