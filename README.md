@@ -211,6 +211,9 @@ The grass (crown tufts, blade fans, meadow stalks, ferns, moss and clover, in th
 growing in patches of random thickness and swaying in the wind) is the `grass2` flag, on; it
 replaces the old cone tufts.
 
+The Weeping Wood (`region-wood`) also has rope-bridge walkways high between its giants, drizzle and
+mist under the trees, and waterfalls over its western cliff.
+
 Every held item has its own toon-and-ink model (the "Unknown Island Items" studies) with the
 `items2` flag, on; every world object you press E on (fires, lanterns, the board, bushes, rocks,
 ores, soft soil, springs, tide finds, rafts, zip lines, the regions' things) is remade the same way

@@ -196,3 +196,88 @@
       move(b, e, gy) { return [b.x + Math.sin(e * .03) * .1, gy + .5, b.z]; },
     },
   });
+
+  // The Wood weeps (C4): a light rain falls under its trees whatever the weather, and the air
+  // closes in with a grey-green mist. Both ease in as you walk in and out as you leave; the
+  // fog is put back as it was (the Teeth's blizzard does the same, 112-the-teeth.js).
+  const woodMist = { k: 0, near: 0, far: 0, mine: false }, mistCol = new THREE.Color(0x9DB09A);
+  let drizzleT = 0;
+  UI.onFrame(dt => {
+    const here = WG.feature('region-wood') && inGame() && !Cut.on && !myCave && WG.regionAt(px, pz) === 'wood';
+    woodMist.k += ((here ? 1 : 0) - woodMist.k) * Math.min(1, dt * .6);
+    if (woodMist.k < .01 && !here) {
+      if (woodMist.mine) { woodMist.mine = false; scene.fog.near = woodMist.near; scene.fog.far = woodMist.far; }
+      return;
+    }
+    if (!woodMist.mine) { woodMist.near = scene.fog.near; woodMist.far = scene.fog.far; woodMist.mine = true; }
+    const k = woodMist.k;
+    scene.fog.near = woodMist.near + (6 - woodMist.near) * k;
+    scene.fog.far = woodMist.far + (Math.min(woodMist.far, 85) - woodMist.far) * k;
+    scene.fog.color.lerp(mistCol, .55 * k);
+    drizzleT += dt;
+    if (k > .3) rain.update(drizzleT, true, !!env.storm, camera.position.x, camera.position.y, camera.position.z);   // (heavier when it really storms)
+  });
+  UI.wood = { get mist() { return woodMist.k; } };   // (for tests and the console)
+
+  // Waterfalls (C4, big world): water running to the lip of the Wood's western scarp and two drops
+  // toward the coast (RULES.WOOD.FALLS), then down the face as a ribbon that follows the ground
+  // (bowing outward where it falls sheer), into a pool with rings of foam and spray. The water
+  // streams down (its texture scrolls); it's left out of the ink, like the sea's glints.
+  const fallTex = (() => {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), r = mulberry32(731);
+    g.fillStyle = '#9fcad8'; g.fillRect(0, 0, 64, 256);
+    for (let i = 0; i < 90; i++) { const x = r() * 64, y = r() * 256, l = 20 + r() * 70; g.fillStyle = `rgba(255,255,255,${.25 + r() * .5})`; g.fillRect(x, y, 1 + r() * 2.5, l); g.fillRect(x, y - 256, 1 + r() * 2.5, l); }
+    for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(70,120,140,${.15 + r() * .2})`; g.fillRect(r() * 64, r() * 256, 1 + r() * 3, 30 + r() * 60); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  })();
+  function fallRibbon(x, z, dx, dz, w, lip, push, tex, opacity) {
+    const sx = -dz, sz = dx, pos = [], uv = [], idx = [];
+    let v = 0, prev = null, i = 0;
+    for (let s = -10; s <= 30; s += .25) {
+      const gx = x + dx * s, gz = z + dz * s, gy = groundAt(gx, gz);
+      if (s > 1 && prev && gy > prev[1] - .02) break;   // the foot: the ground stops falling
+      const below = Math.max(0, lip - gy), out = Math.min(1.4, below * .045) + push, y = gy + .07 + push * .5;
+      const cx = gx + dx * out, cz = gz + dz * out, cur = [cx, y, cz];
+      if (prev) v += Math.hypot(cx - prev[0], y - prev[1], cz - prev[2]);
+      const ww = w * (1 + Math.min(.4, below * .01));   // spreading as it falls
+      pos.push(cx - sx * ww / 2, y, cz - sz * ww / 2, cx + sx * ww / 2, y, cz + sz * ww / 2);
+      uv.push(0, v / 6, 1, v / 6);
+      if (i > 0) { const a = (i - 1) * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      prev = cur; i++;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false }));
+    return { m, foot: prev };
+  }
+  const falls = [];
+  function buildFalls() {
+    if (falls.length || !WG.feature('region-wood') || !WG.feature('bigworld')) return;
+    for (const [x, z, dx, dz, w] of RULES.WOOD.FALLS) {
+      const g = new THREE.Group(), lip = groundAt(x - dx * 1.5, z - dz * 1.5);
+      const t1 = fallTex.clone(), t2 = fallTex.clone(); t1.needsUpdate = t2.needsUpdate = true; t2.repeat.set(1.6, 1);
+      const a = fallRibbon(x, z, dx, dz, w, lip, 0, t1, .9), b = fallRibbon(x, z, dx, dz, w * .8, lip, .12, t2, .55);
+      g.add(a.m, b.m); noInk.add(a.m); noInk.add(b.m);
+      const [fx, fy, fz] = a.foot, pool = new THREE.Mesh(new THREE.CircleGeometry(w * .95, 24), soft(0x7fb0c0));
+      pool.rotation.x = -Math.PI / 2; pool.position.set(fx + dx * w * .4, fy + .04, fz + dz * w * .4); g.add(pool);
+      const rings = [0, 1, 2].map(k => { const mm = new THREE.MeshBasicMaterial({ color: 0xf4fbff, transparent: true, opacity: .6, depthWrite: false }), r = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 28), mm); r.rotation.x = -Math.PI / 2; r.position.set(fx + dx * .4, fy + .06, fz + dz * .4); g.add(r); noInk.add(r); return { r, mm, ph: k / 3 }; });
+      const spray = [0, 1, 2, 3, 4].map(k => { const mm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5, depthWrite: false }), s = new THREE.Mesh(new THREE.SphereGeometry(.5, 8, 6), mm); g.add(s); noInk.add(s); return { s, mm, ph: k / 5, a: k * 1.3 }; });
+      scene.add(g);
+      falls.push({ g, t1, t2, rings, spray, fx, fy, fz, w, dx, dz });
+    }
+  }
+  UI.net.on('welcome', () => buildFalls());
+  UI.onFrame(dt => {
+    for (const f of falls) {
+      if (Math.hypot(f.fx - camera.position.x, f.fz - camera.position.z) > 260) continue;
+      f.t1.offset.y += dt * .9; f.t2.offset.y += dt * 1.5;   // the water streams down
+      const e = performance.now() / 1000;
+      f.rings.forEach(q => { const k = (e * .35 + q.ph) % 1; q.r.scale.setScalar(f.w * (.25 + .7 * k)); q.mm.opacity = .6 * (1 - k); });
+      f.spray.forEach(q => { const k = (e * .4 + q.ph) % 1; q.s.position.set(f.fx + Math.cos(q.a) * f.w * .3 + f.dx * .6, f.fy + .3 + k * 2.4, f.fz + Math.sin(q.a) * f.w * .3 + f.dz * .6); q.s.scale.setScalar(.6 + k * 1.8); q.mm.opacity = .45 * (1 - k); });
+    }
+  });
+  UI.wood.falls = () => falls.length;
+
+  // Thinner undergrowth on phones (C4): under the giants the grass grows at under half its
+  // usual density on a touch screen, to keep the Wood smooth there (its own things are few already).
+  UI.grassMul = (cx, cz) => (coarse && WG.feature('region-wood') && WG.regionAt((cx + .5) * CH, (cz + .5) * CH) === 'wood' ? RULES.WOOD.PHONE_GRASS : 1);

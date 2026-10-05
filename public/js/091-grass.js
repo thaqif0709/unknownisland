@@ -178,7 +178,7 @@
     const dummy = new THREE.Object3D();
     function build(cx, cz) {
       const out = [], r = mulberry32((cx * 73129) ^ (cz * 95111) ^ 0x6a55);
-      const chunkMul = .6 + r() * .8;   // each chunk a little thicker or thinner than the next
+      const chunkMul = (.6 + r() * .8) * (UI.grassMul ? UI.grassMul(cx, cz) : 1);   // each chunk a little thicker or thinner than the next (and a region may thin it: the Wood on phones, 109)
       for (const k of Object.keys(KINDS)) {
         const spots = [], want = Math.round(KINDS[k].n * chunkMul);
         for (let i = 0; i < want * 2.2 && spots.length < want; i++) {
