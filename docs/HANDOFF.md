@@ -652,6 +652,13 @@ into one mesh each, `rockGeo`, `lump`, `roundBox`, `wrap`) exported as `UI.looks
 the result is merged with `bake` (100; `mergeGeos` now carries vertex colours). The torch keeps
 its flame group (`userData.flame`, for the torchlight flicker) and the rod gives `userData.tip`
 for the fishing line (393).
+Swords (flag `swords2`, on): `public/js/122-sword-moves.js`, from the "Actual Frog + Sword"
+study. `holdIn` (120) puts a sword in a pivot (`UI.swords.grip`: the closed fist, blade forward, flat side
+out) and `showGrip` swaps the right hand's open fingers for three closed round the hilt. At rest the arm
+hangs at `REST`. `startSwing(av, 'sword', t, heavy)` picks the move from the combo (quick hits within
+`COMBAT.COMBO.WINDOW` run 0, 1, 2 like the server's count; heavy: 2), and `swordPose` lays the move,
+posed on a plain object, over the whole frog at the end of `poseCastaway` (the legs keep walking). 392
+sends your attacks and other players' `fx` through it.
 World objects (flag `world2`, on): `public/js/116-world-looks.js`. Each part that draws a thing
 asks `UI.world2` first and keeps its old shapes when the flag is off: bush/rock/ore/dig (100),
 fireBase and pot (140), pennant (145), lantern (150, its core is the one glow mesh), carvingStone

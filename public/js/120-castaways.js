@@ -113,11 +113,26 @@
     shadows(g);
     return g;
   }
+  // Put an item's model in the right hand: as before, or (flag swords2) a sword in the closed
+  // fist, blade forward and its flat side out (122-sword-moves.js).
+  function holdIn(av, key) {
+    const g = heldModel(key);
+    if (!(UI.swords && UI.swords.on(key))) { g.position.set(0, -.5, .07); av.armR.add(g); return g; }
+    const G = UI.swords.grip, pivot = new THREE.Group();
+    pivot.position.set(...G.pos); pivot.rotation.set(...G.rot); g.rotation.y = G.spin;
+    pivot.add(g); pivot.userData = g.userData; av.armR.add(pivot);
+    return pivot;
+  }
+  function showGrip(av) {   // the fist closes round a sword in hand, and opens again after
+    const u = av.armR.userData, closed = !!(UI.swords && UI.swords.on(av.swingTool ? av.swingKey : av.heldKey));
+    if (u.grip) { u.grip.visible = closed; u.open.visible = !closed; }
+  }
   function setHeld(av, key) {
     if (!av || av.heldKey === (key || null)) return;
     if (av.held) { av.armR.remove(av.held); av.held = null; }
     av.heldKey = key || null;
-    if (key) { av.held = heldModel(key); av.held.position.set(0, -.5, .07); av.armR.add(av.held); }
+    if (key) av.held = holdIn(av, key);
+    showGrip(av);
   }
   function setHood(av, up) { if (!av) return; av.hoodUp.visible = !!up; av.hoodDown.visible = !up; }
   // The tool shown only while a swing is in progress (axe/pickaxe), separate from
@@ -126,19 +141,24 @@
   function setSwingTool(av, key) {
     if (!av) return;
     if (av.swingTool) { av.armR.remove(av.swingTool); av.swingTool = null; }
-    if (key) {
-      av.swingTool = heldModel(key);
-      av.swingTool.position.set(0, -.5, .07);
-      av.armR.add(av.swingTool);
-    }
+    av.swingKey = key || null;
+    if (key) av.swingTool = holdIn(av, key);
     if (av.held) av.held.visible = !key;
+    showGrip(av);
   }
   // Start a swing. 'mine' raises a pickaxe overhead and brings it straight down;
   // 'chop' holds an axe out level and sweeps it sideways; anything else is the
   // plain bare-handed reach used for fires, lanterns and digging.
-  function startSwing(av, kind, t = .35) {
+  function startSwing(av, kind, t = .35, heavy = false) {
     if (!av) return;
-    av.swingT = t; av.swingKind = kind || null;
+    if (kind === 'sword') {   // (flag swords2) quick hits run slash, backhand, then the power strike as the combo's third; heavy: the power strike
+      const now = performance.now(), quick = now - (av.swordAt || 0) < RULES.COMBAT.COMBO.WINDOW * 1000;
+      av.swordAt = now; av.swordN = heavy ? 2 : quick ? ((av.swordN ?? -1) + 1) % 3 : 0;
+      av.swingT = av.swingDur = t; av.swingKind = 'sword'; av.atk = UI.swords.rest();
+      setSwingTool(av, null);
+      return;
+    }
+    av.swingT = t; av.swingKind = kind || null; av.swingDur = 0;
     av.armR.rotation.y = 0; if (av.body) av.body.rotation.y = 0;   // a swing cut short by the next starts square
     // (holding a tool for the job, P3: that one, an iron pickaxe say; else the usual)
     const job = kind === 'chop' ? 'axe' : kind === 'mine' ? 'pick' : null, own = av.heldKey && WG.ITEM_INFO[av.heldKey];
@@ -216,7 +236,12 @@
       const p = new THREE.Group(); p.position.set(x, 1.08, 0); body.add(p);
       add(cyl(.065, .12, .36, cloakM), 0, -.18, 0, p);
       add(ball(.06, frogM, 10, 8), 0, -.4, 0, p).scale.set(1, 1.1, .75);
-      for (const dx of [-.035, 0, .035]) add(ball(.024, webM, 6, 5), dx, -.465, 0, p);
+      const open = new THREE.Group(); p.add(open); p.userData.open = open;
+      for (const dx of [-.035, 0, .035]) add(ball(.024, webM, 6, 5), dx, -.465, 0, open);
+      if (x > 0 && UI.swords) {   // the right hand closed round a sword's hilt (flag swords2)
+        const grip = new THREE.Group(); grip.visible = false; p.add(grip); p.userData.grip = grip;
+        for (const [fx, fz, rz] of UI.swords.grip.fingers) { const f = add(ball(.024, webM, 8, 6), fx, -.405, fz, grip); f.scale.set(.85, 1.15, .75); f.rotation.z = rz; }
+      }
       return p;
     }
     const armL = arm(-.27), armR = arm(.27);
@@ -276,7 +301,8 @@
     if (av.swingT > 0) {
       av.swingT -= dt;
       const k = Math.max(0, av.swingT) / .35, p = 1 - k, ease = x => x * x * (3 - 2 * x);
-      if (av.swingKind === 'mine') {
+      if (av.swingKind === 'sword') { /* (posed at the end: swordPose) */ }
+      else if (av.swingKind === 'mine') {
         // raise the pickaxe up over the head, then bring it straight down onto the stone
         av.armR.rotation.x = p < .45 ? -2.9 * ease(p / .45)
           : p < .62 ? -2.9 + 2.5 * ((p - .45) / .17) ** 2
@@ -294,10 +320,12 @@
       } else av.armR.rotation.x = -2.4 * Math.sin(k * Math.PI);
       if (av.swingT <= 0) {   // swing over: square up and put the tool away
         av.armR.rotation.y = 0; av.body.rotation.y = 0; av.swingKind = null;
+        if (av.atk) { av.atk = null; av.body.position.x = av.body.position.z = 0; av.body.rotation.z = 0; av.head.rotation.y = 0; av.armL.rotation.z = -.18; }
         if (av.swingTool) setSwingTool(av, null);
       }
     }
-    else av.armR.rotation.x = av.held ? -.6 + s * .25 : s * .9;   // holding something: arm forward
+    else if (av.held && UI.swords && UI.swords.on(av.heldKey)) { av.armR.rotation.x = UI.swords.REST.armX + s * .2; av.armR.rotation.y = UI.swords.REST.armY; }   // a sword held low, blade forward (flag swords2)
+    else { av.armR.rotation.x = av.held ? -.6 + s * .25 : s * .9; av.armR.rotation.y = 0; }   // holding something: arm forward
     // bouncy walk, gentle breathing when idle
     av.body.position.y = moving ? Math.abs(Math.cos(av.walk)) * .08 : Math.sin(elapsed * 2.2) * .015;
     const sq = moving ? 1 + Math.abs(Math.sin(av.walk)) * .04 : 1 + Math.sin(elapsed * 2.2) * .01;
@@ -340,6 +368,18 @@
     }
     sleepBlanket(av, q, dt);   // (after the pose, so they fit the frog lying down)
     sleepZs(av, q, dt);
+    if (av.atk) swordPose(av);
+  }
+  // A sword's attack (flag swords2, 122-sword-moves.js): its move, posed for how far through it
+  // is, laid over the whole frog (the legs keep walking underneath).
+  function swordPose(av) {
+    const P = av.atk;
+    UI.swords.pose(P, av.swordN || 0, 1 - Math.max(0, av.swingT) / av.swingDur);
+    av.root.position.y += P.y;
+    av.body.position.x = P.bx; av.body.position.z = P.bz; av.body.rotation.set(P.rx, P.ry, P.rz);
+    av.armR.rotation.set(P.ax, P.ay, P.az); av.armL.rotation.x = P.lx; av.armL.rotation.z = P.lz;
+    av.head.rotation.x = P.hx; av.head.rotation.y = P.hy;
+    av.legL.rotation.x += P.legs[0].x; av.legL.rotation.z = P.legs[0].z; av.legR.rotation.x += P.legs[1].x; av.legR.rotation.z = P.legs[1].z;
   }  // Asleep (P4): a thick blanket in the cloak's colour, draped over the curled-up frog up to the
   // neck and spilling onto the ground round it in soft folds, like a cartoon bedspread. Its
   // shape is measured from the frog's own pose once it has settled: rays straight down give
