@@ -1,8 +1,9 @@
   // ================= Rafts and zip lines (P10, flag rafts) =================
   // A raft in hand: E sets it on the water in front of you. E beside a raft climbs aboard
   // (two fit); the first aboard paddles with the walking keys ('raft-steer'), and E steps
-  // ashore. A zip line kit in hand: E sets the top post, E again lower down strings the line;
-  // E by a top post rides it down. While you ride, the server moves you (UI.ride takes the
+  // ashore. A zip line kit in hand: E sets the top post, E again lower down strings the line
+  // (a blueprint shows how far it reaches, and G pulls the post up again); E by a top post
+  // rides it down. While you ride, the server moves you (UI.ride takes the
   // walking keys in 390-loop.js); this draws the rafts, the lines and their posts.
   const raftsOn = () => WG.feature('rafts');
   const RR = () => RULES.RAFT, ZR = () => RULES.ZIP;
@@ -11,6 +12,7 @@
   const zipRiders = new Map(); // player id -> { zip, at (performance.now()) }
   const RAFT_SEATS = [[0, -.55], [0, .55], [.5, 0], [-.5, 0]];   // as on the server (systems/rafts.js)
   const RAFT_DECK = .22;
+  let myPost = null;           // my first zip line post, still waiting for its line: { x, y, z }
   let myRaft = null, lastSteer = { dx: 0, dz: 0, go: 0, at: 0 };
 
   // ---- the look of things ----
@@ -65,6 +67,7 @@
   function setZip(v) { if (zips.has(v.id)) scene.remove(zips.get(v.id).g); const z = { ...v, len: Math.hypot(v.bx - v.ax, v.by - v.ay, v.bz - v.az) }; z.g = zipModel(z); scene.add(z.g); zips.set(v.id, z); }
   UI.net.on('rafts', m => { (m.list || []).forEach(setRaft); (m.gone || []).forEach(dropRaft); });
   UI.net.on('zips', m => { (m.list || []).forEach(setZip); });
+  UI.net.on('zip-post', m => setPost(m.post));
   UI.net.on('ride', m => {
     if (m.zip == null) zipRiders.delete(m.id); else zipRiders.set(m.id, { zip: m.zip, at: performance.now() });
     if (me && m.id === me.id) UI.ride = m.zip == null ? (UI.ride === zipRide ? null : UI.ride) : zipRide;
@@ -72,7 +75,7 @@
   UI.net.on('welcome', m => {
     [...rafts.keys()].forEach(dropRaft); zips.forEach(z => scene.remove(z.g)); zips.clear(); zipRiders.clear();
     myRaft = null; UI.ride = null;
-    (m.rafts || []).forEach(setRaft); (m.zips || []).forEach(setZip);
+    (m.rafts || []).forEach(setRaft); (m.zips || []).forEach(setZip); setPost(m.zipPost || null);
   });
 
   // ---- riding ----
@@ -115,6 +118,43 @@
     },
   };
 
+  // ---- the blueprint for the second post (UI-10) ----
+  // While the first post waits: a ghost of it, a ring as far as the line reaches, and a line
+  // from its top to where your post would go, green if it can be strung there, red if not.
+  const zipGhostM = new THREE.MeshBasicMaterial({ color: 0xF4EFE2, transparent: true, opacity: .45, depthWrite: false });
+  const zipRingM = new THREE.LineBasicMaterial({ color: 0xF4EFE2, transparent: true, opacity: .75 });
+  const zipOkM = new THREE.LineBasicMaterial({ color: 0x8BD17C }), zipBadM = new THREE.LineBasicMaterial({ color: 0xE0675A });
+  const bp = new THREE.Group(); bp.visible = false; scene.add(bp);
+  const bpLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), zipOkM);
+  bpLine.frustumCulled = false;
+  function setPost(post) {
+    myPost = post;
+    while (bp.children.length) { const c = bp.children.pop(); if (c !== bpLine) c.geometry.dispose(); }
+    if (!post) return;
+    const gy = groundAt(post.x, post.z);
+    const ghost = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, post.y - gy + .25, 7), zipGhostM);
+    ghost.position.set(post.x, (post.y + gy + .25) / 2, post.z); bp.add(ghost);
+    for (const r of [ZR().MIN, ZR().MAX]) {   // as far as it reaches (and no nearer than it must)
+      const pts = [];
+      for (let i = 0; i <= 128; i++) { const a = i / 128 * Math.PI * 2, x = post.x + Math.sin(a) * r, z = post.z + Math.cos(a) * r; pts.push(new THREE.Vector3(x, Math.max(heightAt(x, z), 0) + .2, z)); }
+      const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), zipRingM); ring.frustumCulled = false; bp.add(ring);
+    }
+    bp.add(bpLine);
+  }
+  // Why a line from my post to here won't do (as the server checks it, systems/rafts.js), or ''
+  function zipProblem(post) {
+    const Z = ZR(), b = { x: px, y: Math.max(heightAt(px, pz), 0) + Z.POST, z: pz };
+    const len = Math.hypot(b.x - post.x, b.y - post.y, b.z - post.z);
+    if (len < Z.MIN) return `too short (${Math.round(len)} of at least ${Z.MIN} m)`;
+    if (len > Z.MAX) return `too far (${Math.round(len)} of at most ${Z.MAX} m)`;
+    if (post.y - b.y < Z.DROP) return 'this end must be lower than the top post';
+    for (let k = .05; k < .95; k += 1 / len) {
+      const x = post.x + (b.x - post.x) * k, y = post.y + (b.y - post.y) * k, z = post.z + (b.z - post.z) * k;
+      if (y - Math.max(heightAt(x, z), 0) < Z.CLEAR) return 'the ground is in the way';
+    }
+    return '';
+  }
+
   // ---- E ----
   const nearRaft = () => { let best = null, bd = RR().REACH; rafts.forEach(r => { const d = Math.hypot(r.x - px, r.z - pz); if (d < bd && r.riders.length < RR().SEATS) { bd = d; best = r; } }); return best; };
   const nearZipTop = () => { let best = null, bd = ZR().REACH; zips.forEach(z => { const d = Math.hypot(z.ax - px, z.az - pz); if (d < bd) { bd = d; best = z; } }); return best; };
@@ -129,6 +169,12 @@
       const r = nearRaft(); if (r) { net.send({ t: 'raft-board', id: r.id }); return true; }
       const z = nearZipTop(); if (z) { net.send({ t: 'zip-ride', id: z.id }); return true; }
       return false;
+    },
+    // G with the kit in hand while the first post waits: pull it up again (240-input.js dropHeld)
+    drop() {
+      if (!raftsOn() || !myPost || heldKey() !== 'zipline' || !net) return false;
+      net.send({ t: 'zip-cancel' });
+      return true;
     },
   };
 
@@ -153,12 +199,24 @@
     if (raftsOn() && state === 'play') {
       const k = heldKey();
       if (myRaft) say = `${keyLabel(prefs.binds.act)}: step ashore` + (rafts.get(myRaft) && rafts.get(myRaft).riders[0] === me.id ? ' · walk keys paddle' : '');
+      else if (!UI.ride && k === 'zipline') {   // what the kit would do here (UI-10)
+        const E = keyLabel(prefs.binds.act), G = keyLabel(prefs.binds.drop);
+        if (!myPost) say = `${E}: set the top post of a zip line here`;
+        else { const why = zipProblem(myPost); say = (why ? `Can't string it here: ${why}` : `${E}: string the line to here`) + ` · ${G}: pull the top post up`; }
+      }
       else if (!UI.ride && k !== 'raft' && k !== 'zipline') {
         if (nearRaft()) say = `Press ${keyLabel(prefs.binds.act)} to climb aboard the raft`;
         else if (nearZipTop()) say = `Press ${keyLabel(prefs.binds.act)} to ride the zip line`;
       }
     }
+    bp.visible = !!myPost && raftsOn();
+    if (bp.visible) {
+      const ok = heldKey() === 'zipline' && !UI.ride && !zipProblem(myPost), pos = bpLine.geometry.attributes.position;
+      bpLine.visible = heldKey() === 'zipline' && !UI.ride;
+      pos.setXYZ(0, myPost.x, myPost.y, myPost.z); pos.setXYZ(1, px, Math.max(heightAt(px, pz), 0) + ZR().POST, pz); pos.needsUpdate = true;
+      bpLine.material = ok ? zipOkM : zipBadM;
+    }
     rideTag.classList.toggle('hidden', !say);
     if (say) rideTag.textContent = say;
   });
-  if (window.__dbg) __dbg.rafts = () => ({ rafts: [...rafts.values()].map(r => ({ id: r.id, x: r.tx, z: r.tz, riders: r.riders })), zips: [...zips.keys()], riding: myRaft ? 'raft' : UI.ride === zipRide ? 'zip' : null });
+  if (window.__dbg) __dbg.rafts = () => ({ rafts: [...rafts.values()].map(r => ({ id: r.id, x: r.tx, z: r.tz, riders: r.riders })), zips: [...zips.keys()], post: myPost, riding: myRaft ? 'raft' : UI.ride === zipRide ? 'zip' : null });

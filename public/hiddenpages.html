@@ -139,6 +139,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="bosses"><td><kbd>E</kbd> at a beaten boss's echo</td><td>Earn its trophy, if you missed the fight</td></tr>
         <tr data-feature="rafts"><td><kbd>E</kbd> by a raft / on a raft</td><td>Climb aboard / step ashore (the first aboard paddles with the walking keys)</td></tr>
         <tr data-feature="rafts"><td><kbd>E</kbd> by a zip line's top post</td><td>Ride it down</td></tr>
+        <tr data-feature="rafts"><td><kbd>E</kbd> / <kbd>G</kbd>, a zip line kit in hand</td><td>Set the top post, then string the line / pull the waiting post up again</td></tr>
         <tr data-feature="fishing"><td>Left click or <kbd>E</kbd> (hold, a rod in hand)</td><td>Cast: let go to throw (the longer you hold, the further). Click (or <kbd>E</kbd>) again when it bites hooks the fish; while nothing bites it reels in</td></tr>
         <tr data-feature="fishing"><td><kbd>E</kbd> beside a friend landing a fish</td><td>Grab the line with them: a second more, once a catch</td></tr>
         <tr><td><kbd>E</kbd> (hold, with something to eat or drink in hand)</td><td>Eat or drink one (food in a slot, or a bucket of clean water). Keep holding for the next</td></tr>
@@ -238,8 +239,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       </ul>
       <h3>Zip lines</h3>
       <ul>
-        <li><b>A zip line kit</b> from the recipe book (wood and copper). Hold it and press <kbd>E</kbd> up high to set the top post, then walk to where the line should end and press <kbd>E</kbd> again.</li>
-        <li>The line is <span data-r="ZIP.MIN"></span> to <span data-r="ZIP.MAX"></span> m long, its far end must be at least <span data-r="ZIP.DROP"></span> m lower, and the ground mustn't be in the way. <kbd>E</kbd> on the first post again pulls it up.</li>
+        <li><b>A zip line kit</b> from the recipe book (wood and copper). Hold it and press <kbd>E</kbd> up high to set the top post, then walk to where the line should end and press <kbd>E</kbd> again. With the kit in hand the prompt says what <kbd>E</kbd> will do, or why the line can't go here.</li>
+        <li><b>The blueprint:</b> once the top post is set you see a ghost of it, a ring on the ground as far as the line can reach (and a small one inside which it's too short), and a line from the post to where you stand: green where it can be strung, red where it can't.</li>
+        <li>The line is <span data-r="ZIP.MIN"></span> to <span data-r="ZIP.MAX"></span> m long, its far end must be at least <span data-r="ZIP.DROP"></span> m lower, and the ground mustn't be in the way. <kbd>G</kbd> with the kit in hand (or <kbd>E</kbd> right by the first post) pulls it up again.</li>
         <li><b>Anyone</b> can ride it: <kbd>E</kbd> by the top post and you slide down at <span data-r="ZIP.SPEED"></span> m/s, hanging on with both hands, and drop off at the bottom.</li>
       </ul>
     </section>
@@ -707,6 +709,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="rafts"><b>Zip line blueprint:</b> with the kit in hand the prompt shows what <kbd>E</kbd> will do; after the top post, a ring shows how far the line reaches and a green or red line shows if it can go where you stand. <kbd>G</kbd> pulls the post up again.</li>
         <li data-feature="combat"><b>Rolling:</b> a roll now needs a breather: one every <span data-r="COMBAT.DODGE.GAP"></span> s.</li>
         <li><b>Journal fixed:</b> it opens again (the two newest cloak patches had no colour, and that stopped the page drawing).</li>
         <li data-feature="fishing"><b>Fishing by mouse:</b> with a rod in hand the left mouse button fishes: hold to cast, click to hook a bite or reel in. <kbd>E</kbd> still works too.</li>

@@ -10,6 +10,8 @@
 // - Zip lines: hold a kit and press E where the top end goes ({ t: 'zip-tie' }), then again
 //   lower down where it ends; anyone can then press E by the top post ({ t: 'zip-ride', id }) and
 //   slide down at ZIP.SPEED. Everyone hears { t: 'zips', list } and { t: 'ride', id, zip, at }.
+//   The one setting it hears { t: 'zip-post', post } (the first post, or null); { t: 'zip-cancel' }
+//   pulls that post up again.
 // Both are kept with the island (islands.rides, migration 0009).
 const WG = require('../shared/world-gen');
 const { RULES, heightAt } = WG;
@@ -151,8 +153,8 @@ const methods = {
     const Zr = Z(), say = msg => this.send(p, { t: 'toast', msg });
     const here = { x: r2(p.x), z: r2(p.z), y: r2(groundY(p.x, p.z) + Zr.POST) };
     const from = p.zipFrom;
-    if (!from) { p.zipFrom = here; return say('One post set. Walk to where the line should end, lower down, and press E again.'); }
-    if (Math.hypot(here.x - from.x, here.z - from.z) < 1.5) { p.zipFrom = null; return say('You pull the post up again.'); }
+    if (!from) { p.zipFrom = here; this.send(p, { t: 'zip-post', post: here }); return say('One post set. Walk to where the line should end, lower down, and press E again.'); }
+    if (Math.hypot(here.x - from.x, here.z - from.z) < 1.5) return this.onZipCancel(p);
     this.ridesReady();
     const line = { ax: from.x, ay: from.y, az: from.z, bx: here.x, by: here.y, bz: here.z }, len = zipLen(line);
     if (len < Zr.MIN) return say(`Too short. A zip line needs at least ${Zr.MIN} m.`);
@@ -165,12 +167,20 @@ const methods = {
     if (this.zips.length >= Zr.MAX) return say('There are too many zip lines on the island already.');
     if (!this.take(p, 'zipline', 1)) return;
     p.zipFrom = null;
+    this.send(p, { t: 'zip-post', post: null });
     const zl = { id: this.nextRide++, ...line, byName: p.name };
     this.zips.push(zl);
     this.broadcast({ t: 'zips', list: [this.zipView(zl)] });
     this.fx(p, 'swing');
     this.sendMe(p);
     say(`The line is strung, ${Math.round(len)} m. Anyone can ride it from the top post.`);
+  },
+  // Pull the first post up again (G with the kit in hand, or E right beside it) (UI-10)
+  onZipCancel(p) {
+    if (!p.zipFrom) return;
+    p.zipFrom = null;
+    this.send(p, { t: 'zip-post', post: null });
+    this.send(p, { t: 'toast', msg: 'You pull the post up again.' });
   },
   onZipRide(p, { id }) {
     if (!on() || p.dead || p.under || p.ride || p.knockedUntil > Date.now()) return;
@@ -189,6 +199,7 @@ const messages = {
   'raft-steer'(p, msg) { return this.onRaftSteer(p, msg); },
   'raft-off'(p) { return this.onRaftOff(p); },
   'zip-tie'(p) { return this.onZipTie(p); },
+  'zip-cancel'(p) { return this.onZipCancel(p); },
   'zip-ride'(p, msg) { return this.onZipRide(p, msg); },
 };
 
@@ -233,10 +244,10 @@ function onTick(dt) {
 }
 
 // What's on the island, for someone joining.
-function onJoin() {
+function onJoin(p) {
   if (!on()) return {};
   this.ridesReady();
-  return { rafts: this.rafts.map(r => this.raftView(r)), zips: this.zips.map(z => this.zipView(z)) };
+  return { rafts: this.rafts.map(r => this.raftView(r)), zips: this.zips.map(z => this.zipView(z)), zipPost: (p && p.zipFrom) || null };
 }
 
 module.exports = { methods, messages, onTick, onJoin, riverCurrent };

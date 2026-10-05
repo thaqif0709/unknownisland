@@ -252,7 +252,7 @@ planned separately by Thaqif):
   paddles (`raft-steer`), the server moves the raft (`RAFT.SPEED`, a river's `CURRENT` in the
   wider world, stopping aground) and seats the riders; `raft-off` steps onto ground within
   reach. Zip lines: a kit, `zip-tie` at the top then at the bottom (length, drop and clearance
-  checked), `zip-ride` from the top post at `ZIP.SPEED`. While riding (`p.ride`) `players.js`
+  checked; the setter hears `zip-post` with the waiting post for the browser's blueprint, and `zip-cancel` (G) pulls it up), `zip-ride` from the top post at `ZIP.SPEED`. While riding (`p.ride`) `players.js`
   ignores your position. Saved in `islands.rides` (migration 0009). Browser
   `public/js/394-rafts.js`: raft and line models, the ride (`UI.ride`, used by the loop and
   jumping), E (`UI.rafts.act`), prompts. Tests: `tests/server/rafts.test.js` (6),

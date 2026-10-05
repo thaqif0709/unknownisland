@@ -142,6 +142,7 @@
     const k = heldKey();
     if (state !== 'play' || !net) return;
     if (!k) { toast('Pick something to hold first (keys 1-8).'); return; }
+    if (UI.rafts && UI.rafts.drop && UI.rafts.drop()) return;   // a zip line kit: pull the waiting post up (394)
     const hb = bucketOf(k);
     if (slotsOn()) net.send({ t: 'dropitem', slot: selSlot, count: all ? slotCountAt(selSlot) : 1, stack: !!all });   // (stack: Shift+G, never plants a torch)
     else if (hb) net.send({ t: 'dropitem', bucket: hb.id });

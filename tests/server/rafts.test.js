@@ -122,6 +122,21 @@ test('a zip line has to slope down, clear the ground, and not be too short', asy
   assert.match((await a.request({ t: 'zip-tie' }, 'toast')).msg, /Too short|lower than the first/);
 });
 
+test('the setter is told where the waiting post is, and zip-cancel pulls it up (UI-10)', async () => {
+  const s = zipSpot();
+  const a = await frog('blueprint', s.A, { zipline: 1 }, 'zipline');
+  const post = a.next('zip-post');
+  await a.request({ t: 'zip-tie' }, 'toast');
+  const p = (await post).post;
+  assert.ok(p && Math.hypot(p.x - s.A.x, p.z - s.A.z) < .5 && p.y > 0, 'where I set it');
+  const gone = a.next('zip-post');
+  assert.match((await a.request({ t: 'zip-cancel' }, 'toast')).msg, /pull the post up/);
+  assert.equal((await gone).post, null);
+  // and the next E starts over with a new top post
+  assert.match((await a.request({ t: 'zip-tie' }, 'toast')).msg, /One post set/);
+  assert.equal(a.me.inv.zipline, 1, 'nothing was used up');
+});
+
 test('a river carries a raft downstream (out in the wider world)', () => {
   const { Island } = require('../../server/world');
   const was = WG.feature('bigworld');

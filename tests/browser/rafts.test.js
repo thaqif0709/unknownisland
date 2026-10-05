@@ -103,10 +103,22 @@ test('string a zip line with E twice, then ride it down', async () => {
   const s = zipSpot();   // (the test command that puts you there takes you off the raft too)
   await goTo(s.A);
   await hold('zipline');
+  const tag = () => [...document.querySelectorAll('.revivetag:not(.hidden)')].map(e => e.textContent).join();
+  await waitFor('the kit says what E does (UI-10)', tag => /set the top post/.test(eval(tag)()), tag.toString());
   await page.keyboard.press('KeyE');
   await waitFor('the first post', () => /One post set/.test(document.getElementById('toast').textContent));
-  await goTo(s.B);
+  await waitFor('its blueprint', () => !!window.__dbg.rafts().post);
+  await waitFor('too short, right by it', tag => /Can't string it here: too short/.test(eval(tag)()), tag.toString());
+  // G pulls it up, and E sets it again
+  await page.keyboard.press('KeyG');
+  await waitFor('the post pulled up', () => !window.__dbg.rafts().post && /pull the post up/.test(document.getElementById('toast').textContent));
+  assert.equal(await page.evaluate(() => window.__dbg.stats.inv.zipline), 1, 'G did not drop the kit');
   await page.waitForTimeout(500);
+  await page.keyboard.press('KeyE');
+  await waitFor('the first post again', () => !!window.__dbg.rafts().post);
+  await goTo(s.B);
+  await waitFor('can string it here', tag => /string the line to here/.test(eval(tag)()), tag.toString());
+  if (process.env.SHOT) { await page.evaluate(a => window.__dbg.lookAt(a.x, a.z), s.A); await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOT}/zip-blueprint.png` }); }
   await page.keyboard.press('KeyE');
   await waitFor('the line', () => window.__dbg.rafts().zips.length === 1);
   // back up to the top post, hands empty, and E
