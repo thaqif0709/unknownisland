@@ -214,7 +214,8 @@ replaces the old cone tufts.
 Every held item has its own toon-and-ink model (the "Unknown Island Items" studies) with the
 `items2` flag, on; every world object you press E on (fires, lanterns, the board, bushes, rocks,
 ores, soft soil, springs, tide finds, rafts, zip lines, the regions' things) is remade the same way
-with `world2`, on. Off, the old shapes come back.
+with `world2`, on. Off, the old shapes come back. Swords are held in a closed fist with the blade
+forward and attack with three full-body moves that follow the combo (`swords2`, on).
 
 Torches working above ground (light, fog, warmth, burning down; G plants one) are the `torchlight` flag.
 

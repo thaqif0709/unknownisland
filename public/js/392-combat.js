@@ -30,7 +30,8 @@
     face = aimFace();
     if (heavy) nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY);
     if (net) net.send({ t: 'attack', heavy, a: +face.toFixed(3) });
-    startSwing(hero, weaponNow() === 'fist' ? null : heavy ? 'mine' : 'chop', heavy ? .5 : .35);
+    if (UI.swords && UI.swords.on(weaponNow())) startSwing(hero, 'sword', heavy ? .76 : .6, heavy);   // (flag swords2: the combo's moves, 122-sword-moves.js)
+    else startSwing(hero, weaponNow() === 'fist' ? null : heavy ? 'mine' : 'chop', heavy ? .5 : .35);
   }
   function dodge() {
     if (!canFight() || roll || climb) return;
@@ -77,8 +78,9 @@
   UI.net.on('fx', m => {
     const r = me && m.id !== me.id ? remotes.get(m.id) : null;
     if (!r) return;
-    if (m.k === 'attack') startSwing(r.av, 'chop');
-    else if (m.k === 'heavy') startSwing(r.av, 'mine', .5);
+    const sword = UI.swords && UI.swords.on(r.av.heldKey);   // (flag swords2: their sword's moves too)
+    if (m.k === 'attack') sword ? startSwing(r.av, 'sword', .6) : startSwing(r.av, 'chop');
+    else if (m.k === 'heavy') sword ? startSwing(r.av, 'sword', .76, true) : startSwing(r.av, 'mine', .5);
     else if (m.k === 'dodge') r.rollT = 0;
   });
   // a sling stone (or a thrown torch) in flight, a torch bursting into fire, and a Stilled
