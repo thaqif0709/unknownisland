@@ -31,10 +31,11 @@ const methods = {
     const key = h && W[h.key] && (h.key !== 'torch' || this.count(p, 'torch') > 0) ? h.key : 'fist';
     return { key, ...W[key] };
   },
-  // A torch in hand, or a lit fire or lantern close by: your blows carry light.
+  // A torch (or crystal lamp) in hand, or a lit fire or lantern close by: your blows carry light.
   inLight(p) {
     const h = this.held(p), L = C().LIGHT;
     if (h && h.key === 'torch' && this.count(p, 'torch') > 0) return true;
+    if (this.lampInHand && this.lampInHand(p)) return true;
     if (p.under) return false;
     return this.fires.some(f => f.fuel > 0 && Math.hypot(f.x - p.x, f.z - p.z) < L)
       || this.lanterns.some(l => l.lit && Math.hypot(l.x - p.x, l.z - p.z) < L);

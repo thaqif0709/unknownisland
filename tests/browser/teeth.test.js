@@ -1,12 +1,14 @@
 // The Teeth in the browser (C6, flag region-teeth): their own things are drawn as themselves,
 // the warmth bar shows up there and frost creeps in when you're cold, a blizzard brings snow,
-// and the Frozen and the White Ram (dazed after rock) have their own models. Needs Chromium like
+// and the Frozen and the White Ram (dazed after rock) have their own models; frozen waterfalls,
+// the deep caverns' crystals, a crystal lamp's light and an avalanche. Needs Chromium like
 // smoke.test.js.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const { startServer, INVITE } = require('../helpers/server');
 const RAM = require('../../server/bosses').BOSSES.ram;
+const WG = require('../../server/shared/world-gen');
 const AT = { x: RAM.appear.x + 5, z: RAM.appear.z - 5 };   // flat snow on the high snowfield
 
 let server, browser, page;
@@ -79,4 +81,19 @@ test('the White Ram has its own model, and stars round its horns when dazed', as
   await test_('mobState', { mob, state: 'dazed' });
   await page.waitForFunction(id => window.UI.mobs.all().get(id).mesh.userData.stars.visible, mob, { timeout: 4000 });
   assert.deepEqual(errors, []);
+});
+
+test('frozen waterfalls hang there, crystals grow in the deep caverns, a crystal lamp glows, an avalanche rolls down', async () => {
+  assert.equal(await page.evaluate(() => window.UI.teethDepths.frozen().length), WG.RULES.TEETH.FROZEN_FALLS.length, 'every frozen fall is built');
+  assert.ok(await page.evaluate(() => window.UI.teethDepths.crystals()) > 10, 'crystals in the deep caverns');
+  await test_('set', { time: .9 });
+  await test_('give', { inv: { crystal_lamp: 1 } });
+  await page.waitForFunction(() => (window.__dbg.stats.inv.crystal_lamp || 0) >= 1, null, { timeout: 10000 });
+  const at = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'crystal_lamp'));
+  await page.keyboard.press(`Digit${at + 1}`);
+  await page.waitForFunction(() => window.UI.teethDepths.lamp() > .5, null, { timeout: 5000 });
+  await test_('set', { time: .51 });
+  await test_('avalanche');
+  await page.waitForFunction(() => window.UI.teethDepths.slides().length === 1 && window.UI.teethDepths.shaking > 0, null, { timeout: 5000 });
+  await page.waitForFunction(() => window.UI.teethDepths.slides().length === 0, null, { timeout: 20000 });
 });

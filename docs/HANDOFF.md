@@ -604,7 +604,18 @@ charge in `dazed` (blows `SKULL` times); won't go for a frog who is warm or in l
 `ram_horn`, `ram_fleece`. Browser: `112-the-teeth.js` (models, icons, bugs, the warmth bar and
 frost, falling snow and the blizzard's white fog, `UI.teeth` for tests), snow on the ground in
 `040-terrain.js` and no flowers in it (`090`), `public/js/mobs/frozen.js`, `public/js/mobs/ram.js`.
-Tests: `tests/server/teeth.test.js` (9), `tests/browser/teeth.test.js` (3).
+The second half: the crystal lamp (`crystal_lamp`: `lampInHand`/`lampLights` in teeth.js, counted
+by `lights()`, `caveLit` and combat's `inLight`; no warmth, never burns; `RULES.TEETH.LAMP`);
+avalanches (`RULES.TEETH.AVALANCHE`: every `EVERY` s a frog in the snow below a slope at least
+`SLOPE` steep may get one; `startAvalanche` broadcasts `avalanche {id, x, z, dx, dz, len, w,
+warn, speed}`, then the front runs down the corridor and `caughtInAvalanche` knocks down, hurts
+and chills anyone in it unless right beside a rock; test hook `avalanche`); the ice cave's
+`branch` (the deep caverns). Browser: `117-teeth-depths.js` (the lamp's icon, fallback model and
+two cold lights, `UI.lampLights` for the fog in 390; frozen falls built from
+`RULES.TEETH.FROZEN_FALLS` by walking downhill from each lip; crystal clusters along the cave's
+branch nodes and a faint light in the hall; the avalanche's crack, tremor, rolling snow and
+powder; `UI.teethDepths` for tests); the lamp's held model is in `114-item-looks.js`.
+Tests: `tests/server/teeth.test.js` (10), `tests/browser/teeth.test.js` (4).
 Tree models (flag `trees2`, on): `public/js/101-tree-models.js` grows each tree from its seeded
 rng: `barkTube` (a tapered tube along a curve, with ridges, a flared base and optional palm
 rings; inked `barkTex`), `lumpGeo` (a lumpy sphere that keeps its uvs for the leafy texture).
