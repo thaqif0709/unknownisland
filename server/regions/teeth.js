@@ -34,5 +34,11 @@ module.exports = {
     floor: [[0, 268.9], [6, 267.6], [16, 265.1], [26, 263.2], [38, 263]],   // down into the ice
     width: [[0, 1.6], [8, 1.5], [18, 2.8], [28, 4.2], [38, 3]],
     height: [[0, 2.6], [10, 2.6], [20, 3.4], [30, 4.4], [38, 3.4]],
+    // the deep caverns: a passage off to the east, down and down into a high hall of crystal
+    // (lit by its crystals only faintly: bring a torch or a crystal lamp)
+    branch: { at: 28, dir: 1, length: 34, wander: .8,
+      floor: [[0, 263.2], [10, 259], [22, 253.5], [34, 251.5]],
+      width: [[0, 1.5], [8, 1.4], [16, 3], [24, 5.5], [34, 4.5]],
+      height: [[0, 2.6], [10, 2.8], [20, 4.6], [34, 6]] },
   },
 };

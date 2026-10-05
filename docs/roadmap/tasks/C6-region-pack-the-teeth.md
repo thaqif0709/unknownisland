@@ -3,7 +3,7 @@ id: C6
 title: Region pack: The Teeth
 lane: content
 owner: edvin
-status: doing
+status: done
 depends: [W5, W8, W9, P3, P9]
 flag: region-teeth
 size: 2–3 sessions
@@ -31,7 +31,7 @@ server/regions/teeth.js, new server/systems/warmth.js, new mob and boss files
 
 - [x] Playable from opening to beating the Ram, which opens the Ashen Shore.
 - [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
@@ -41,3 +41,6 @@ server/regions/teeth.js, new server/systems/warmth.js, new mob and boss files
   ice char; fur cloak, silver sword, pine torches; two bugs; blizzards and the Frozen; the ice
   cave; the 5-request chain; the White Ram (opens the Ashen Shore). Still to do: frozen
   waterfalls, deep caverns, crystal lamps, avalanches.
+- 2026-10-05 edvin: second half, behind `region-teeth`: crystal lamps (a cold light, no
+  warmth, never burns out), frozen waterfalls (RULES.TEETH.FROZEN_FALLS), the deep caverns
+  (the ice cave's branch, with crystals), avalanches (RULES.TEETH.AVALANCHE). Done.

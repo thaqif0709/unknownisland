@@ -60,9 +60,9 @@ const methods = {
     this.send(p, { t: 'correct', x: p.x, z: p.z, under: 0 });
     if (msg) this.send(p, { t: 'toast', msg });
   },
-  // Is there light down here for p: their own torch, a friend's close by, or a firefly jar?
+  // Is there light down here for p: their own torch (or crystal lamp), a friend's close by, or a firefly jar?
   caveLit(p) {
-    const lit = q => { const h = this.held(q); return !!h && h.key === 'torch' && this.count(q, 'torch') > 0; };   // (held: the hand, with or without P2's slots)
+    const lit = q => { const h = this.held(q); return (!!h && h.key === 'torch' && this.count(q, 'torch') > 0) || !!(this.lampInHand && this.lampInHand(q)); };   // (held: the hand, with or without P2's slots)
     if (lit(p) || this.has(p, 'firefly_jar')) return true;
     for (const q of this.players.values()) {
       if (q !== p && !q.dead && q.under === p.under && lit(q) && Math.hypot(q.x - p.x, q.z - p.z) < RULES.DREAD.FRIEND_RADIUS) return true;

@@ -214,7 +214,8 @@ wading at walking speed at the cost of the Stilled noticing you more.)
 (C6 as built: the White Ram comes at nightfall to a snowfield ringed with cliffs and leaves at
 daybreak; a blizzard blows the whole time it's out. Its fleece lets 30% of a blow through; it
 paws (a line on the ground) and charges along it; charging into a cliff or a boulder dazes it
-and blows land twice over; it won't charge a frog by a fire or holding a torch. No avalanches.
+and blows land twice over; it won't charge a frog by a fire or holding a torch. Avalanches came later as a hazard of
+the steep snow anywhere in the Teeth (server/systems/teeth.js), not part of the Ram's fight.
 Its fleece makes a patch: warmth drains half as fast, the Frozen notice you from further.)
 
 (C4 as built: the Hanging Mother comes at night under the tallest trees and leaves at dawn;

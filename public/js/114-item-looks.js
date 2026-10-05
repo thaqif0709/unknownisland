@@ -266,6 +266,20 @@
       P(f, new THREE.ConeGeometry(.058, .2, 9), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .82 }), 0, .09, 0);
       P(f, new THREE.ConeGeometry(.032, .12, 8), B(0xffe9a0), 0, .055, 0);
     },
+    crystal_lamp(g) {   // (the Teeth, C6) a silver cage hanging from the fist, crystal glowing cold inside
+      P(g, torus(.03, .006), M(C.silver), 0, -.01, 0);
+      P(g, cyl(.004, .004, .05, 5), M(C.silver), 0, -.06, 0);
+      P(g, cyl(.035, .05, .022, 10), M(C.silver), 0, -.095, 0);
+      P(g, cyl(.055, .05, .02, 10), M(0xb9c4d0), 0, -.255, 0);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + PI / 4; P(g, cyl(.004, .004, .15, 4), M(C.silver), Math.cos(a) * .046, -.175, Math.sin(a) * .046); }
+      P(g, new THREE.CylinderGeometry(.04, .04, .15, 10, 1, true), new THREE.MeshBasicMaterial({ color: 0xcfeefa, transparent: true, opacity: .25, depthWrite: false }), 0, -.175, 0);
+      const f = new THREE.Group(); f.position.set(0, -.2, 0); g.add(f); g.userData.flame = f; g.userData.cold = true;
+      for (const [x, z, h, r, tx, tz] of [[0, 0, .08, .016, 0, 0], [.014, .006, .055, .011, .25, .4], [-.013, .008, .05, .011, -.2, .35], [.002, -.014, .045, .01, -.4, 0]]) {
+        const c = new THREE.Group(); c.position.set(x, -.04, z); c.rotation.set(tx, 0, tz); f.add(c);
+        P(c, cyl(r, r, h, 6), B(0xbfeefc), 0, h / 2, 0);
+        P(c, new THREE.ConeGeometry(r, r * 1.8, 6), B(0xeafaff), 0, h + r * .9, 0);
+      }
+    },
     bucket_wood(g) { bucket(g, 'wood', null); },
     bucket_sea(g) { bucket(g, 'wood', 'sea'); },
     bucket_iron(g) { bucket(g, 'iron', 'clean'); },
@@ -473,7 +487,7 @@
   // fish hang by the tail, lumps of things sit in the palm, tools and gear are held as built
   const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char']);
   const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
-    'torch', 'oil', 'leaf_glider', 'raft', 'zipline', 'fur_cloak', 'bait']);
+    'torch', 'crystal_lamp', 'oil', 'leaf_glider', 'raft', 'zipline', 'fur_cloak', 'bait']);
   const box = new THREE.Box3(), mid = new V3();
   function held(key) {
     if (!WG.feature('items2')) return null;
@@ -484,7 +498,7 @@
     const out = new THREE.Group(); out.add(g);
     if (FISH.has(key)) { g.rotation.z = -PI / 2; out.updateMatrixWorld(true); box.setFromObject(g); g.position.y = -box.max.y + .02; }
     else if (!AS_BUILT.has(key) && !key.startsWith('bucket:')) { out.updateMatrixWorld(true); box.setFromObject(g).getCenter(mid); g.position.sub(mid); }
-    out.userData.flame = g.userData.flame; out.userData.tip = g.userData.tip;
+    out.userData.flame = g.userData.flame; out.userData.tip = g.userData.tip; out.userData.cold = g.userData.cold;
     bake(out, [g.userData.flame]);
     return out;
   }

@@ -85,6 +85,7 @@
         remotes.forEach(r => { if (torchOf(r.av) && !r.dead && !r.av.under) { const q = r.remote.sample(); lights.push({ x: q.x, z: q.z, r: R }); } });
         UI.torches.planted().forEach(p => lights.push({ x: p.x, z: p.z, r: R }));
       }
+      if (UI.lampLights) UI.lampLights(lights);   // crystal lamps in hand (117-teeth-depths.js; the server agrees)
       remotes.forEach(r => { if (r.patches && r.patches.includes('firefly_jar') && !r.dead) { const q = r.remote.sample(); lights.push({ x: q.x, z: q.z, r: 3.5 }); } });
       updateFogMap(focusX, focusZ, t, lights);
     }
