@@ -161,6 +161,18 @@ test('a raw fish cooks at a lit fire', async () => {
   assert.equal(c.me.inv.silverfin, 1);
   assert.equal(c.me.inv.cooked_fish, 1);
   assert.equal(WG.itemInfo('cooked_fish').food, F.COOKED);
+
+  // a bucket boiled on the fire doesn't get in the way: the fish in hand still cooks (UI-1)
+  await c.test('give', { buckets: [{ water: 'sea' }] });
+  await c.settle();
+  await c.request({ t: 'bucket', id: c.me.buckets[0].id, action: 'place', fire: f.id }, 'pot');
+  await c.test('boil');
+  c.send({ t: 'select', slot: c.me.slots.findIndex(s => s && s.k === 'silverfin') });
+  await sleep(100);
+  assert.match((await c.act('f' + f.id)).msg, /cook the silverfin/);
+  await c.settle();
+  assert.equal(c.me.inv.cooked_fish, 2);
+  assert.equal(c.me.buckets.length, 0, 'the bucket is still on the fire');
 });
 
 test('every Landing fish bites in its own water, and the lantern fish only on full-moon nights', () => {

@@ -70,3 +70,26 @@ test('hold E with a rod to cast; a bite, E, a game; then the line comes in', asy
   await page.waitForFunction(() => window.__dbg.fishing().lines.length === 0, null, { timeout: 5000 });
   assert.deepEqual(errors, []);
 });
+
+test('a raw fish in hand by a lit fire: E says cook, not add wood, and cooks it (UI-1)', async () => {
+  const cost = WG.recipeById('campfire').cost;
+  await test_('give', { inv: { ...cost, wood: cost.wood + 3, silverfin: 2 } });
+  await page.waitForFunction(() => (window.__dbg.stats.inv.silverfin || 0) >= 2, null, { timeout: 10000 });
+  // a fire on dry ground a step inland from the shore
+  const at = shoreSpot(0), fx = at.x - Math.sin(at.face) * 3, fz = at.z - Math.cos(at.face) * 3;
+  await test_('place', { x: fx - Math.sin(at.face) * 1.6, z: fz - Math.cos(at.face) * 1.6 });
+  await page.waitForTimeout(700);
+  await send({ t: 'build', recipe: 'campfire', x: fx, z: fz });
+  await page.waitForFunction(() => window.__dbg.stats.inv.wood === 3, null, { timeout: 10000 });
+  const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'silverfin'));
+  await page.keyboard.press(`Digit${slot + 1}`);
+  await page.waitForFunction(() => /Cook the silverfin over the fire/.test(document.getElementById('prompt').textContent), null, { timeout: 10000 });
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/cook-prompt.png` });
+  const raw = await page.evaluate(() => window.__dbg.stats.inv.silverfin);   // (the first test may have landed one)
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__dbg.stats.inv.cooked_fish === 1, null, { timeout: 10000 });
+  await page.waitForTimeout(1500);   // (and no bite of the raw one from holding E)
+  assert.equal(await page.evaluate(() => window.__dbg.stats.inv.silverfin), raw - 1, 'one cooked, none eaten raw');
+  assert.equal(await page.evaluate(() => window.__dbg.stats.inv.wood), 3, 'no wood went on the fire');
+  assert.deepEqual(errors, []);
+});

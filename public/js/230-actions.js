@@ -82,13 +82,27 @@
     if (o.type === 'spring' || o.type === 'sea') return o.type;
     return ({ fire: 'f', drop: 'd', lantern: 'l', wash: 'w', bug: 'b', torch: 't' }[o.type] || 'o') + o.id;
   }
-  // What E does with the bucket in your hand here, or null to act normally.
+  // The nearest fire in reach (lit only, if asked), or null
+  function fireInReach(lit) {
+    let fire = null, fd = 1e9;
+    fires.forEach(f => { const d = Math.hypot(f.x - px, f.z - pz) - f.r; if (d < RULES.REACH && d < fd && (!lit || f.fuel > 0)) { fd = d; fire = f; } });
+    return fire;
+  }
+  // Something raw in your hand (a fish) and a lit fire in reach: E cooks it (the server's
+  // cookFish), winning over adding wood, the tree behind you, and holding E to eat it raw.
+  function cookAction() {
+    const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null, cooks = s && WG.itemInfo(s.k).cooks;
+    const fire = cooks && fireInReach(true);
+    return fire ? { fireAct: fire, label: `Cook the ${WG.ITEMS[s.k].toLowerCase()} over the ${fire.kind === 'hearth' ? 'hearth' : 'fire'}` } : null;
+  }
+  // What E does with the bucket (or the raw food) in your hand here, or null to act normally.
   function bucketAction() {
+    const cook = cookAction();
+    if (cook) return cook;
     const b = heldBucket();
     if (!b) return null;
     // with a bucket in hand, a fire in reach (and the sea you're standing in) win over trees and rocks
-    let fire = null, fd = 1e9;
-    fires.forEach(f => { const d = Math.hypot(f.x - px, f.z - pz) - f.r; if (d < RULES.REACH && d < fd) { fd = d; fire = f; } });
+    const fire = fireInReach(false);
     if (b.water === 'clean') return { action: 'drink', label: `Hold to drink clean water (${b.drinks} left)` };   // a full clean bucket: holding E drinks (255-inventory.js)
     if (fire && fire.pot) return { fireAct: fire, label: label(fire) };   // take it / feed it
     if (b.water === 'none' && !myCave && heightAt(px, pz) < .25) return { action: 'fill', label: `Fill the ${bucketName(b).toLowerCase()} with seawater` };

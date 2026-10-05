@@ -263,7 +263,7 @@ planned separately by Thaqif):
   with bait, which the bite takes), `hook` within `HOOK` s, then P8's minigames by rarity
   (`FISHING.GAMES`; rare: two); landed: bag, journal, rod wear; lost: the line snaps (`SNAP`
   uses). Walking `REACH` m off, putting the rod away or being knocked down reels in. A friend's
-  `fish-help` adds `HELP` s (`minigames.extend`). `cookFish` (asked by `fires.js`) turns a raw
+  `fish-help` adds `HELP` s (`minigames.extend`). `cookFish` (asked first by `fires.js`, before the pot or wood) turns a raw
   fish into `cooked_fish`. Fish in `server/content/fish.js` (silverfin, pool minnow, lantern
   fish). Browser `public/js/393-fishing.js`: hold E to charge (ring), bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
