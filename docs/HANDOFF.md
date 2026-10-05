@@ -654,6 +654,16 @@ into one mesh each, `rockGeo`, `lump`, `roundBox`, `wrap`) exported as `UI.looks
 the result is merged with `bake` (100; `mergeGeos` now carries vertex colours). The torch keeps
 its flame group (`userData.flame`, for the torchlight flicker) and the rod gives `userData.tip`
 for the fishing line (393).
+The Wood's finishing touches (C4, flag `region-wood`): canopy walkways from `WG.walkways(giants)`
+(shared, pure: a pair of giants is linked if under `WOOD.WALKWAY.LINK` m apart, so every client builds
+the same from whatever giants it has; platforms `HEIGHT` m up, bridges edge to edge with a sag;
+`WG.walkwayAt` gives the deck height), drawn by `public/js/113-wood-walkways.js` (rebuilt as chunks
+come and go) and stood on through `floorAt` (380); the server lets `stand` go to `MAX_STAND` in the
+Wood so friends see you up there. In `109-the-wood.js`: a drizzle (the weather's rain, always on in
+the Wood) and grey-green mist (fog eased in and put back), waterfalls at `WOOD.FALLS` (a scrolling
+ribbon that follows the ground, bowing out where it falls sheer, a pool, foam rings and spray; built
+on welcome with the big world), and `UI.grassMul`, which thins 091's grass to `WOOD.PHONE_GRASS` on
+phones in the Wood.
 Swords, the spear and the club (flag `swords2`, on; `UI.swords.on(key)` says which): `public/js/122-sword-moves.js`,
 from the "Actual Frog + Sword" study. For the spear and club the three moves are variety only (the
 server's combo is a sword's). A quick hit's move lasts the weapon's swing time, clamped to .6-.76 s. `holdIn` (120) puts a sword in a pivot (`UI.swords.grip`: the closed fist, blade forward, flat side

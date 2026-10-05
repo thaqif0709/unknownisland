@@ -126,7 +126,8 @@ const methods = {
     // flying, in creative mode (admins, for testing: /creative in chat)
     p.pose = p.dead ? null : p.creative && pose === 'fly' ? 'fly' : WG.feature('travel') && (pose === 'climb' || pose === 'glide') ? pose : null;
     const flying = p.pose === 'fly';
-    if (num(stand)) p.stand = Math.min(flying ? RULES.CREATIVE.MAX_HEIGHT : p.pose ? RULES.TRAVEL.MAX_HEIGHT : 2.2, Math.max(0, stand));   // standing on a rock, up a trunk, in the air (just for show)
+    const high = WG.feature('region-wood') && WG.regionAt(p.x, p.z) === 'wood' ? RULES.WOOD.WALKWAY.MAX_STAND : 2.2;   // (up on the Wood's canopy walkways, C4)
+    if (num(stand)) p.stand = Math.min(flying ? RULES.CREATIVE.MAX_HEIGHT : p.pose ? RULES.TRAVEL.MAX_HEIGHT : high, Math.max(0, stand));   // standing on a rock, up a trunk, in the air (just for show)
     if (p.dead || !num(x) || !num(z) || !num(face)) return;
     const now = Date.now();
     if (p.knockedUntil > now) { p.lastPosAt = now; p.moving = false; if (Math.hypot(x - p.x, z - p.z) > .3) this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }

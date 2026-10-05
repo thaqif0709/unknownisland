@@ -190,6 +190,13 @@
     WOOD: {
       HARDWOOD: 3,              // an axe takes this much hardwood from one giant a day (2 a swing)
       GLIDER_FALL: .5,          // carrying a leaf glider, a glide sinks this much as fast
+      PHONE_GRASS: .4,          // on phones, the Wood's grass grows this thick (thinner undergrowth, to hold 30 fps)
+      // canopy walkways: a plank platform round every giant that has a neighbour within LINK m,
+      // HEIGHT m up its trunk, and a rope bridge to each such neighbour (WG.walkways)
+      WALKWAY: { LINK: 42, HEIGHT: 22, PLATFORM: 6, INNER: 2.6, WIDTH: 1.5, SAG: .04, MAX_STAND: 60 },
+      // waterfalls (big world): [x, z, which way it falls (dx, dz), width], at the lip of the Wood's
+      // western scarp and two smaller drops toward the coast (found where the ground falls away)
+      FALLS: [[763, -1478, 1, 0, 7], [751, -1374, 1, 0, 9], [763, -1186, 1, 0, 6], [1568, -2346, .71, -.71, 4], [2360, -1722, .92, -.38, 4]],
       HUNG: { MAX: 6, PER_PLAYER: 2, REACH: 2.8, DROP_MS: 1400, DMG: 28, CLIMB: 3, NEAR_DREAD: 1.5 },   // the Hung (server/mobs/hung.js)
     },
     // The Teeth (C6, flag region-teeth). Warmth: a stat of its own, only drained in the Teeth
@@ -921,6 +928,41 @@
     const e = .4, gx = (heightAt(x + e, z) - heightAt(x - e, z)) / (2 * e), gz = (heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
     return { gx, gz, g: Math.hypot(gx, gz) };
   }
+  // Canopy walkways (C4): from the giant trees near you, a platform HEIGHT m up each that has a
+  // neighbour within LINK m, and a bridge between each such pair, from platform edge to platform
+  // edge, sagging in the middle. Which pairs are linked depends only on the two trees, so every
+  // client (and the server) builds the same walkways from whatever giants it has.
+  function walkways(giants) {
+    const W = RULES.WOOD.WALKWAY, list = giants.filter(o => o && !(o.state && o.state.gone)).sort((a, b) => a.id - b.id);
+    const plats = new Map(), bridges = [];
+    const plat = o => { if (!plats.has(o.id)) plats.set(o.id, { id: o.id, x: o.x, z: o.z, h: heightAt(o.x, o.z) + W.HEIGHT }); return plats.get(o.id); };
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz);
+      if (d >= W.LINK || d < W.PLATFORM * 2 + 2) continue;
+      const pa = plat(a), pb = plat(b), ux = dx / d, uz = dz / d;
+      const ax = a.x + ux * W.PLATFORM * .92, az = a.z + uz * W.PLATFORM * .92, bx = b.x - ux * W.PLATFORM * .92, bz = b.z - uz * W.PLATFORM * .92;
+      const len = Math.hypot(bx - ax, bz - az);
+      bridges.push({ id: a.id + '-' + b.id, a: a.id, b: b.id, ax, az, bx, bz, ha: pa.h, hb: pb.h, len, sag: Math.min(1.6, len * W.SAG) });
+    }
+    return { platforms: [...plats.values()], bridges };
+  }
+  // The height of a bridge's deck at t (0 at a, 1 at b).
+  const bridgeY = (br, t) => br.ha + (br.hb - br.ha) * t - br.sag * 4 * t * (1 - t);
+  // The deck under (x, z) on these walkways: its height above the sea, or null if there's none.
+  function walkwayAt(w, x, z) {
+    const W = RULES.WOOD.WALKWAY;
+    let best = null;
+    for (const p of w.platforms) { const d = Math.hypot(x - p.x, z - p.z); if (d >= W.INNER && d < W.PLATFORM && (best == null || p.h > best)) best = p.h; }
+    for (const br of w.bridges) {
+      const vx = br.bx - br.ax, vz = br.bz - br.az, t = ((x - br.ax) * vx + (z - br.az) * vz) / (br.len * br.len);
+      if (t < -.02 || t > 1.02) continue;
+      const cx = br.ax + vx * t, cz = br.az + vz * t;
+      if (Math.hypot(x - cx, z - cz) > W.WIDTH / 2) continue;
+      const y = bridgeY(br, Math.max(0, Math.min(1, t)));
+      if (best == null || y > best) best = y;
+    }
+    return best;
+  }
   function climbAt(x, y, z, objs) {
     const T = RULES.TRAVEL;
     if (objs) {
@@ -1002,7 +1044,7 @@
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
-    REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS,
+    REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
     THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;
