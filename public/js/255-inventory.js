@@ -149,7 +149,7 @@
       return { key: 'b' + hb.id, full: stats.thirst >= 99.5, bite: { bucket: hb.id } };
     }
     const slot = selSlot, s = slotsOn() && slot >= 0 ? bagSlot(slot) : null;
-    if (!isFood(s)) return null;
+    if (!isFood(s) || cookAction()) return null;   // at a lit fire, E cooks it instead (230-actions.js)
     const info = WG.itemInfo(s.k);
     return { key: s.k + slot, full: stats.hunger >= 99.5 && (!info.water || stats.thirst >= 99.5), bite: { slot, k: s.k } };
   }
