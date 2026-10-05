@@ -111,7 +111,8 @@
     REST, rest,
     pose(P, n, p) { MOVES[n](P, Math.max(0, Math.min(1, p))); },
     // the grip: the fist closed round the hilt, the blade forward, its flat side out
-    // (a pickaxe isn't spun: its points stay up and down, the plane its strike comes down in)
-    grip: { pos: [-.015, -.405, .01], rot: [-Math.PI / 2, 0, 0], spin: Math.PI / 2, spinFor: key => key === 'pickaxe' || key === 'ironpick' ? 0 : Math.PI / 2, fingers: [[-.032, .018, -.35], [0, .028, 0], [.032, .018, .35]] },
+    // (a pickaxe isn't spun: its points stay up and down, the plane its strike comes down in; an
+    // axe turns its blade down the same way, so it's held and swung just like the pickaxe)
+    grip: { pos: [-.015, -.405, .01], rot: [-Math.PI / 2, 0, 0], spin: Math.PI / 2, spinFor: key => key === 'pickaxe' || key === 'ironpick' ? 0 : key === 'axe' ? -Math.PI / 2 : Math.PI / 2, fingers: [[-.032, .018, -.35], [0, .028, 0], [.032, .018, .35]] },
   };
   })();

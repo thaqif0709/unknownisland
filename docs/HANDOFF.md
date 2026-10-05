@@ -678,7 +678,7 @@ phones in the Wood.
 Swords, the spear and the club (flag `swords2`, on; `UI.swords.on(key)` says which): `public/js/122-sword-moves.js`,
 from the "Actual Frog + Sword" study. For the spear and club the three moves are variety only (the
 server's combo is a sword's). A quick hit's move lasts the weapon's swing time, clamped to .6-.76 s. `holdIn` (120) puts a sword in a pivot (`UI.swords.grip`: the closed fist, blade forward, flat side
-out) and `showGrip` swaps the right hand's open fingers for three closed round the hilt. `UI.swords.held(key)` adds the axes and pickaxes: gripped the same way (a pickaxe unspun, `grip.spinFor`, so its points stay up and down) but swung with their own chop and strike (a gripped axe's chop keeps the arm low). Every attack goes the way the frog faces (`face`), not the camera (`aimFace`, now only for casting and setting a raft). At rest the arm
+out) and `showGrip` swaps the right hand's open fingers for three closed round the hilt. `UI.swords.held(key)` adds the axes and pickaxes: gripped the same way (a pickaxe unspun, `grip.spinFor`, so its points stay up and down) but swung with their own chop and strike (an axe's blade turned down, and its chop is the pickaxe's overhead strike). Every attack goes the way the frog faces (`face`), not the camera (`aimFace`, now only for casting and setting a raft). At rest the arm
 hangs at `REST`. `startSwing(av, 'sword', t, heavy)` picks the move from the combo (quick hits within
 `COMBAT.COMBO.WINDOW` run 0, 1, 2 like the server's count; heavy: 2), and `swordPose` lays the move,
 posed on a plain object, over the whole frog at the end of `poseCastaway` (the legs keep walking). 392

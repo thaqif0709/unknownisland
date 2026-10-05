@@ -302,7 +302,7 @@
       av.swingT -= dt;
       const k = Math.max(0, av.swingT) / .35, p = 1 - k, ease = x => x * x * (3 - 2 * x);
       if (av.swingKind === 'sword') { /* (posed at the end: swordPose) */ }
-      else if (av.swingKind === 'mine') {
+      else if (av.swingKind === 'mine' || (av.swingKind === 'chop' && UI.swords && UI.swords.held(av.swingKey || av.heldKey))) {   // (an axe in the closed fist chops with the pickaxe's strike)
         // raise the pickaxe up over the head, then bring it straight down onto the stone
         av.armR.rotation.x = p < .45 ? -2.9 * ease(p / .45)
           : p < .62 ? -2.9 + 2.5 * ((p - .45) / .17) ** 2
@@ -314,8 +314,7 @@
         const yaw = p < .4 ? 1.2 * ease(p / .4)
           : p < .62 ? 1.2 - 2.2 * ((p - .4) / .22) ** 2
           : -(1 - ease((p - .62) / .38));
-        // (an axe in the closed fist points forward already: the arm stays lower, the axe level)
-        av.armR.rotation.x = (UI.swords && UI.swords.held(av.swingKey || av.heldKey) ? -.3 : -1.45) * lift;
+        av.armR.rotation.x = -1.45 * lift;
         av.armR.rotation.y = side * yaw;
         av.body.rotation.y = side * yaw * .25;   // the shoulders turn into it a little
       } else av.armR.rotation.x = -2.4 * Math.sin(k * Math.PI);
