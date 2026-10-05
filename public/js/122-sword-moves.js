@@ -1,4 +1,4 @@
-  // ================= Sword grip and attacks (flag swords2) =================
+  // ================= Sword (and spear and club) grip and attacks (flag swords2) =================
   // From the "Actual Frog + Sword" studies: a sword is held in a closed fist, blade forward and its
   // flat side out (grip), and its attacks are three full-body moves that follow the combo (RULES.COMBAT.COMBO):
   // a diagonal slash, a backhand sweep, then an overhead power strike as the third, harder hit (heavy attacks
@@ -101,7 +101,9 @@
   }
   const MOVES = [fullBodyAttack, fullBodyAttack2, fullBodyAttack3];
   UI.swords = {
-    on: key => !!key && key.startsWith('sword_') && WG.feature('swords2'),
+    // swords, the spear and the club are all held and swung this way (for the spear and club the
+    // moves are just variety: only a sword's third quick hit is harder, on the server)
+    on: key => !!key && (key.startsWith('sword_') || key === 'spear' || key === 'club') && WG.feature('swords2'),
     REST, rest,
     pose(P, n, p) { MOVES[n](P, Math.max(0, Math.min(1, p))); },
     // the grip: the fist closed round the hilt, the blade forward, its flat side out
