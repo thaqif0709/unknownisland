@@ -652,8 +652,9 @@ into one mesh each, `rockGeo`, `lump`, `roundBox`, `wrap`) exported as `UI.looks
 the result is merged with `bake` (100; `mergeGeos` now carries vertex colours). The torch keeps
 its flame group (`userData.flame`, for the torchlight flicker) and the rod gives `userData.tip`
 for the fishing line (393).
-Swords (flag `swords2`, on): `public/js/122-sword-moves.js`, from the "Actual Frog + Sword"
-study. `holdIn` (120) puts a sword in a pivot (`UI.swords.grip`: the closed fist, blade forward, flat side
+Swords, the spear and the club (flag `swords2`, on; `UI.swords.on(key)` says which): `public/js/122-sword-moves.js`,
+from the "Actual Frog + Sword" study. For the spear and club the three moves are variety only (the
+server's combo is a sword's). A quick hit's move lasts the weapon's swing time, clamped to .6-.76 s. `holdIn` (120) puts a sword in a pivot (`UI.swords.grip`: the closed fist, blade forward, flat side
 out) and `showGrip` swaps the right hand's open fingers for three closed round the hilt. At rest the arm
 hangs at `REST`. `startSwing(av, 'sword', t, heavy)` picks the move from the combo (quick hits within
 `COMBAT.COMBO.WINDOW` run 0, 1, 2 like the server's count; heavy: 2), and `swordPose` lays the move,
