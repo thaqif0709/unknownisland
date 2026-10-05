@@ -179,7 +179,7 @@
       HEAVY: { HOLD: .45, MULT: 1.8, ENERGY: 12, SWING: 1.4 },   // hold the attack this long: more damage, for energy and a slower swing
       COMBO: { WINDOW: 1.2, MULT: 1.4, KNOCK: 1.8 },   // a sword's third hit within WINDOW s of the last
       LAG: .15,                 // seconds of slack for where a creature was when you swung
-      DODGE: { TIME: .35, DIST: 3.2, ENERGY: 10, GAP: .8 },   // untouchable for TIME s while rolling DIST m; at most one every GAP s
+      DODGE: { TIME: .35, DIST: 3.2, ENERGY: 10, GAP: 1.5 },   // untouchable for TIME s while rolling DIST m; at most one every GAP s
       DOWNED: { TIME: 20, REVIVE: 1.5, REACH: 2.5, HEALTH: 30 },   // seconds friends have to pick you up (holding E for REVIVE s, within REACH m); health after
       LIGHT: 7,                 // a lit fire or lantern this close, or a torch in hand: your blows carry light (the Stilled are weak to it)
       LIGHT_SLOW: .5,           // ...and the Stilled stalking you move this much slower

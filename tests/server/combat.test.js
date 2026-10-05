@@ -135,6 +135,11 @@ test('a roll dodges the blow; too tired, you can’t roll', async () => {
   await clear;
   await c.settle();
   assert.equal(c.me.health, h0, 'not hurt');
+  // a second roll straight after is refused: one every GAP s (UI-4)
+  const e0 = c.me.energy;
+  c.send({ t: 'dodge' });
+  await c.settle();
+  assert.ok(c.me.energy > e0 - K.DODGE.ENERGY / 2, 'no second roll so soon (no energy spent)');
   await sleep(K.DODGE.GAP * 1000);
   await c.test('set', { energy: 2 });
   const tired = c.next(m => m.t === 'toast' && /Too tired/.test(m.msg));

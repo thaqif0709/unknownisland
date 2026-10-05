@@ -11,7 +11,7 @@
   const weaponNow = () => { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return s && K().WEAPONS[s.k] ? s.k : 'fist'; };
   let attackAt = -1, lastSwingAt = 0;
   let roll = null;          // { t, dx, dz } while rolling
-  let lastSprintTap = 0;
+  let lastSprintTap = 0, lastRollAt = -1e9;
   let downedEnd = 0;        // performance.now() when I come to, 0 when I'm not down
   const downedOthers = new Map();   // id -> performance.now() they come to
   let revivingId = null, reviveT = 0;
@@ -36,6 +36,7 @@
   function dodge() {
     if (!canFight() || roll || climb) return;
     const D = K().DODGE;
+    if (performance.now() - lastRollAt < D.GAP * 1000) return;   // one roll every GAP s, as the server allows (UI-4)
     if (nrg.exhausted || nrg.energy < D.ENERGY) { toast('Too tired to roll.'); return; }
     nrg.energy -= D.ENERGY;
     // the way you're walking (camera-relative), or straight back
@@ -43,7 +44,7 @@
     if (Math.hypot(ix, iz) < .1) { ix = 0; iz = -1; }
     const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     let dx = rx * ix + fx * iz, dz = rz * ix + fz * iz; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
-    roll = { t: 0, dx, dz };
+    roll = { t: 0, dx, dz }; lastRollAt = performance.now();
     if (net) net.send({ t: 'dodge' });
   }
 

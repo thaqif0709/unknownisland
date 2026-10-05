@@ -271,7 +271,7 @@ planned separately by Thaqif):
 - **Fighting (P6, flag `combat`, on).** `server/systems/combat.js`: `attack` (the
   weapon in hand, `RULES.COMBAT.WEAPONS`; reach and arc with `LAG` slack; heavy, a sword's
   combo, the sling's stones; tags for weaknesses incl. 'light' and 'silver'; a shove), `dodge`
-  (`p.dodgeUntil`; `players.js` allows the roll's speed), `damagePlayer` / `combatGuard`
+  (`p.dodgeUntil`, one every `DODGE.GAP` s, checked in the browser too; `players.js` allows the roll's speed), `damagePlayer` / `combatGuard`
   (`systems/stilled.js`'s `knock` asks it first; the Crawler and the Leaning skip a rolling
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or
   beach). The Stilled get `STILLED_HP` and `weak: { light, silver }`, break into fog
