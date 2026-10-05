@@ -218,6 +218,16 @@
       ICEHOLE_REACH: 4,         // casting a rod this close to an ice hole drops the line through it
       // the Frozen (server/mobs/frozen.js): only in blizzards, above the snow line
       FROZEN: { MAX: 5, PER_PLAYER: 2, HP: 24, SPEED: 1.5, NOTICE: 30, REACH: 1.1, DRAIN: 30, COOLDOWN: 4, SPAWN: [16, 28], ROCK: 2.2, MELT: 8 },
+      // Avalanches (server/systems/teeth.js): every EVERY s, a frog up in the snow below a slope at
+      // least SLOPE steep has CHANCE (times BLIZZARD in a blizzard) of the snow UP m above them
+      // breaking loose. It rumbles for WARN s, then runs down a corridor WIDTH m wide at SPEED m/s,
+      // to PAST m beyond where they stood. Caught in it (not beside a boulder): DMG health, CHILL
+      // warmth, knocked down for DOWN_MS. Not again for that frog within COOLDOWN s.
+      AVALANCHE: { EVERY: 20, CHANCE: .06, BLIZZARD: 3, SLOPE: .55, UP: 70, WIDTH: 16, WARN: 4, SPEED: 16, PAST: 25, DMG: 30, CHILL: 35, DOWN_MS: 2500, COOLDOWN: 120, MAX: 3 },
+      // frozen waterfalls: [x, z, width], at the lips of cliffs; the ice follows the ground down
+      // (the way it falls is worked out from the slope, so it needs nothing else)
+      FROZEN_FALLS: [[152, -2818, 7], [-292, -2914, 6], [104, -3142, 8], [542, -3154, 6], [92, -3550, 9]],
+      LAMP: { LIGHT: 6 },       // a crystal lamp in hand: the fog pulls back this far (no warmth; it never burns out)
     },
     // Bosses (C0, flag bosses). Each boss is a file in server/bosses/.
     BOSSES: {
@@ -320,7 +330,7 @@
     raft: 'Raft', zipline: 'Zip line kit',   // (P10)
     hardwood: 'Hardwood', resin: 'Resin', vine_rope: 'Vine rope', strange_fruit: 'Strange fruit', giant_leaf: 'Giant leaf', amber: 'Amber',
     bow: 'Bow', arrow: 'Arrow', leaf_glider: 'Leaf glider', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
-    ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char',   // (the Teeth, C6)
+    ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char', crystal_lamp: 'Crystal lamp',   // (the Teeth, C6)
     rod: 'Fishing rod', bait: 'Bait', silverfin: 'Silverfin', pool_minnow: 'Pool minnow', lantern_fish: 'Lantern fish', cooked_fish: 'Cooked fish' };   // (fishing, P7)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
@@ -342,7 +352,7 @@
     strange_fruit: { kind: 'food', food: 14, water: 10 }, bow: { kind: 'weapon', returns: 'hardwood' }, arrow: { stack: 30 }, leaf_glider: { stack: 1 },
     catfish: { kind: 'food', food: 10, cooks: 'cooked_fish' }, glass_carp: { kind: 'food', food: 7, cooks: 'cooked_fish' },
     // the Teeth (C6, flag region-teeth): ice can be sucked for water; the fur cloak is carried
-    ice: { kind: 'food', food: 0, water: 12 }, fur_cloak: { stack: 1 }, ice_char: { kind: 'food', food: 9, cooks: 'cooked_fish' },
+    ice: { kind: 'food', food: 0, water: 12 }, fur_cloak: { stack: 1 }, crystal_lamp: { stack: 1 }, ice_char: { kind: 'food', food: 9, cooks: 'cooked_fish' },
     // fishing (P7, flag fishing): the rod wears like a tool; raw fish can be eaten, but cook them at a fire
     rod: { kind: 'tool', tool: 'rod', returns: 'wood' },
     silverfin: { kind: 'food', food: 8, cooks: 'cooked_fish' }, pool_minnow: { kind: 'food', food: 5, cooks: 'cooked_fish' },
@@ -432,6 +442,8 @@
       desc: 'Silver from the Teeth with a crystal set in the hilt. It cuts the Stilled of every land twice as deep.' },
     { id: 'pine_torch', kind: 'item', name: 'Pine torches', cost: { wood: 1, pine_resin: 1 }, gives: { torch: 3 }, flag: 'region-teeth',
       desc: 'Sticks dipped in pine resin: three torches for one. Up in the snow, fire is everything.' },
+    { id: 'crystal_lamp', kind: 'item', name: 'Crystal lamp', cost: { crystal: 3, silver: 2, pine_resin: 1 }, gives: { crystal_lamp: 1 }, flag: 'region-teeth',
+      desc: 'Crystal in a silver cage, sealed with resin. Held up, it glows cold and blue: it never burns out and pushes the fog back further than a torch, but it warms nobody.' },
     // rafts and zip lines (P10)
     { id: 'raft', kind: 'item', name: 'Raft', cost: { wood: 10 }, gives: { raft: 1 }, flag: 'rafts',
       desc: 'Logs lashed side by side. Hold it, face the water and press E to set it afloat; E beside it to climb aboard (two of you fit).' },

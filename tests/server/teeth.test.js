@@ -85,9 +85,9 @@ test('gathering: ice, pine resin, hare fur; crystal and silver need a pickaxe', 
   assert.match((await a.act('o' + p.id)).msg, /pine resin/);
 });
 
-test('the fur cloak, the silver sword and pine torches are made from the Teeth', async () => {
+test('the fur cloak, the silver sword, pine torches and the crystal lamp are made from the Teeth', async () => {
   const a = await join('craft');
-  for (const id of ['fur_cloak', 'sword_silver', 'pine_torch']) {
+  for (const id of ['fur_cloak', 'sword_silver', 'pine_torch', 'crystal_lamp']) {
     const r = WG.recipeById(id);
     await a.test('give', { inv: r.cost });
     assert.ok((await a.request({ t: 'build', recipe: id }, 'toast')).msg, id);
@@ -213,4 +213,26 @@ test('the White Ram: its fleece soaks blows up; dazed, they land twice over; it 
   const relic = a.next(m => m.t === 'journal' && m.key === RAM.trophy.relic);
   await a.test('mobHit', { mob: boss.mob, amount: 100000 });
   await opens; await relic;
+});
+
+test('an avalanche: a crack, a warning, then the snow knocks you down and chills you (not beside a boulder)', async () => {
+  const a = await join('aval'), b = await join('boulder');
+  await inTeeth(a, FLAT[0].x, FLAT[0].z);
+  const rock = await nearest(a, 'rock', SNOW.x, SNOW.z);
+  const bx = rock.x + (rock.r || .5) + .7, bz = rock.z;
+  await inTeeth(b, bx, bz);
+  for (const c of [a, b]) await c.test('set', { time: .51, weather: 'clear', warmth: 100, health: 100, hunger: 100, thirst: 100 });
+  const A = WG.RULES.TEETH.AVALANCHE;
+  const av = (await a.test('avalanche')).avalanche;
+  assert.ok(av && av.len === A.UP + A.PAST, 'it starts up the slope');
+  assert.ok(Math.hypot(av.x - FLAT[0].x, av.z - FLAT[0].z) > A.UP - 1, `it breaks loose ${A.UP} m above`);
+  const told = await until(() => a.messages.find(m => m.t === 'avalanche' && m.id === av.id), 2000, 'the avalanche message');
+  assert.equal(told.warn, A.WARN);
+  await b.test('avalanche');
+  await until(() => a.messages.some(m => m.t === 'knocked' && m.id === a.id), (A.WARN + A.UP / A.SPEED + 3) * 1000, 'the snow knocking a down');
+  await a.settle();
+  assert.ok(a.me.health <= 100 - A.DMG + 1, `it hurts (${a.me.health})`);
+  assert.ok(lastWarmth(a) <= 100 - A.CHILL + 2, `and chills (${lastWarmth(a)})`);
+  await until(() => b.messages.some(m => m.t === 'toast' && /safe behind it/.test(m.msg)), (A.WARN + A.UP / A.SPEED + 3) * 1000, 'the rock sheltering b');
+  assert.ok(!b.messages.some(m => m.t === 'knocked' && m.id === b.id), 'b, beside a boulder, stays up');
 });

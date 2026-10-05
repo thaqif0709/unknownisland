@@ -190,8 +190,9 @@ the `region-wood` flag; it needs `streaming,bigworld` (and `caves` for the hollo
 the Mother).
 
 The Teeth's own things (snow, and warmth to keep up there; ice, crystal, pine resin, hare fur,
-silver and ice holes; the fur cloak, the silver sword and pine torches; ice fishing, two bugs,
-blizzards and the Frozen, the ice cave, its carvings and the White Ram) are the `region-teeth`
+silver and ice holes; the fur cloak, the silver sword, pine torches and crystal lamps; ice
+fishing, two bugs, blizzards and the Frozen, avalanches, frozen waterfalls, the ice cave and its
+deep caverns, its carvings and the White Ram) are the `region-teeth`
 flag; it needs `streaming,bigworld` (and `caves` for the ice cave, `bosses` for the Ram).
 
 The new tree models (branching oaks and blossoms, wind-bent pines, ringed palms with fronds, the
