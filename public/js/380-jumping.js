@@ -87,6 +87,8 @@
       const zone = (o.type === 'tree' || o.type === 'palm') ? canopyRadius(o) : radius(o) * .85 + .15;
       if (top <= y + .08 && top > f && Math.hypot(o.x - x, o.z - z) < zone) f = top;
     });
+    const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
+    if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
     return f;
   }
   function stepHop(h, dt) {   // own frog: simple physics

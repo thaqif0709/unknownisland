@@ -218,8 +218,8 @@ and blows land twice over; it won't charge a frog by a fire or holding a torch. 
 Its fleece makes a patch: warmth drains half as fast, the Frozen notice you from further.)
 
 (C4 as built: the Hanging Mother comes at night under the tallest trees and leaves at dawn;
-there are no canopy walkways yet, so her three vines hang to the ground around her and are
-cut there; light (torch, fire, lantern) is what blinds her, and hurts her twice over once
+her three vines hang to the ground around her and are cut there (the canopy walkways came later,
+as a way through the treetops, not her arena); light (torch, fire, lantern) is what blinds her, and hurts her twice over once
 she's down; her silk makes a patch, climbing 1.5x as fast at the cost of the Hung reaching
 further. Rafts are a Landing craft already (P10), so the Wood doesn't add them.)
 

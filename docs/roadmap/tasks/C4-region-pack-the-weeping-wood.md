@@ -3,7 +3,7 @@ id: C4
 title: Region pack: The Weeping Wood
 lane: content
 owner: edvin
-status: doing
+status: review
 depends: [W5, W8, W9, P3, P9]
 flag: region-wood
 size: 2–3 sessions
@@ -41,3 +41,7 @@ server/regions/wood.js, new mob and boss files, server/content/*
   glider; river fish; three bugs; the Hung; the root hollow; the 5-request chain; the Hanging
   Mother (opens the Mire). Still to do: walkways, rain and mist, waterfalls; and checking
   30 fps on a phone (can't be measured here).
+- 2026-10-05 edvin: the rest: canopy walkways (WG.walkways: a platform 22 m up each giant with a
+  neighbour within 42 m, rope bridges between; stand on them via floorAt; the server shows you up
+  there), drizzle and grey-green mist in the Wood, five waterfalls (RULES.WOOD.FALLS) and thinner
+  grass on phones (WOOD.PHONE_GRASS). Left for review: someone checking 30 fps on a real phone.
