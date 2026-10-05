@@ -221,7 +221,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Jumping:</b> tap <kbd>Space</kbd> for a hop (<span data-r="JUMP_ENERGY"></span> energy). <b>Hold</b> it to crouch and charge: a full charge (about half a second) leaps three times as high and carries you forward, for three times the energy. Friends see you crouch and leap.</li>
         <li><b>Standing on things:</b> land on a rock, ore rock, bush or a low tree top and you stand on it; walk off the edge to drop. Jump higher than something and you pass over it. Big trees are too tall, and their leaves are solid: jump up under them and you bump your head.</li>
         <li><b>Bumping:</b> other frogs are solid; you can't walk through each other.</li>
-        <li><b>Sitting</b> (<kbd>V</kbd>): sit on the ground with your knees up. Moving or jumping gets you up. Sitting by a fire calms dread twice as fast.</li>
+        <li><b>Sitting</b> (<kbd>V</kbd>): sit on the ground with your knees up. Moving or jumping gets you up. Sitting by a fire calms dread twice as fast. You can't attack while sitting or asleep.</li>
         <li>Wading in the sea is slow, and you can't jump in water.</li>
         <li data-feature="travel"><b>Climbing:</b> walk into one of the tall palms, or into a cliff (ground too steep to walk up), and you grab on. <kbd>W</kbd> / <kbd>S</kbd> climb up and down, <kbd>A</kbd> / <kbd>D</kbd> go round the trunk or along the cliff, <kbd>Space</kbd> lets go. It costs <span data-r="TRAVEL.CLIMB_ENERGY"></span> energy a second while you climb (<span data-r="TRAVEL.HANG_ENERGY"></span> just hanging on); run out and you slide back down. Keep climbing at the top of a palm to pull yourself up onto its leaves; at the top of a cliff you step out onto the ground above.</li>
         <li data-feature="travel"><b>Gliding:</b> falling from at least <span data-r="TRAVEL.GLIDE_MIN_HEIGHT"></span> m up (off a palm, a cliff or a tree top), hold <kbd>Space</kbd> and your cloak catches the air: you sink slowly and drift forward, steering with the walking keys, for <span data-r="TRAVEL.GLIDE_ENERGY"></span> energy a second. Let go of <kbd>Space</kbd> to drop.</li>
@@ -709,6 +709,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="combat"><b>Down, then gone:</b> if you die while knocked down (the cold, at night), you get up properly when you respawn, and friends are no longer asked to pick you up. Sitting or asleep, a click no longer turns and swings your body under the blanket.</li>
         <li><b>The Stilled:</b> it is now the way your frog faces that holds them still, not where the camera looks, so looking back over your shoulder won't stop them.</li>
         <li data-feature="rafts"><b>Zip line blueprint:</b> with the kit in hand the prompt shows what <kbd>E</kbd> will do; after the top post, a ring shows how far the line reaches and a green or red line shows if it can go where you stand. <kbd>G</kbd> pulls the post up again.</li>
         <li data-feature="combat"><b>Rolling:</b> a roll now needs a breather: one every <span data-r="COMBAT.DODGE.GAP"></span> s.</li>

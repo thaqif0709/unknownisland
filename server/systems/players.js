@@ -172,7 +172,7 @@ const methods = {
     // What you were carrying was left in a sack where you fell (takeCarried, at death).
     this.clearItems(p);
     const at = this.respawnPoint(p);
-    p.under = null;
+    p.under = null; p.downedUntil = 0;
     Object.assign(p, RULES.START, { x: at.x, z: at.z, face: Math.PI, dead: false, cause: '', lastPosAt: Date.now(),
       energy: 100, exhausted: false, rest: 0, dread: 10 + (at.dread || 0), knockedUntil: 0 });
     this.send(p, { t: 'respawned', you: this.selfView(p) });
@@ -220,6 +220,8 @@ const methods = {
       else if (p.hunger > RULES.REGEN_MIN && p.thirst > RULES.REGEN_MIN) p.health = Math.min(100, p.health + RULES.REGEN * dt);
       if (p.health <= 0) {
         p.health = 0; p.dead = true; p.moving = false;
+        // dying while down (the cold, at night): no friend can pick you up now, and you get up when you respawn (UI-13)
+        if (p.downedUntil) { p.downedUntil = 0; p.reviving = null; this.broadcast({ t: 'revived', id: p.id, by: null }); }
         // what you carried stays where you fell, in a sack anyone can pick up (it never goes away);
         // in a cave, at its mouth (W9)
         const items = this.takeCarried(p), cave = p.under && this.caveById ? this.caveById(p.under) : null;

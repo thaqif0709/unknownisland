@@ -10,7 +10,7 @@ let server, browser, page;
 const errors = [];
 
 before(async () => {
-  server = await startServer({ env: { FEATURES: 'checkpoints,slots' } });
+  server = await startServer({ env: { FEATURES: 'checkpoints,slots,mouselook' } });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   await page.addInitScript(() => { try { localStorage.setItem('unknown-island-prefs', JSON.stringify({ quality: 'low' })); } catch (e) {} });
@@ -53,6 +53,14 @@ test('by a lit hearth: tap V sits, hold V sleeps, tap V stands up', async () => 
   await page.waitForFunction(() => window.__dbg.hero().sleeping, null, { timeout: 15000 });
   await page.keyboard.up('KeyV');
   await page.waitForFunction(() => /remember you/.test(document.getElementById('toast').textContent), null, { timeout: 15000 });
+  // asleep: turning the camera and clicking doesn't turn or swing the body (UI-14)
+  const face0 = await page.evaluate(() => window.__dbg.face());
+  await page.mouse.click(450, 300);
+  await page.waitForFunction(() => !!document.pointerLockElement, null, { timeout: 5000 });
+  await page.evaluate(() => { const q = window.__dbg.pos(), f = window.__dbg.face() + 2; window.__dbg.lookAt(q.x + Math.sin(f) * 5, q.z + Math.cos(f) * 5); });
+  for (let i = 0; i < 3; i++) { await page.mouse.click(450, 300); await page.waitForTimeout(400); }
+  assert.ok(Math.abs((await page.evaluate(() => window.__dbg.face())) - face0) < .01, 'the body did not turn');
+  assert.equal((await hero()).sleeping, true, 'still asleep');
   // a tap wakes you and stands you up
   await page.keyboard.press('KeyV');
   await page.waitForFunction(() => !window.__dbg.hero().sitting && !window.__dbg.hero().sleeping, null, { timeout: 5000 });

@@ -179,6 +179,23 @@ test('down with nobody to help: you wake on the beach', async () => {
   assert.ok(Math.hypot(at.x - WG.SPAWN.x, at.z - WG.SPAWN.z) < .01, 'on the beach');
 });
 
+test('dying while down (starving) ends being down: up again on respawn, no friend to pick up (UI-13)', async () => {
+  const { c } = await fighter('downdie');
+  const b = await server.join('downwatch');
+  await c.test('down', { ms: 20000 });
+  await c.settle();
+  assert.ok(c.me.down, 'down');
+  const up = b.next(m => m.t === 'revived' && m.id === c.id, { timeout: 5000 });
+  const died = c.next('died', { timeout: 5000 });
+  await c.test('set', { hunger: 0, health: .5 });
+  await died;
+  assert.equal((await up).by, null, 'friends no longer see someone to pick up');
+  await c.request({ t: 'respawn' }, 'respawned');
+  await c.settle();
+  assert.ok(!c.me.down && !c.me.dead, 'up and about');
+  b.close();
+});
+
 test('a Stilled breaks into fog after a few blows', async () => {
   const { c, at } = await fighter('fog');
   await c.test('set', { time: .02, weather: 'fogstorm' });   // a foggy night

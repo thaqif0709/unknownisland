@@ -16,7 +16,8 @@
   const downedOthers = new Map();   // id -> performance.now() they come to
   let revivingId = null, reviveT = 0;
 
-  function canFight() { return combatOn() && state === 'play' && !blocksInput() && knockT <= 0 && !downedEnd && !stats.down; }
+  // (not while sitting or asleep: a click there used to turn and swing the body under the blanket, UI-14)
+  function canFight() { return combatOn() && state === 'play' && !blocksInput() && knockT <= 0 && !downedEnd && !stats.down && !sitting && !(hero && hero.sleeping); }
   function attackStart() { if (canFight() && attackAt < 0) attackAt = performance.now(); }
   function attackRelease() {
     if (attackAt < 0) return;
@@ -76,6 +77,7 @@
     if (me && m.id === me.id) { downedEnd = until; attackAt = -1; roll = null; } else downedOthers.set(m.id, until);
   });
   UI.net.on('revived', m => { if (me && m.id === me.id) downedEnd = 0; else downedOthers.delete(m.id); });
+  ['died', 'respawned'].forEach(t => UI.net.on(t, () => { downedEnd = 0; }));   // up again, whatever happened while down (UI-13)
   UI.net.on('fx', m => {
     const r = me && m.id !== me.id ? remotes.get(m.id) : null;
     if (!r) return;
