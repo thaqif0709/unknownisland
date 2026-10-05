@@ -178,7 +178,7 @@ spawns in its region.
 
 | Region | Kind | Ability | Weakness |
 |---|---|---|---|
-| Landing | The Stilled | close the gap while unwatched | being looked at, light |
+| Landing | The Stilled | close the gap while unwatched | a frog facing it, light |
 | Stairs | The Leaning | only move with the wind; shove you down a terrace | shelter: walls, ruins, lee of stones |
 | Wood | The Hung | hang from branches, drop on you, lift you | cut their vine; wind chimes give them away |
 | Mire | The Drowned | rise in groups; grab holds you at wading speed, drags to deep water | can't leave water; fire dries them |

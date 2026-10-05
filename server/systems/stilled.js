@@ -7,15 +7,16 @@ const { r2 } = require('./util');
 const methods = {
   // ================= The Stilled =================
   // Pale figures in the fog. They spawn at night in fog near players, never
-  // enter light or clear air, and move only while no player is looking at them.
+  // enter light or clear air, and move only while no frog is facing them (which way the frog
+  // itself faces, not its camera: UI-11).
   fogHere(x, z, lights) { return WG.fogAt(x, z, heightAt(x, z), this.time, lights, this.env); },
   watched(s) {
     const S = RULES.STILLED;
     for (const p of this.players.values()) {
-      if (p.dead || p.camYaw == null) continue;
+      if (p.dead || p.face == null) continue;
       const dx = s.x - p.x, dz = s.z - p.z, d = Math.hypot(dx, dz);
       if (d > S.VIEW_RANGE) continue;
-      let a = Math.atan2(dx, dz) - p.camYaw;
+      let a = Math.atan2(dx, dz) - p.face;
       while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
       if (Math.abs(a) < S.VIEW_HALF_ANGLE) return true;
     }

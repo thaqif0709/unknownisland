@@ -144,8 +144,8 @@ planned separately by Thaqif):
 - **Phase 2, the Stilled (done).** Server-side (the mob kind `server/mobs/stilled.js` since P5,
   tuning in `RULES.STILLED`): at night they spawn in fog 22-42 units from players
   (2 per player, +1 if alone, +1 if dread > 70, max 12, doubled on Drowning
-  nights), never in plain sight. Clients send their camera yaw with position; a
-  Stilled inside any player's view cone (±0.85 rad, 60 units) is frozen. Unwatched,
+  nights), never in plain sight. Clients send which way the frog faces with position; a
+  Stilled inside any frog's facing cone (not the camera's, since UI-11) (±0.85 rad, 60 units) is frozen. Unwatched,
   it walks (2.4 u/s) toward the player it has noticed (notice radius grows with
   dread and solitude), only through fog >= 0.35, so light and clear air stop it.
   Reaching you knocks you down (20 s cooldown) and it vanishes; they fade when

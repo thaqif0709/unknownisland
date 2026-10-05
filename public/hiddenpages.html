@@ -346,7 +346,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> How they behave <span class="muted">(click to show)</span></summary>
       <ul>
-        <li><b>They only move when nobody is looking at them.</b> Keep your camera on them and they freeze.</li>
+        <li><b>They only move when nobody is looking at them.</b> Face them (your frog, not just your camera) and they freeze; turn your back and they come.</li>
         <li>They can't enter light or clear air: fires and lit lanterns make safe circles.</li>
         <li>They're drawn to frogs who are alone or frightened.</li>
         <li>If one reaches you, you're knocked down: &minus;<span data-r="KNOCK.HEALTH"></span> health, +<span data-r="KNOCK.DREAD"></span> dread, and half of what you carry spills into a sack on the ground where you fell. Go back for it&hellip; carefully.</li>
@@ -709,6 +709,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>The Stilled:</b> it is now the way your frog faces that holds them still, not where the camera looks, so looking back over your shoulder won't stop them.</li>
         <li data-feature="rafts"><b>Zip line blueprint:</b> with the kit in hand the prompt shows what <kbd>E</kbd> will do; after the top post, a ring shows how far the line reaches and a green or red line shows if it can go where you stand. <kbd>G</kbd> pulls the post up again.</li>
         <li data-feature="combat"><b>Rolling:</b> a roll now needs a breather: one every <span data-r="COMBAT.DODGE.GAP"></span> s.</li>
         <li><b>Journal fixed:</b> it opens again (the two newest cloak patches had no colour, and that stopped the page drawing).</li>

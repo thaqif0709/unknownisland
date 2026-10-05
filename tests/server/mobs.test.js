@@ -72,6 +72,26 @@ test('a Stilled only moves while nobody looks, and knocks you down when it reach
   a.close();
 });
 
+test('it is the frog facing a Stilled that holds it, not the camera (UI-11)', async () => {
+  const a = await server.join('facing');
+  const at = foggySpot(a.welcome, { x: WG.SPAWN.x - 30, z: WG.SPAWN.z + 30 });
+  await a.test('place', at);
+  await a.test('set', { time: MIDNIGHT });
+  const sx = at.x + 6, sz = at.z, to = dirTo(at, { x: sx, z: sz });
+  const send = (face, cam) => a.send({ t: 'pos', x: at.x, z: at.z, face, moving: false, sprint: false, cam });
+  const { mob } = await a.test('spawn', { kind: 'stilled', x: sx, z: sz });
+  // the frog faces it, the camera looks away: it stays put
+  send(to, to + Math.PI);
+  await sleep(1200);
+  const held = mobById(a, mob.id);
+  assert.ok(held && Math.hypot(held[2] - sx, held[3] - sz) < .05, 'held by the frog facing it');
+  // the camera looks at it, the frog turns away: it comes
+  send(to + Math.PI, to);
+  await until(() => { const m = mobById(a, mob.id); return !m || Math.hypot(m[2] - sx, m[3] - sz) > .5; }, 3000, 'it to move');
+  await a.test('set', { time: .5 });
+  a.close();
+});
+
 test('one left standing in daylight stays until someone walks up to it', async () => {
   const a = await server.join('linger');
   await a.test('set', { time: .5 });
