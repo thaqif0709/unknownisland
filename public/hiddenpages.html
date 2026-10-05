@@ -139,7 +139,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="bosses"><td><kbd>E</kbd> at a beaten boss's echo</td><td>Earn its trophy, if you missed the fight</td></tr>
         <tr data-feature="rafts"><td><kbd>E</kbd> by a raft / on a raft</td><td>Climb aboard / step ashore (the first aboard paddles with the walking keys)</td></tr>
         <tr data-feature="rafts"><td><kbd>E</kbd> by a zip line's top post</td><td>Ride it down</td></tr>
-        <tr data-feature="fishing"><td><kbd>E</kbd> (hold, a rod in hand)</td><td>Cast: let go to throw (the longer you hold, the further). <kbd>E</kbd> again when it bites hooks the fish; while nothing bites it reels in</td></tr>
+        <tr data-feature="fishing"><td>Left click or <kbd>E</kbd> (hold, a rod in hand)</td><td>Cast: let go to throw (the longer you hold, the further). Click (or <kbd>E</kbd>) again when it bites hooks the fish; while nothing bites it reels in</td></tr>
         <tr data-feature="fishing"><td><kbd>E</kbd> beside a friend landing a fish</td><td>Grab the line with them: a second more, once a catch</td></tr>
         <tr><td><kbd>E</kbd> (hold, with something to eat or drink in hand)</td><td>Eat or drink one (food in a slot, or a bucket of clean water). Keep holding for the next</td></tr>
         <tr><td><kbd>F</kbd></td><td>Quick-build a campfire</td></tr>
@@ -502,9 +502,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="fishing" data-feature="fishing"><h2>Fishing</h2>
       <ul>
         <li><b>A rod:</b> from the recipe book (wood and a little copper for the hook). Hold it (<kbd>1</kbd>&ndash;<kbd>8</kbd>) like a tool; it wears down too<span data-feature="tools">, and mends at a lit hearth</span>.</li>
-        <li><b>Cast:</b> face the sea or a spring's pool, hold <kbd>E</kbd> and let go. The longer you hold (up to <span data-r="FISHING.CAST.CHARGE"></span> s), the further the bobber flies: <span data-r="FISHING.CAST.MIN"></span> to <span data-r="FISHING.CAST.MAX"></span> m.</li>
+        <li><b>Cast:</b> face the sea or a spring's pool, hold the left mouse button (or <kbd>E</kbd>) and let go. The longer you hold (up to <span data-r="FISHING.CAST.CHARGE"></span> s), the further the bobber flies: <span data-r="FISHING.CAST.MIN"></span> to <span data-r="FISHING.CAST.MAX"></span> m.</li>
         <li><b>Wait:</b> something bites after <span data-r="FISHING.BITE.MIN"></span> to <span data-r="FISHING.BITE.MAX"></span> seconds. Sooner at night, in the rain, while the tide is coming in, under a full moon, and with <b>bait</b> in your bag (berries and seeds, from the recipe book; each bite takes one).</li>
-        <li><b>Hook it:</b> when the bobber goes under, press <kbd>E</kbd> within <span data-r="FISHING.HOOK"></span> s. Too slow and it gets away (the next one will come). <kbd>E</kbd> while nothing is biting reels in, and so does walking more than <span data-r="FISHING.REACH"></span> m off.</li>
+        <li><b>Hook it:</b> when the bobber goes under, click (or press <kbd>E</kbd>) within <span data-r="FISHING.HOOK"></span> s. Too slow and it gets away (the next one will come). <kbd>E</kbd> while nothing is biting reels in, and so does walking more than <span data-r="FISHING.REACH"></span> m off.</li>
         <li><b>Land it:</b> a little game decides it (below). Lose and the line snaps: the rod loses <span data-r="FISHING.SNAP"></span> uses.</li>
         <li><b>Together:</b> beside a friend who's landing a fish, press <kbd>E</kbd> to grab the line: <span data-r="FISHING.HELP"></span> s more on their game, once each.</li>
         <li><b>Cook it:</b> with a raw fish in hand, press <kbd>E</kbd> at a lit fire (the prompt says <i>Cook</i>; cooking comes before adding wood, and before a bucket boiling on it). A cooked fish fills you up by <span data-r="FISHING.COOKED"></span>; a raw one only a little. Catches go in the journal too, with where and when they bite.</li>
@@ -699,6 +699,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>Journal fixed:</b> it opens again (the two newest cloak patches had no colour, and that stopped the page drawing).</li>
+        <li data-feature="fishing"><b>Fishing by mouse:</b> with a rod in hand the left mouse button fishes: hold to cast, click to hook a bite or reel in. <kbd>E</kbd> still works too.</li>
         <li data-feature="fishing"><b>Cooking at a fire:</b> with a raw fish in hand by a lit fire, <kbd>E</kbd> now says and does <i>Cook</i>, not <i>Add wood</i>, and holding it no longer starts eating it raw.</li>
         <li data-feature="region-teeth"><b>The White Ram, remade:</b> an elder ram the size of a hill, a mountain on its back. It is broader too, so blows land, and its charge tramples, from further off.</li>
         <li data-feature="swords2"><b>Spear and club:</b> held the same way as a sword, in a closed fist pointing forward, and swung with the same slash, backhand and overhead strike.</li>

@@ -146,7 +146,7 @@
       const btn = on ? `<button type="button" class="link" data-patch="${pt.key}" data-on="0">Unpick</button>`
         : found ? `<button type="button" class="main" data-patch="${pt.key}" data-on="1"${myPatches.length >= slots ? ' disabled' : ''}>Stitch on</button>`
         : `<span class="meta">Find a ${esc(need ? need.name.toLowerCase() : pt.needs)} first</span>`;
-      return `<div class="patch${on ? ' on' : ''}"><i style="background:${hex(PATCH_COL[pt.key])}"></i><div><b>${esc(found || on ? pt.name : '???')}</b>
+      return `<div class="patch${on ? ' on' : ''}"><i style="background:${hex(PATCH_COL[pt.key] || 0xD9C9A6)}"></i><div><b>${esc(found || on ? pt.name : '???')}</b>
         ${found || on ? `<span class="desc">${esc(pt.perk)} <em>${esc(pt.cost)}</em></span>` : ''}</div>${btn}</div>`;
     }).join('') + '</div>';
   }
