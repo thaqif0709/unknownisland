@@ -664,3 +664,21 @@ As built (`server/systems/rafts.js`, `public/js/394-rafts.js`, migration `0009-r
   `island.ridesSave()` in the island snapshot. The welcome has `rafts` and `zips`.
 - Browser: `UI.ride` (`{ step(dt, ix, iz) }`) takes over the walking keys in `390-loop.js` and
   holds your height in `380-jumping.js`; `UI.rafts.act()` is asked first by `act()` (230).
+
+## 21. The settlement (S lane, proposed, flag `settlement`)
+
+Not built yet; this is what the S tasks plan to offer other lanes, so nobody reaches into
+another lane's files (DESIGN.md section 13).
+
+```js
+island.settlement                 // { stage: 'campfire' | 'camp' | 'settlement' | 'village' | 'home', built: Set<projectId> }
+island.atVillage(x, z)            // inside the village (the lantern ring), for dread, music and stats
+island.onDock(p)                  // standing on the built Fishing Dock: fishing (P7) reads this for deeper water and the dock's fish
+island.effectOn(p, key)           // a timed effect (S5: 'wellfed'); players.js reads it for hunger drain
+island.settlementBossBeaten(id)   // called from island.bossBeaten (C0) to move the stage on
+// Messages: { t: 'village', stage, projects: [{ id, have, need, built, givers }] },
+//           { t: 'villagers', list: [{ id, name, look, x, z, face, pose, say? }] } (near players only)
+```
+
+Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
+combat, the Stilled and bosses ignore them.

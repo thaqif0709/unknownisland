@@ -12,7 +12,7 @@ same time.
 
 ## How the work is split
 
-Four lanes. Each lane mostly owns its own files, so two people rarely edit the same one.
+Five lanes. Each lane mostly owns its own files, so two people rarely edit the same one.
 
 | Lane | What | Default owner |
 |---|---|---|
@@ -20,6 +20,7 @@ Four lanes. Each lane mostly owns its own files, so two people rarely edit the s
 | **W** World | Streaming, far view, the 5 km terrain, the Veil, map, Sleeper chains, caves | Thaqif |
 | **P** Player | Mouse-look, inventory, tools, enemies, fighting, fishing, minigames, climbing, rafts | Edvin |
 | **C** Content | The boss system, then one pack per region (terrain, resources, Stilled, cave, chain, boss) | alternating |
+| **S** Settlement | The village frogs build together: its site, build projects, NPC villagers, shared meals ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13) | Thaqif |
 
 Owners are proposals: change the `owner:` line in a task file if you swap.
 
@@ -88,3 +89,4 @@ Statuses: `todo`, `doing`, `review` (PR open), `done`, `on-hold` (waiting on a d
 - Fast travel: keep or cut (W10, on hold).
 - The Hollow and the ending: waiting on the story plan (C9).
 - Crawler screams: Thaqif is finding clips (C2 uses a placeholder until then).
+- The settlement: questions Q1–Q31 in DESIGN.md section 13, before S1 starts.
