@@ -1,22 +1,22 @@
 ---
 id: S13
-title: Player homes
+title: Player building
 lane: settlement
 owner: thaqif
 status: on-hold
-depends: [S10]
+depends: [S2]
 flag: settlement
 size: 3+ sessions
 ---
-# S13: Player homes
+# S13: Player building
 
-Phase 5: personal huts, furniture, storage and gardens, only once the shared village works (Q31).
+Building your own pieces, like Minecraft or The Forest (Q31): wanted, and planned in its own design round first (placing and snapping pieces, saving them, collisions, griefing on a shared island).
 
 Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a proposed answer each.
 
 ## Scope
 
-- Waits on everything above.
+- Starts with a design round; tasks come out of it.
 
 ## Files it touches
 

@@ -16,11 +16,11 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 ## Scope
 
-- A fixed site on the Landing (Q1), kept clear of trees and rocks by the seed.
-- The central fire: lit from Camp on, it never runs out while the village tends it; it warms, clears fog and calms like any fire.
+- A fixed site on the Landing, inland from the spawn beach by the spring (Q1), kept clear of trees and rocks by the seed.
+- The central fire: lit from Camp on, it never goes out; it warms, clears fog and calms like any fire.
 - Log seats round it (V sits on them, facing the fire).
-- A ring of village lanterns (the existing lanterns, needing oil: Q22).
-- The village's stage (`campfire` → `camp` → `settlement` → `village` → `home`) saved per island (a migration), moved on by bosses beaten (Q5), and caught up on when the flag goes on (Q3).
+- A ring of village lanterns that never goes out once built (Q22): the village is always safe.
+- The village's stage (`campfire` → `camp` → `settlement` → `village` → `home`) saved per island (a migration; Q4), moved on by the Landing's quest steps (S0, Q5), starting at Campfire when the flag goes on (Q3).
 - What shows at each stage (the site grows: a lean-to, a pile of driftwood, more seats).
 - The map shows the village once you've seen it.
 
@@ -31,7 +31,7 @@ new server/systems/settlement.js, new public/js/398-settlement.js, a migration, 
 ## Done when
 
 - [ ] The site, fire, seats and lanterns stand on the Landing behind the flag.
-- [ ] The stage is saved and moves on when the boss for it is beaten.
+- [ ] The stage is saved per island and moves on with the Landing's quest steps.
 - [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
 - [ ] This file's `status` set to `done` in the PR that finishes it.
 

@@ -89,4 +89,5 @@ Statuses: `todo`, `doing`, `review` (PR open), `done`, `on-hold` (waiting on a d
 - Fast travel: keep or cut (W10, on hold).
 - The Hollow and the ending: waiting on the story plan (C9).
 - Crawler screams: Thaqif is finding clips (C2 uses a placeholder until then).
-- The settlement: questions Q1–Q31 in DESIGN.md section 13, before S1 starts.
+- The settlement: Q14 (villager names), Q28 (the old settlement), Q29 (splitting the S lane with Edvin), the Landing's quest steps (S0) and the player-building design round (S13); DESIGN.md section 13.
+- More islands ("servers"): after the beta (DESIGN.md section 13, Q4).

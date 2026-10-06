@@ -10,7 +10,7 @@ size: 1–2 sessions
 ---
 # S12: Fog breaches and the ancient settlement
 
-Phase 4: rare nights when the village lanterns go out one by one and the fog comes in (Q22); the ancient settlement and "They built one too" (Q28).
+Phase 4: the old settlement and "They built one too" (Q28, where: still open); a fog breach only if it gets a story trigger, since the village's lantern ring never goes out (Q22).
 
 Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a proposed answer each.
 

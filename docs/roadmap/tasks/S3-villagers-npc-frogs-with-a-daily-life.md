@@ -18,7 +18,7 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 - `server/systems/villagers.js`: each villager has an id, name, look, home spot and a schedule by time of day (wake, work, eat, gather at the fire, sleep).
 - The schedule bends to the weather (rain and storms: under shelter; fog: inside, lanterns lit, nervous lines) and to events (a boss beaten: they celebrate).
-- They walk paths round the village (no fighting, no dying: Q19), sit on the seats, sleep in the lean-to.
+- They walk paths round the village (never hurt, never dying: Q19), sit on the seats, sleep in the lean-to.
 - E to talk: a line in a bubble from `server/content/villagers.js`, picked by time, weather, stage and what you've done (Q15, Q16).
 - Browser: drawn with `makeCastaway(look)`, a name tag in their own colour (Q18), walking and sitting poses; sent only near players like the creatures are.
 

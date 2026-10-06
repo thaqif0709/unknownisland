@@ -675,10 +675,11 @@ island.settlement                 // { stage: 'campfire' | 'camp' | 'settlement'
 island.atVillage(x, z)            // inside the village (the lantern ring), for dread, music and stats
 island.onDock(p)                  // standing on the built Fishing Dock: fishing (P7) reads this for deeper water and the dock's fish
 island.effectOn(p, key)           // a timed effect (S5: 'wellfed'); players.js reads it for hunger drain
-island.settlementBossBeaten(id)   // called from island.bossBeaten (C0) to move the stage on
+island.settlementStep(key)        // called by sleeper.js when a step of the Landing's quest line (S0) is solved: moves the stage on, washes a villager ashore
+island.storehouse                 // the shared chest (S2): { items }, saved per island
 // Messages: { t: 'village', stage, projects: [{ id, have, need, built, givers }] },
 //           { t: 'villagers', list: [{ id, name, look, x, z, face, pose, say? }] } (near players only)
 ```
 
-Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
+Everything here is saved per island (DESIGN.md section 13, Q4). Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
 combat, the Stilled and bosses ignore them.
