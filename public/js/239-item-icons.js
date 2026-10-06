@@ -252,12 +252,6 @@
         for (const d of [-1, 1]) S(poly([[8, 56], [14 + d * 5, 52 - d * 3], [20, 44], [14, 50]]), C.cloth, { line: 2 });
       },
       // ---- gear and travel ----
-      leaf_glider() {
-        line([[18, 30], [26, 52]], 4, INK); line([[18, 30], [26, 52]], 2, hex(C.handle)); line([[46, 30], [40, 52]], 4, INK); line([[46, 30], [40, 52]], 2, hex(C.handle));
-        bar(20, 52, 46, 52, 4.4, C.handle);
-        S(() => { g.beginPath(); g.moveTo(4, 30); g.quadraticCurveTo(32, 2, 60, 26); g.quadraticCurveTo(32, 18, 4, 30); g.closePath(); }, 0xa8dc78);
-        line([[8, 28], [56, 25]], 1.6, '#4F7A3C');
-      },
       fur_cloak() {
         S(() => { g.beginPath(); g.moveTo(8, 30); g.lineTo(54, 26); g.quadraticCurveTo(60, 40, 54, 52); g.lineTo(10, 56); g.quadraticCurveTo(4, 44, 8, 30); g.closePath(); }, 0xd08a5a);
         line([[10, 42], [56, 39]], 1.8, '#8A4E2A');

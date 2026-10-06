@@ -303,18 +303,6 @@
       R(P(j, new THREE.TorusGeometry(.026, .005, 5, 12), M(C.cord), 0, .155, 0), PI / 2, 0, 0);
       S(P(j, ball(.012, 8, 6), M(0xe0a33a), .056, .1, .03), 1, 1.6, 1);
     },
-    leaf_glider(g) {
-      stick(g, [[-.17, 0, 0], [0, .012, 0], [.17, 0, 0]], .014, .014, M(C.handleDk));
-      for (const s of [-1, 1]) stick(g, [[s * .15, 0, 0], [s * .2, .2, .02], [s * .24, .37, 0]], .011, .009, M(C.handle));
-      const geo = slab(s => { s.moveTo(0, -.5); s.bezierCurveTo(.46, -.4, .43, .25, 0, .56); s.bezierCurveTo(-.43, .25, -.46, -.4, 0, -.5); }, .006, 0, 24);
-      geo.rotateX(PI / 2);
-      const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, p.getY(i) - .7 * x * x + .06 * Math.cos(z * 3)); }
-      geo.computeVertexNormals();
-      P(g, geo, [M(C.leaf, { side: THREE.DoubleSide }), M(C.leafDk)], 0, .4, 0);
-      const hY = (x, z) => .407 - .7 * x * x + .06 * Math.cos(z * 3);   // the top of the bent leaf
-      stick(g, [.52, .2, -.15, -.48].map(z => [0, hY(0, z) + .003, z]), .008, .004, M(0x9cc47e), 12, 5);
-      for (const z of [.3, .05, -.2]) for (const s of [-1, 1]) stick(g, [[0, hY(0, z) + .002, z], [s * .14, hY(.14, z - .08) + .002, z - .08], [s * .28, hY(.28, z - .14) + .002, z - .14]], .003, .002, M(0x9cc47e), 8, 4);
-    },
     raft(g) {
       for (const x of [-.066, 0, .066]) {
         R(P(g, cyl(.033, .033, .38, 8), F(C.bark), x, -.12, 0), PI / 2, 0, 0);
@@ -498,7 +486,7 @@
   // fish hang by the tail, lumps of things sit in the palm, tools and gear are held as built
   const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char']);
   const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'bronze_pick', 'bronze_axe', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
-    'torch', 'crystal_lamp', 'oil', 'leaf_glider', 'raft', 'zipline', 'fur_cloak', 'bait']);
+    'torch', 'crystal_lamp', 'oil', 'raft', 'zipline', 'fur_cloak', 'bait']);
   const box = new THREE.Box3(), mid = new V3();
   function held(key) {
     if (!WG.feature('items2')) return null;

@@ -92,8 +92,9 @@
     ripple(G, t, Math.abs(L.bankV) + (1 - open));
     // the frog: arms up to the lines, the body hanging straight, legs dangling and kicking slowly
     const lerp = (a, b) => a + (b - a) * open;
-    av.armL.rotation.set(lerp(av.armL.rotation.x, -.12), 0, lerp(av.armL.rotation.z, -2.55));
-    av.armR.rotation.set(lerp(av.armR.rotation.x, -.12), 0, lerp(av.armR.rotation.z, 2.55));
+    // (the sideways angle eases from the arms' resting one, not their last: nothing else puts a held arm's back)
+    av.armL.rotation.set(lerp(av.armL.rotation.x, -.12), 0, -.18 + (-2.55 + .18) * open);
+    av.armR.rotation.set(lerp(av.armR.rotation.x, -.12), 0, .18 + (2.55 - .18) * open);
     av.body.rotation.x = lerp(av.body.rotation.x, .05);
     av.legL.rotation.x = lerp(av.legL.rotation.x, .18 + .14 * Math.sin(t * 1.6)); av.legR.rotation.x = lerp(av.legR.rotation.x, .12 + .14 * Math.sin(t * 1.6 + 2.2));
     if (av.limbs) {

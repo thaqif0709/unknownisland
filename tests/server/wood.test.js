@@ -1,6 +1,6 @@
 // The Weeping Wood (C4, flag region-wood): its own things grow there (after what was there);
 // E gathers resin, vine rope, strange fruit, giant leaves and amber, and an axe hews a little
-// hardwood a day from a giant; the bow, arrows, resin torches and the leaf glider are made;
+// hardwood a day from a giant; the bow, arrows and resin torches are made;
 // river fish bite in its river; the Hung drop on a frog in the dark beneath them but not on one
 // with a torch; its chain has five steps; and the Hanging Mother: out of reach until her three
 // vines are cut, then on the ground (light hurting her more), and beaten she opens the Mire.
@@ -81,9 +81,9 @@ test('a giant: no hardwood without an axe; with one, a little a day', async () =
   a.close();
 });
 
-test('the bow, arrows, resin torches and the leaf glider are made from the Wood', async () => {
+test('the bow, arrows and resin torches are made from the Wood', async () => {
   const a = await server.join('craft');
-  for (const id of ['bow', 'arrow', 'resin_torch', 'leaf_glider']) {
+  for (const id of ['bow', 'arrow', 'resin_torch']) {
     const r = WG.recipeById(id);
     await a.test('give', { inv: r.cost });
     assert.ok((await a.request({ t: 'build', recipe: id }, 'toast')).msg, id);

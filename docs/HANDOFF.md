@@ -698,8 +698,8 @@ The Weeping Wood's pack (C4, flag `region-wood`, off) follows the same pattern:
 through `adjust`; a frog in the dark within `HUNG.REACH` gets a ring (`creak`), then it
 drops and knocks; not on a frog `inLight`), river fish (`fishing.js` `waterAt` gives
 `'river'` near `WG.RIVERS` in the big world; fish may carry `flag`), the bow (`WEAPONS.bow`,
-`ammo: 'arrow'`), resin torches and the leaf glider (`380-jumping.js`: glide falls at
-`RULES.WOOD.GLIDER_FALL` while you carry one). Its boss, the Hanging Mother
+`ammo: 'arrow'`) and resin torches (the leaf glider item is gone: every glide opens the leaf,
+flag `leafglider`). Its boss, the Hanging Mother
 (`server/bosses/mother.js`, `next: 'mire'`): night only, leaves at dawn; out of reach while
 up (`adjust`), her shadow (a circle telegraph) chases a frog not `inLight` and she drops;
 her three vines are mob kinds of her own (`kinds: [mother_vine]`, grown in `onAppear`, cut in

@@ -223,7 +223,6 @@
     // The Weeping Wood (C4, flag region-wood).
     WOOD: {
       HARDWOOD: 3,              // an axe takes this much hardwood from one giant a day (2 a swing)
-      GLIDER_FALL: .5,          // carrying a leaf glider, a glide sinks this much as fast
       PHONE_GRASS: .4,          // on phones, the Wood's grass grows this thick (thinner undergrowth, to hold 30 fps)
       // canopy walkways: a plank platform round every giant that has a neighbour within LINK m,
       // HEIGHT m up its trunk, and a rope bridge to each such neighbour (WG.walkways)
@@ -371,7 +370,7 @@
     flint: 'Flint', herbs: 'Healing herbs', flax: 'Flax', bricks: 'Old bricks', tin: 'Tin ore',   // (the Stairs, C3)
     raft: 'Raft', zipline: 'Zip line kit',   // (P10)
     hardwood: 'Hardwood', resin: 'Resin', vine_rope: 'Vine rope', strange_fruit: 'Strange fruit', giant_leaf: 'Giant leaf', amber: 'Amber',
-    bow: 'Bow', arrow: 'Arrow', leaf_glider: 'Leaf glider', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
+    bow: 'Bow', arrow: 'Arrow', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
     ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char', crystal_lamp: 'Crystal lamp',   // (the Teeth, C6)
     rod: 'Fishing rod', bait: 'Bait', silverfin: 'Silverfin', pool_minnow: 'Pool minnow', lantern_fish: 'Lantern fish', cooked_fish: 'Cooked fish' };   // (fishing, P7)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
@@ -392,7 +391,7 @@
     spear: { kind: 'weapon', returns: 'stone' }, club: { kind: 'weapon', returns: 'wood' }, sling: { kind: 'weapon' },
     raft: { stack: 1 }, zipline: { stack: 4 },   // (P10, flag rafts)
     // the Weeping Wood (C4, flag region-wood)
-    strange_fruit: { kind: 'food', food: 14, water: 10 }, bow: { kind: 'weapon', returns: 'hardwood' }, arrow: { stack: 30 }, leaf_glider: { stack: 1 },
+    strange_fruit: { kind: 'food', food: 14, water: 10 }, bow: { kind: 'weapon', returns: 'hardwood' }, arrow: { stack: 30 },
     catfish: { kind: 'food', food: 10, cooks: 'cooked_fish' }, glass_carp: { kind: 'food', food: 7, cooks: 'cooked_fish' },
     // the Teeth (C6, flag region-teeth): ice can be sucked for water; the fur cloak is carried
     ice: { kind: 'food', food: 0, water: 12 }, fur_cloak: { stack: 1 }, crystal_lamp: { stack: 1 }, ice_char: { kind: 'food', food: 9, cooks: 'cooked_fish' },
@@ -481,8 +480,6 @@
       desc: 'Six straight shafts, their heads set in resin.' },
     { id: 'resin_torch', kind: 'item', name: 'Resin torches', cost: { wood: 1, resin: 1 }, gives: { torch: 3 }, flag: 'region-wood',
       desc: 'Sticks dipped in resin: three torches for one, and they burn just as long.' },
-    { id: 'leaf_glider', kind: 'item', name: 'Leaf glider', cost: { giant_leaf: 3, vine_rope: 2 }, gives: { leaf_glider: 1 }, flag: 'region-wood',
-      desc: 'Giant leaves laced to your cloak. Carry it and your glides sink half as fast, so they carry you much further.' },
     // the Teeth (C6)
     { id: 'fur_cloak', kind: 'item', name: 'Fur cloak', cost: { hare_fur: 6, pine_resin: 1 }, gives: { fur_cloak: 1 }, flag: 'region-teeth',
       desc: 'Shed hare fur, felted and stuck to a lining with pine resin. Carry it and the cold takes your warmth half as fast.' },
