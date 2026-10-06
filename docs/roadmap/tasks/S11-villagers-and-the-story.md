@@ -2,7 +2,7 @@
 id: S11
 title: Villagers and the story
 lane: settlement
-owner: edvin
+owner: thaqif
 status: on-hold
 depends: [S4]
 flag: settlement

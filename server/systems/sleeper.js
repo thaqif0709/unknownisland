@@ -273,14 +273,7 @@ const methods = {
     const S = this.sleeper;
     if (S.req && S.req.quest) this.questClear(S.req.key);
     this.chains.landing = { done: 0 };
-    if (this.bossState && this.bossState.has('tidewife')) {
-      const b = this.bossState.get('tidewife');
-      if (b.mob && !b.mob.gone) this.mobs.remove(b.mob);
-      this.bossState.delete('tidewife');
-      this.store.deleteBoss(this.id, 'tidewife').catch(e => console.error('[sleeper] boss not reset', e.message));
-      const r = RULES.BOSSES.DORMANT && RULES.BOSSES.DORMANT.tidewife;
-      this.broadcast({ t: 'boss', id: 'tidewife', name: 'The Tidewife', state: 'dormant', x: r ? r.x : 0, z: r ? r.z : 0 });
-    }
+    if (this.bossForget) this.bossForget('tidewife');   // (asleep on the shore again: bosses.js)
     S.req = null;
     this.sleeperPick();
     return S.req && S.req.key;

@@ -158,3 +158,18 @@ test('a boss mid-attack (its blow marked on the ground) is not shoved by a hit; 
   Island.prototype.strike.call(island, me, idle, 5, [], 1.5);
   assert.ok(idle.x > at.x + 1, 'shoved back between attacks');
 });
+
+test('/bossclear (an admin): a boss left over from testing is forgotten, out of the world and the save', async () => {
+  const a = await server.join('clearer');
+  try {
+    await a.test('boss', { boss: 'practice', now: true });
+    assert.ok((await a.test('mobs')).mobs.some(m => m.kind === 'boss_practice' || m.kind === 'practice'), 'out');
+    const gone = a.next(m => m.t === 'boss' && m.id === 'practice' && m.state === 'gone', { timeout: 3000 });
+    const r = await a.test('bossForget', { boss: 'practice' });
+    assert.equal(r.ok, true);
+    await gone;
+    await new Promise(res => setTimeout(res, 300));
+    assert.ok(!(await a.test('mobs')).mobs.some(m => /practice/.test(m.kind)), 'gone from the world');
+    assert.equal((await a.test('bossForget', { boss: 'practice' })).ok, false, 'nothing left to clear');
+  } finally { a.close(); }
+});

@@ -98,6 +98,7 @@ const COMMANDS = {
   },
   carvings() { return { list: this.sleeperView() }; },
   questReset() { return { key: this.questReset() }; },
+  bossForget(p, { boss }) { return { ok: this.bossForget(boss) }; },
   // Every bucket on a fire is done boiling.
   boil() {
     for (const f of this.fires) if (f.pot) f.pot.left = 0;

@@ -135,6 +135,20 @@ const methods = {
     this.bossSave(b);
     this.broadcast({ t: 'toast', msg: `${def.name} is beaten!` });
   },
+  // Forget a boss entirely (an admin's /bossclear, /questreset): gone from the world, its saved
+  // state deleted, as if it had never been called; everyone told. Returns false if there was none.
+  bossForget(id) {
+    this.bossesReady();
+    const b = this.bossState.get(id), def = BOSSES[id];
+    if (!b || !def) return false;
+    if (b.mob && !b.mob.gone) this.mobs.remove(b.mob);
+    if (def.onGone) def.onGone(this, b);
+    this.bossState.delete(id);
+    this.store.deleteBoss(this.id, id).catch(e => console.error('[island] boss not cleared', e.message));
+    const rest = dormantOf(id);
+    this.broadcast({ t: 'boss', id, name: def.name, state: rest ? 'dormant' : 'gone', x: rest ? rest.x : b.x, z: rest ? rest.z : b.z });
+    return true;
+  },
   // A frog uses the wake item on a dormant boss where it lies (flag settlement). Before its time
   // nothing happens; while the last quest asks for it, that answers the quest (which calls the
   // boss) and it wakes; called but left (it settled back down), it wakes again.

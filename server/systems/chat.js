@@ -56,6 +56,12 @@ const methods = {
         const b = this.bossCall(id, { x: p.x + Math.sin(p.face) * 10, z: p.z + Math.cos(p.face) * 10, face: p.face + Math.PI, again: true, now: true });
         return sys(`${require('../bosses').BOSSES[b.id].name} comes, right in front of you.`);
       }
+      // ...and clear a boss left over from testing (out, waiting or mid-fight): /bossclear mother
+      if (cmd === 'bossclear' && isAdmin(p)) {
+        const id = String(rest[0] || '').toLowerCase(), ids = Object.keys(require('../bosses').BOSSES);
+        if (!ids.includes(id)) return sys(`Which boss? ${ids.join(', ')}`);
+        return sys(this.bossForget(id) ? `${require('../bosses').BOSSES[id].name} is cleared, as if it had never been called.` : `${require('../bosses').BOSSES[id].name} has nothing saved to clear.`);
+      }
       // ...and start the Landing's quest over (flag settlement, S0): /questreset
       if (cmd === 'questreset' && isAdmin(p)) {
         if (!WG.feature('settlement')) return sys('The quest line is switched off (the settlement flag).');
