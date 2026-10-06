@@ -89,7 +89,37 @@ Each step also gets `brings` (who washes ashore) and `stage` (the village stage 
 read by the village (`island.settlementStep(key)`, CONTRACTS.md section 21). The Tidewife being
 beaten moves the village to Home.
 
-## Questions for Thaqif
+## Decided (2026-10-06)
+
+- **The live island** restarts the Landing's quests and the Tidewife from step 1 for the beta,
+  but only when the quests are finished (not while they're still changing).
+- **Length:** about **2 hours of play**, the Tidewife fight included. A day is 20 minutes and
+  today the next step is only carved at the next dawn, so 2 hours allows about 6 steps; the
+  draft's 10 would take 3½ hours or more. Either fewer steps, or the next step comes a short
+  while after the last is answered instead of at dawn (see below).
+- **Every villager has a name**, the ones beyond the first three too.
+- **Puzzles:** Thaqif asked how long the four take; estimate below.
+
+## How long the steps take (estimate)
+
+| Step | Doing it | Waiting it can need |
+|---|---|---|
+| Fires to dawn, stones, together at night | 5–10 min | up to a night (the dawn, the dark) |
+| Sea glass in order | 5 min at the stone | finding four colours: sea glass washes up with the tides, a few days at worst |
+| The bell at the lowest tide | 5 min | up to about 10 min for the tide |
+| Dig at noon by the shadow | 5–10 min | up to 20 min for noon |
+| The stones in tide order | 5 min | none |
+| Footprints into the fog | 5–10 min | none (they're a tide find, so finding them first) |
+| The door, 3 frogs, full moon | 5 min | up to 8 days for the moon: too long |
+| The Tidewife | 10–15 min | none |
+
+So the four puzzles are about 40–70 minutes of the 2 hours, most of it waiting for the right
+time. Suggestion to land on 2 hours: about 7 steps (3 quick ones, 3 puzzles, then the
+Tidewife), the next step carved a few minutes after the last is answered (not at dawn), the
+door on the lowest tide instead of the full moon, and sea glass that can always be found (one
+of each colour placed on the beach once the step is carved).
+
+## Questions for Thaqif (answered above)
 
 1. How long should it take your friends? 10 steps is at least 10 in-game days (about 3½ hours
    of play), plus waits: the full moon comes every 8 days, so step 9 can mean a wait.
