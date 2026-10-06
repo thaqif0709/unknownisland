@@ -1,7 +1,7 @@
   // ================= Loop =================
   const clock = new THREE.Clock();
   const tagV = new THREE.Vector3();
-  let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null;
+  let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false;
   const inGame = () => state === 'play' || state === 'dead';
 
   function tick() {
@@ -348,6 +348,9 @@
     if (!pooledLights) pooledLights = scene.children.filter(o => o.isPointLight);
     for (const l of pooledLights) l.visible = l.intensity > .001;
     renderer.shadowMap.needsUpdate = true;   // (drawn once a frame, with the colour pass; not again for the normal pass)
+    // in the Deep (C8) the sea, one plane at sea level, would show through the tunnel where it dips under it
+    const seaHide = !!(myCave && myCave.deep);
+    if (seaHide) { sea.visible = false; seaWasHidden = true; } else if (seaWasHidden) { sea.visible = true; seaWasHidden = false; }
     renderer.setRenderTarget(colorRT); renderer.render(scene, camera);
     if (lowGfx) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); requestAnimationFrame(tick); return; }
     const bg = scene.background, fog = scene.fog;
@@ -360,9 +363,11 @@
     renderer.setRenderTarget(normalRT); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(scene, camera);
     scene.overrideMaterial = null;
     // The sea goes into the normal buffer in a flat odd colour, so the shoreline reads as a crease and gets inked.
-    sea.visible = true; sea.material = seaInkMat;
-    renderer.autoClear = false; renderer.render(sea, camera); renderer.autoClear = true;
-    sea.material = seaMat;
+    if (!seaHide) {
+      sea.visible = true; sea.material = seaInkMat;
+      renderer.autoClear = false; renderer.render(sea, camera); renderer.autoClear = true;
+      sea.material = seaMat;
+    }
     if (camera.far !== fullFar) { camera.far = fullFar; camera.updateProjectionMatrix(); }
     noInk.forEach(o => { o.visible = true; });
     scene.background = bg; scene.fog = fog;
