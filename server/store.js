@@ -75,7 +75,7 @@ function createPgStore(url) {
       await q('INSERT INTO sessions (token, player_id, expires_at) VALUES ($1, $2, $3)', [tokenHash, playerId, expiresAt]);
     },
     async getSession(tokenHash) {
-      const r = await q(`SELECT p.id, p.username FROM sessions s JOIN players p ON p.id = s.player_id
+      const r = await q(`SELECT p.id, p.username, p.look FROM sessions s JOIN players p ON p.id = s.player_id
                          WHERE s.token = $1 AND s.expires_at > now()`, [tokenHash]);
       return r.rows[0] || null;
     },
@@ -133,7 +133,7 @@ function createPgStore(url) {
     },
     async getMember(islandId, playerId) {
       await q(`INSERT INTO island_members (island_id, player_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [islandId, playerId]);
-      const r = await q(`SELECT m.x, m.z, m.face, m.health, m.hunger, m.thirst, m.wood, m.stone, m.inventory, m.dread, m.checkpoint, p.seen_intro
+      const r = await q(`SELECT m.x, m.z, m.face, m.health, m.hunger, m.thirst, m.wood, m.stone, m.inventory, m.dread, m.checkpoint, p.seen_intro, p.look
                          FROM island_members m JOIN players p ON p.id = m.player_id WHERE m.island_id = $1 AND m.player_id = $2`, [islandId, playerId]);
       return r.rows[0];
     },
@@ -231,6 +231,7 @@ function createPgStore(url) {
       return { id: r.rows[0].id, at: new Date(r.rows[0].pinned_at).getTime() };
     },
     async setSeenIntro(playerId, seen) { await q('UPDATE players SET seen_intro = $2 WHERE id = $1', [playerId, !!seen]); },
+    async setLook(playerId, look) { await q('UPDATE players SET look = $2 WHERE id = $1', [playerId, JSON.stringify(look)]); },
     async loadEvents(islandId) {
       const r = await q('SELECT id, event_key, state, ends_at FROM island_events WHERE island_id = $1 ORDER BY id DESC LIMIT 60', [islandId]);
       return r.rows.reverse().map(e => ({ id: e.id, key: e.event_key, state: e.state, ended: !!e.ends_at }));
@@ -292,7 +293,7 @@ function createMemoryStore() {
       const s = sessions.get(tokenHash);
       if (!s || s.expiresAt <= new Date()) return null;
       const p = players.get(s.playerId);
-      return p ? { id: p.id, username: p.username } : null;
+      return p ? { id: p.id, username: p.username, look: p.look || null } : null;
     },
     async deleteSession(tokenHash) { sessions.delete(tokenHash); },
     async pruneSessions() {},
@@ -320,7 +321,7 @@ function createMemoryStore() {
     async getMember(islandId, playerId) {
       const key = islandId + ':' + playerId;
       if (!members.has(key)) members.set(key, { x: null, z: null, face: 3.14159, health: 100, hunger: 80, thirst: 70, wood: 0, stone: 0, inventory: {}, dread: 0 });
-      return { ...clone(members.get(key)), seen_intro: !!(players.get(playerId) || {}).seenIntro };
+      return { ...clone(members.get(key)), seen_intro: !!(players.get(playerId) || {}).seenIntro, look: clone((players.get(playerId) || {}).look || null) };
     },
     async saveIsland(snap) {
       const i = islands.get(snap.id);
@@ -352,6 +353,7 @@ function createMemoryStore() {
         sleeper: C.SLEEPER.map(({ pool, ...r }) => ({ minDay: 1, weight: 1, days: 3, stone: null, reward: [], penalty: [], ...clone(r), inPool: pool !== false })) };
     },
     async setSeenIntro(playerId, seen) { const p = players.get(playerId); if (p) p.seenIntro = !!seen; },
+    async setLook(playerId, look) { const p = players.get(playerId); if (p) p.look = clone(look); },
     async loadEvents(islandId) { return clone(events.filter(e => e.islandId === islandId).slice(-60)); },
     async insertEvent(islandId, key, state) { const id = nextEvent++; events.push({ id, islandId, key, state: clone(state), ended: false }); return id; },
     async updateEvent(id, state, ended) { const e = events.find(e => e.id === id); if (e) { e.state = clone(state); e.ended = e.ended || !!ended; } },

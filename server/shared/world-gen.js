@@ -141,12 +141,25 @@
       trees2: true,      // the new tree models: branching oaks and blossoms, wind-bent (and snowy) pines, ringed palms with fronds, the Mire's cypress (FEATURES=-trees2 brings the old ones back)
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
+      looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)
       deep: false,             // C8: the Deep, tunnels far underground joining the regions' caves (the Landing's sea cave to the Stairs' old mine to the Wood's root hollow); needs caves and bigworld
       'region-wood': false,    // C4: the Weeping Wood's own things (giant trees, resin, vines, strange fruit, giant leaves, amber), bugs, fish, the Hung, the root hollow, its chain, the Hanging Mother
       'region-stair': false,   // C3: the Stairs' own things (flint, herbs, flax, ruins, standing stones, tin), bugs, the Leaning, the old mine, its request chain
     },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
     // then double-tap Space to fly. Speeds in m/s; walking is WALK_SPEED.
+    // Character looks (flag looks): what a frog can be made of, picked when you sign up. [colour,
+    // name]; the first skin and eyes are the frog everyone had before. With no look chosen, the
+    // cloak is CLOAK[(player id - 1) % 10] as it always was.
+    LOOKS: {
+      SKIN: [[0x7DBB3C, 'Meadow green'], [0x4E9A4A, 'Moss'], [0x3E8A7A, 'Pond teal'], [0xC9B23A, 'Golden'], [0xD9803A, 'Ember'],
+        [0x5A86C8, 'Dart blue'], [0x8A6AA8, 'Dusk violet'], [0xB65A5A, 'Berry red'], [0x8E8A7E, 'Stone grey'], [0xC98AA0, 'Blossom pink']],
+      EYES: [[0xE8872E, 'Amber'], [0xE8C23A, 'Gold'], [0xC9473F, 'Red'], [0x6FB34A, 'Leaf green'], [0x4F8FD8, 'Sky blue'],
+        [0x9A6AD0, 'Violet'], [0xD8DCE0, 'Silver'], [0x6E4A30, 'Brown']],
+      CLOAK: [[0x8A6A52, 'Driftwood'], [0x6F7B5A, 'Olive'], [0x5F6F85, 'Slate'], [0x8C5A4F, 'Rust'], [0x6E5F7A, 'Heather'], [0x9A8A6A, 'Sand'],
+        [0x4F6B66, 'Deep pine'], [0x7A4F4F, 'Wine'], [0x5E5A57, 'Ash'], [0xA07A4A, 'Ochre'], [0x3E4A6E, 'Night blue'], [0x2E2B2A, 'Soot'],
+        [0xD9C9A6, 'Bone'], [0x8FA86A, 'Sage']],
+    },
     CREATIVE: {
       FLY_SPEED: 30,           // across, where the camera looks
       RISE_SPEED: 14,          // up (Space) and down (Shift)
@@ -905,6 +918,12 @@
   const features = () => ({ ...(activeFeatures || RULES.FEATURES) });
   const feature = name => !!(activeFeatures || RULES.FEATURES)[name];
   // "slots,combat" switches those on, "-slots" switches one off.
+  // A look as sent or saved, kept only if every colour is one of RULES.LOOKS's; else null.
+  function cleanLook(look) {
+    if (!look || typeof look !== 'object') return null;
+    const L = RULES.LOOKS, ok = (list, v) => Number.isInteger(v) && list.some(([c]) => c === v);
+    return ok(L.SKIN, look.skin) && ok(L.EYES, look.eyes) && ok(L.CLOAK, look.cloak) ? { skin: look.skin, eyes: look.eyes, cloak: look.cloak } : null;
+  }
   function resolveFeatures(env) {
     const out = { ...RULES.FEATURES };
     for (const part of String(env || '').split(',')) {
@@ -1057,7 +1076,7 @@
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
-    REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
+    cleanLook, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
     THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;

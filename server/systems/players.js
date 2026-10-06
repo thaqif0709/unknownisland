@@ -35,6 +35,7 @@ const methods = {
       dread: m.dread || 0, fog: 0, knockedUntil: 0, camYaw: null, lastKnockAt: 0, patches, hoodDown: !!saved.hoodDown,
       lastPosAt: Date.now(), nextActAt: 0, checkpoint: m.checkpoint ?? null,
       lanternsSeen: Array.isArray(saved.lanternsSeen) ? saved.lanternsSeen.filter(Number.isInteger) : [],   // W10
+      look: WG.feature('looks') ? WG.cleanLook(m.look) : null,   // the frog they made (null: the old look)
     };
     this.players.set(p.id, p);
 
@@ -109,9 +110,9 @@ const methods = {
 
   selfView(p) {
     return { id: p.id, name: p.name, x: p.x, z: p.z, face: p.face, health: p.health, hunger: p.hunger,
-      thirst: p.thirst, ...this.inventoryView(p), energy: p.energy, exhausted: p.exhausted, dread: p.dread, dead: p.dead, patches: p.patches, hoodDown: p.hoodDown };
+      thirst: p.thirst, ...this.inventoryView(p), energy: p.energy, exhausted: p.exhausted, dread: p.dread, dead: p.dead, patches: p.patches, hoodDown: p.hoodDown, look: p.look };
   },
-  publicView(p) { return { id: p.id, name: p.name, x: r2(p.x), z: r2(p.z), under: p.under || 0, sleep: !!p.sleeping, face: r2(p.face), dead: p.dead, patches: p.patches, hoodDown: p.hoodDown, hold: p.hold || null, sit: !!p.sitting }; },
+  publicView(p) { return { id: p.id, name: p.name, x: r2(p.x), z: r2(p.z), under: p.under || 0, sleep: !!p.sleeping, face: r2(p.face), dead: p.dead, patches: p.patches, hoodDown: p.hoodDown, hold: p.hold || null, sit: !!p.sitting, look: p.look }; },
 
   sendMe(p) {
     this.send(p, { t: 'me', health: r2(p.health), hunger: r2(p.hunger), thirst: r2(p.thirst), ...this.inventoryView(p),

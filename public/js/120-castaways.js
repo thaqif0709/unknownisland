@@ -1,10 +1,18 @@
   // ================= Castaways =================
   // Each player's cloak has its own colour so friends can tell each other apart.
   const CLOAKS = [0x8A6A52, 0x6F7B5A, 0x5F6F85, 0x8C5A4F, 0x6E5F7A, 0x9A8A6A, 0x4F6B66, 0x7A4F4F, 0x5E5A57, 0xA07A4A];
-  const colorFor = id => CLOAKS[(id - 1) % CLOAKS.length];
+  // Each player's look (flag looks, RULES.LOOKS): the frog they made when they signed up, or,
+  // if they haven't, the green frog in a cloak picked by their id (welcome / join; 215-frog-looks.js).
+  const SKIN0 = 0x7DBB3C, EYES0 = 0xE8872E;
+  const looks = new Map();   // player id -> { skin, eyes, cloak }
+  const colorFor = id => (looks.get(id) || {}).cloak || CLOAKS[(id - 1) % CLOAKS.length];
+  const lookFor = id => looks.get(id) || { skin: SKIN0, eyes: EYES0, cloak: colorFor(id) };
+  const setLook = (id, look) => { if (look && WG.feature('looks')) looks.set(id, look); else looks.delete(id); };
   const hex = c => '#' + c.toString(16).padStart(6, '0');
-  const frogM = soft(0x7DBB3C), spotM = soft(0x4E8A2E), throatM = soft(0xC9DC86), webM = soft(0xE8872E), ropeM = soft(0xC9A86A);
-  const ringM = new THREE.MeshBasicMaterial({ color: 0xE8872E }), irisM = new THREE.MeshBasicMaterial({ color: 0x3A2620 }),
+  const FROG = soft(SKIN0), SPOT = soft(0x4E8A2E), THROAT = soft(0xC9DC86), webM = soft(0xE8872E), ropeM = soft(0xC9A86A);
+  const RING = new THREE.MeshBasicMaterial({ color: EYES0 }), eyeMats = new Map([[EYES0, RING]]);
+  const eyeMat = c => { if (!eyeMats.has(c)) eyeMats.set(c, new THREE.MeshBasicMaterial({ color: c })); return eyeMats.get(c); };
+  const irisM = new THREE.MeshBasicMaterial({ color: 0x3A2620 }),
     shineM = new THREE.MeshBasicMaterial({ color: 0xFFF8EA }), mouthM = new THREE.MeshBasicMaterial({ color: 0x2B211F });
   const cyl = (rt, rb, h, m, seg = 12) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
 
@@ -166,7 +174,12 @@
   }
 
   // A frog castaway in a simple hooded cloak: part wizard, part wanderer.
-  function makeCastaway(cloak) {
+  // `look`: { skin, eyes, cloak } (lookFor(id)), or just a cloak colour.
+  function makeCastaway(look) {
+    const L = typeof look === 'number' ? { cloak: look } : (look || {}), cloak = L.cloak ?? CLOAKS[0], skin = L.skin ?? SKIN0;
+    const frogM = skin === SKIN0 ? FROG : softShared(skin), ringM = eyeMat(L.eyes ?? EYES0);
+    const spotM = skin === SKIN0 ? SPOT : softShared(new THREE.Color(skin).multiplyScalar(.62).getHex());
+    const throatM = skin === SKIN0 ? THROAT : softShared(new THREE.Color(skin).lerp(new THREE.Color(0xF2F0C8), .5).getHex());
     const root = new THREE.Group();
     const body = new THREE.Group(); root.add(body);
     const add = (m, x, y, z, parent = body) => { m.position.set(x, y, z); parent.add(m); return m; };
@@ -246,7 +259,7 @@
     }
     const armL = arm(-.27), armR = arm(.27);
 
-    const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, eyesOpen, eyesShut, cloak };
+    const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, eyesOpen, eyesShut, cloak, look: L };
     av.armL.rotation.z = -.18; av.armR.rotation.z = .18;
     av.armR.rotation.order = 'YXZ';   // yaw applies after the pitch, so a chop can sweep sideways (same pose as before while y is 0)
     shadows(root);

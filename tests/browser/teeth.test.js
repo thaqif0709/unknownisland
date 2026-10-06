@@ -6,6 +6,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { readyAfterSignup } = require('../helpers/browser');
 const { startServer, INVITE } = require('../helpers/server');
 const RAM = require('../../server/bosses').BOSSES.ram;
 const WG = require('../../server/shared/world-gen');
@@ -30,7 +31,7 @@ before(async () => {
   await page.fill('#inPass', 'password123');
   await page.fill('#inInvite', INVITE);
   await page.click('#fAuth button[type=submit]');
-  await page.waitForSelector('#vReady.on', { timeout: 15000 });
+  await readyAfterSignup(page);
   await page.click('#goIsland');
   await page.click('#cutSkip', { timeout: 90000 });
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });

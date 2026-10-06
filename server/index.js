@@ -120,6 +120,14 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/api/signup') r = await auth.signup(body, clientIp(req));
       else if (pathname === '/api/login') r = await auth.login(body, clientIp(req));
       else if (pathname === '/api/logout') r = await auth.logout(bearer(req));
+      else if (pathname === '/api/look') {   // your frog's look (flag looks): { skin, eyes, cloak }, colours from RULES.LOOKS
+        const player = await auth.playerForToken(bearer(req));
+        if (!player) return sendJson(res, 401, { error: 'Not logged in.' });
+        const look = WG.cleanLook(body);
+        if (!look) return sendJson(res, 400, { error: 'Pick a skin, eyes and a cloak from the swatches.' });
+        await store.setLook(player.id, look);
+        return sendJson(res, 200, { look });
+      }
       else return sendJson(res, 404, { error: 'Not found' });
       return r.error ? sendJson(res, r.status, { error: r.error }) : sendJson(res, r.status, r.body);
     }

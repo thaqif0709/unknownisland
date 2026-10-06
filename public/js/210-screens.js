@@ -6,7 +6,7 @@
   const token = () => getToken() || memToken;
 
   function showView(id, title) {
-    ['vAuth', 'vReady', 'vMsg'].forEach(v => $(v).classList.toggle('on', v === id));
+    ['vAuth', 'vReady', 'vLook', 'vMsg'].forEach(v => $(v).classList.toggle('on', v === id));
     $('oTitle').textContent = title || 'Unknown Island';
     ui.overlay.classList.remove('gone');
   }
@@ -40,6 +40,7 @@
   function showReady() {
     showView('vReady');
     $('readyText').textContent = `Welcome back, ${me.name}. Your friends might already be out there.`;
+    $('changeLook').hidden = !WG.feature('looks');
     $('goIsland').focus({ preventScroll: true });
   }
 
@@ -64,9 +65,10 @@
       const r = await api(signupMode ? '/api/signup' : '/api/login', body);
       if (!r.ok) { $('authErr').textContent = r.data.error || 'That didn’t work. Try again.'; return; }
       setToken(r.data.token); memToken = r.data.token;
-      me = { id: r.data.player.id, name: r.data.player.username };
+      me = { id: r.data.player.id, name: r.data.player.username, look: r.data.player.look || null };
       $('inPass').value = '';
-      showReady();
+      if (signupMode && WG.feature('looks')) UI.looks.open(true);   // a new frog: make it first (215-frog-looks.js)
+      else showReady();
     } catch (err) {
       $('authErr').textContent = 'Couldn’t reach the island. Check your connection.';
     } finally { btn.disabled = false; }
@@ -85,7 +87,7 @@
     showMsg('Unknown Island', 'Waking the island up… (this can take up to a minute if nobody has played for a while)');
     try {
       const r = await api('/api/me');
-      if (r.ok) { me = { id: r.data.player.id, name: r.data.player.username }; showReady(); }
+      if (r.ok) { me = { id: r.data.player.id, name: r.data.player.username, look: r.data.player.look || null }; showReady(); }
       else if (r.status === 401) { setToken(null); showAuth(); }
       else showMsg('Hmm', 'The island isn’t answering right now.', 'Try again', boot);
     } catch (e) {
