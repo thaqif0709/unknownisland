@@ -20,7 +20,7 @@ Five lanes. Each lane mostly owns its own files, so two people rarely edit the s
 | **W** World | Streaming, far view, the 5 km terrain, the Veil, map, Sleeper chains, caves | Thaqif |
 | **P** Player | Mouse-look, inventory, tools, enemies, fighting, fishing, minigames, climbing, rafts | Edvin |
 | **C** Content | The boss system, then one pack per region (terrain, resources, Stilled, cave, chain, boss) | alternating |
-| **S** Settlement | The village frogs build together ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13): the village and its quests, and the villagers | Thaqif (village), Edvin (villagers) |
+| **S** Settlement | The village frogs build together ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13): the village and its quests, and the villagers | Thaqif (Edvin: S7–S9) |
 
 Owners are proposals: change the `owner:` line in a task file if you swap.
 

@@ -2,7 +2,7 @@
 id: S3
 title: Villagers: NPC frogs with a daily life
 lane: settlement
-owner: edvin
+owner: thaqif
 status: todo
 depends: [S1]
 flag: settlement

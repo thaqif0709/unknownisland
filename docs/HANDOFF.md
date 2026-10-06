@@ -238,7 +238,9 @@ planned separately by Thaqif):
   `QUEST.RIDGE` (up the west shore from the Tidewife, called the watch stone there: the view's `name`, its key stays 'ridge'). In the browser (180, 270, 290) a new carving is announced to
   everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
   localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`
-  if S1/S4 have defined it. An admin's `/questreset` (`questReset`) starts the quest over for the beta: the Landing chain back to
+  if S1/S4 have defined it. An admin's `/bossclear <id>` (`island.bossForget`) clears a boss left over from testing: its mob
+  removed, its saved row deleted (`store.deleteBoss`), clients told `state: 'gone'` (or `'dormant'` for
+  one that sleeps in the world). An admin's `/questreset` (`questReset`) starts the quest over for the beta: the Landing chain back to
   step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
   the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.

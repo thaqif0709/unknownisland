@@ -4,7 +4,8 @@
   // It uses the terrain's own colours (land behind the Veil is fog-pale) and is rebuilt a few
   // rows per frame as you move. Its shader cuts a hole around you exactly where the detailed
   // chunks are (FAR_HOLE) and sinks it a little near that hole, so the coarse ring never pokes
-  // through the real ground. If the frame rate drops, it shrinks.
+  // through the real ground, though land never sinks below the sea (low land, like the land
+  // bridge north of the Landing, would show as water). If the frame rate drops, it shrinks.
   const farOn = () => WG.feature('farview') && !lowGfx;
   let FAR_R = coarse ? 1000 : 2000;
   const FAR_N = 72, FAR_SINK = 1.5;
@@ -16,7 +17,9 @@
     const head = 'uniform vec3 farMe;\nvarying vec2 vFarXZ;\n';
     sh.vertexShader = head + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       vFarXZ = transformed.xz;
-      transformed.y -= ${FAR_SINK.toFixed(1)} + 4. * (1. - smoothstep(farMe.z, farMe.z + 60., distance(transformed.xz, farMe.xy)));`);
+      float farH = transformed.y;
+      transformed.y -= ${FAR_SINK.toFixed(1)} + 4. * (1. - smoothstep(farMe.z, farMe.z + 60., distance(transformed.xz, farMe.xy)));
+      if (farH > .05) transformed.y = max(transformed.y, min(farH - .1, .4));   // (low land, a beach or the land bridge, never sinks under the sea)`);
     sh.fragmentShader = head + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (distance(vFarXZ, farMe.xy) < farMe.z) discard;');
   };
   const farVeil = new THREE.Color(0xE9E4DA);

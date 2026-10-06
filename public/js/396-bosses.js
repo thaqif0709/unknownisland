@@ -31,6 +31,7 @@
     } else if (b.state !== 'beaten' && b.echo) { scene.remove(b.echo); b.echo = null; }
   }
   function setBoss(v) {
+    if (v.state === 'gone') { const old = bossList.get(v.id); if (old && old.echo) scene.remove(old.echo); bossList.delete(v.id); return; }   // (cleared: /bossclear)
     const b = bossList.get(v.id) || {};
     Object.assign(b, v);
     bossList.set(v.id, b);

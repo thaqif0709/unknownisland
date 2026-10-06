@@ -2,7 +2,7 @@
 id: S4
 title: The first three: Fisher, Cook and Tinkerer
 lane: settlement
-owner: edvin
+owner: thaqif
 status: todo
 depends: [S3]
 flag: settlement

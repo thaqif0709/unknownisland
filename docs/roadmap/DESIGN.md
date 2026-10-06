@@ -403,8 +403,9 @@ progress comes from the Landing's carving stones, not from bosses in other regio
   meet only through CONTRACTS.md section 21.
   - **The village and its quests** (Thaqif): S0 the Landing's quests, S1 the site, S2 projects
     and the storehouse, S6 the dock, then S10, S12, S13.
-  - **The villagers** (Edvin): S3 the villager system, S4 the first three, S5 meals and Well Fed,
-    then S7 fishing competitions, S8 emotes, S9 music, S11 the villagers' stories.
+  - **The villagers** (Thaqif since 2026-10-06, while Edvin works on other improvements): S3 the
+    villager system, S4 the first three, S5 meals and Well Fed, S11 the villagers' stories.
+    Edvin keeps S7 fishing competitions, S8 emotes and S9 music.
   - Where they meet: S1 puts the site's spots in `WG.SETTLEMENT` (fire, seats, table, dock end)
     early, and the stub `island.settlementStep(key)` that S0 calls and S4 listens to (a villager
     washes ashore), so neither waits on the other's code.
