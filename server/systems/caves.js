@@ -5,6 +5,12 @@
 // p.under is the id of the cave you're in (null above ground). The browser says when it
 // thinks you went in or came out (`under` on `pos`); the server checks you really are in
 // that cave, and only let in or out near its mouth.
+//
+// The Deep (task C8, flag `deep`, with the big world): long tunnels joining region caves
+// (server/regions/deep.js), built from whichever of their caves are there. It has no mouth:
+// you step into it from a cave it joins, where they join (Caves.joinAt), and out the same way.
+// The Veil holds underground too: you're turned around where a way runs under a land that
+// isn't open yet.
 const WG = require('../shared/world-gen');
 const Caves = require('../shared/caves');
 const { RULES } = WG;
@@ -13,7 +19,16 @@ const { CAVE } = Caves;
 // Every region's cave, built once. The same on every island (each cave has its own seed).
 const ALL = WG.REGIONS.map(r => ({ region: r.id, spec: require(`../regions/${r.id}`).cave }))
   .filter(c => c.spec).map(c => Caves.generateCave({ region: c.region, ...c.spec }));
-const caves = () => (WG.feature('caves') ? ALL.filter(c => !c.flag || WG.feature(c.flag)) : []);   // (a region pack's cave waits for its flag)
+const DEEP = require('../regions/deep');
+let deepKey = null, deepCave = null;
+function caves() {
+  if (!WG.feature('caves')) return [];
+  const list = ALL.filter(c => !c.flag || WG.feature(c.flag));   // (a region pack's cave waits for its flag)
+  if (!WG.feature('deep') || !WG.feature('bigworld')) return list;
+  const key = list.map(c => c.id).join();   // (built again only if the caves it could join change)
+  if (key !== deepKey) { deepKey = key; deepCave = Caves.generateDeep(DEEP, list, WG.heightAt); if (!deepCave.nodes.length) deepCave = null; }
+  return deepCave ? list.concat(deepCave) : list;
+}
 // Just outside a cave's mouth (a lagging connection can skip from there to well inside).
 const nearMouth = (c, x, z) => !!c && Math.hypot(x - c.nodes[0].x, z - c.nodes[0].z) < 3 && !Caves.caveHit(c, x, z);
 
@@ -36,21 +51,30 @@ const methods = {
     const want = typeof under === 'string' ? this.caveById(under) : null;
     if (!want) {
       if (!p.under) return false;
-      const hit = this.caveHitOf(p);   // coming out: only by the mouth (from near it, or to just outside it)
-      if (hit && hit.s > CAVE.MOUTH + 1.5 && !nearMouth(this.caveById(p.under), x, z)) return 'block';
+      const was = this.caveById(p.under), hit = this.caveHitOf(p);   // coming out: only by the mouth (from near it, or to just outside it)
+      if (was && was.deep && hit) return 'block';   // (the Deep has no mouth)
+      if (hit && hit.s > CAVE.MOUTH + 1.5 && !nearMouth(was, x, z)) return 'block';
       p.under = null;
       return false;
     }
     const hit = Caves.caveHit(want, x, z);
     if (!hit) return 'block';
-    if (p.under !== want.id) {   // going in: only by the mouth (to near it, or from just outside it)
-      if (hit.s > CAVE.MOUTH + 1.5 && !nearMouth(want, p.x, p.z)) return 'block';
+    const from = p.under && p.under !== want.id ? this.caveById(p.under) : null;
+    if (from) {   // from one cave straight into another: only where they join (the Deep, C8)
+      if (!Caves.joinAt(from, want, x, z)) return 'block';
+      p.under = want.id;
+    } else if (p.under !== want.id) {   // going in: only by the mouth (to near it, or from just outside it)
+      if (want.deep || (hit.s > CAVE.MOUTH + 1.5 && !nearMouth(want, p.x, p.z))) return 'block';
       p.under = want.id;
     }
+    if (want.deep && this.veilAt(x, z) && !this.veilAt(p.x, p.z)) return 'veil';   // the Veil, underground
     const lv = Caves.waterLevel(want, this.time);
     if (lv != null && lv - hit.floor > CAVE.PUSH + .3) return 'block';   // too deep to walk into
     return true;
   },
+  // The way out to the surface for p where they are (their cave's mouth; in the Deep, the
+  // mouth of the cave it joins nearest them). Where they're saved, and their things if they fall.
+  caveOut(p) { const c = p.under && this.caveById(p.under); return c ? Caves.outNear(c, p.x, p.z) : null; },
   // The tide (or anything else) puts you back outside the mouth.
   caveThrowOut(p, msg) {
     const c = this.caveById(p.under);

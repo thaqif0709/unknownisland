@@ -548,6 +548,22 @@ mouth and keeps you (and the camera) inside it. Details: CONTRACTS.md section 18
 The sea cave's Crawler (C2) is a mob kind: `server/mobs/crawler.js` and
 `public/js/mobs/crawler.js`; its scream plays clips from `public/sfx/crawler/` (listed in
 `list.json` there) when there are any. Details: CONTRACTS.md section 8.
+The Deep (C8, flag `deep`, with the big world) joins region caves underground:
+`server/regions/deep.js` lists its routes (from a cave's main passage at `at` m, `side` ±1, by
+way of `via` points, with `chambers`), and `Caves.generateDeep(spec, caves, heightAt)` (server
+only) makes one cave of them (`deep: true`, `joins`, `exits`, `routes`, `k` on each node): the
+floor level with each cave where it meets it, then under the ground with `CAVE.DEEP.COVER` of
+rock over the roof and no steeper than `GRADE`. `server/systems/caves.js` builds it from the
+caves that are on (`caves()`), lets you between two caves only where they join
+(`Caves.joinAt`), never in from or out to the surface, and returns 'veil' under a land that
+isn't open; `caveOut(p)` (`Caves.outNear`) is where an underground player is saved and their
+things go if they die. `caveHit` keeps a 16 m grid of segments per cave (`_grid`, not sent),
+and `caveAt`/`groundCut` leave the Deep out. Browser: `135-caves.js` draws it with coarser
+rings, only while you're in it or a cave it opens into, cuts the openings both ways (the
+Deep like a branch, the cave like the main way), steps you across in `caveStep` (`swap`), and
+the sea plane is hidden while you're in the Deep (390); `136-the-deep.js` has the toasts
+(`UI.deep.crossed`) and the glowing fungus. Tests: `tests/server/deep.test.js`,
+`tests/browser/deep.test.js`.
 The Stairs' pack (C3, flag `region-stair`; the Keeper of Steps still to come, it needs the
 boss system C0) is the pattern for the other region packs: `server/regions/stair.js` adds
 `spawnMore` rules (only while the flag is on, after the region's own rules so existing ids

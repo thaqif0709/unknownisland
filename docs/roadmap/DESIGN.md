@@ -39,6 +39,13 @@ How it's split into tasks: [README.md](README.md). How the pieces talk to each o
 Plus **The Deep**: one cave system under several regions, with shortcuts between them
 and the route down to the Sleeper.
 
+(C8 as built: not one cave but tunnels joining the regions' caves, from the side of one
+cave's main passage to the side of another's, far underground: the floor follows the ground
+overhead with rock to spare, and it is dark all the way. It has no mouth of its own, so it
+never cuts the ground. The Veil holds underground. First two routes: the Landing's sea cave to
+the Stairs' old mine, and the old mine to the Wood's root hollow; the route down to the
+Sleeper comes with C9.)
+
 Layout as built in W4 (x east, z south, metres, the Landing stays at the origin so nothing on
 it moves): Stairs (0, -1250) straight north across a sandy neck from the Landing's north shore,
 Weeping Wood (1400, -1350) with a river valley to the east coast, Mire (-1350, -1150) with pools
