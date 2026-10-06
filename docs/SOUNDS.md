@@ -1,0 +1,135 @@
+# Sounds wanted (UI-12)
+
+Everything in the game that should make a sound, and the name each sound goes under. Today the
+game has almost none: only the ones under "Already in the game" at the bottom, all made in code.
+
+**How to hand them over:** one folder per sound, `public/sfx/<name>/`, with the clips in it
+(`.ogg` or `.mp3`; `.wav` is fine too and gets converted). Give a few takes of the short, frequent
+ones (steps, hits, chops) and the game picks one at random each time, a little higher or lower,
+so it never sounds like a loop. Loops should start and end so they join without a click. Only use
+clips we're allowed to use (your own recordings, or CC0 / a licence that allows it), and note
+where each came from in a `SOURCE.txt` in its folder.
+
+**Loop** = plays continuously while it applies. **Once** = a single clip each time it happens.
+**Takes** = how many variations help. ★ = do these first.
+
+## Ambience (loops, louder or softer with where you are)
+
+| Name | When it plays | Kind | Notes |
+|---|---|---|---|
+| ★ `amb-landing` | The Landing (the starting island), by day | Loop, 1–3 min | From your video recording |
+| `amb-landing-night` | The Landing at night | Loop, 1–3 min | Quieter: insects, frogs, sea |
+| ★ `waves` | Near the shore, louder the closer you are | Loop, 20–60 s | Small waves on sand |
+| `wind` | High up and out in the open | Loop, 30–60 s | Soft |
+| ★ `rain` | Rain and storms | Loop, 30–60 s | |
+| `thunder` | Storms, now and then | Once, 3 takes | Far and near |
+| `fog-storm` | Fog storms | Loop, 30–60 s | Muffled, eerie wind |
+| ★ `fire` | Near a lit fire or hearth | Loop, 10–30 s | Crackle |
+| `torch-flame` | A torch in your hand | Loop, 5–10 s | Very quiet flutter |
+| `cave` | Inside a cave | Loop, 30–60 s | Drips, echo |
+| `amb-stairs` | The Stairs region | Loop | Gusts against rock |
+| `amb-wood` | The Weeping Wood | Loop | Drizzle on leaves, creaking giants |
+| `amb-teeth` | The Teeth (snow) | Loop | Cold wind |
+| `blizzard` | Blizzards in the Teeth | Loop | Howling |
+| `boil` | A bucket boiling on a fire | Loop, 5–10 s | Bubbling |
+
+## Actions (once, unless it says loop)
+
+| Name | When it plays | Takes | Notes |
+|---|---|---|---|
+| ★ `step-sand` / `step-grass` / `step-stone` | Each footstep, by ground | 4–6 each | Soft, small feet |
+| `step-snow` / `step-wood` / `step-water` | Snow, the Wood's walkways, wading | 4 each | |
+| `jump` / `land` | Jumping and landing | 2 each | |
+| ★ `chop` | Axe hitting a tree | 3–4 | |
+| `tree-fall` | A tree comes down | 1–2 | |
+| ★ `mine` | Pickaxe hitting rock or ore | 3–4 | |
+| `rock-break` | A rock or ore runs out | 1–2 | |
+| `dig` | Shovel into soft soil | 2–3 | |
+| ★ `pickup` | Picking up anything (berries, coconuts, stones, a sack) | 2–3 | Short and soft |
+| `drop` | Dropping an item | 2 | |
+| ★ `eat` | Each bite while eating | 3 | |
+| ★ `drink` | Each sip (bucket, spring, sea) | 3 | |
+| `craft` | Making something from the recipe book | 2 | |
+| `build-fire` | Placing a campfire or hearth | 1 | |
+| `fire-flare` | Adding wood to a fire | 2 | Whoosh |
+| `bucket-fill` | Filling a bucket with seawater | 1–2 | |
+| `bucket-set` | Setting a bucket on a fire / taking it off | 1 each | |
+| `cook` | Cooking a fish | 1–2 | Sizzle |
+| `tool-break` | A tool breaks | 1 | |
+| `tool-mend` | Mending a tool at a hearth | 1 | |
+| `lantern-light` | Lighting a lantern / adding oil | 1 | |
+| `lantern-travel` | Travelling between lanterns | 1 | Whoosh |
+| `torch-plant` / `torch-take` | Planting a torch in the ground, taking it back | 1 each | |
+| `sit` / `stand` | Sitting down, getting up | 1 each | Cloth |
+| `sleep` | Falling asleep by a hearth | 1 | |
+| `checkpoint` | The hearth remembers you | 1 | Gentle chime |
+| `hood` | Hood up or down | 1 | Cloth |
+| `bug-catch` | Catching a bug | 2 | |
+| `carving-read` | Reading a carving stone | 1 | |
+| `note-pin` | Pinning a note on the driftwood board | 1 | Paper |
+| `raft-place` | Setting a raft on the water | 1 | Splash |
+| `paddle` | Paddling a raft | Loop, 3–5 s | |
+| `zip-post` | Setting a zip line post / stringing the line | 1 each | |
+| `zip-ride` | Riding a zip line | Loop, 2–4 s | Whirr |
+| `climb` | Climbing a trunk | Loop or 3 takes | Scraping |
+| `glide` | Gliding | Loop | Wind and cloth |
+| `fish-cast` | Casting the rod | 1–2 | Whip and plop |
+| `fish-bite` | Something bites | 1 | Splash |
+| `fish-reel` | Reeling in | Loop, 1–2 s | Reel clicks |
+| `fish-catch` / `fish-snap` | Landing a fish / the line snapping | 1 each | |
+| `minigame-win` / `minigame-lose` | Winning or losing a landing minigame | 1 each | Short sting |
+| `call` | Calling out to friends (C) | 1–2 | A frog's call (one is made in code now) |
+
+## Combat
+
+| Name | When it plays | Takes | Notes |
+|---|---|---|---|
+| ★ `swing` | Any swing that misses (fist, tool) | 3 | Whoosh |
+| ★ `sword-swing` | Sword, spear or club swing | 3 | |
+| `heavy-swing` | A heavy (held) swing | 2 | |
+| ★ `hit` | A blow landing on a creature | 3–4 | |
+| `hit-boss` | A blow on a boss's shell or hide | 3 | Heavier |
+| `sling` / `sling-hit` | Throwing a sling stone / it landing | 2 each | |
+| `torch-throw` / `fire-burst` | Throwing a torch / it bursting into fire | 1 each | |
+| ★ `roll` | Rolling (double-tap Shift) | 2 | |
+| ★ `hurt` | You get hurt | 3 | Small frog yelp |
+| `knocked-down` | You're knocked down | 1 | |
+| `revive` | A friend picks you up | 1 | |
+| `death` | You die | 1 | |
+| `telegraph` | An attack is marked on the ground | 1 | Warning |
+| `boss-appear` | A boss arrives | 1 per boss | Roar or rumble |
+| `boss-slam` | A boss's heavy blow lands (the ground shakes) | 2 | |
+| `boss-beaten` | A boss is beaten | 1 | Fanfare |
+
+## Creatures
+
+| Name | When it plays | Takes | Notes |
+|---|---|---|---|
+| `stilled-near` | A Stilled is close | Loop | Low, uneasy drone |
+| `crawler-scream` | The Crawler screams | 2–3 | Slot already exists: `public/sfx/crawler/` |
+| `crawler-skitter` | The Crawler moving | Loop | |
+| `leaning-creak` | The Leaning moving in a gust | 2 | |
+| `hung-creak` | The Hung creaking above you | 2 | |
+| `frozen-steps` | The Frozen walking | 3 | Crunching ice |
+| `tidewife` | The Tidewife: clatter, rear, wreck throw | 1 each | |
+| `mother` | The Hanging Mother: hiss, skitter | 1 each | |
+| `ram` | The White Ram: bleat, charge, hooves | 1 each | |
+
+## Interface
+
+| Name | When it plays | Takes | Notes |
+|---|---|---|---|
+| ★ `ui-open` / `ui-close` | Opening or closing the bag, journal, map, recipe book, settings | 1 each | Paper or page |
+| ★ `ui-select` | Picking a hotbar slot | 1 | Tiny click |
+| ★ `discovery` | A new journal find | 1 | Chime |
+| `patch` | Stitching on a cloak patch | 1 | |
+| `chat` | A chat message arrives | 1 | Soft pop |
+| `dawn` | Sunrise | 1 | |
+| `night-warning` | "Night is coming" | 1 | |
+| `region-open` | The way to a new region opens | 1 | |
+
+## Already in the game (made in code; a recording can replace them)
+
+`dread-steps` and `dread-whisper` (high dread), `bell` (the ringing bell on the beach),
+`breath` (something enormous under a carving stone), `rumble` (the Drowning Moon's tremors),
+`call`, and the Crawler's made-up screech.
