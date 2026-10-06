@@ -15,7 +15,7 @@ Everything for the Weeping Wood.
 ## Scope
 
 - Giant 60–90 m trees with climbable vines, leaf roof, walkways, rain and mist, waterfalls.
-- Hardwood, resin, vine rope, strange fruit, giant leaves, amber, lantern beetle, glasswing, bark mantis, catfish, glass carp; bow, resin torches, leaf glider.
+- Hardwood, resin, vine rope, strange fruit, giant leaves, amber, lantern beetle, glasswing, bark mantis, catfish, glass carp; bow, resin torches (the leaf glider item was removed later: every glide opens a leaf, flag leafglider).
 - The Hung.
 - Root hollow caves.
 - A 5-request chain.

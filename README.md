@@ -192,8 +192,8 @@ the land without moving anything already there.
 
 Travelling between lit lanterns (paying lamp oil by distance) is the `fasttravel` flag.
 The Weeping Wood's own things (giant trees to climb and hew hardwood from, resin, vine rope,
-strange fruit, giant leaves, amber, river fish, three bugs, the bow, arrows, resin torches and
-the leaf glider, the Hung at night, the root hollow, its carvings and the Hanging Mother) are
+strange fruit, giant leaves, amber, river fish, three bugs, the bow, arrows and resin torches,
+the Hung at night, the root hollow, its carvings and the Hanging Mother) are
 the `region-wood` flag; it needs `streaming,bigworld` (and `caves` for the hollow, `bosses` for
 the Mother).
 

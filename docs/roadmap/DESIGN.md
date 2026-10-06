@@ -260,7 +260,7 @@ testing the system: admins call it with `/boss practice`.)
 |---|---|---|---|---|---|
 | Landing | today's list | copper, iron | today's list | silverfin, pool minnow, lantern fish | today's + rod, spear, sword |
 | Stairs | flint, healing herbs, flax, old bricks | tin → **bronze** | stone beetle, wind moth, terrace grasshopper | mountain trout | bronze gear, herb poultice, flax rope |
-| Wood | hardwood, resin, vine rope, strange fruit, giant leaves | amber | lantern beetle, glasswing, bark mantis | river catfish, glass carp | bow, resin torches, leaf glider, rafts |
+| Wood | hardwood, resin, vine rope, strange fruit, giant leaves | amber | lantern beetle, glasswing, bark mantis | river catfish, glass carp | bow, resin torches, rafts (no leaf glider item: every glide opens a leaf) |
 | Mire | peat, reeds, mud, pearls | **bog iron** (no rust) | water strider, bog firefly, leech | mudfish, spotted eel, old pike | all-night peat fires, reed baskets (+bag slots), bog-iron gear |
 | Teeth | ice, crystal, pine resin, hare fur | **silver** | snow moth, ice louse | ice char (ice hole) | silver weapons, fur-lined cloak (warmth), crystal lamps |
 | Ashen Shore | obsidian, sulphur, glass sand | sunstone | ember beetle, ash cicada | hot-spring shrimp | obsidian blades, glass bottles, sunstone lantern (no oil) |
