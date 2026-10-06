@@ -205,7 +205,21 @@
   // Merge all the little meshes of one object into one mesh per material, so a
   // tree costs a couple of draw calls instead of eight. Parts that change on
   // their own (coconuts, berries, dig mound/hole) are merged separately and kept.
-  const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4();
+  // Plain toon materials (no texture, not see-through, nothing glowing) that differ only in their
+  // colour are merged too: the colour goes into the vertices and they share one material, so a
+  // bush of five colours is one mesh, not five.
+  const _inv = new THREE.Matrix4(), _rel = new THREE.Matrix4(), tintMats = new Map(), _bx = new THREE.Box3(), _bs = new THREE.Vector3();
+  const tintKey = m => (!Array.isArray(m) && m.type === 'MeshToonMaterial' && !m.map && !m.alphaMap && !m.transparent && m.opacity === 1 && !Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')   /* (no shader of its own, like the swaying grass) */
+    && (!m.emissive || m.emissive.getHex() === 0) ? `toon|${m.side}|${m.flatShading ? 1 : 0}|${m.gradientMap ? m.gradientMap.uuid : ''}|${m.userData.leafy ? 1 : 0}|${m.wireframe ? 1 : 0}` : null);
+  function tintMat(key, like) {
+    if (!tintMats.has(key)) { const t = soft(0xffffff, { vertexColors: true, side: like.side, flatShading: like.flatShading }); t.userData.leafy = like.userData.leafy; tintMats.set(key, t); }
+    return tintMats.get(key);
+  }
+  function tint(g, mat) {   // the material's colour, into the vertices (times any they already have)
+    const n = g.attributes.position.count, c = mat.color, had = mat.vertexColors && g.attributes.color, out = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const k = had ? [had.getX(i), had.getY(i), had.getZ(i)] : [1, 1, 1]; out[i * 3] = k[0] * c.r; out[i * 3 + 1] = k[1] * c.g; out[i * 3 + 2] = k[2] * c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(out, 3));
+  }
   function bake(group, keep = []) {
     group.updateMatrixWorld(true);
     _inv.copy(group.matrixWorld).invert();
@@ -217,8 +231,11 @@
       _rel.multiplyMatrices(_inv, m.matrixWorld);
       let g = m.geometry.clone().applyMatrix4(_rel);
       if (g.index) g = g.toNonIndexed();
-      if (!byMat.has(m.material)) byMat.set(m.material, []);
-      byMat.get(m.material).push(g); victims.push(m);
+      const tk = tintKey(m.material);
+      let mat = m.material;
+      if (tk) { tint(g, m.material); mat = tintMat(tk, m.material); }
+      if (!byMat.has(mat)) byMat.set(mat, []);
+      byMat.get(mat).push(g); victims.push(m);
     });
     victims.forEach(m => { m.parent.remove(m); m.geometry.dispose(); });
     for (const [mat, geos] of byMat) { const mesh = new THREE.Mesh(mergeGeos(geos), mat); if (mat.userData.leafy) mesh.receiveShadow = true; group.add(mesh); }
@@ -254,8 +271,12 @@
     if (!o.mesh.userData.prebaked) bake(o.mesh, [...(o.nuts || []), o.berryMesh, o.mound, o.hole, ...Object.values(o.parts || {})]);   // (the tree studies come merged, in levels of detail)
     o.mesh.position.set(o.x, groundAt(o.x, o.z), o.z);
     shadows(o.mesh);
+    // (no shadow from what's flat or tiny: a patch of soil, a pebble of a thing; the shadow pass
+    // draws every caster near you, and these hardly show)
+    if (o.type === 'dig' || _bx.setFromObject(o.mesh).getSize(_bs).length() < 1.1) o.mesh.traverse(m => { if (m.isMesh) m.castShadow = false; });
     scene.add(o.mesh);
     applyState(o);
+    freezeParts(o.mesh);   // (its parts never move on their own: 010-renderer.js)
   }
   const disposeTree = obj => obj.traverse(m => { if (m.geometry && m.geometry !== crestGeo && !m.geometry.userData.shared) m.geometry.dispose(); });   // (shared: one tree study's geometry serves many trees)
   function removeMesh(o) {
@@ -269,7 +290,7 @@
     if (!o.mesh) return;
     const s = o.state;
     o.mesh.visible = !s.gone;
-    if (o.type === 'palm') { const per = o.nuts.length > 3 ? 2 : 1; o.nuts.forEach((n, i) => { n.visible = i < s.coconuts * per; }); }   // (the studies' palm hangs two for each)
+    if (o.type === 'palm') { const per = o.nuts.length > 3 ? 2 : 1; o.nuts.forEach((n, i) => { const on = i < s.coconuts * per; if (n.userData.batched) n.userData.on = on; else n.visible = on; }); }   // (the tree studies' coconuts are drawn in batches, 102)   // (the studies' palm hangs two for each)
     if (o.type === 'bush') o.berryMesh.visible = !!s.berries;
     if (o.type === 'dig') { o.mound.visible = !s.dug; o.hole.visible = !!s.dug; }
     const th = UI.things[o.type]; if (th && th.state) th.state(o, s);

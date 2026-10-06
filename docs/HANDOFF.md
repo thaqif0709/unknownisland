@@ -544,7 +544,17 @@ does). `389-fog-cull.js` moves small and medium things wholly past the fog's far
 the camera's layer (not `visible`, which stays the game's); mark something `userData.noCull`
 to keep it (the ground chunks are), and instanced meshes cull themselves. Grass is one
 instanced mesh per clump part for all the chunks around you (091), rebuilt when a chunk comes
-or goes. The tree batches (102) cache each tree's matrix and hide empty batches. With Auto
+or goes. The tree batches (102) cache each tree's matrix and hide empty batches, and draw the
+palms' coconuts too (`userData.on` on each nut, set by applyState). Three.js itself is patched
+in `010-renderer.js`: `updateMatrix` only rebuilds a matrix when position, rotation or scale
+changed (`add` to a new parent forces it once), the walk skips hidden branches (marked to be
+rebuilt when shown), and `freezeParts(root)` makes a world object one unit whose parts are only
+worked out when it moves (every world object from 100's buildMesh, unless a part is animated:
+116's `animate` marks it). So: never write an object's `matrix` by hand while
+`matrixAutoUpdate` is on, and if you move a part of a built world object on its own, give it
+`userData.animated` (before buildMesh) or it won't follow. `bake()` (100) merges plain toon
+materials that differ only in colour into vertex colours. Flat or tiny world objects (soil
+patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
 quality the shadow map is redrawn every other frame, and on Auto and Low the resolution
 follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
 most; up again with room to spare; `__dbg.pr()`).

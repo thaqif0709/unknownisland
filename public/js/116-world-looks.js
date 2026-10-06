@@ -48,7 +48,7 @@
   // Animated bits (a flag in the wind, swaying vines, a fish under the ice, a boss echo): run
   // while the thing is in the scene and near the camera.
   const live = new Set(), wp = new V3();
-  const animate = (obj, fn) => { live.add({ obj, fn }); };
+  const animate = (obj, fn) => { obj.userData.animated = true; live.add({ obj, fn }); };   // (marked: never frozen, 010-renderer.js freezeParts)
   UI.onFrame(() => {
     if (!live.size) return;
     const t = performance.now() / 1000;
