@@ -145,3 +145,16 @@ test('a fight is saved, and resumes with its health and phase after a restart', 
   const b = again.bossState.get('practice');
   assert.equal(b.state, 'fighting'); assert.equal(b.hp, 70); assert.equal(b.phase, 1); assert.equal(b.maxHp, 192); assert.ok(b.resume);
 });
+
+test('a boss mid-attack (its blow marked on the ground) is not shoved by a hit; between attacks it is (UI-8)', () => {
+  const { Island } = require('../../server/world');
+  const at = landNear({ x: WG.SPAWN.x, z: WG.SPAWN.z - 30 }), me = { x: at.x - 2, z: at.z };
+  const island = { mobs: { hit: () => 5 } };
+  const boss = (telegraphed) => ({ bossId: 'practice', x: at.x, z: at.z, telegraphed });
+  const busy = boss({ shape: 'circle', until: Date.now() + 1000 });
+  Island.prototype.strike.call(island, me, busy, 5, [], 1.5);
+  assert.deepEqual([busy.x, busy.z], [at.x, at.z], 'held its ground mid-attack');
+  const idle = boss(null);
+  Island.prototype.strike.call(island, me, idle, 5, [], 1.5);
+  assert.ok(idle.x > at.x + 1, 'shoved back between attacks');
+});

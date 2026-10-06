@@ -270,7 +270,7 @@ planned separately by Thaqif):
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
 - **Fighting (P6, flag `combat`, on).** `server/systems/combat.js`: `attack` (the
   weapon in hand, `RULES.COMBAT.WEAPONS`; reach and arc with `LAG` slack; heavy, a sword's
-  combo, the sling's stones; tags for weaknesses incl. 'light' and 'silver'; a shove), `dodge`
+  combo, the sling's stones; tags for weaknesses incl. 'light' and 'silver'; a shove, except a boss mid-attack, `mob.telegraphed`), `dodge`
   (`p.dodgeUntil`, one every `DODGE.GAP` s, checked in the browser too; `players.js` allows the roll's speed), `damagePlayer` / `combatGuard`
   (`systems/stilled.js`'s `knock` asks it first; the Crawler and the Leaning skip a rolling
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or

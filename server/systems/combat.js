@@ -117,6 +117,7 @@ const methods = {
   strike(p, m, amount, tags, knock) {
     const dealt = this.mobs.hit(m, { amount, source: tags, from: p });
     if (m.gone || m.dead || !knock || m.cave || m.under) return dealt;   // (nothing is shoved through a cave's rock)
+    if (m.bossId && m.telegraphed) return dealt;   // a boss in the middle of an attack (its blow marked on the ground) holds its ground (UI-8)
     const a = Math.atan2(m.x - p.x, m.z - p.z), x = m.x + Math.sin(a) * knock, z = m.z + Math.cos(a) * knock;
     if (heightAt(x, z) > .2) { m.x = r2(x); m.z = r2(z); }
     return dealt;
