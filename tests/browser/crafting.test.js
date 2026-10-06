@@ -81,10 +81,17 @@ test('J: tabs by kind with how many found, a find\'s details, and the cloak tab'
   assert.match(await page.textContent('[data-jtab="bugs"]'), /\d+\/\d+/);
   await page.click('[data-jkey="firefly"]');
   await page.waitForFunction(() => /Firefly/.test(document.getElementById('jInfo').textContent) && /found/i.test(document.getElementById('jInfo').textContent), null, { timeout: 5000 });
+  // the kinds are bookmarks out of the book's edge, the open one joined to its page
+  const mark = await page.evaluate(() => { const b = document.querySelector('[data-jtab="bugs"]').getBoundingClientRect(), bk = document.querySelector('#journal .jrnl').getBoundingClientRect(); return { left: b.left - bk.right, sel: document.querySelector('[data-jtab="bugs"]').getAttribute('aria-selected') }; });
+  assert.ok(mark.left < 0 && mark.left > -20, `the bookmark sticks out of the right edge (${mark.left})`);
+  assert.equal(mark.sel, 'true');
+  await shot('journal');
   // the cloak: a patch from a find you have can be stitched on
   await page.click('[data-jtab="cloak"]');
   await page.click('[data-jkey="patch:moon_wing"]');
   await page.waitForFunction(() => document.querySelector('#jInfo [data-patch="moon_wing"][data-on="1"]'), null, { timeout: 5000 });
   assert.match(await page.textContent('#jInfo'), /of 3/);
+  await shot('journal-cloak');
+  if (SHOT) { await page.setViewportSize({ width: 390, height: 800 }); await shot('journal-phone'); await page.setViewportSize({ width: 900, height: 700 }); }
   assert.deepEqual(errors, []);
 });

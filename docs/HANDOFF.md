@@ -549,7 +549,11 @@ quality the shadow map is redrawn every other frame, and on Auto and Low the res
 follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
 most; up again with room to spare; `__dbg.pr()`).
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
-EYES, CLOAK) and `WG.cleanLook` keeps a look only if all three are from them. A player's look
+EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
+lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a
+swatch or passes `WG.wheelColourOk`. The screen's last button in each row ("Your own colour")
+opens a wheel under it (`openWheel`: hue round, saturation out to SAT_MAX, a lightness slider),
+and a wheel colour is named after its nearest swatch ("Moss-ish"). A player's look
 is `players.look` (JSONB, migration 0011), saved by `POST /api/look` and sent back by `/api/me`;
 on the island `p.look` is in `selfView`/`publicView`, so `welcome` and `join` carry it.
 `215-frog-looks.js` (`UI.frogLook`; `UI.looks` is the model kit from 114) is the screen (shown right after signing up, and from *Change your look*
@@ -699,7 +703,9 @@ label and swing agree). In `102-tree-studies.js` a tree is scaled to its height 
 (`BASE / (natural H + lift)` on the body, the size on the mesh), and its trunk is lengthened by a
 `lift` (`liftFor`, in steps of a tenth of the tree) so its leaves start at least `TREES.CLEAR` m
 up: `liftUp` cuts the variant low on the trunk (`natural().cut`), stretches the trunk (and ivy
-up it) and moves every branch, card and lump above the cut up whole. Lifted variants are cached
+up it) and moves every branch, card and lump above the cut up whole. What a builder grows inside
+`onGround()` (roots over the ground, the pine's boulder, the cypress's knees) is never moved, and
+what it grows inside `aloft()` (the pine's whorls) always moves up whole, however low it hangs. Lifted variants are cached
 per lift, so a tree's fuller levels are only grown when it's first shown near (`fill`); its
 leaf spread for bumping into leaves comes from `userData.leafR`. Far pictures are the tree's
 own width and height (they no longer stick up above wide trees).
@@ -925,7 +931,9 @@ The bag (I, `public/js/255-inventory.js`) is a fixed-size page like the recipe b
 the left (`renderBag`, unchanged moves: drag, right-drag, Shift-click, tap-then-tap), and on the
 right `renderBagInfo`: the last stack pointed at (or the picked one), with its kind, food value,
 uses left, weapon damage, and the recipes that use it (`UI.crafting.open(id)` opens the book there).
-The journal (J, `renderJournal` in `public/js/250-journal.js`) is the same kind of page: tabs
-(`jTabs`: Your cloak, then each `JCATS` category with entries), 15 flash cards a page, and
+The journal (J, `renderJournal` in `public/js/250-journal.js`) is drawn as an open book: a leather
+cover (`.jrnl`), two pages with a fold (`.jL` finds, `.jR` details), and its tabs as bookmarks out
+of the right edge (`.jMarks`; on a phone, a row of tabs over the page): `jTabs` gives Your cloak,
+then each `JCATS` category with entries. 15 flash cards a page, and
 `renderJInfo` for the card pointed at or picked (a patch's tab shows the cloak's places and
 Stitch on / Unpick, sending 'patch'). It redraws only when what it shows changes (`jKey`).

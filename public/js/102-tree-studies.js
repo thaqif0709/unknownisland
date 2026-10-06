@@ -117,7 +117,12 @@
 
     // ---------- building blocks (the studies', with a level of detail Q) ----------
     let G = null, leafSets = {}, Q = null;
-    const add = m => { G.add(m); return m; };
+    // When a trunk is drawn longer (`lift`, below), what a tree grows at its feet (roots over the
+    // ground, the pine's boulder, the cypress's knees) stays on the ground, and what grows on its
+    // branches goes up with them, however low it hangs: build them inside onGround() / aloft().
+    let placing = null;
+    const add = m => { if (placing) m.userData[placing] = true; G.add(m); return m; };
+    const onGround = f => { placing = 'ground'; f(); placing = null; }, aloft = f => { placing = 'aloft'; f(); placing = null; };
     function tube(pts, r0, r1, o = {}) {
       const curve = new THREE.CatmullRomCurve3(pts), len = curve.getLength();
       const segs0 = o.segs || Math.max(6, Math.round(len * (o.density || 5)));
@@ -166,7 +171,7 @@
       g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
       return add(new THREE.Mesh(g, o.mat || MAT.crown));
     }
-    function leaf(kind, p, n, s, col, tilt = .7, solid = true) { const k = kind + (solid ? ':s' : ''); (leafSets[k] = leafSets[k] || { kind, solid, list: [] }).list.push({ p, n, s, col: C(col), tilt }); }
+    function leaf(kind, p, n, s, col, tilt = .7, solid = true) { const k = kind + (solid ? ':s' : '') + (placing ? ':' + placing : ''); (leafSets[k] = leafSets[k] || { kind, solid, placing, list: [] }).list.push({ p, n, s, col: C(col), tilt }); }
     function leafCloud(kind, c, rx, ry, rz, count, s, cols, up = .35) {
       for (let i = 0; i < count; i++) {
         const u = V(R(-1, 1), R(-1, 1) + up, R(-1, 1)).normalize(), k = R(.85, 1.08);
@@ -190,7 +195,7 @@
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
         g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-        const m = new THREE.Mesh(g, cardMat(set.kind, set.solid)); m.userData.cardKind = set.kind; G.add(m);
+        const m = new THREE.Mesh(g, cardMat(set.kind, set.solid)); m.userData.cardKind = set.kind; if (set.placing) m.userData[set.placing] = true; G.add(m);
       }
       leafSets = {};
     }
@@ -254,10 +259,10 @@
         blob(s, s * .85, s, blossom ? '#efb3c4' : autumn ? '#a9a04a' : '#7d9a52', blossom ? '#8a4f60' : '#25361d').position.copy(c);
         leafCloud('oak', c, s * 1.05, s * .92, s * 1.05, 22, .36, blossom ? greens : autumn ? ['#c0a24a', '#a7843a'] : greens);
       }
-      for (let k = 0; k < 7; k++) {   // roots creeping over the ground
+      onGround(() => { for (let k = 0; k < 7; k++) {   // roots creeping over the ground
         const a = k / 7 * Math.PI * 2 + R(-.2, .2), L = R(2.4, 3.4);
         tube([V(Math.cos(a) * .45, .35, Math.sin(a) * .45), V(Math.cos(a) * 1.2, .14, Math.sin(a) * 1.2), V(Math.cos(a) * 2, .05, Math.sin(a) * 2), V(Math.cos(a) * L, -.12, Math.sin(a) * L)], .22, .03, { mat: bark, radial: 8 });
-      }
+      } });
       const ivy = [], ivyA = R(0, 6);   // ivy winding up the trunk
       for (let i = 0; i <= 44; i++) { const t = .08 + i / 44 * .75, a = ivyA + i * .33, b = onBark(trunk, t, a, .03); ivy.push(b.p); if (i % 2 === 0) leaf('oak', b.p.clone().addScaledVector(b.out, .05), b.out, .16, i % 4 ? '#3f5a2c' : '#4f6d33', .5, false); }
       tube(ivy, .028, .018, { mat: MAT.ivyStem, radial: 5, bark: 0 });
@@ -280,31 +285,35 @@
       const H = 7.6, pts = [];
       for (let i = 0; i <= 8; i++) { const y = i / 8 * H; pts.push(V(Math.pow(y / H, 1.8) * 1.5 + Math.sin(y * 1.3) * .08, y - .2, Math.sin(y * .9) * .1)); }
       const trunk = tube(pts, .34, .05, { mat: bark, radial: 14, flare: .9, flareK: 2.6, roots: 4, bark: .1 });
-      const b = blob(1.3, .85, 1.1, '#8d9391', '#5a5f5e', { mat: MAT.lump, detail: 2, lumps: 1.6 }); b.position.set(-1.35, .3, .25);   // the boulder it grew against
-      const cap = blob(1.05, .25, .9, '#ffffff', '#cfd8dd', { mat: MAT.lump, detail: 2 }); cap.position.set(-1.4, 1.02, .25); cap.visible = snowy;
-      for (let k = 0; k < 4; k++) { const z = R(-.5, .7); tube([V(-.1, .3, z * .3), V(-.6, .8, z * .6), V(-1.3, 1.05, z), V(-2.1, .7, z * 1.2), V(-2.6, -.1, z * 1.3)], .1, .025, { mat: bark, radial: 6 }); }
-      for (let k = 0; k < 4; k++) { const a = R(-1.2, 1.2); tube([V(.1, .3, 0), V(Math.cos(a) * 1, .15, Math.sin(a)), V(Math.cos(a) * 2, -.1, Math.sin(a) * 2)], .12, .03, { mat: bark, radial: 6 }); }
-      for (let y = 1.3; y < H - .5; y += R(.42, .55)) {   // whorls of branches, stripped bare on the windward side
-        const t = y / H, c = trunk.curve.getPointAt(Math.min(.98, t)), count = RI(5, 6), off = R(0, 6.28);
-        for (let k = 0; k < count; k++) {
-          const a = off + k / count * Math.PI * 2 + R(-.3, .3);
-          let L = (1 - t) * 2.7 + .4; const windward = Math.cos(a) < -.2;
-          if (windward) L *= .3;
-          const dir = V(Math.cos(a) + .35, -.12 - (1 - t) * .15, Math.sin(a)).normalize(), bp = [];
-          for (let i = 0; i <= 4; i++) { const s = i / 4; bp.push(c.clone().addScaledVector(dir, L * s).add(V(0, -.14 * s * s * L + (i === 4 ? .1 : 0), 0))); }
-          const br = tube(bp, .075 * (1 - t) + .025, .012, { mat: bark, radial: 6, bark: .04 });
-          if (windward && rng() < .6) continue;
-          for (const s of [.45, .75, 1]) {
-            const q = br.curve.getPointAt(s), ps = (.32 + (1 - t) * .38) * (s === 1 ? .8 : 1);
-            blob(ps, ps * .32, ps * .9, '#3e5d4c', '#15231d').position.copy(q);
-            leafCloud('needle', q, ps, ps * .3, ps * .9, 6, ps * .9, ['#2f4b3d', '#3a5948', '#29423a'], .6);
-            if (rng() < .85) { const sc = blob(ps * .85, ps * .2, ps * .75, '#ffffff', '#d2dbe0', { mat: MAT.lump, detail: 2 }); sc.position.copy(q).add(V(0, ps * .22, 0)); sc.visible = snowy; }
-            if (t < .45 && s === 1 && rng() < .55) for (let j = 0; j < 3; j++) { const ic = add(new THREE.Mesh(new THREE.ConeGeometry(.025, R(.18, .45), 6), MAT.ice)); ic.position.copy(q).add(V(R(-.15, .15), -.18, R(-.15, .15))); ic.rotation.x = Math.PI; ic.visible = snowy; }
+      onGround(() => {   // the boulder it grew against, its roots over it and into the ground
+        const b = blob(1.3, .85, 1.1, '#8d9391', '#5a5f5e', { mat: MAT.lump, detail: 2, lumps: 1.6 }); b.position.set(-1.35, .3, .25);
+        const cap = blob(1.05, .25, .9, '#ffffff', '#cfd8dd', { mat: MAT.lump, detail: 2 }); cap.position.set(-1.4, 1.02, .25); cap.visible = snowy;
+        for (let k = 0; k < 4; k++) { const z = R(-.5, .7); tube([V(-.1, .3, z * .3), V(-.6, .8, z * .6), V(-1.3, 1.05, z), V(-2.1, .7, z * 1.2), V(-2.6, -.1, z * 1.3)], .1, .025, { mat: bark, radial: 6 }); }
+        for (let k = 0; k < 4; k++) { const a = R(-1.2, 1.2); tube([V(.1, .3, 0), V(Math.cos(a) * 1, .15, Math.sin(a)), V(Math.cos(a) * 2, -.1, Math.sin(a) * 2)], .12, .03, { mat: bark, radial: 6 }); }
+      });
+      aloft(() => {
+        for (let y = 1.3; y < H - .5; y += R(.42, .55)) {   // whorls of branches, stripped bare on the windward side
+          const t = y / H, c = trunk.curve.getPointAt(Math.min(.98, t)), count = RI(5, 6), off = R(0, 6.28);
+          for (let k = 0; k < count; k++) {
+            const a = off + k / count * Math.PI * 2 + R(-.3, .3);
+            let L = (1 - t) * 2.7 + .4; const windward = Math.cos(a) < -.2;
+            if (windward) L *= .3;
+            const dir = V(Math.cos(a) + .35, -.12 - (1 - t) * .15, Math.sin(a)).normalize(), bp = [];
+            for (let i = 0; i <= 4; i++) { const s = i / 4; bp.push(c.clone().addScaledVector(dir, L * s).add(V(0, -.14 * s * s * L + (i === 4 ? .1 : 0), 0))); }
+            const br = tube(bp, .075 * (1 - t) + .025, .012, { mat: bark, radial: 6, bark: .04 });
+            if (windward && rng() < .6) continue;
+            for (const s of [.45, .75, 1]) {
+              const q = br.curve.getPointAt(s), ps = (.32 + (1 - t) * .38) * (s === 1 ? .8 : 1);
+              blob(ps, ps * .32, ps * .9, '#3e5d4c', '#15231d').position.copy(q);
+              leafCloud('needle', q, ps, ps * .3, ps * .9, 6, ps * .9, ['#2f4b3d', '#3a5948', '#29423a'], .6);
+              if (rng() < .85) { const sc = blob(ps * .85, ps * .2, ps * .75, '#ffffff', '#d2dbe0', { mat: MAT.lump, detail: 2 }); sc.position.copy(q).add(V(0, ps * .22, 0)); sc.visible = snowy; }
+              if (t < .45 && s === 1 && rng() < .55) for (let j = 0; j < 3; j++) { const ic = add(new THREE.Mesh(new THREE.ConeGeometry(.025, R(.18, .45), 6), MAT.ice)); ic.position.copy(q).add(V(R(-.15, .15), -.18, R(-.15, .15))); ic.rotation.x = Math.PI; ic.visible = snowy; }
+            }
           }
         }
-      }
-      const top = trunk.curve.getPointAt(1);
-      for (let i = 0; i < 3; i++) { const q = top.clone().add(V(0, -.2 + i * .25, 0)), ps = .3 - i * .07; blob(ps, ps * .5, ps, '#3e5d4c', '#15231d').position.copy(q); const sc = blob(ps * .8, ps * .25, ps * .8, '#ffffff', '#d2dbe0', { mat: MAT.lump, detail: 2 }); sc.position.copy(q).add(V(0, ps * .3, 0)); sc.visible = snowy; }
+        const top = trunk.curve.getPointAt(1);
+        for (let i = 0; i < 3; i++) { const q = top.clone().add(V(0, -.2 + i * .25, 0)), ps = .3 - i * .07; blob(ps, ps * .5, ps, '#3e5d4c', '#15231d').position.copy(q); const sc = blob(ps * .8, ps * .25, ps * .8, '#ffffff', '#d2dbe0', { mat: MAT.lump, detail: 2 }); sc.position.copy(q).add(V(0, ps * .3, 0)); sc.visible = snowy; }
+      });
       flushLeaves();
     }
     function giant() {
@@ -352,10 +361,10 @@
       const H = 9, pts = [];
       for (let i = 0; i <= 6; i++) { const y = i / 6 * H; pts.push(V(Math.sin(y * .4) * .2, y - .5, Math.cos(y * .3) * .15)); }
       const trunk = tube(pts, 1.25, .12, { mat: bark, radial: 18, bottle: 3, flare: 1, flareK: 1.6, roots: 7, bark: .1, vRep: .35 });
-      for (let k = 0; k < 11; k++) {   // knees
+      onGround(() => { for (let k = 0; k < 11; k++) {   // knees
         const a = R(0, 6.28), r = R(1.7, 4.2), h = R(.35, 1.15), x = Math.cos(a) * r, z = Math.sin(a) * r;
         tube([V(x, -.4, z), V(x + R(-.1, .1), h * .55, z + R(-.1, .1)), V(x, h, z)], R(.18, .26), .05, { mat: bark, radial: 8, bark: .12 });
-      }
+      } });
       const P = { pts: 4, wander: .15, taper: .4, depth: 1, bark, minR: .02, leader: false,
         gravity: () => -.02, spread: () => .9, kids: () => 3, lenK: .55, childR: .6, from: () => .4 };
       const tips = [];
@@ -423,7 +432,7 @@
         if (!m.visible) { m.geometry.dispose(); return; }   // (snow and ice where there's no snow)
         let g = m.geometry.clone().applyMatrix4(m.matrixWorld); m.geometry.dispose();
         if (g.index) g = g.toNonIndexed();
-        if (lift) liftUp(g, m.material, cut, lift);
+        if (lift && !m.userData.ground) liftUp(g, m.material, cut, lift, m.userData.aloft);
         if (m.userData.nut) { g.userData.shared = true; nuts.push({ geo: g, mat: m.material }); return; }
         if (!byMat.has(m.material)) byMat.set(m.material, []);
         byMat.get(m.material).push(g);
@@ -464,12 +473,13 @@
       return out;
     }
     const STRETCH = new Set([...Object.values(MAT.bark), MAT.ivyStem, MAT.vine]);
-    function liftUp(g, mat, cut, d) {
+    function liftUp(g, mat, cut, d, aloft) {
       const a = g.attributes.position, uv = g.attributes.uv, n = a.count;
       let lo = 1e9, hi = -1e9;
       for (let i = 0; i < n; i++) { const y = a.getY(i); if (y < lo) lo = y; if (y > hi) hi = y; }
-      if (hi <= cut) return;
       const shift = (from, to) => { for (let i = from; i < to; i++) a.setY(i, a.getY(i) + d); };
+      if (aloft) { shift(0, n); a.needsUpdate = true; return; }   // (on a branch: up with it, whole)
+      if (hi <= cut) return;
       if (lo >= cut) shift(0, n);
       else if (STRETCH.has(mat) && lo < cut * .5 && hi > cut * 2.5) {   // the trunk (and ivy up it) from the ground across the cut: stretched, the bark texture carried on up with it
         for (let i = 0; i < n; i++) if (a.getY(i) > cut) { a.setY(i, a.getY(i) + d); if (uv) uv.setY(i, uv.getY(i) + d * .45); }
