@@ -54,3 +54,18 @@ test('B: pick a kind, pick a recipe, see what it needs, and make it', async () =
   await page.waitForFunction(() => !document.querySelector('#recipes [data-recipe="sword_wood"]'), null, { timeout: 5000 });
   assert.deepEqual(errors, []);
 });
+
+test('I: point at a stack to see what it is and what it makes; a recipe there opens the book on it', async () => {
+  await page.keyboard.press('Escape');
+  await send({ do: 'give', inv: { wood: 3 } });
+  await page.waitForFunction(() => (window.__dbg.stats.inv.wood || 0) >= 3, null, { timeout: 10000 });
+  await page.keyboard.press('KeyI');
+  await page.waitForSelector('#inventory:not(.gone) [data-bag]', { timeout: 5000 });
+  const at = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'wood'));
+  await page.hover(`#inventory [data-bag="${at}"]`);
+  await page.waitForFunction(() => /Wood/.test(document.getElementById('bagInfo').textContent) && document.querySelector('#bagInfo [data-recipe="campfire"]'), null, { timeout: 5000 });
+  assert.match(await page.textContent('#bagCount'), /of 30 slots/);
+  await page.click('#bagInfo [data-recipe="campfire"]');
+  await page.waitForFunction(() => window.UI.panels.isOpen('book') && document.querySelector('#recipes .ctile.sel[data-recipe="campfire"]'), null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
+});

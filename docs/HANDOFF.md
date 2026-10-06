@@ -891,3 +891,7 @@ torches) on a 64-unit square at 2x, in one style (`S`: base colour, a darker edg
 ink round it; `bar`, `sword`, `fish`, `ore` for the families), shaped and coloured like its model
 in `114-item-looks.js`. `itemIcon` (240) uses it first; an item not in it falls back to
 `UI.itemIcons[key]` (a region's own), then a plain bundle. A new item: add its drawing to `D` there.
+The bag (I, `public/js/255-inventory.js`) is a fixed-size page like the recipe book: the grids on
+the left (`renderBag`, unchanged moves: drag, right-drag, Shift-click, tap-then-tap), and on the
+right `renderBagInfo`: the last stack pointed at (or the picked one), with its kind, food value,
+uses left, weapon damage, and the recipes that use it (`UI.crafting.open(id)` opens the book there).

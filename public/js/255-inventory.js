@@ -13,17 +13,25 @@
   const bagEl = document.createElement('div');
   bagEl.className = 'panel gone bag'; bagEl.id = 'inventory';
   bagEl.setAttribute('role', 'dialog'); bagEl.setAttribute('aria-modal', 'true'); bagEl.setAttribute('aria-labelledby', 'bagTitle');
-  bagEl.innerHTML = `<div class="sheet"><header><h2 id="bagTitle">Bag</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
-    <div class="bagGrid" id="bagGrid" aria-label="Bag"></div>
-    <h3 class="bagLabel">Hotbar <span>(keys 1-8: what's in your hand)</span></h3>
-    <div class="bagGrid hot" id="bagBar" aria-label="Hotbar"></div>
-    <div class="bagActs" id="bagActs"><span id="bagPicked"></span><button type="button" id="bagHalf"></button><button type="button" id="bagAcross"></button><button type="button" id="bagEat">Eat one</button><button type="button" id="bagDrop">Drop</button></div>
-    <p class="note bagHint" id="bagHint"></p></div>`;
+  // A fixed-size page like the recipe book: the bag and the hotbar on the left, and on the right
+  // what the stack you point at (or picked) is, what it's good for, and what you can do with it.
+  bagEl.innerHTML = `<div class="sheet bagx"><header><h2 id="bagTitle">Bag</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
+    <div class="bagL">
+      <h3 class="bagLabel">In your bag <span id="bagCount"></span></h3>
+      <div class="bagGrid" id="bagGrid" aria-label="Bag"></div>
+      <h3 class="bagLabel">Hotbar <span>(keys 1-8: what's in your hand)</span></h3>
+      <div class="bagGrid hot" id="bagBar" aria-label="Hotbar"></div>
+      <p class="note bagHint" id="bagHint"></p>
+    </div>
+    <div class="bagR">
+      <div class="bagInfo" id="bagInfo" aria-live="polite"></div>
+      <div class="bagActs" id="bagActs"><span id="bagPicked"></span><button type="button" id="bagHalf"></button><button type="button" id="bagAcross"></button><button type="button" id="bagEat">Eat one</button><button type="button" id="bagDrop">Drop</button></div>
+    </div></div>`;
   document.body.appendChild(bagEl);
   const bagGrid = $('bagGrid'), bagBar = $('bagBar');
   let pick = null;       // tap-to-move: { from, count } once a stack is tapped
   let drag = null;       // pointer down on a slot: { from, count, x, y, id, moved, ghost }
-  let bagKey = '', stopClick = false;
+  let bagKey = '', stopClick = false, bagHover = -1;
 
   const bagSlot = i => (stats.slots && stats.slots[i]) || null;
   const bagBucket = s => s && s.b != null ? (stats.buckets || []).find(b => b.id === s.b) : null;
@@ -54,12 +62,53 @@
       $('bagHalf').hidden = !(s.n > 1);
       $('bagHalf').textContent = pick.count < s.n ? 'All of it' : 'Half';
     }
+    const used = (stats.slots || []).slice(BAG0, BAGN).filter(Boolean).length;
+    $('bagCount').textContent = `(${used} of ${BAGN - BAG0} slots)`;
+    renderBagInfo();
     const touch = matchMedia('(pointer:coarse)').matches;
     $('bagHint').textContent = touch
       ? 'Tap a stack, then tap where it goes: an empty slot, the same thing to add to it, or something else to swap.'
       : 'Drag a stack to move it, add it to the same thing, or swap. Right-drag takes half. Shift-click sends it across. Drag it off the page to drop it.';
   }
-  UI.panels.register('inventory', { el: bagEl, onOpen() { pick = null; bagKey = ''; setTimeout(renderBag); }, onClose() { pick = null; endDrag(); } });
+  // The right side: the stack pointed at (or, with nothing pointed at, the one picked up).
+  function renderBagInfo() {
+    const i = bagHover >= 0 && bagSlot(bagHover) ? bagHover : pick ? pick.from : -1, s = i >= 0 ? bagSlot(i) : null;
+    if (!s) { $('bagInfo').innerHTML = `<p class="empty">${matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Point at'} something to see what it is.</p>`; return; }
+    const hb = bagBucket(s), k = s.k, info = k ? WG.itemInfo(k) : {}, W = RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[k];
+    const facts = [];
+    let kind = 'Material';
+    if (hb) {
+      kind = 'Bucket';
+      facts.push(hb.water === 'clean' ? `Clean water: ${hb.drinks} drink${hb.drinks === 1 ? '' : 's'} left. Hold ${keyLabel(prefs.binds.act)} with it in hand to drink.` : hb.water === 'sea' ? 'Seawater. Set it on a fire to boil it clean.' : 'Empty. Wade into the sea to fill it.');
+    } else if (info.kind === 'food') {
+      kind = 'Food';
+      facts.push(`Fills you up by ${info.food}${info.water ? `, and quenches ${info.water} thirst` : ''}.`);
+      if (info.cooks) facts.push('Cook it at a lit fire first: it fills you up more.');
+      facts.push(`Hold ${keyLabel(prefs.binds.act)} with it in hand to eat.`);
+    } else if (W) {
+      kind = 'Weapon';
+      facts.push(`${W.damage} damage a blow, reaching ${W.reach} m.${W.combo ? ' Three quick strikes: the third hits harder.' : ''}`);
+    } else if (info.tool) {
+      kind = 'Tool';
+      facts.push({ axe: 'Chops trees and palms.', pick: 'Mines rock and ore.', shovel: 'Digs soft soil for clay.' }[info.tool] || '');
+    }
+    if (s.d && info.uses) facts.push(`${s.d} of ${info.uses} uses left.`);
+    // what it's for: the recipes that use it (a click opens the recipe book there)
+    const uses = !hb && k ? WG.RECIPES.filter(r => !(r.flag && !WG.feature(r.flag)) && r.cost[k]) : [];
+    $('bagInfo').innerHTML = `<div class="ci-top"><img src="${bagIcon(s)}" alt=""><div><h3>${esc(bagName(s))}${s.n > 1 ? ` <small>&times;${s.n}</small>` : ''}</h3><span class="kind">${kind}${i < BAG0 ? ` &middot; hotbar ${i + 1}` : ''}</span></div></div>
+      ${facts.filter(Boolean).map(f => `<p>${esc(f)}</p>`).join('')}
+      ${s.d && info.uses ? `<div class="wear"><u class="${s.d / info.uses < .25 ? 'low' : ''}" style="--w:${Math.round(s.d / info.uses * 100)}%"></u></div>` : ''}
+      ${uses.length ? `<h4>Used to make</h4><div class="uses">${uses.map(r => `<button type="button" data-recipe="${r.id}" title="${esc(r.name)}"><img src="${itemIcon(r.kind === 'bucket' ? `bucket:${r.id.replace('bucket_', '')}:none` : r.id)}" alt="">${esc(r.name)}</button>`).join('')}</div>` : ''}
+      ${!pick || pick.from !== i ? `<p class="hint">${matchMedia('(pointer:coarse)').matches ? 'Tap it again' : 'Click it'} to pick it up: then you can move, split, eat or drop it.</p>` : ''}`;
+  }
+  bagEl.addEventListener('pointerover', e => {
+    // (it stays on the last stack pointed at, so you can move over to its "Used to make")
+    const el = e.target.closest('[data-bag]'), i = el ? +el.dataset.bag : -1;
+    if (e.pointerType !== 'mouse' || !el || i === bagHover || drag) return;
+    bagHover = i; renderBagInfo();
+  });
+  $('bagInfo').addEventListener('click', e => { const b = e.target.closest('[data-recipe]'); if (b && UI.crafting) UI.crafting.open(b.dataset.recipe); });
+  UI.panels.register('inventory', { el: bagEl, onOpen() { pick = null; bagHover = -1; bagKey = ''; setTimeout(renderBag); }, onClose() { pick = null; endDrag(); } });
   UI.net.on('me', renderBag);
   UI.net.on('welcome', () => {
     $('btnBag').hidden = !WG.feature('slots');   // phones have no I key
