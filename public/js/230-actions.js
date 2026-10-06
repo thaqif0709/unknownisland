@@ -63,7 +63,7 @@
   const toolsOn = () => WG.feature('tools') && slotsOn();
   const heldTool = () => { const s = toolsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return s && s.d ? s : null; };
   const toolInHand = job => {
-    if (!toolsOn()) return ({ axe: ['axe'], pick: ['ironpick', 'pickaxe'], shovel: ['shovel'] }[job] || []).find(has) || null;
+    if (!toolsOn()) return ({ axe: ['bronze_axe', 'axe'], pick: ['ironpick', 'bronze_pick', 'pickaxe'], shovel: ['shovel'] }[job] || []).find(has) || null;
     const s = heldTool(); return s && WG.itemInfo(s.k).tool === job ? s.k : null;
   };
   // What mending the tool in your hand at this fire would cost, or null (P3: a lit hearth, a worn tool)

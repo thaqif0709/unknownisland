@@ -182,8 +182,9 @@ old mine to the Wood's root hollow) is the `deep` flag; it needs `caves,streamin
 and each way needs the caves at both its ends (`region-stair`, `region-wood`).
 
 The Stairs' own things (flint, herbs, flax, old walls, standing stones, tin, three bugs, the
-Leaning on windy nights, the old mine and the Stairs' run of carvings) are the `region-stair`
-flag; it needs `streaming,bigworld` (and `caves` for the mine). Switching it on adds them to
+Leaning on windy nights, the old mine, the Stairs' run of carvings, bronze tools and the Keeper
+of Steps) are the `region-stair` flag; it needs `streaming,bigworld` (and `caves` for the mine,
+`bosses` for the Keeper). Switching it on adds them to
 the land without moving anything already there.
 
 Travelling between lit lanterns (paying lamp oil by distance) is the `fasttravel` flag.
