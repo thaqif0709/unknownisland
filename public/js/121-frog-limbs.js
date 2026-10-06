@@ -13,7 +13,7 @@
   // chest turning against the stride; elbows that bend unless a tool is swung; breathing;
   // blinking; the satchel and poncho trailing).
   (() => {
-  const CROUCH = { HIP: -.68, KNEE: 1.36, TURN_OUT: .28, REST: .62 },   // REST: how deep it crouches standing still (walking: all the way)
+  const CROUCH = { HIP: -.68, KNEE: 1.36, TURN_OUT: .28, REST: .62 },   // REST: how deep it crouches standing still (walking a little deeper, running deeper still)
     ELBOW = -.32, LID_OPEN = -.95, ARM = .22;
   const skinM = soft(0xffffff, { vertexColors: true }), webM2 = soft(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
   const leatherM = softShared(0x8A5A3A), flapM = softShared(0x734A30), woodM = softShared(0xA57A55), ropeM2 = softShared(0xC9A86A);
@@ -199,7 +199,7 @@
 
     const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, cloak, look: L,
       eyesOpen: [], eyesShut: [], hand: armR.userData.hand, patchParent: chest, patchSpots: PATCH_SPOTS2,
-      limbs: { chest, torso, poncho, bagPivot, sac, lids, torso0: torso.scale.clone(), mv: 0, elbow: 0, shut: 0, crouch: 1, blinkAt: 2 + Math.random() * 3 } };
+      limbs: { chest, torso, poncho, bagPivot, sac, lids, torso0: torso.scale.clone(), mv: 0, elbow: 0, shut: 0, crouch: 1, blinkAt: 2 + Math.random() * 3, ph: 0, gm: 0, run: 0 } };
     av.armL.rotation.z = -.18; av.armR.rotation.z = .18;
     av.armR.rotation.order = 'YXZ';
     shadows(root);
@@ -207,42 +207,74 @@
     return av;
   }
 
+  // The stride (in poseCastaway, before sitting, swings and the rest, which still win): it replaces
+  // the robed frog's stiff swing and bounce. Steps come about as fast as the ground goes by (the
+  // frog covers WALK_SPEED, so it jogs: GAIT.RATE), the legs reach further, the arms pump a beat
+  // behind the legs, and the body dips at each footfall and rises as the legs pass, just a little.
+  // Starting and stopping blend in and out rather than snap.
+  const GAIT = { RATE: [16, 20], LEG: [.56, .7], ARM: [.34, .6], BOB: [.022, .04] };
+  function walkPose(av, moving, dt, t) {
+    const Lm = av.limbs; if (!Lm) return;
+    const ease = (v, to, k) => v + (to - v) * Math.min(1, dt * k);
+    Lm.gm = ease(Lm.gm, moving ? 1 : 0, 7); Lm.run = ease(Lm.run, moving === 2 ? 1 : 0, 4);
+    const g = Lm.gm, r = Lm.run, mix = (a) => a[0] + (a[1] - a[0]) * r;
+    if (moving) Lm.ph += dt * mix(GAIT.RATE);
+    else if (g < .02) Lm.ph = Math.round(Lm.ph / Math.PI) * Math.PI;   // (stopped: the next stride starts from feet together)
+    const ph = Lm.ph, s = Math.sin(ph), arm = mix(GAIT.ARM) * g * Math.sin(ph - .25);
+    av.legL.rotation.x = mix(GAIT.LEG) * g * s; av.legR.rotation.x = -mix(GAIT.LEG) * g * s;
+    if (!av.atk) av.armL.rotation.x = -arm;
+    if (!(av.swingT > 0)) {
+      if (!av.held) av.armR.rotation.x = arm;
+      else if (!(UI.swords && UI.swords.held(av.heldKey))) av.armR.rotation.x = -.6 + arm * .3;   // (holding something: carried in front)
+    }
+    av.armL.rotation.z = -.18 - .08 * g; if (!av.held) av.armR.rotation.z = .18 + .08 * g;
+    // down at each footfall, up as the legs pass; standing, the gentle breathing as before
+    const bob = mix(GAIT.BOB) * Math.cos(2 * ph) - mix(GAIT.BOB) * .6;
+    av.body.position.y = g * bob + (1 - g) * Math.sin(t * 2.2) * .012;
+    const sq = 1 + g * .02 * Math.max(0, -Math.cos(2 * ph)) + (1 - g) * Math.sin(t * 2.2) * .008;   // (a little squash as a foot lands)
+    av.body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+  }
+
   // Laid over poseCastaway (and the jump and travel poses after it): the frog's own detail.
   function limbsPose(av, dt, t, moving) {
     const Lm = av.limbs; if (!Lm) return;
     const ease = (v, to, k) => v + (to - v) * Math.min(1, dt * k);
     Lm.mv = ease(Lm.mv, moving && !av.sitting ? 1 : 0, 6);
-    const w = av.walk, s = Math.sin(w), c = Math.cos(w), mv = Lm.mv, lift = u => Math.pow(Math.max(0, u), 1.3);
+    const w = Lm.ph, s = Math.sin(w), c = Math.cos(w), mv = Lm.mv, run = Lm.run * mv, lift = u => Math.pow(Math.max(0, u), 1.3);
     // the crouch eases off to sit or lie down (those poses fold the legs themselves)
     Lm.crouch = ease(Lm.crouch, 1 - Math.max(av.sit || 0, av.sleepK || 0), 8);
     const cr = Lm.crouch, idle = (1 - mv) * cr;
-    // standing still it rises out of the crouch a little; walking, it drops into the full one
-    const cd = cr * (CROUCH.REST + (1 - CROUCH.REST) * mv);
+    // standing still it rises out of the crouch a little; walking it's a touch lower, running lower still
+    const cd = cr * (CROUCH.REST + (.12 + .28 * run) * mv);
     const shift = Math.sin(t * .8) * idle;   // standing: weight from foot to foot
-    const sway = av.atk ? 0 : .014 * shift;   // the hips over the foot taking the weight
+    const sway = av.atk ? 0 : .014 * shift - .02 * c * mv;   // the hips over the foot taking the weight (standing or walking)
     if (!av.atk) av.body.position.x = sway;
     for (const l of [av.legL, av.legR]) {
       const u = l.userData, left = u.side < 0;
       l.rotation.z -= sway / .42;   // (the feet stay where they are)
       u.thigh.rotation.x = CROUCH.HIP * cd + (left ? .06 : -.06) * shift;
       u.thigh.rotation.y = u.side * CROUCH.TURN_OUT * (.4 + .6 * cr);   // knees and toes turned out
-      // walking: the leg swinging forward lifts its knee; standing: the leg taking the weight straightens, the other relaxes
-      u.bend.rotation.x = CROUCH.KNEE * cd + mv * (.1 + .75 * lift(left ? -c : c)) + (left ? -.12 : .12) * shift;
-      // the foot: flat on the ground, but the toes point down as it leaves it
-      const toe = mv * .45 * Math.max(0, left ? -c : c) * Math.max(0, (left ? s : -s) + .2);
+      // walking: the leg swinging forward lifts its knee high, the leg on the ground gives a little as it takes
+      // the weight; standing: the leg taking the weight straightens, the other relaxes
+      const swing = left ? -c : c, back = left ? s : -s;
+      u.bend.rotation.x = CROUCH.KNEE * cd + mv * (.08 + (.85 + .35 * run) * lift(swing) + .14 * Math.max(0, -swing) * Math.max(0, -back)) + (left ? -.12 : .12) * shift;
+      // the foot: flat on the ground; the toes push off and point down as it leaves, and lift as it reaches to land
+      const toe = mv * (.55 * Math.max(0, swing) * Math.max(0, back + .2) - .3 * Math.max(0, swing) * Math.max(0, -back) ** 2);
       u.ankle.rotation.x = -(l.rotation.x + u.thigh.rotation.x + u.bend.rotation.x + u.knee.rotation.x + av.body.rotation.x) + toe;
       u.ankle.rotation.z = -l.rotation.z;
     }
     av.body.position.y += .48 * (Math.cos(.68 * cd) - Math.cos(.68 * cr));   // (standing taller by what the legs straighten)
     // the chest turns back against the stride and leans into it; the head stays level, looking ahead
     const ch = Lm.chest, swinging = av.swingT > 0 || av.atk || av._travel;
-    ch.rotation.set(.07 * mv + .02 * mv * Math.cos(2 * w), swinging ? 0 : -.16 * s * mv, -.02 * s * mv + .015 * shift);
-    if (!av.atk) av.head.rotation.y = .14 * s * mv + (av.sleeping ? 0 : .22 * idle * (Math.sin(t * .35 + 1) * .6 + Math.sin(t * .8 + 2.7) * .3));
+    ch.rotation.set((.08 + .1 * run) * mv + .025 * mv * Math.cos(2 * w), swinging ? 0 : -.18 * s * mv, -.02 * s * mv + .015 * shift);
+    if (!av.sitting && !av.sleeping) av.head.rotation.x -= ((.06 + .08 * run) * mv + .03 * mv * Math.cos(2 * w + .5));   // (looking ahead, not at the ground, as it leans)
+    if (!av.atk) av.head.rotation.y = .15 * s * mv + (av.sleeping ? 0 : .22 * idle * (Math.sin(t * .35 + 1) * .6 + Math.sin(t * .8 + 2.7) * .3));
     // elbows: relaxed and bent, the forward arm more; straight while a tool is swung or a sword held
     const sword = av.held && UI.swords && UI.swords.held(av.heldKey);
     Lm.elbow = ease(Lm.elbow, swinging || sword ? 0 : 1, 10);
-    av.armL.userData.elbow.rotation.x = Lm.elbow * (ELBOW - .45 * mv * Math.max(0, s));
-    av.armR.userData.elbow.rotation.x = Lm.elbow * (av.held ? -.15 : ELBOW - .45 * mv * Math.max(0, -s));
+    const pump = (.08 + .45 * run) * mv;   // (walking the elbows bend a little more, running a lot more; the arm swinging forward most)
+    av.armL.userData.elbow.rotation.x = Lm.elbow * (ELBOW - pump - .22 * mv * Math.max(0, Math.sin(w - .25)));
+    av.armR.userData.elbow.rotation.x = Lm.elbow * (av.held ? -.15 : ELBOW - pump - .22 * mv * Math.max(0, -Math.sin(w - .25)));
     // breathing (faster when walking), the throat puffing now and then
     const br = Math.sin(t * (1.7 + mv * 1.3));
     Lm.torso.scale.set(Lm.torso0.x * (1 + .02 * br), Lm.torso0.y * (1 + .012 * br), Lm.torso0.z * (1 + .025 * br));
@@ -259,5 +291,5 @@
     const k = Math.max(blink, Lm.shut);
     for (const l of Lm.lids) l.rotation.x = LID_OPEN + k * (1.6 - LID_OPEN);
   }
-  UI.frog2 = { make, pose: limbsPose };
+  UI.frog2 = { make, pose: limbsPose, walk: walkPose };
   })();

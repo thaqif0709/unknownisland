@@ -371,6 +371,7 @@
     av.body.position.y = moving ? Math.abs(Math.cos(av.walk)) * .08 : Math.sin(elapsed * 2.2) * .015;
     const sq = moving ? 1 + Math.abs(Math.sin(av.walk)) * .04 : 1 + Math.sin(elapsed * 2.2) * .01;
     av.body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    if (av.limbs) UI.frog2.walk(av, moving, dt, elapsed);   // (the frog with limbs: its own stride, 121)
     // sitting: down on the ground, back slouched forward, knees bent up in front
     // with the feet flat, arms resting toward the knees, head hanging a little.
     // av.sit eases 0..1 so sitting down and getting up are smooth.
