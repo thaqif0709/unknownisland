@@ -68,6 +68,11 @@ don't assume command-line fluency, and build in playable stages.
    are sized to `100dvh`: the map beside its legend, the journal's tabs scroll, bag slots shrink;
    `.keysOnly` (key bindings in settings) is hidden on phones. `tests/browser/touch-controls.test.js`
    checks the buttons and every dialog fit, both ways up.
+   Full screen: Settings' switch (`public/js/307-full-screen.js`, the Fullscreen API, `prefs.fullscreen`)
+   comes back on the next tap only after a reload or the page was hidden and shown again; leaving
+   it on purpose keeps it off. iPhones can't do it from a page, so the page is also an installable
+   app: `public/manifest.webmanifest` (display fullscreen), `public/icons/` (drawn frog icon, PNGs
+   rendered from an SVG) and the apple- tags in index.html; the server serves `.webmanifest`.
 5. **Content added after v1**: flora sizes and growth, tree/bush/rock species by
    biome, decorative flowers by biome, ore rocks and dig patches, tools and
    recipes (recipe book, B), sprint with energy/exhaustion, settings (Esc) with

@@ -92,7 +92,8 @@ Environment*). Existing players aren't affected.
   the right side to look around, and the big buttons under your right thumb: **Act**,
   attack (the sword), jump (hold to charge) and drop. Bag, recipes, journal, map, chat,
   call, hood and settings are the small icons along the top.
-- **Settings (Esc):** change any key, camera sensitivity and invert. Settings are
+- **Settings (Esc):** full screen (on an iPhone: Share, then Add to Home Screen, and open it
+  from the frog icon), change any key, camera sensitivity and invert. Settings are
   saved in your browser.
 
 **Clean water from the sea:** make a bucket (wooden: 6 wood, lasts 5 boils;

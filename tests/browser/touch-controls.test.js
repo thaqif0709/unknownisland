@@ -101,3 +101,20 @@ test('every dialog fits on the screen, sideways and upright, and the game button
   assert.notEqual(await page.evaluate(() => getComputedStyle(document.getElementById('touchUi')).display), 'none', 'buttons back once it closes');
   assert.deepEqual(errors, []);
 });
+
+test('full screen: the Settings switch fills the screen and leaves it; the home-screen app manifest is served', async () => {
+  const man = await page.evaluate(async () => { const r = await fetch('/manifest.webmanifest'); return { type: r.headers.get('content-type'), body: await r.json() }; });
+  assert.match(man.type, /manifest\+json/);
+  assert.equal(man.body.display, 'fullscreen');
+  for (const ic of man.body.icons) assert.equal(await page.evaluate(async s => (await fetch(s)).status, ic.src), 200, ic.src);
+  await page.tap('#btnSettings');
+  await page.waitForSelector('#settings:not(.gone)');
+  assert.equal(await page.isVisible('#fsRow'), true, 'the switch shows where the browser can do it');
+  await page.tap('#fullscreen');
+  await page.waitForFunction(() => !!document.fullscreenElement, null, { timeout: 4000 });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('unknown-island-prefs')).fullscreen), true, 'remembered');
+  await page.tap('#fullscreen');
+  await page.waitForFunction(() => !document.fullscreenElement, null, { timeout: 4000 });
+  await page.tap('#settings .x');
+  assert.deepEqual(errors, []);
+});

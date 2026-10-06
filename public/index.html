@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unknown Island</title>
 <meta name="description" content="A watercolor survival island for friends.">
+<!-- added to a phone's home screen it opens as its own app, with no browser bars -->
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<meta name="theme-color" content="#4A6F91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Unknown Island">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -832,6 +841,9 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
     <p class="note" id="mouseNote" hidden>With a mouse: click the island and the mouse turns the camera. Esc frees it again (and opens this page). The wheel picks the next or previous item; Ctrl + wheel (or a pinch on a trackpad) zooms.</p>
     <h3>Sound</h3>
     <label class="row check"><input type="checkbox" id="sounds"> Creepy sounds (footsteps and whispers when your dread is high)</label>
+    <h3>Screen</h3>
+    <label class="row check" id="fsRow"><input type="checkbox" id="fullscreen"> Full screen (no browser bars; remembered, and back on with your next tap)</label>
+    <p class="note" id="fsNote" hidden>This browser can't go full screen from a page. On an iPhone, tap Share, then <b>Add to Home Screen</b>: opened from there, the island fills the whole screen.</p>
     <h3>Graphics</h3>
     <label class="row">Quality <select id="quality"><option value="auto">Auto (Low on phones)</option><option value="high">High</option><option value="low">Low (faster)</option></select></label>
     <p class="note">Low turns off shadows and some outlines so older phones run smoothly.</p>
