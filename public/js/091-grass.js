@@ -212,10 +212,10 @@
         const n = ms.reduce((a, m) => a + m.length / 16, 0);
         let e = merged.get(part);
         if (!e || e.cap < n) {
-          if (e) { scene.remove(e.im); noInk.delete(e.im); e.im.dispose(); }
+          if (e) { scene.remove(e.im); noInk.delete(e.im); inkHighOnly.delete(e.im); e.im.dispose(); }
           const cap = Math.ceil(n * 1.4) + 16, im = new THREE.InstancedMesh(part.geo, part.mat, cap);
           im.receiveShadow = true; im.frustumCulled = false; im.userData.noCull = true;   // (the instances spread over the chunks round you; the template's own bounds are tiny)
-          scene.add(im); if (!part.ink) noInk.add(im);
+          scene.add(im); if (!part.ink) noInk.add(im); else inkHighOnly.add(im);
           e = { im, cap }; merged.set(part, e);
         }
         let at = 0;

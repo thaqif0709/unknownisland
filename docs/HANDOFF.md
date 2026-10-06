@@ -595,6 +595,20 @@ most; up again with room to spare; `__dbg.pr()`). Below High the ink pass's norm
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
 half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
 else needs to know.
+Bushes, rocks, ores and soft soil (flag `propbatch`, `103-prop-batches.js`): each kind (type,
+species, ore) is grown in `VARIANTS` shapes from fixed seeds; an object takes one, turned and
+sized its own way. Its `o.mesh` is still a full model (berries/mound/hole groups for
+`applyState`, boxes for hopping) but on layer 2, which the camera never draws; each frame the
+batches draw, per variant piece, every shown one in view (one InstancedMesh per piece). Shadows
+come from a merged shadow-only copy of each variant, near the player only. Below High, past
+`RULES.INK.FAR + 4`, a fewer-facet copy is used (`UI.world2.low`, 116: lower crown and rock
+detail, no leaves; same seeds so the shape matches). `inkHighOnly` (020): kept out of the normal
+pass below High (grass, soft soil, pebbles). `userData.cullAt` (389): below High, not drawn once
+wholly past that many metres (flower patches, `DECOR_NEAR` in 090). Frogs (120 `mergeJoint`):
+meshes under the same joint in the same material are merged; the eyes merge only with each
+other. Settings has "Show how the game is running" (`315-perf-readout.js`, `prefs.perf`): fps,
+slowest frame, draws and triangles a frame (it turns `renderer.info.autoReset` off while shown),
+resolution, quality.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
 EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
 lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a

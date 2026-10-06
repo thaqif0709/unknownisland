@@ -144,6 +144,7 @@
       swords2: true,     // swords held in a closed fist, blade forward, with three full-body attacks that follow the combo (122-sword-moves.js)
       items2: true,      // every held item remade in the toon-and-ink look ("Unknown Island Items" studies, 114-item-looks.js); off: the old blocky ones and the sack cube
       world2: true,      // every world object you press E on remade the same way ("Unknown Island World Objects" studies, 116-world-looks.js): fires, lanterns, bushes, rocks, ores, tide finds, the regions' things
+      propbatch: true,   // bushes, rocks, ores and soft soil drawn as instances, a few shapes of each (103-prop-batches.js); off: each its own model
       inknear: true,     // ink lines only on things near you (RULES.INK); farther off, the colours alone
       grass2: true,      // grass grown from the tree studies' parts (091-grass.js): crown tufts, blade fans, meadow stalks, ferns, moss & clover, in patches of random thickness; replaces the cone tufts
       treeheights: true, // trees of many heights: the small ones (trunk still taller than a frog) can be cut, ones 2.5 frogs tall or more can't (RULES.TREES)

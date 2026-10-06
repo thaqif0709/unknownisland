@@ -15,14 +15,17 @@
   const VC = (o = {}) => M(0xffffff, Object.assign({ vertexColors: true }, o)), VCF = (o = {}) => F(0xffffff, Object.assign({ vertexColors: true }, o));
   const ss = (x, a, b) => THREE.MathUtils.smoothstep(x, a, b);
   const seeder = r => () => (r() * 1e6) | 0;
+  // Far-off copies (103-prop-batches.js) are grown with `low` set: the same shapes from the same
+  // seeds, in fewer facets, and without the leaves too small to see from there.
+  let low = false;
   // a faceted rock lit from above: faces turned up get the light colour
   function rockC(r, detail, seed, amt, st, top, side) {
-    const geo = rockGeo(r, detail, seed, amt, st), n = geo.attributes.normal, cols = [], ct = new THREE.Color(top), cs = new THREE.Color(side), c = new THREE.Color();
+    const geo = rockGeo(r, low ? 0 : detail, seed, amt, st), n = geo.attributes.normal, cols = [], ct = new THREE.Color(top), cs = new THREE.Color(side), c = new THREE.Color();
     for (let i = 0; i < n.count; i++) { c.copy(cs).lerp(ct, ss(n.getY(i), .1, .8)); cols.push(c.r, c.g, c.b); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); return geo;
   }
   // a soft lumpy crown, dark underneath and sunlit on top (bushes, moss, mounds, snow)
-  function crown(r, seed, top, bot, st = [1, 1, 1], amt = .14, w = 14, h = 10) {
+  function crown(r, seed, top, bot, st = [1, 1, 1], amt = .14, w = low ? 7 : 14, h = low ? 5 : 10) {
     const geo = lump(r, seed, amt, st, w, h), p = geo.attributes.position, cols = [], ct = new THREE.Color(top), cb = new THREE.Color(bot), c = new THREE.Color();
     for (let i = 0; i < p.count; i++) { c.copy(cb).lerp(ct, ss(p.getY(i) / (r * st[1]), -.6, .75)); cols.push(c.r, c.g, c.b); }
     geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); return geo;
@@ -71,7 +74,7 @@
     blobs.forEach(([x, y, z, s]) => P(g, crown(s, sd(), top, bot, [1, sy, 1], .16), VC(), x, y, z));
     const pick = () => { const [x, y, z, s] = blobs[(r() * blobs.length) | 0], a = r() * PI * 2, up = r() * .9 - .1, d = new V3(Math.cos(a) * Math.cos(up), Math.sin(up), Math.sin(a) * Math.cos(up)); return { p: new V3(x + d.x * s, y + d.y * s * sy, z + d.z * s), d }; };
     const lg = leaf(.12, .05);
-    for (let i = 0; i < 18; i++) { const { p, d } = pick(); const m = P(g, lg.clone(), M(i % 2 ? top : (blue ? 0x6e8e74 : 0x789a58), { side: THREE.DoubleSide }), p.x, p.y, p.z); m.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); m.rotateZ(r() * 6); m.translateZ(.01); }
+    for (let i = 0; i < 18; i++) { const { p, d } = pick(); if (low) { r(); continue; } const m = P(g, lg.clone(), M(i % 2 ? top : (blue ? 0x6e8e74 : 0x789a58), { side: THREE.DoubleSide }), p.x, p.y, p.z); m.quaternion.setFromUnitVectors(new V3(0, 0, 1), d); m.rotateZ(r() * 6); m.translateZ(.01); }
     lg.dispose();
     for (let i = 0; i < 8; i++) { const { p, d } = pick(); for (let k = 0; k < 3; k++) { const q = p.clone().add(d.clone().multiplyScalar(.035)).add(new V3((r() - .5) * .06, (r() - .5) * .06, (r() - .5) * .06)); P(berries, ball(blue ? .038 : .045, 6, 5), M(blue ? 0x4f6aa8 : [0xc4374f, 0xa82a44, 0xd84a5a][k]), q.x, q.y, q.z); } }
     g.add(berries);
@@ -699,6 +702,6 @@
   }
   UI.net.on('welcome', safe('springs', springs));
 
-  UI.world2 = {};
+  UI.world2 = { low: (on, fn) => { low = on; try { return fn(); } finally { low = false; } } };   // (grow something in fewer facets: above)
   for (const [name, fn] of Object.entries({ bush, rock, ore, dig, fireBase, pot, pennant, lantern, carvingStone, board, noteMat, sackExtras, plantedTorch, washup, raft, zip, echo })) UI.world2[name] = safe(name, fn);
   })();

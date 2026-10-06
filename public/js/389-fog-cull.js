@@ -5,6 +5,7 @@
   // scene (under CULL.MAX_R across) that sits wholly past the fog, plus a margin, is moved out of
   // the camera's layer; it comes back as soon as it's nearer. The ground, the sea and anything big
   // always stay (against the sky, fogged hills still show), and nothing's own `visible` is touched.
+  // Below High, small details (flowers: `userData.cullAt`, in m) go sooner, once wholly past that.
   (() => {
   const CULL = { MAX_R: 40, MARGIN: 10, LAYER: 1 };
   const box = new THREE.Box3(), sph = new THREE.Sphere(), inv = new THREE.Matrix4(), v = new THREE.Vector3();
@@ -25,14 +26,14 @@
   }
   UI.onFrame(() => {
     if ((frame++ & 1) || !scene.fog) return;
-    const far = scene.fog.far + CULL.MARGIN, cam = camera.position;
+    const far = scene.fog.far + CULL.MARGIN, cam = camera.position, high = prefs.quality === 'high';
     let n = 0;
     for (const o of scene.children) {
       if (o.isLight || o.isCamera || o.isInstancedMesh || !o.frustumCulled || o.userData.noCull) continue;   // (instanced things and the like cull themselves: their template's bounds aren't theirs)
       const cu = o.userData.cull || measure(o);
       if (cu.skip) continue;
       v.copy(cu.c).applyMatrix4(o.matrixWorld);
-      const off = v.distanceTo(cam) - cu.r * o.matrixWorld.getMaxScaleOnAxis() > far;
+      const off = v.distanceTo(cam) - cu.r * o.matrixWorld.getMaxScaleOnAxis() > (!high && o.userData.cullAt ? Math.min(far, o.userData.cullAt) : far);
       if (off !== cu.off) setOff(o, cu, off);
       if (off) n++;
     }

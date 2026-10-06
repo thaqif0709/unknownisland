@@ -223,7 +223,8 @@ mist under the trees, and waterfalls over its western cliff.
 Every held item has its own toon-and-ink model (the "Unknown Island Items" studies) with the
 `items2` flag, on; every world object you press E on (fires, lanterns, the board, bushes, rocks,
 ores, soft soil, springs, tide finds, rafts, zip lines, the regions' things) is remade the same way
-with `world2`, on. Off, the old shapes come back. Swords, the spear and the club are held in a closed
+with `world2`, on. Off, the old shapes come back. Bushes, rocks, ores and soft soil are drawn in
+groups, a few shapes of each kind (`propbatch`, on; off, each is its own model). Swords, the spear and the club are held in a closed
 fist pointing forward and attack with three full-body moves that follow the combo (`swords2`, on).
 
 Torches working above ground (light, fog, warmth, burning down; G plants one) are the `torchlight` flag.
