@@ -14,11 +14,13 @@ const { RULES, heightAt, isNight } = WG;
 const r2 = v => Math.round(v * 100) / 100;
 // Each region's file (chain order, boss hint), loaded once.
 const REGION_FILES = Object.fromEntries(WG.REGIONS.map(r => [r.id, require(`../regions/${r.id}`)]));
-const allChain = region => (REGION_FILES[region] && REGION_FILES[region].requests) || [];
+// With the settlement flag a region file's `settlementRequests` (the Landing's quest line, S0) is its chain.
+const settledChain = region => { const f = REGION_FILES[region]; return f && WG.feature('settlement') && f.settlementRequests ? f.settlementRequests : null; };
+const allChain = region => settledChain(region) || (REGION_FILES[region] && REGION_FILES[region].requests) || [];
 // a region pack's chain waits for its flag (its things have to exist before they're asked for)
 const chainOf = region => { const f = REGION_FILES[region]; return f && f.spawnFlag && !WG.feature(f.spawnFlag) ? [] : allChain(region); };
-const CHAIN_KEYS = new Set(WG.REGIONS.flatMap(r => allChain(r.id)));   // never picked at random, flag or not
-const KINDS = new Set(['offer', 'lanterns_lit', 'lantern_fed', 'gather', 'fires_dawn', 'fog_walk', 'bugs', 'find', 'in_cave']);
+const CHAIN_KEYS = new Set(WG.REGIONS.flatMap(r => [...(REGION_FILES[r.id].requests || []), ...(REGION_FILES[r.id].settlementRequests || [])]));   // never picked at random, flag or not
+const KINDS = new Set(['offer', 'lanterns_lit', 'lantern_fed', 'gather', 'fires_dawn', 'fog_walk', 'bugs', 'find', 'in_cave', 'wake']);
 const need = c => c.type === 'offer' || c.type === 'lanterns_lit' || c.type === 'gather' || c.type === 'fires_dawn' || c.type === 'bugs' || c.type === 'in_cave' ? Math.max(1, c.count | 0) : 1;
 
 const methods = {
@@ -98,7 +100,7 @@ const methods = {
   bossHintFor(stoneKey) {
     if (!WG.feature('chains')) return null;
     for (const r of WG.REGIONS) {
-      const c = this.chains[r.id], hint = REGION_FILES[r.id].bossHint;
+      const f = REGION_FILES[r.id], c = this.chains[r.id], hint = (settledChain(r.id) && f.settlementBossHint) || f.bossHint;
       if (c && c.completeDay != null && c.bossDay == null && hint && hint.stone === stoneKey) return hint.text;
     }
     return null;

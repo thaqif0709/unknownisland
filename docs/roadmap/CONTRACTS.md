@@ -682,5 +682,8 @@ island.storehouse                 // the shared chest (S2): { items }, saved per
 //           { t: 'villagers', list: [{ id, name, look, x, z, face, pose, say? }] } (near players only)
 ```
 
-Everything here is saved per island (DESIGN.md section 13, Q4). Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
+As built in S0: `RULES.BOSSES.DORMANT[id] = { x, z, face, WAKE_ITEM, REACH }` (a boss asleep in the
+world), the welcome's `dormant: [{ id, x, z, face }]`, `{ t: 'boss-wake', id }` from the client
+(`island.bossWake(p, id)`), the request condition `{ type: 'wake', boss }`, and `UI.bosses.get(id)`
+in the browser. Everything here is saved per island (DESIGN.md section 13, Q4). Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
 combat, the Stilled and bosses ignore them.

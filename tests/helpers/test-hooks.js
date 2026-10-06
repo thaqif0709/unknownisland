@@ -79,6 +79,13 @@ const COMMANDS = {
     this.sleeperChanged(stone.id, 'new');
     return { key: def.key, item: def.conditions.item, need: this.sleeper.req.need, stone: { id: stone.id, x: stone.x, z: stone.z, face: stone.face } };
   },
+  // A region's chain set to `done` steps answered, and its next step carved (as at dawn).
+  chainAt(p, { region, done }) {
+    this.chains[region] = { done: done | 0 };
+    this.sleeperPick();
+    const req = this.sleeper.req;
+    return { key: req && req.key, stone: req && this.carvings[req.stone].key };
+  },
   // Every bucket on a fire is done boiling.
   boil() {
     for (const f of this.fires) if (f.pot) f.pot.left = 0;
@@ -162,8 +169,8 @@ const COMMANDS = {
     if (typeof fuel === 'number') f.fuel = fuel;
     return { fuel: f.fuel };
   },
-  state() {
-    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length };
+  state(p) {
+    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null };
   },
 };
 

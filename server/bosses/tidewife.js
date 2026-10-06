@@ -28,6 +28,12 @@ module.exports = {
   leaves: island => tideRising(island) && tideNow(island) > TURNS,
   leaveSay: 'The tide turns. The Tidewife sinks back into the sea, whole again. She will come at the next lowest tide.',
   phases: [{ below: .5, name: 'The Tidewife tears free of the wreck! She’s quicker now.' }],
+  // Asleep on the west shore (flag settlement, RULES.BOSSES.DORMANT): what E there says
+  dormantLook: 'An old wreck, half sunk in the sand. Its two lanterns are cold.',
+  dormantEarly: 'You pour in oil, but the wick will not take. Not yet.',
+  dormantNeed: 'Its lanterns are dark. They need lamp oil.',
+  dormantLit: 'The wick catches. Both lanterns flare... and the wreck moves.',
+  dormantSay: 'The Tidewife sinks back into the sand. Her lanterns go dark.',
   trophy: { relic: 'tidewife_eye', patch: 'tidewife_shell' },
   radius: 1.8,
   start: 'stalk',

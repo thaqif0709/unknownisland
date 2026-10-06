@@ -35,6 +35,7 @@ a hook into server/systems/settlement.js (`island.settlementStep(key)`, CONTRACT
 
 - [ ] The Landing's quest line is written and can be played through.
 - [ ] Each step solved calls the village's step hook.
+- [x] The last step wakes the Tidewife asleep on the west shore (built behind the flag).
 - [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
 - [ ] This file's `status` set to `done` in the PR that finishes it.
 

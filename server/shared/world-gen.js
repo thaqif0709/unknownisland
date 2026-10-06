@@ -141,6 +141,7 @@
       trees2: true,      // the new tree models: branching oaks and blossoms, wind-bent (and snowy) pines, ringed palms with fronds, the Mire's cypress (FEATURES=-trees2 brings the old ones back)
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
+      settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)
       deep: false,             // C8: the Deep, tunnels far underground joining the regions' caves (the Landing's sea cave to the Stairs' old mine to the Wood's root hollow); needs caves and bigworld
       'region-wood': false,    // C4: the Weeping Wood's own things (giant trees, resin, vines, strange fruit, giant leaves, amber), bugs, fish, the Hung, the root hollow, its chain, the Hanging Mother
@@ -255,6 +256,14 @@
       WIPE: 4,                  // seconds with nobody left standing in the arena: it leaves
       ECHO: 3,                  // after it's beaten, an echo stays where it fell: E within this many m earns the trophy
       SHAKE: 18,                // the camera shakes for frogs within this many m of a boss's heavy blow
+      // Dormant bosses (flag settlement, the Landing's quests S0): one lies in the world from the
+      // start, looking like part of it, and is woken by a frog using WAKE_ITEM on it (the last
+      // quest asks for that); its fight is in an arena round where it lies, with no time limit.
+      // Left (nobody standing in the arena) it settles back down and has to be woken again.
+      // face: which way it lies (radians, like a frog's).
+      DORMANT: {
+        tidewife: { x: -187, z: -12, face: 1.57, WAKE_ITEM: 'oil', REACH: 6 },   // a wreck on the west shore, lanterns dark
+      },
     },
     // Rafts and zip lines (P10, flag rafts).
     RAFT: {

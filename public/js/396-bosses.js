@@ -43,6 +43,7 @@
 
   const nearEcho = () => { let best = null; bossList.forEach(b => { if (b.state === 'beaten' && Math.hypot(b.x - px, b.z - pz) < BR().ECHO) best = b; }); return best; };
   UI.bosses = {
+    get(id) { return bossList.get(id) || null; },   // what the server last said of it (398-dormant-bosses.js)
     phaseOf(mobId) { let ph = 0; bossList.forEach(b => { if (b.mob === mobId) ph = b.phase; }); return ph; },
     // E (from 230-actions.js act()): at a beaten boss's echo
     act() {

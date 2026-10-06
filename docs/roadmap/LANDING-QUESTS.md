@@ -1,4 +1,4 @@
-# The Landing's quests (S0): draft 2
+# The Landing's quests (S0): draft 3
 
 The quest line at the Landing's three carving stones for the friends' beta (Landing only).
 It drives the village (DESIGN.md section 13): steps move the village's stage on, and each step
@@ -20,6 +20,22 @@ Sleeper's voice as placeholders, and every step can change.
 
 All of these are chores: do a thing, count it. A **puzzle** needs something to work out
 first, so draft 1 adds a few new kinds (marked **new**).
+
+## The Tidewife, asleep (built, flag `settlement`)
+
+She doesn't come out of the sea any more. **She's on the island from day one: the old wreck
+half sunk in the sand on the west shore** (-187, -12), far from the spawn beach and the village,
+lanterns cold. Players walk past her, climb round her, and take her for a wreck.
+
+- **The last quest wakes her.** Its carving asks for the wreck's lanterns to be lit; lamp oil in
+  them (E beside her) wakes her, and that's the fight. Before then, her lanterns won't take.
+- **No tide.** Once she's awake the fight goes on until she's beaten, inside her arena (40 m round
+  where she lay); she never wanders the island.
+- **Left, she sleeps again.** If everyone leaves the arena or is knocked down, she sinks back
+  where she lay, lanterns dark, and has to be lit again.
+- **Glimpses.** Now and then at night one of her lanterns flickers in its sleep.
+- **Beaten,** her broken shell stays on the shore (lower, no kelp or sail). Her lantern eyes as a
+  trophy by the village fire, and the village becoming Home, come with S1.
 
 ## The shape
 
@@ -47,7 +63,7 @@ after step 6, **Village** after step 9, and **Home** once the Tidewife is beaten
 | 7 | ridge | **puzzle.** We remember the water coming in. Touch us in the order it reached us. | Touch the three stones in the order a rising tide reaches them, lowest first (shore, spring, ridge), within a minute | **stones_order** | a survivor |
 | 8 | spring | They walked into the fog, one by one. Follow their feet, and come back. | Follow the footprints (a strange tide find) into thick fog to where they stop, wait there, come back | **fog_walk** at a spot | a survivor |
 | 9 | shore | There is a door in my sand. Three of you, under the full moon. Knock. | 3 frogs at the door in the sand on a full-moon night. Behind it, a drowned room and the last thing the old settlers carved: "SHE CAME AT THE LOWEST TIDE" | **gather_at** | a survivor; the village becomes a **Village** |
-| 10 | ridge | Light three lanterns, so she can find her way to you. Then she will come. | 3 lanterns lit at once | lanterns_lit | **the Tidewife is called: the final quest is the fight.** Beaten, the village becomes **Home** |
+| 10 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Pour lamp oil into the wreck's two lanterns: **she wakes, and the final quest is the fight** | **wake** (built) | beaten, the village becomes **Home** |
 
 (Today's "feed the east flame" step is dropped; its idea could come back as a random request.)
 
@@ -83,3 +99,6 @@ beaten moves the village to Home.
 3. Puzzles or chores: 4 puzzles in 10 steps. More, fewer?
 4. The live island: start the Landing's quests and the Tidewife again from step 1 for the beta
    (recommended), or start the beta on a fresh island?
+
+(Built so far: step 10 and the sleeping Tidewife. Until the other new steps are built, the
+flag's quest line is today's first four steps, then step 10.)

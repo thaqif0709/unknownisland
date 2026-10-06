@@ -414,9 +414,11 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> Each boss and its trick <span class="muted">(click to show)</span></summary>
       <h3>The Tidewife (the Landing)</h3>
-      <p>A great crab wearing a wreck for a shell. When the Landing's carving requests are all answered, the shore stone says: <i>At the lowest tide. The east sand.</i></p>
+      <p data-feature-off="settlement">A great crab wearing a wreck for a shell. When the Landing's carving requests are all answered, the shore stone says: <i>At the lowest tide. The east sand.</i></p>
+      <p data-feature="settlement">A great crab wearing a wreck for a shell, and she's been on the island all along: <b>the old wreck half sunk in the sand on the west shore</b>, her two lanterns cold. She's the end of the Landing's quests.</p>
       <ul>
-        <li>She comes up onto the east sand at the lowest tide and <b>goes back down when the tide turns</b>, whole again. Beat her within one low tide.</li>
+        <li data-feature-off="settlement">She comes up onto the east sand at the lowest tide and <b>goes back down when the tide turns</b>, whole again. Beat her within one low tide.</li>
+        <li data-feature="settlement">Before the last quest, nothing will light her lanterns. When the last carving asks for them, <b>pour lamp oil into her lanterns</b> (E beside the wreck) and she wakes. The tide doesn't matter: the fight goes on until she's beaten, in the sand around where she lay. If everyone leaves or is knocked down, she sinks back into the sand, lanterns dark, and has to be woken again. At night, now and then, one of her lanterns flickers in its sleep.</li>
         <li><b>Her kelp</b> soaks up most of every blow. <b>Fire burns it off</b>: swing a torch at her, or better, throw one (a heavy swing with a torch in hand).</li>
         <li>Her wreck of a shell still takes part of each blow. <b>When she rears up</b>, her barnacle eyes are open: hit them then, hard, and get clear before she crashes down.</li>
         <li>She swipes her claw at whoever is close and heaves beams of the wreck at whoever isn't. Torn free (below half her health) she's quicker and throws at anyone.</li>
@@ -767,6 +769,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="settlement"><b>Something on the west shore:</b> an old wreck lies half sunk in the sand there.</li>
         <li data-feature="looks"><b>A colour wheel for your frog:</b> besides the swatches, the last button in each row (skin, eyes, cloak) opens a colour wheel for a colour of your own.</li>
         <li><b>The journal as a book:</b> <kbd>J</kbd> opens it like a book in a leather cover, your finds on the left page and the one you point at on the right, with its kinds as coloured bookmarks along the edge.</li>
         <li><b>Roots fixed:</b> on taller trees, the roots over a pine's boulder no longer arch into the air beside it, and the lowest branches' needles no longer stay behind on the ground.</li>

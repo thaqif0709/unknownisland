@@ -10,6 +10,7 @@
 //   bugs         bugs caught while it's carved   { count }
 //   find         someone finds a journal entry   { key }
 //   in_cave      frogs in a cave at once         { cave, count }
+//   wake         light a dormant boss (bosses.js bossWake) { boss } (flag settlement)
 // reward / penalty: a list of { type } from calm, gift, relic, note, light / press, dread, douse
 // pool: false = only asked as a step of a region's chain (the order is in server/regions/<id>.js),
 // never picked at random.
@@ -58,6 +59,12 @@ const SLEEPER = [
   { key: 'landing_call', pool: false, text: 'Light three lanterns, so it can find its way to you. Then it will come.', stone: 'ridge', days: 5,
     conditions: { type: 'lanterns_lit', count: 3, minHeight: 0 }, reward: [{ type: 'note' }], penalty: [{ type: 'press', days: 2 }],
     doneText: 'It is coming. At the lowest tide, on the east sand.', failText: 'It lost its way. Light them again.' },
+
+  // The last step of the Landing's quest line with the settlement flag (S0): the wreck on the
+  // west shore is the Tidewife, asleep. Lighting her lanterns wakes her, and the fight is the end.
+  { key: 'landing_wake', pool: false, text: 'There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see.', stone: 'ridge', days: 5,
+    conditions: { type: 'wake', boss: 'tidewife' }, reward: [], penalty: [{ type: 'press', days: 2 }],
+    doneText: 'She sees you now.', failText: 'Dark, still. Light them.' },
 
   // ---- The Stairs' chain (C3). Something old keeps the steps: the Keeper of Steps. ----
   { key: 'stair_flint', pool: false, text: 'Up the steps, the ground is full of sharp stones. Bring me six, so I know you went.', stone: 'ridge', days: 3,
