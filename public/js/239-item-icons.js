@@ -197,6 +197,14 @@
         bar(10, 58, 40, 20, 5.6, C.handle); wrap(34, 28, 40, 21, 6.4, C.cord, 2);
         S(() => { g.beginPath(); g.moveTo(10, 16); g.quadraticCurveTo(30, 2, 60, 20); g.quadraticCurveTo(44, 14, 36, 22); g.lineTo(32, 18); g.quadraticCurveTo(22, 14, 10, 16); g.closePath(); }, C.stone);
       },
+      bronze_pick() {   // (the Stairs, C3)
+        bar(10, 58, 40, 20, 5.6, C.handle); wrap(34, 28, 40, 21, 6.4, C.cord, 2);
+        S(() => { g.beginPath(); g.moveTo(9, 15); g.quadraticCurveTo(30, 1, 61, 19); g.quadraticCurveTo(44, 14, 36, 22); g.lineTo(32, 18); g.quadraticCurveTo(22, 13, 9, 15); g.closePath(); }, C.bronze, { light: C.bronzeHi });
+      },
+      bronze_axe() {
+        bar(12, 58, 40, 14, 5.6, C.handleDk); wrap(34, 24, 40, 15, 6.4, C.leather, 2);
+        S(() => { g.beginPath(); g.moveTo(32, 9); g.quadraticCurveTo(50, 0, 60, 11); g.quadraticCurveTo(64, 31, 51, 38); g.lineTo(40, 22); g.closePath(); }, C.bronze, { light: C.bronzeHi });
+      },
       ironpick() {
         bar(10, 58, 40, 20, 5.6, C.handleDk); wrap(14, 54, 24, 41, 6.4, C.cord, 3);
         S(() => { g.beginPath(); g.moveTo(8, 14); g.quadraticCurveTo(30, 0, 62, 18); g.quadraticCurveTo(44, 14, 36, 22); g.lineTo(32, 18); g.quadraticCurveTo(22, 12, 8, 14); g.closePath(); }, C.iron, { light: C.ironHi });

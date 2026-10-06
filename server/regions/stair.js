@@ -24,7 +24,7 @@ module.exports = {
     { type: 'ore', per: .35, minH: 60, extra: { ore: 'tin' } },            // tin (bronze, once there are tools that wear out, P3)
   ],
   stilled: 'leaning',   // this region's kind of Stilled (server/mobs/leaning.js)
-  boss: null,           // the Keeper of Steps (C0 first)
+  boss: 'keeper',       // the Keeper of Steps (server/bosses/keeper.js)
   // Its Sleeper request chain, in order (keys in server/content/sleeper.js). Finishing it
   // calls the region's boss (W8).
   requests: ['stair_flint', 'stair_mend', 'stair_mine', 'stair_herbs', 'stair_climb'],

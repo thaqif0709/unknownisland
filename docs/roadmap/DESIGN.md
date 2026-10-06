@@ -218,6 +218,13 @@ saved in a `bosses` table so a restart resumes the fight.
 fire damage burns it, her shell 60%, her eyes 250% while she rears; her shell makes a patch,
 wading at walking speed at the cost of the Stilled noticing you more.)
 
+(C3 as built: the Keeper of Steps comes at dusk to a terrace among the old walls at (188,
+-1338) and leaves at daybreak. Its stone lets 25% of a blow through. Four carved stones stand
+round it, one per mark; you "touch" a stone with a blow (any weapon or tool). The right one
+makes it kneel (full damage), the wrong one hurts you, and its mark changes each time it
+rises. It stamps (a ring) and sweeps (a cone). Its patch: shelter from the Leaning reaches
+twice as far, and they steer harder towards you.)
+
 (C6 as built: the White Ram comes at nightfall to a snowfield ringed with cliffs and leaves at
 daybreak; a blizzard blows the whole time it's out. Its fleece lets 30% of a blow through; it
 paws (a line on the ground) and charges along it; charging into a cliff or a boulder dazes it

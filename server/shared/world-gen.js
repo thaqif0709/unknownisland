@@ -177,6 +177,7 @@
         axe: { damage: 7, reach: 1.8, arc: .8, swing: .55, knock: .6 },
         pickaxe: { damage: 6, reach: 1.8, arc: .6, swing: .6, knock: .5 },
         ironpick: { damage: 8, reach: 1.8, arc: .6, swing: .6, knock: .5 },
+        bronze_pick: { damage: 7, reach: 1.8, arc: .6, swing: .6, knock: .5 }, bronze_axe: { damage: 8, reach: 1.8, arc: .8, swing: .55, knock: .6 },   // (the Stairs, C3)
         shovel: { damage: 4, reach: 1.8, arc: .7, swing: .6, knock: .8 },
         sword_wood: { damage: 6, reach: 1.9, arc: .9, swing: .4, knock: .5, uses: 80, combo: true },
         sword_bronze: { damage: 10, reach: 2, arc: .9, swing: .4, knock: .6, uses: 150, combo: true },
@@ -290,7 +291,7 @@
     // Tools that wear out (P3, flag tools): how many uses each lasts, when it warns you (a share
     // of its uses left), and what a repair at a lit hearth costs (a share of its recipe).
     TOOLS: {
-      USES: { shovel: 80, pickaxe: 60, axe: 120, ironpick: 200, rod: 40 },   // (the rod: a catch is a use, a snapped line FISHING.SNAP)
+      USES: { shovel: 80, pickaxe: 60, axe: 120, ironpick: 200, rod: 40, bronze_pick: 150, bronze_axe: 150 },   // (bronze: the Stairs, C3)   // (the rod: a catch is a use, a snapped line FISHING.SNAP)
       WARN: .2,
       REPAIR: .5,
     },
@@ -337,7 +338,7 @@
   // Things you can carry (inventory keys and their names).
   const ITEMS = { wood: 'Wood', stone: 'Stone', clay: 'Clay', copper: 'Copper ore', iron: 'Iron ore', seeds: 'Seeds', oil: 'Lamp oil', torch: 'Torch',
     berries: 'Berries', coconut: 'Coconut',
-    shovel: 'Shovel', pickaxe: 'Stone pickaxe', axe: 'Copper axe', ironpick: 'Iron pickaxe',   // (tools: items with the tools flag, P3)
+    shovel: 'Shovel', pickaxe: 'Stone pickaxe', axe: 'Copper axe', ironpick: 'Iron pickaxe', bronze_pick: 'Bronze pickaxe', bronze_axe: 'Bronze axe',   // (tools: items with the tools flag, P3)
     sword_wood: 'Wooden sword', sword_bronze: 'Bronze sword', sword_iron: 'Iron sword', sword_silver: 'Silver sword', sword_obsidian: 'Obsidian sword',
     spear: 'Spear', club: 'Club', sling: 'Sling',   // (weapons, P6)
     flint: 'Flint', herbs: 'Healing herbs', flax: 'Flax', bricks: 'Old bricks', tin: 'Tin ore',   // (the Stairs, C3)
@@ -355,7 +356,8 @@
     // tools (P3, flag tools): one to a slot; `tool` is what they're for, `returns` what a broken one leaves
     shovel: { kind: 'tool', tool: 'shovel', returns: 'stone' },
     pickaxe: { kind: 'tool', tool: 'pick', returns: 'stone' },
-    ironpick: { kind: 'tool', tool: 'pick', returns: 'iron' },
+    ironpick: { kind: 'tool', tool: 'pick', returns: 'iron', ore: 2 },   // (ore: what one swing at an ore rock gets; 1 if not said)
+    bronze_pick: { kind: 'tool', tool: 'pick', returns: 'copper', ore: 2 }, bronze_axe: { kind: 'tool', tool: 'axe', returns: 'copper' },   // (the Stairs, C3)
     axe: { kind: 'tool', tool: 'axe', returns: 'copper' },
     // weapons (P6, flag combat): one to a slot, wearing out like tools; stats in RULES.COMBAT.WEAPONS
     sword_wood: { kind: 'weapon', returns: 'wood' }, sword_bronze: { kind: 'weapon', returns: 'copper' },
@@ -419,6 +421,11 @@
       desc: 'Two wood from every chop.' },
     { id: 'ironpick', kind: 'tool', name: 'Iron pickaxe', cost: { wood: 2, iron: 3 }, needs: 'pickaxe',
       desc: 'Twice the ore from every swing. Needs a stone pickaxe to make.' },
+    // the bronze tier (the Stairs, C3): copper and the Stairs' tin
+    { id: 'bronze_pick', kind: 'tool', name: 'Bronze pickaxe', cost: { wood: 2, copper: 2, tin: 1 }, flag: 'region-stair',
+      desc: 'Copper and tin worked together. Twice the ore from every swing, and it lasts well over twice as long as stone.' },
+    { id: 'bronze_axe', kind: 'tool', name: 'Bronze axe', cost: { wood: 2, copper: 2, tin: 1 }, flag: 'region-stair',
+      desc: 'Two wood from every chop, like the copper axe, and it lasts longer.' },
     { id: 'bucket_wood', kind: 'bucket', mat: 'wood', name: 'Wooden bucket', cost: { wood: 6 },
       desc: 'Fill it in the sea, set it on a fire, and the water boils clean to drink. Lasts 5 boils; boils in about 75 seconds.' },
     { id: 'bucket_iron', kind: 'bucket', mat: 'iron', name: 'Iron bucket', cost: { wood: 2, iron: 4 },
@@ -477,6 +484,7 @@
     { key: 'firefly_jar', name: 'Firefly jar', needs: 'firefly', perk: 'A small light of your own that pushes the fog back.', cost: 'The Stilled notice you from further away.' },
     { key: 'silverfin_scale', name: 'Silverfin scale', needs: 'silverfin', perk: 'Fires warm you from further away.', cost: 'The Stilled notice you more easily.' },
     { key: 'conch_charm', name: 'Conch charm', needs: 'conch', perk: 'Friends calm you twice as much.', cost: 'You get hungry faster.' },
+    { key: 'stone_patch', name: 'Keeper’s stone', needs: 'keeper_chip', perk: 'A standing stone or old wall shelters you from the Leaning from twice as far.', cost: 'The Leaning steer harder towards you.' },   // (C3)
     { key: 'silk_patch', name: 'Mother’s silk', needs: 'mother_silk', perk: 'You climb half again as fast.', cost: 'The Hung can reach you from further off.' },   // (C4)
     { key: 'fleece_patch', name: 'Ram’s fleece', needs: 'ram_fleece', perk: 'The cold takes your warmth half as fast.', cost: 'The Frozen notice you from further off.' },   // (C6)
     { key: 'tide_shell', name: 'Tidewife shell', needs: 'tidewife_shell', perk: 'You wade as fast as you walk.', cost: 'The Stilled notice you more easily.' },   // (C1: kept by those who beat her)

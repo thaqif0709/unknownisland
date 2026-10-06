@@ -139,7 +139,7 @@ const methods = {
   // With the tools flag it's the one in your hand; before that, owning one was enough (the
   // iron pickaxe first).
   toolFor(p, job) {
-    if (!toolsOn() || !p.slots) return ({ axe: ['axe'], pick: ['ironpick', 'pickaxe'], shovel: ['shovel'] }[job] || []).find(t => this.hasTool(p, t)) || null;
+    if (!toolsOn() || !p.slots) return ({ axe: ['bronze_axe', 'axe'], pick: ['ironpick', 'bronze_pick', 'pickaxe'], shovel: ['shovel'] }[job] || []).find(t => this.hasTool(p, t)) || null;
     const h = this.held(p);
     return h && WG.itemInfo(h.key).tool === job ? h.key : null;
   },

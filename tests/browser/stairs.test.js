@@ -71,3 +71,16 @@ test('the Leaning has its own model', async () => {
   await page.waitForFunction(() => [...window.UI.mobs.all().values()].some(m => m.kind === 'leaning' && m.mesh.userData.strips), null, { timeout: 10000 });
   assert.deepEqual(errors, []);
 });
+
+test('the Keeper of Steps has its own model, the mark on its back, and its four carved stones', async () => {
+  const KEEPER = require('../../server/bosses').BOSSES.keeper;
+  await send({ do: 'time', at: .45 });
+  await send({ do: 'place', x: KEEPER.appear.x, z: KEEPER.appear.z + 16 });
+  await page.waitForTimeout(1500);
+  await send({ do: 'boss', boss: 'keeper', now: true });
+  await page.waitForFunction(() => {
+    const all = [...window.UI.mobs.all().values()], k = all.find(m => m.kind === 'boss_keeper'), stones = all.filter(m => m.kind === 'keeper_stone');
+    return k && k.mesh.userData.mark && stones.length === 4 && new Set(stones.map(s => s.mesh.userData.mark.userData.k)).size === 4;
+  }, null, { timeout: 15000 });
+  assert.deepEqual(errors, []);
+});

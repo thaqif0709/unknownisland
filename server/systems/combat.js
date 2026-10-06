@@ -22,7 +22,7 @@ const C = () => RULES.COMBAT;
 const caveOfMob = m => m.under || m.cave || null;
 const angleDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; return Math.abs(d); };
 // What a weapon is, for creatures' weaknesses: sword, spear, club, sling, fist, or the tool.
-const typeOf = key => (key.startsWith('sword_') ? 'sword' : key === 'pickaxe' || key === 'ironpick' ? 'pick' : key);
+const typeOf = key => (key.startsWith('sword_') ? 'sword' : key === 'pickaxe' || key === 'ironpick' || key === 'bronze_pick' ? 'pick' : key === 'bronze_axe' ? 'axe' : key);
 
 const methods = {
   // The weapon in p's hand ({ key, ...stats }), or bare hands.

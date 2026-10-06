@@ -300,6 +300,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
           <tr><td>Stone pickaxe</td><td data-r="TOOLS.USES.pickaxe"></td><td>1 stone</td><td>2 wood, 2 stone</td></tr>
           <tr><td>Copper axe</td><td data-r="TOOLS.USES.axe"></td><td>1 copper ore</td><td>1 wood, 2 copper ore</td></tr>
           <tr><td>Iron pickaxe</td><td data-r="TOOLS.USES.ironpick"></td><td>1 iron ore</td><td>1 wood, 2 iron ore</td></tr>
+          <tr data-feature="region-stair"><td>Bronze pickaxe</td><td data-r="TOOLS.USES.bronze_pick"></td><td>1 copper ore</td><td>1 wood, 1 copper ore, 1 tin ore</td></tr>
+          <tr data-feature="region-stair"><td>Bronze axe</td><td data-r="TOOLS.USES.bronze_axe"></td><td>1 copper ore</td><td>1 wood, 1 copper ore, 1 tin ore</td></tr>
           <tr><td>Shovel</td><td data-r="TOOLS.USES.shovel"></td><td>1 stone</td><td>2 wood, 1 stone</td></tr>
         </table></div>
         <p><b>Mending:</b> hold a worn tool and press <kbd>E</kbd> at a lit clay hearth. It costs about half of what the tool took to make, and it's as good as new. Tools stay with you when you're knocked down. If you die they go in the sack you leave behind; in a sack, they keep their wear.</p>
@@ -420,6 +422,17 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>She swipes her claw at whoever is close and heaves beams of the wreck at whoever isn't. Torn free (below half her health) she's quicker and throws at anyone.</li>
         <li>Beaten, she leaves her <b>eye</b> (a relic) and a <b>piece of her shell</b>, which makes the Tidewife shell patch: you wade as fast as you walk, but the Stilled notice you more easily. The way to the Stairs opens at the next dawn.</li>
       </ul>
+      <div data-feature="region-stair">
+      <h3>The Keeper of Steps (the Stairs)</h3>
+      <p>A giant of old stone, four frogs tall, mossed and cracked, that kept the terraces when the village on the steps was lived in. When the Stairs' carving requests are all answered, the ridge stone says: <i>At dusk, in the village on the steps. Know my marks.</i></p>
+      <ul>
+        <li>It comes at dusk to the village's terrace, among the old walls, and <b>walks back into the hillside at daybreak</b>, whole again.</li>
+        <li><b>Its stone</b> takes most of every blow.</li>
+        <li>It strides after a frog and <b>stamps</b> (a ring on the ground: get out of it), or <b>sweeps its arm</b> through whoever is close in front of it (a wedge on the ground).</li>
+        <li><b>Four carved stones</b> stand round the village, each with one of its marks: a spiral, three steps, an eye, the wind. One of those marks <b>burns on its back</b>. Strike the stone with the same mark and it <b>sinks to its knees</b>: then every blow lands full. Strike the wrong one and the ground bucks under you. Each time it rises, the mark on its back changes, so keep looking.</li>
+        <li>Below half its health it grinds up to its full height: it stamps sooner and kneels less long.</li>
+        <li>Beaten, it leaves a <b>carved mark</b> from its back (a relic) and a <b>chip of its stone</b>, which makes the Keeper's stone patch: a standing stone or old wall shelters you from the Leaning from twice as far, but the Leaning steer harder towards you. The way to the Weeping Wood opens.</li>
+      </ul></div>
       <div data-feature="region-wood">
       <h3>The Hanging Mother (the Weeping Wood)</h3>
       <p>Something huge and pale that hangs in the canopy by three great vines. When the Wood's carving requests are all answered, the spring stone says: <i>At night, under the tallest trees. Look up.</i></p>
@@ -456,6 +469,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
           <span data-feature="region-wood"><button type="button" data-mob="hung" data-note="The Hung: the Weeping Wood's own Stilled, hanging from the giants' branches by their long arms." aria-pressed="false">The Hung</button></span>
           <span data-feature="region-teeth"><button type="button" data-mob="frozen" data-note="The Frozen: the Teeth's own Stilled, white with frost. They only come with a blizzard." aria-pressed="false">The Frozen</button></span>
           <span data-feature="bosses"><button type="button" data-mob="boss_tidewife" data-note="The Tidewife: the Landing's boss, a crab built from a wreck." aria-pressed="false">The Tidewife</button></span>
+          <span data-feature="bosses"><span data-feature="region-stair"><button type="button" data-mob="boss_keeper" data-note="The Keeper of Steps: the Stairs' boss, a giant of old stone." aria-pressed="false">The Keeper of Steps</button></span></span>
           <span data-feature="bosses"><span data-feature="region-wood"><button type="button" data-mob="boss_mother" data-note="The Hanging Mother: the Weeping Wood's boss." aria-pressed="false">The Hanging Mother</button></span></span>
           <span data-feature="bosses"><span data-feature="region-teeth"><button type="button" data-mob="boss_ram" data-note="The White Ram: the Teeth's boss, an elder ram the size of a hill." aria-pressed="false">The White Ram</button></span></span>
         </div>
@@ -643,7 +657,13 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Standing stones</b>, taller than three frogs, with worn marks near the top.</li>
         <li>Their own bugs: the <b>stone beetle</b>, the <b>terrace grasshopper</b> and (rarely) something that only flies at night, high up.</li>
       </ul>
-      <p class="muted">What flint, herbs, flax and tin are for comes with tools that wear out and the bronze tier.</p>
+      <h3>Bronze</h3>
+      <p>Copper from the Landing and tin from the Stairs make <b>bronze</b> (the recipe book has them):</p>
+      <ul>
+        <li><b>Bronze pickaxe</b> (wood, copper, tin): twice the ore from every swing, like iron, and it lasts <span data-r="TOOLS.USES.bronze_pick"></span> uses (stone: <span data-r="TOOLS.USES.pickaxe"></span>).</li>
+        <li><b>Bronze axe</b> (wood, copper, tin): two wood from every chop, and it lasts <span data-r="TOOLS.USES.bronze_axe"></span> uses (copper: <span data-r="TOOLS.USES.axe"></span>).</li>
+        <li><b>Bronze sword</b> (wood, copper, tin): harder and keener than wood.</li>
+      </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> The Leaning <span class="muted">(click to show)</span></summary>
       <p>The Stairs have their own Stilled. <b>The Leaning</b> are tall, pale and thin, and they stand leaning back into the wind, quite still. They only move when it <b>gusts</b>: then the wind carries them, and they can steer a little towards you, but never against it. One that reaches you in a gust throws you down and <b>shoves you downwind</b>, down the steps.</p>
       <ul>
@@ -747,6 +767,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="region-stair"><b>The Stairs, finished:</b> bronze pickaxes and axes from copper and the Stairs' tin, and the Stairs' boss, the Keeper of Steps (see Bosses).</li>
         <li><b>The journal, redone:</b> <kbd>J</kbd> opens a page like the recipe book and the bag: tabs by kind with how many you've found, the flash cards a page at a time, and the card you point at in full on the right. Your cloak's patches have their own tab.</li>
         <li data-feature="looks"><b>Make your frog:</b> after signing up you pick your frog's skin, eyes and cloak colour, with a turning preview. Change it any time from the screen before the island.</li>
         <li data-feature="slots"><b>The bag, redone:</b> <kbd>I</kbd> opens a page like the recipe book: your bag and hotbar on the left, and on the right what the stack you point at is, what it's good for and what it's used to make.</li>

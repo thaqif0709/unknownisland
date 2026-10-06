@@ -175,6 +175,17 @@
       P(g, slab(s => { s.moveTo(.045, .032); s.lineTo(-.035, .028); s.quadraticCurveTo(-.075, .03, -.115, .085); s.lineTo(-.132, .078); s.quadraticCurveTo(-.11, 0, -.132, -.078); s.lineTo(-.115, -.085); s.quadraticCurveTo(-.075, -.03, -.035, -.028); s.lineTo(.045, -.032); s.lineTo(.045, .032); }, .03, .008), [M(C.copper), M(C.copperHi)], 0, -.44, 0);
       wrap(g, -.38, -.405, .026, M(C.cord));
     },
+    bronze_pick(g) {   // (the Stairs, C3) a stone pickaxe's shape, cast in bronze, bound in cord
+      stick(g, [[0, .05, 0], [.01, -.2, 0], [0, -.5, 0]], .019, .023, M(C.handle));
+      R(P(g, slab(s => { s.moveTo(-.18, .045); s.quadraticCurveTo(-.09, -.04, 0, -.038); s.quadraticCurveTo(.09, -.04, .18, .045); s.quadraticCurveTo(.08, .006, 0, .024); s.quadraticCurveTo(-.08, .006, -.18, .045); }, .034, .007), [M(C.bronze), M(C.bronzeHi)], 0, -.46, 0), 0, PI / 2, 0);
+      P(g, cyl(.031, .031, .07, 10), M(C.bronze), 0, -.46, 0);
+      wrap(g, -.405, -.43, .027, M(C.cord));
+    },
+    bronze_axe(g) {   // (the Stairs, C3) the copper axe's shape, in bronze
+      stick(g, [[0, .05, 0], [-.012, -.15, 0], [.008, -.33, 0], [0, -.49, 0]], .019, .024, M(C.handleDk));
+      P(g, slab(s => { s.moveTo(.045, .032); s.lineTo(-.035, .028); s.quadraticCurveTo(-.08, .032, -.125, .095); s.lineTo(-.142, .086); s.quadraticCurveTo(-.118, 0, -.142, -.086); s.lineTo(-.125, -.095); s.quadraticCurveTo(-.08, -.032, -.035, -.028); s.lineTo(.045, -.032); s.lineTo(.045, .032); }, .03, .008), [M(C.bronze), M(C.bronzeHi)], 0, -.44, 0);
+      wrap(g, -.38, -.405, .026, M(C.leather));
+    },
     ironpick(g) {
       stick(g, [[0, .05, 0], [.008, -.2, 0], [0, -.5, 0]], .019, .023, M(C.handleDk));
       R(P(g, slab(s => { s.moveTo(-.19, .04); s.quadraticCurveTo(-.1, -.028, -.03, -.035); s.lineTo(.03, -.035); s.quadraticCurveTo(.12, -.03, .17, .0); s.lineTo(.172, .03); s.quadraticCurveTo(.1, .004, .03, .024); s.lineTo(-.03, .024); s.quadraticCurveTo(-.1, .004, -.19, .04); }, .032, .006), [M(C.iron), M(C.ironHi)], 0, -.46, 0), 0, PI / 2, 0);
@@ -486,7 +497,7 @@
 
   // fish hang by the tail, lumps of things sit in the palm, tools and gear are held as built
   const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char']);
-  const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
+  const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'bronze_pick', 'bronze_axe', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
     'torch', 'crystal_lamp', 'oil', 'leaf_glider', 'raft', 'zipline', 'fur_cloak', 'bait']);
   const box = new THREE.Box3(), mid = new V3();
   function held(key) {
