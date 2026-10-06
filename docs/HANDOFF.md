@@ -875,3 +875,7 @@ To test against Postgres, create a database from `db/schema.sql` and set
   objects with enough left (`chopsLeft`, `state.left`) and build away from existing fires.
   In the browser, headless rendering is slow (the sign-up to island step can take close to
   a minute), hence the long waits there.
+
+Sounds (UI-12): `docs/SOUNDS.md` lists every sound the game wants, by name, with when each plays.
+Recordings go in `public/sfx/<name>/`; today only the dread sounds, the bell, the call and the
+Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
