@@ -255,7 +255,7 @@
       if (r.pose) poseTravel(r.av, r.pose === 1 ? 'climb' : 'glide', elapsed, s.moving);   // climbing or gliding (P9)
       if (r.chargeAt && !r.hop) applyHop(r.av, 0, false, 0, Math.min(1, (performance.now() - r.chargeAt) / 1000 / CHARGE_FULL));   // crouching to jump
       if (r.hop) { r.chargeAt = 0; const A = airTime(r.hop.mul); r.hop.t += dt; const air = r.hop.t < A; applyHop(r.av, air ? hopHeight(r.hop.t, r.hop.mul) : 0, air, air ? 0 : .18 - (r.hop.t - A)); if (r.hop.t > A + .18) r.hop = null; }
-      tagV.set(s.x, r.av.root.position.y - r.standS + 2.05, s.z).project(camera);
+      tagV.set(s.x, r.av.root.position.y + 2.05, s.z).project(camera);   // over the frog wherever it is: on a rock, mid-jump, flying (UI-7)
       const dist = Math.hypot(s.x - camera.position.x, s.z - camera.position.z);
       if (tagV.z > 1 || dist > 45) r.tag.style.display = 'none';
       else {

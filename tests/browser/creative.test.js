@@ -8,10 +8,11 @@ const { startServer, INVITE } = require('../helpers/server');
 
 const NAME = 'cre' + Date.now().toString(36).slice(-6);
 let server, browser, page;
+const FLYER = 'fly' + Date.now().toString(36).slice(-6);
 const errors = [];
 
 before(async () => {
-  server = await startServer({ env: { ADMINS: NAME } });
+  server = await startServer({ env: { ADMINS: `${NAME},${FLYER}` } });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 480, height: 360 } });
   await page.addInitScript(() => { try { localStorage.setItem('unknown-island-prefs', JSON.stringify({ quality: 'low' })); } catch (e) {} });
@@ -63,4 +64,24 @@ test('/creative, then double-tap Space to fly: up, fast across, and back down to
   await page.waitForFunction(() => !window.__dbg.creative().flying || window.__dbg.creative().y < .5, null, { timeout: 30000 });
   await page.keyboard.up('ShiftLeft');
   assert.deepEqual(errors, []);
+});
+
+test('a friend flying has their name over them, not on the ground below (UI-7)', async () => {
+  const bot = await server.join('x', { username: FLYER });
+  await bot.request({ t: 'chat', text: '/creative' }, m => m.t === 'chat' && m.kind === 'system');
+  const p = await pos(), at = { x: p.x + 3, z: p.z + 3 };
+  const fly = stand => bot.send({ t: 'pos', x: at.x, z: at.z, face: 0, moving: false, sprint: false, cam: 0, stand, pose: 'fly' });
+  // where the page draws the tag, against where the frog itself is on screen
+  const where = () => page.evaluate(id => {
+    const r = window.__dbg.remotes().get(id), v = r.av.root.position.clone().project(window.__dbg.camera);
+    const box = r.tag.getBoundingClientRect();
+    return { frogY: (-v.y * .5 + .5) * innerHeight, tagY: box.bottom, shown: r.tag.style.display !== 'none' };
+  }, bot.welcome.you.id);
+  await page.waitForFunction(id => window.__dbg.remotes().has(id), bot.welcome.you.id, { timeout: 10000 });
+  await page.evaluate(a => window.__dbg.lookAt(a.x, a.z), at);
+  for (let i = 0; i < 12; i++) { fly(10); await page.waitForTimeout(150); }
+  const w = await where();
+  assert.ok(w.shown, 'the tag shows');
+  assert.ok(w.tagY < w.frogY, `the tag is above the flying frog (tag ${w.tagY.toFixed(0)}, frog ${w.frogY.toFixed(0)})`);
+  bot.close();
 });
