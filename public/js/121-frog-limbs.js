@@ -13,7 +13,8 @@
   // chest turning against the stride; elbows that bend unless a tool is swung; breathing;
   // blinking; the satchel and poncho trailing).
   (() => {
-  const CROUCH = { HIP: -.68, KNEE: 1.36, TURN_OUT: .28 }, ELBOW = -.32, LID_OPEN = -.95, ARM = .22;
+  const CROUCH = { HIP: -.68, KNEE: 1.36, TURN_OUT: .28, REST: .62 },   // REST: how deep it crouches standing still (walking: all the way)
+    ELBOW = -.32, LID_OPEN = -.95, ARM = .22;
   const skinM = soft(0xffffff, { vertexColors: true }), webM2 = soft(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
   const leatherM = softShared(0x8A5A3A), flapM = softShared(0x734A30), woodM = softShared(0xA57A55), ropeM2 = softShared(0xC9A86A);
   const pupilM = new THREE.MeshBasicMaterial({ color: 0x241A17 }), shineM2 = new THREE.MeshBasicMaterial({ color: 0xFFF8EA }), inkM = new THREE.MeshBasicMaterial({ color: 0x2B211F });
@@ -183,7 +184,7 @@
     put(hoodDown, S(hoodTipGeo(), cloakM), 0, 1.24, -.3).rotation.x = Math.PI + .35;
 
     // the crouch, at rest (limbsPose keeps it up to date)
-    for (const l of [legL, legR]) { const u = l.userData; u.thigh.rotation.set(CROUCH.HIP, -u.side * CROUCH.TURN_OUT, 0); u.bend.rotation.x = CROUCH.KNEE; u.ankle.rotation.x = -(CROUCH.HIP + CROUCH.KNEE); }
+    for (const l of [legL, legR]) { const u = l.userData; u.thigh.rotation.set(CROUCH.HIP, u.side * CROUCH.TURN_OUT, 0); u.bend.rotation.x = CROUCH.KNEE; u.ankle.rotation.x = -(CROUCH.HIP + CROUCH.KNEE); }
     for (const a of [armL, armR]) a.userData.elbow.rotation.x = ELBOW;
     // pieces that never move on their own go into their joint, then merge by material (mergeJoint, 120)
     const kept = new Set([sac, torso, poncho, ...lids]);
@@ -215,18 +216,24 @@
     // the crouch eases off to sit or lie down (those poses fold the legs themselves)
     Lm.crouch = ease(Lm.crouch, 1 - Math.max(av.sit || 0, av.sleepK || 0), 8);
     const cr = Lm.crouch, idle = (1 - mv) * cr;
+    // standing still it rises out of the crouch a little; walking, it drops into the full one
+    const cd = cr * (CROUCH.REST + (1 - CROUCH.REST) * mv);
     const shift = Math.sin(t * .8) * idle;   // standing: weight from foot to foot
+    const sway = av.atk ? 0 : .014 * shift;   // the hips over the foot taking the weight
+    if (!av.atk) av.body.position.x = sway;
     for (const l of [av.legL, av.legR]) {
       const u = l.userData, left = u.side < 0;
-      u.thigh.rotation.x = CROUCH.HIP * cr + (left ? .03 : -.03) * shift;
-      u.thigh.rotation.y = -u.side * CROUCH.TURN_OUT * (.4 + .6 * cr);
-      // walking: the leg swinging forward lifts its knee; standing: the leg taking the weight straightens
-      u.bend.rotation.x = CROUCH.KNEE * cr + mv * (.1 + .75 * lift(left ? -c : c)) + (left ? -.06 : .06) * shift;
+      l.rotation.z -= sway / .42;   // (the feet stay where they are)
+      u.thigh.rotation.x = CROUCH.HIP * cd + (left ? .06 : -.06) * shift;
+      u.thigh.rotation.y = u.side * CROUCH.TURN_OUT * (.4 + .6 * cr);   // knees and toes turned out
+      // walking: the leg swinging forward lifts its knee; standing: the leg taking the weight straightens, the other relaxes
+      u.bend.rotation.x = CROUCH.KNEE * cd + mv * (.1 + .75 * lift(left ? -c : c)) + (left ? -.12 : .12) * shift;
       // the foot: flat on the ground, but the toes point down as it leaves it
       const toe = mv * .45 * Math.max(0, left ? -c : c) * Math.max(0, (left ? s : -s) + .2);
       u.ankle.rotation.x = -(l.rotation.x + u.thigh.rotation.x + u.bend.rotation.x + u.knee.rotation.x + av.body.rotation.x) + toe;
       u.ankle.rotation.z = -l.rotation.z;
     }
+    av.body.position.y += .48 * (Math.cos(.68 * cd) - Math.cos(.68 * cr));   // (standing taller by what the legs straighten)
     // the chest turns back against the stride and leans into it; the head stays level, looking ahead
     const ch = Lm.chest, swinging = av.swingT > 0 || av.atk || av._travel;
     ch.rotation.set(.07 * mv + .02 * mv * Math.cos(2 * w), swinging ? 0 : -.16 * s * mv, -.02 * s * mv + .015 * shift);
