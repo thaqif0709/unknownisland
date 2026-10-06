@@ -22,7 +22,55 @@
     u.kelp.visible = !beaten;
     u.sail.visible = !beaten;
   }
+  // The wreck's debris round her, so she lies in her own mess like any old wreck: planks half in
+  // the sand, ribs arching out of it, a barrel and crates, a rope coil, a broken spar and heaps
+  // of kelp, on the sand only (none in the sea). Seeded by where she lies, so everyone sees the
+  // same; it stays whatever she does. One baked mesh per material.
+  function debrisAround(d) {
+    const { M, V, add, def, taperTube, plank } = BK, g = new THREE.Group();
+    let seed = Math.abs(Math.round(d.x * 31 + d.z * 17)) || 1;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const spot = (rMin, rMax) => {   // somewhere on the sand round her, in her own frame
+      for (let i = 0; i < 12; i++) {
+        const a = rnd() * Math.PI * 2, r = rMin + rnd() * (rMax - rMin), x = Math.sin(a) * r, z = Math.cos(a) * r;
+        const wx = d.x + x * Math.cos(d.face) + z * Math.sin(d.face), wz = d.z - x * Math.sin(d.face) + z * Math.cos(d.face), y = groundAt(wx, wz);
+        if (y > -.15) return { x: wx, z: wz, y };
+      }
+      return null;
+    };
+    const at = (q, p, sink) => { q.position.set(p.x, p.y - sink, p.z); return q; };
+    for (let i = 0; i < 14; i++) {   // loose planks, flat or propped, half buried
+      const p = spot(3.5, 15); if (!p) continue;
+      const L = 1.2 + rnd() * 2.2, q = plank(g, [0, 0, 0], [.32 + rnd() * .2, .1, L], [(rnd() - .5) * .35, rnd() * Math.PI, (rnd() - .5) * .3], rnd() < .5 ? M.wood : M.wood2);
+      at(q, p, .03);
+    }
+    for (let i = 0; i < 4; i++) {   // ribs of the hull arching out of the sand
+      const p = spot(5, 12); if (!p) continue;
+      // (each rises from the sand and curls over, leaning towards her, like a hull's rib left behind)
+      const a = Math.atan2(d.x - p.x, d.z - p.z) + (rnd() - .5) * .8, dx = Math.sin(a), dz = Math.cos(a), h = 1.2 + rnd() * 1.2, w = .9 + rnd() * .5;
+      taperTube(g, [V(p.x, p.y - .4, p.z), V(p.x + dx * w * .15, p.y + h * .55, p.z + dz * w * .15), V(p.x + dx * w * .55, p.y + h * .95, p.z + dz * w * .55), V(p.x + dx * w * 1.1, p.y + h, p.z + dz * w * 1.1)], .15, .05, M.wood2);
+    }
+    { const p = spot(4, 9); if (p) { const q = add(g, new THREE.CylinderGeometry(.34, .34, .9, 10), M.wood, [0, 0, 0]); q.rotation.set(Math.PI / 2, rnd() * Math.PI, .2); at(q, p, -.12);   // a barrel on its side
+        for (const o of [-.3, .3]) { const r = add(g, new THREE.TorusGeometry(.35, .03, 5, 14), M.black, [0, 0, 0]); r.rotation.copy(q.rotation); r.rotateX(Math.PI / 2); r.position.copy(q.position).add(V(0, 0, 0)); r.translateZ(o); } } }
+    for (let i = 0; i < 2; i++) {   // crates, tilted into the sand
+      const p = spot(4, 12); if (!p) continue;
+      const s = .6 + rnd() * .3, q = add(g, new THREE.BoxGeometry(s, s, s), i ? M.wood2 : M.wood, [0, 0, 0]);
+      q.rotation.set((rnd() - .5) * .5, rnd() * Math.PI, (rnd() - .5) * .5); at(q, p, s * .25);
+    }
+    { const p = spot(3.5, 8); if (p) { const q = add(g, new THREE.TorusGeometry(.32, .07, 6, 16), M.wood2, [0, 0, 0]); q.rotation.x = Math.PI / 2; at(q, p, -.05);   // a coil of rope
+        const q2 = add(g, new THREE.TorusGeometry(.22, .06, 6, 14), M.wood2, [0, 0, 0]); q2.rotation.x = Math.PI / 2; at(q2, p, -.15); } }
+    { const p = spot(6, 13); if (p) { const a = rnd() * Math.PI, L = 4.5; taperTube(g, [V(p.x - Math.cos(a) * L / 2, p.y + .05, p.z - Math.sin(a) * L / 2), V(p.x + Math.cos(a) * L / 2, p.y + .25, p.z + Math.sin(a) * L / 2)], .2, .13, M.wood); } }   // a broken spar
+    for (let i = 0; i < 9; i++) {   // heaps of kelp, mostly towards the sea
+      const p = spot(2.5, 14); if (!p) continue;
+      at(add(g, def(.5 + rnd() * .5, .14, .35 + rnd() * .3, 900 + i, 1), M.kelp, [0, 0, 0]), p, .02).rotation.y = rnd() * Math.PI;
+    }
+    g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    bake(g);
+    scene.add(g);
+    return g;
+  }
   function dormantShow(d) {
+    if (!d.debris && typeof BK !== 'undefined') d.debris = debrisAround(d);
     const b = UI.bosses.get(d.id), st = b ? b.state : 'dormant';
     const want = st !== 'fighting';
     if (want && !d.mesh) {
@@ -37,9 +85,9 @@
     if (d.mesh) { d.mesh.visible = want; if (want) stillPose(d, st === 'beaten'); }
   }
   UI.net.on('welcome', m => {
-    dormant.forEach(d => d.mesh && scene.remove(d.mesh));
+    dormant.forEach(d => { if (d.mesh) scene.remove(d.mesh); if (d.debris) scene.remove(d.debris); });
     dormant.clear();
-    for (const r of m.dormant || []) dormant.set(r.id, { ...r, mesh: null, flickerAt: 0 });
+    for (const r of m.dormant || []) dormant.set(r.id, { ...r, mesh: null, debris: null, flickerAt: 0 });
     layoutReady.then(() => dormant.forEach(dormantShow));
   });
   UI.net.on('boss', v => { const d = dormant.get(v.id); if (d) dormantShow(d); });
@@ -84,4 +132,4 @@
       if (now > dd.flickerAt + 350) dd.flickerAt = now + 30000 + Math.random() * 60000;
     });
   });
-  if (window.__dbg) __dbg.dormant = () => [...dormant.values()].map(d => ({ id: d.id, shown: !!(d.mesh && d.mesh.visible), y: d.mesh ? +d.mesh.userData.body.position.y.toFixed(2) : null, near: nearDormant() === d }));
+  if (window.__dbg) __dbg.dormant = () => [...dormant.values()].map(d => ({ id: d.id, shown: !!(d.mesh && d.mesh.visible), debris: d.debris ? d.debris.children.length : 0, y: d.mesh ? +d.mesh.userData.body.position.y.toFixed(2) : null, near: nearDormant() === d }));

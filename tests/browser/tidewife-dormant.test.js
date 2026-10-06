@@ -56,6 +56,13 @@ const dormant = () => page.evaluate(() => window.__dbg.dormant()[0]);
 
 test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp oil wake her; beaten, her shell stays', async () => {
   await page.waitForFunction(() => window.__dbg.dormant && window.__dbg.dormant()[0] && window.__dbg.dormant()[0].shown, null, { timeout: 10000 });
+  assert.ok((await dormant()).debris > 0, 'the wreck’s debris round her');
+  if (process.env.SHOT) {   // a step back, to see her lying in her mess
+    await goTo({ x: REST.x + 2, z: REST.z - 18 });
+    await test_('set', { time: .3, weather: 'clear' });
+    await page.evaluate(() => window.__dbg.lookAt(-187, -12));
+    await shot('wreck-wide');
+  }
   await goTo({ x: REST.x + 5, z: REST.z + 1.5 });
   await test_('set', { time: .3, weather: 'clear', health: 100, hunger: 100, thirst: 100 });
   await page.evaluate(() => { const c = window.__dbg; c.lookAt && c.lookAt(-187, -12); });
