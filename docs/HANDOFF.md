@@ -538,7 +538,11 @@ file). They share one scope as if they were one file. New parts are new numbered
 plug in with `UI.net.on`, `UI.onFrame` and `UI.panels.register` (`000-start.js`,
 `240-input.js`). Details: `docs/roadmap/CONTRACTS.md` section 3.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
-EYES, CLOAK) and `WG.cleanLook` keeps a look only if all three are from them. A player's look
+EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
+lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a
+swatch or passes `WG.wheelColourOk`. The screen's last button in each row ("Your own colour")
+opens a wheel under it (`openWheel`: hue round, saturation out to SAT_MAX, a lightness slider),
+and a wheel colour is named after its nearest swatch ("Moss-ish"). A player's look
 is `players.look` (JSONB, migration 0011), saved by `POST /api/look` and sent back by `/api/me`;
 on the island `p.look` is in `selfView`/`publicView`, so `welcome` and `join` carry it.
 `215-frog-looks.js` is the screen (shown right after signing up, and from *Change your look*

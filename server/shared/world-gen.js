@@ -159,6 +159,10 @@
       CLOAK: [[0x8A6A52, 'Driftwood'], [0x6F7B5A, 'Olive'], [0x5F6F85, 'Slate'], [0x8C5A4F, 'Rust'], [0x6E5F7A, 'Heather'], [0x9A8A6A, 'Sand'],
         [0x4F6B66, 'Deep pine'], [0x7A4F4F, 'Wine'], [0x5E5A57, 'Ash'], [0xA07A4A, 'Ochre'], [0x3E4A6E, 'Night blue'], [0x2E2B2A, 'Soot'],
         [0xD9C9A6, 'Bone'], [0x8FA86A, 'Sage']],
+      // A colour of your own from the colour wheel, for any of the three: how strong (saturation,
+      // 0..1) and how light (0..1, HSL) it may be, so the frog keeps to the island's soft colours
+      // and its ink lines still show (never near-black, near-white or neon).
+      WHEEL: { SAT_MAX: .8, LIGHT_MIN: .28, LIGHT_MAX: .82 },
     },
     CREATIVE: {
       FLY_SPEED: 30,           // across, where the camera looks
@@ -926,10 +930,26 @@
   const features = () => ({ ...(activeFeatures || RULES.FEATURES) });
   const feature = name => !!(activeFeatures || RULES.FEATURES)[name];
   // "slots,combat" switches those on, "-slots" switches one off.
-  // A look as sent or saved, kept only if every colour is one of RULES.LOOKS's; else null.
+  // A colour as [hue 0..1, saturation 0..1, lightness 0..1] (HSL, as THREE.Color's getHSL).
+  function colourHSL(v) {
+    const r = (v >> 16 & 255) / 255, g = (v >> 8 & 255) / 255, b = (v & 255) / 255;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, d = max - min;
+    if (!d) return [0, 0, l];
+    const s = l > .5 ? d / (2 - max - min) : d / (max + min);
+    const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h / 6, s, l];
+  }
+  // Whether a colour can be one from the wheel (RULES.LOOKS.WHEEL; a little slack for rounding).
+  function wheelColourOk(v) {
+    if (!Number.isInteger(v) || v < 0 || v > 0xFFFFFF) return false;
+    const W = RULES.LOOKS.WHEEL, [, s, l] = colourHSL(v), e = .02;
+    return s <= W.SAT_MAX + e && l >= W.LIGHT_MIN - e && l <= W.LIGHT_MAX + e;
+  }
+  // A look as sent or saved, kept only if every colour is one of RULES.LOOKS's swatches or one
+  // the colour wheel could give; else null.
   function cleanLook(look) {
     if (!look || typeof look !== 'object') return null;
-    const L = RULES.LOOKS, ok = (list, v) => Number.isInteger(v) && list.some(([c]) => c === v);
+    const L = RULES.LOOKS, ok = (list, v) => Number.isInteger(v) && (list.some(([c]) => c === v) || wheelColourOk(v));
     return ok(L.SKIN, look.skin) && ok(L.EYES, look.eyes) && ok(L.CLOAK, look.cloak) ? { skin: look.skin, eyes: look.eyes, cloak: look.cloak } : null;
   }
   function resolveFeatures(env) {
@@ -1084,7 +1104,7 @@
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
-    cleanLook, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
+    cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
     THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;

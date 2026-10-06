@@ -420,8 +420,20 @@ input{font-family:var(--hand);font-size:18px;padding:6px 10px;color:var(--card-i
 .swatches{display:flex;flex-wrap:wrap;gap:6px}
 .card .swatches button{width:30px;height:30px;margin:0;padding:0;border-radius:50%;border:2px solid var(--ink);box-shadow:none}
 .card .swatches button[aria-checked="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.card .swatches button.own{background:conic-gradient(from 90deg,#d98c8c,#d9c27a,#9ec27a,#7ac2b4,#7a9ed9,#b48cd9,#d98c8c);position:relative}
+.card .swatches button.own::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--own,transparent);border:2px solid var(--ink)}
+.card .swatches button.own:not([aria-checked="true"])::after{content:"+";inset:5px;display:grid;place-items:center;background:var(--card);font:700 15px/1 sans-serif;color:var(--ink)}
+.lookWheel{display:flex;gap:14px;align-items:center;justify-content:center;margin:10px 0 0 60px;padding:10px;border:2px dashed var(--soft);border-radius:16px}
+.lookWheel[hidden]{display:none}
+#lkWheel{width:150px;height:150px;border-radius:50%;border:2px solid var(--ink);cursor:crosshair;touch-action:none;flex:none}
+#lkWheel:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.lkSide{display:grid;gap:6px;justify-items:start;min-width:0}
+.lkSide label{font-size:15px;color:var(--soft)}
+#lkLight{width:120px;padding:0;height:14px;border:2px solid var(--ink);border-radius:8px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,#4a4a4a,#d0d0d0)}
+#lkLight::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#FBF4E3;border:2.5px solid var(--ink)}
+#lkLight::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#FBF4E3;border:2.5px solid var(--ink)}
 .lookName{font-size:15px !important;color:var(--soft);min-height:1.4em;margin-top:10px !important}
-@media (max-width:600px),(max-height:760px){ #lookPrev{height:150px} .card .swatches button{width:27px;height:27px} .lookRow{margin-top:8px} #vLook .err{min-height:0} }
+@media (max-width:600px),(max-height:760px){ #lookPrev{height:150px} .card .swatches button{width:27px;height:27px} .lookRow{margin-top:8px} #vLook .err{min-height:0} .lookWheel{margin-left:0} #lkWheel{width:120px;height:120px} }
 /* minigames (P8): a sheet sitting just above the hotbar, big tap targets */
 .mg{place-items:end center;padding-bottom:calc(var(--invH,80px) + 24px);background:rgba(43,33,31,.18)}
 .mg .sheet{width:min(560px,100%);max-height:calc(100vh - var(--invH,80px) - 48px)}
@@ -741,6 +753,10 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
       <div class="lookRow"><span id="lkSkinL">Skin</span><div class="swatches" id="lkSkin" role="radiogroup" aria-labelledby="lkSkinL"></div></div>
       <div class="lookRow"><span id="lkEyesL">Eyes</span><div class="swatches" id="lkEyes" role="radiogroup" aria-labelledby="lkEyesL"></div></div>
       <div class="lookRow"><span id="lkCloakL">Cloak</span><div class="swatches" id="lkCloak" role="radiogroup" aria-labelledby="lkCloakL"></div></div>
+      <div class="lookWheel" id="lookWheel" role="group" hidden>
+        <canvas id="lkWheel" width="150" height="150" tabindex="0" aria-label="Colour wheel: drag, or use the arrow keys"></canvas>
+        <div class="lkSide"><label for="lkLight">Light</label><input type="range" id="lkLight" aria-label="How light"><button type="button" class="link" id="lkWheelDone">Done</button></div>
+      </div>
       <p class="lookName" id="lookName" aria-live="polite"></p>
       <p class="err" id="lookErr" role="alert"></p>
       <button type="button" id="lookDone">This is me</button>
