@@ -9,7 +9,19 @@ const { WG } = require('../helpers/world');
 
 let server;
 before(async () => { server = await startServer({ env: { FEATURES: 'bosses,chains,settlement' } }); });
-after(async () => { if (server) await server.stop(); });
+after(async () => {
+  if (server) await server.stop();
+  // With a database (TEST_DATABASE_URL, as in CI) the island outlives this file: leave the Tidewife
+  // never met and the Stairs not opened by her, as tidewife.test.js expects to find them.
+  if (process.env.TEST_DATABASE_URL) {
+    const { Client } = require('pg'), db = new Client({ connectionString: process.env.TEST_DATABASE_URL });
+    await db.connect();
+    try {
+      await db.query(`DELETE FROM bosses WHERE boss_id = 'tidewife'`);
+      await db.query(`DELETE FROM regions_open WHERE region = 'stair'`);
+    } finally { await db.end(); }
+  }
+});
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const REST = WG.RULES.BOSSES.DORMANT.tidewife, HIGH = .35;
