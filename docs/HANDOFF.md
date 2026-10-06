@@ -865,3 +865,9 @@ Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sou
 `public/js/355-recorded-sounds.js` plays a loop, and its ambience plays `amb-landing` on the
 Landing, softer at night, off in caves and away from it); besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
+Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fixed-size sheet
+(`.craft`): recipe icons by kind (`CRAFT_CATS`; a recipe's kind is `CRAFT_OF[id]` or worked out
+from its kind and whether it's a weapon), 15 a page, the hovered or chosen one's details and
+Make button, and what you're carrying with the recipe's ingredients ringed. It only redraws when
+what it shows changes (`craftKey`), so 'me' every second doesn't cut a hover or click short. A
+recipe whose result has no icon yet shows a blank circle: add it to `UI.itemIcons`.

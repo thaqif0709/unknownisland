@@ -157,7 +157,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="travel"><td>Walk into a tall palm or a cliff</td><td>Climb it: <kbd>W</kbd> / <kbd>S</kbd> up and down, <kbd>A</kbd> / <kbd>D</kbd> around, <kbd>Space</kbd> to let go</td></tr>
         <tr data-feature="travel"><td><kbd>Space</kbd> (hold, falling)</td><td>Glide with your cloak</td></tr>
         <tr><td><kbd>T</kbd></td><td>Hood up / down</td></tr>
-        <tr><td><kbd>B</kbd></td><td>Recipe book</td></tr>
+        <tr><td><kbd>B</kbd></td><td>Crafting (the recipe book)</td></tr>
         <tr><td><kbd>J</kbd></td><td>Journal (and cloak patches)</td></tr>
         <tr><td><kbd>M</kbd></td><td>Map (the minimap in the corner opens it too)</td></tr>
         <tr><td><kbd>Enter</kbd> or <kbd>/</kbd></td><td>Chat</td></tr>
@@ -288,7 +288,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="craft"><h2>Crafting</h2>
-      <p>Open the recipe book with <kbd>B</kbd>. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
+      <p>Open the recipe book with <kbd>B</kbd>: everything you can make, as icons sorted by kind (Fire &amp; light, Tools, Weapons, Gear &amp; travel), a page at a time. A green dot means you can make it now; tick <i>Only what I can make now</i> to see just those. Point at one (or tap it) to see what it needs and how much of it you have, and the things it uses are ringed in what you're carrying below. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
       <div class="scroll"><table id="recipes"><tr><th>Make</th><th>Costs</th><th>What it does</th></tr></table></div>
       <div data-feature="tools">
         <h3>Tools wear out</h3>
@@ -735,6 +735,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>Crafting, redone:</b> <kbd>B</kbd> opens a crafting page that stays the same size: recipes as icons by kind, with pages instead of a long scroll; point at one to see what it needs, and what you're carrying is right there beside it.</li>
         <li><b>Sound:</b> the Landing has its own background sound now, softer at night and gone when you go into a cave or leave the Landing. (Settings &rarr; Sounds turns it off.)</li>
         <li data-feature="bosses"><b>Bosses hold their ground:</b> a boss in the middle of an attack (its blow marked on the ground) is no longer pushed back by your hits.</li>
         <li><b>Name tags:</b> a friend's name now stays over their head when they're up in the air (flying in creative mode, mid-jump or up on a rock), instead of staying on the ground below them.</li>

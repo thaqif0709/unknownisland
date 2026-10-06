@@ -118,17 +118,59 @@ body{background:var(--paper);font-family:var(--hand);color:var(--ink);-webkit-us
 .sheet button.main:disabled{background:#BDB2A2;cursor:not-allowed}
 .sheet button.link{border:0;background:none;font:inherit;font-size:15px;color:var(--soft);text-decoration:underline;cursor:pointer;padding:6px 0}
 .sheet button:focus-visible,.sheet input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.recipe{border:2px solid rgba(43,33,31,.25);border-radius:18px;padding:10px 14px;margin-top:10px}
-.recipe.can{border-color:var(--leaf)}
-.recipe .r-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.recipe .r-top b{font-size:19px}
-.recipe .kind{font-size:13px;color:var(--soft)}
-.recipe p{margin:2px 0 6px;font-size:15px;line-height:1.35}
-.recipe .r-bot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.cost{display:flex;gap:6px;flex-wrap:wrap}
-.cost span{font-size:14px;border-radius:10px;padding:1px 8px;background:rgba(43,33,31,.08)}
-.cost span.ok{background:rgba(108,203,106,.22)}
-.cost span.no{background:rgba(255,111,134,.18)}
+.craft{width:min(980px,100%);height:min(640px,calc(100vh - 32px));max-height:none;overflow:hidden;display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 18px}
+.craft header{grid-column:1/-1}
+.craftL,.craftR{display:flex;flex-direction:column;min-height:0;gap:8px}
+.craftTabs{display:flex;flex-wrap:wrap;gap:6px}
+.craftTabs button{font:inherit;font-size:15px;font-weight:600;padding:4px 12px;border:2px solid var(--card-ink);border-radius:12px;background:transparent;color:var(--card-ink);cursor:pointer}
+.craftTabs button[aria-selected="true"]{background:var(--card-ink);color:var(--card)}
+.craftTabs button span{font-weight:500;opacity:.7;margin-left:4px}
+.craft label.craftOnly input{width:auto;margin:0;flex:none}
+.craftInfo .hint{font-size:14px;color:var(--soft);text-align:center;margin:4px 0 0}
+.craft label.craftOnly{font-size:14px;color:var(--soft);display:flex;align-items:center;justify-content:flex-start;gap:6px;cursor:pointer;width:max-content}
+.craftGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;flex:1;min-height:0}
+.ctile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:2.5px solid rgba(43,33,31,.3);border-radius:14px;background:rgba(233,220,192,.35);
+  font:inherit;font-size:13px;line-height:1.15;color:var(--card-ink);cursor:pointer;min-height:0;overflow:hidden}
+.ctile img{width:min(52px,70%);aspect-ratio:1;flex:none}
+.ctile span{text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ctile.can{border-color:var(--leaf);background:rgba(124,154,107,.18)}
+.ctile.can::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:var(--leaf);border:2px solid var(--ink)}
+.ctile.no img{opacity:.55;filter:grayscale(.5)}
+.ctile.locked img{opacity:.35;filter:grayscale(1)}
+.ctile.sel{border-color:var(--rose);box-shadow:0 0 0 2px var(--rose)}
+.ctile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.ctile.blank{visibility:hidden}
+.craftPager{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
+.craftPager button{font:inherit;font-size:18px;width:34px;height:30px;border:2px solid var(--card-ink);border-radius:10px;background:transparent;color:var(--card-ink);cursor:pointer}
+.craftPager button:disabled{opacity:.3;cursor:default}
+.craftInfo{flex:1;min-height:0;overflow-y:auto;border:2px solid rgba(43,33,31,.2);border-radius:16px;padding:12px 14px}
+.craftInfo .ci-top{display:flex;gap:12px;align-items:center}
+.craftInfo .ci-top img{width:64px;height:64px;flex:none}
+.craftInfo h3{margin:0;font-size:21px}
+.craftInfo .kind{font-size:13px;color:var(--soft)}
+.craftInfo p{margin:8px 0;font-size:15px;line-height:1.35}
+.craftInfo ul{list-style:none;margin:6px 0 10px;padding:0;display:grid;gap:4px}
+.craftInfo li{display:flex;align-items:center;gap:8px;font-size:15px}
+.craftInfo li img{width:28px;height:28px}
+.craftInfo li b{margin-left:auto;font-weight:600}
+.craftInfo li.ok b{color:#4F7A3F} .craftInfo li.no b{color:var(--rose)}
+.craftInfo .lock{font-size:14px;color:var(--rose);margin:4px 0 8px}
+.craftInfo button.main{width:100%}
+.craftInfo .empty{color:var(--soft);font-size:15px;margin:auto 0}
+.craftBag h3{margin:0 0 4px;font-size:15px;color:var(--soft);font-weight:600}
+.craftBag .row{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}
+.craftBag .row+.row{margin-top:6px}
+.mslot{position:relative;aspect-ratio:1;border:2px solid rgba(43,33,31,.45);border-radius:8px;background:#E9DCC0}
+.mslot.empty{background:rgba(233,220,192,.3);border-style:dashed;border-color:rgba(43,33,31,.25)}
+.mslot img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+.mslot b{position:absolute;right:-3px;bottom:-4px;font-size:11px;line-height:13px;min-width:14px;padding:0 3px;text-align:center;background:var(--ink);color:#F5ECD7;border-radius:7px}
+.mslot.want{border-color:var(--ochre);box-shadow:0 0 0 2px var(--ochre)}
+@media (max-width:720px){
+  .craft{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto;max-height:calc(100vh - 32px);overflow-y:auto}
+  .craftGrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:92px;flex:none}
+  .craftInfo{flex:none}
+}
 .journal-sheet{width:min(720px,100%)}
 .flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
 .flashcard{margin:0;border:3px solid var(--ink);border-radius:14px;background:#FBF4E3;padding:8px 8px 10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
@@ -446,10 +488,18 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
 </div>
 
 <div class="panel gone" id="book" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
-  <div class="sheet">
-    <header><h2 id="bookTitle">Recipe book</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
-    <p class="note">What you can make with what you're carrying. Tools are yours to keep.</p>
-    <div id="recipes"></div>
+  <div class="sheet craft">
+    <header><h2 id="bookTitle">Crafting</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
+    <div class="craftL">
+      <div class="craftTabs" id="craftTabs" role="tablist" aria-label="Kinds of things"></div>
+      <label class="craftOnly"><input type="checkbox" id="craftOnly"> Only what I can make now</label>
+      <div class="craftGrid" id="recipes" role="listbox" aria-label="Recipes"></div>
+      <div class="craftPager" id="craftPager"></div>
+    </div>
+    <div class="craftR">
+      <div class="craftInfo" id="craftInfo" aria-live="polite"></div>
+      <div class="craftBag"><h3>What you're carrying</h3><div id="craftBag"></div></div>
+    </div>
   </div>
 </div>
 
