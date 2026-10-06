@@ -346,8 +346,9 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 - **Q5.** The village grows with the **Landing's own carving-stone quests and puzzles**, which
   Thaqif will write properly (task S0), not with bosses. Each stage opens at a step of that
   quest line.
-- **Q6.** Each carving quest step solved washes one villager ashore. (Only the Landing's quest
-  line counts, not the random daily requests, so how many arrive and when is set by the quests.)
+- **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
+  that quest line counts for now (not the random daily requests); more villagers from elsewhere
+  can come later.
 - **Q7.** Frogs can give to any project from the start, before any stage.
 
 **Build projects**
@@ -394,7 +395,15 @@ progress comes from the Landing's carving stones, not from bosses in other regio
   Landing (old foundations in the forest) or wait for later regions.
 
 **How we work**
-- **Q29.** Split with Edvin; how, still to agree.
+- **Q29.** Split with Edvin so each can work on their own as much as possible: two strands that
+  meet only through CONTRACTS.md section 21.
+  - **The village and its quests** (Thaqif): S0 the Landing's quests, S1 the site, S2 projects
+    and the storehouse, S6 the dock, then S10, S12, S13.
+  - **The villagers** (Edvin): S3 the villager system, S4 the first three, S5 meals and Well Fed,
+    then S7 fishing competitions, S8 emotes, S9 music, S11 the villagers' stories.
+  - Where they meet: S1 puts the site's spots in `WG.SETTLEMENT` (fire, seats, table, dock end)
+    early, and the stub `island.settlementStep(key)` that S0 calls and S4 listens to (a villager
+    washes ashore), so neither waits on the other's code.
 - **Q30.** The server counts how long each frog spends at the village and who comes back each
   day, shown to admins.
 - **Q31.** Player building is wanted, like Minecraft or The Forest: placing your own pieces, not
@@ -438,7 +447,6 @@ Goal: find out whether frogs gather at and come back to the village.
 ### Still open
 
 - **Q28:** where the old settlement is.
-- **Q29:** how the S lane is split with Edvin.
 - **Q14:** the villagers' names (Claude suggests, Thaqif picks).
 - **S0:** the Landing's quest steps and puzzles (Thaqif writes them).
 - **S13:** the design round for player building.

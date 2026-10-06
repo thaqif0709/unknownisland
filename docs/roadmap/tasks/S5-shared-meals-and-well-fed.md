@@ -2,7 +2,7 @@
 id: S5
 title: Shared meals and Well Fed
 lane: settlement
-owner: thaqif
+owner: edvin
 status: todo
 depends: [S1, S4]
 flag: settlement

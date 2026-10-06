@@ -2,7 +2,7 @@
 id: S9
 title: The Musician, music and celebrations
 lane: settlement
-owner: thaqif
+owner: edvin
 status: on-hold
 depends: [S3]
 flag: settlement

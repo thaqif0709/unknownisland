@@ -671,6 +671,7 @@ Not built yet; this is what the S tasks plan to offer other lanes, so nobody rea
 another lane's files (DESIGN.md section 13).
 
 ```js
+WG.SETTLEMENT                     // the site's spots, from S1's first PR: { x, z, fire, seats: [...], table, store, dock } (metres)
 island.settlement                 // { stage: 'campfire' | 'camp' | 'settlement' | 'village' | 'home', built: Set<projectId> }
 island.atVillage(x, z)            // inside the village (the lantern ring), for dread, music and stats
 island.onDock(p)                  // standing on the built Fishing Dock: fishing (P7) reads this for deeper water and the dock's fish

@@ -2,7 +2,7 @@
 id: S8
 title: Emotes
 lane: settlement
-owner: thaqif
+owner: edvin
 status: on-hold
 depends: [S1]
 flag: settlement

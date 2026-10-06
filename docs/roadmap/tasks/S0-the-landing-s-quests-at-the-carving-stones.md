@@ -3,7 +3,7 @@ id: S0
 title: The Landing's quests at the carving stones
 lane: settlement
 owner: thaqif
-status: todo
+status: doing
 depends: [W8]
 flag: settlement
 size: 1 session (plus writing)

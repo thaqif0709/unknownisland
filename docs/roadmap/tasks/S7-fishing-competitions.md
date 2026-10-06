@@ -2,7 +2,7 @@
 id: S7
 title: Fishing competitions
 lane: settlement
-owner: thaqif
+owner: edvin
 status: on-hold
 depends: [S6]
 flag: settlement

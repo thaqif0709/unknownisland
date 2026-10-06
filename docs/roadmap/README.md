@@ -20,7 +20,7 @@ Five lanes. Each lane mostly owns its own files, so two people rarely edit the s
 | **W** World | Streaming, far view, the 5 km terrain, the Veil, map, Sleeper chains, caves | Thaqif |
 | **P** Player | Mouse-look, inventory, tools, enemies, fighting, fishing, minigames, climbing, rafts | Edvin |
 | **C** Content | The boss system, then one pack per region (terrain, resources, Stilled, cave, chain, boss) | alternating |
-| **S** Settlement | The village frogs build together: its site, build projects, NPC villagers, shared meals ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13) | Thaqif |
+| **S** Settlement | The village frogs build together ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13): the village and its quests, and the villagers | Thaqif (village), Edvin (villagers) |
 
 Owners are proposals: change the `owner:` line in a task file if you swap.
 
@@ -89,5 +89,5 @@ Statuses: `todo`, `doing`, `review` (PR open), `done`, `on-hold` (waiting on a d
 - Fast travel: keep or cut (W10, on hold).
 - The Hollow and the ending: waiting on the story plan (C9).
 - Crawler screams: Thaqif is finding clips (C2 uses a placeholder until then).
-- The settlement: Q14 (villager names), Q28 (the old settlement), Q29 (splitting the S lane with Edvin), the Landing's quest steps (S0) and the player-building design round (S13); DESIGN.md section 13.
+- The settlement: Q14 (villager names), Q28 (the old settlement), the Landing's quest steps (S0) and the player-building design round (S13); DESIGN.md section 13.
 - More islands ("servers"): after the beta (DESIGN.md section 13, Q4).

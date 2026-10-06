@@ -2,9 +2,9 @@
 id: S4
 title: The first three: Fisher, Cook and Tinkerer
 lane: settlement
-owner: thaqif
+owner: edvin
 status: todo
-depends: [S0, S3]
+depends: [S3]
 flag: settlement
 size: 1 session
 ---
@@ -16,7 +16,7 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 ## Scope
 
-- Each washes ashore at a step of the Landing's quest line (S0, Q6).
+- Each washes ashore when `island.settlementStep(key)` says a step of the Landing's quest line was solved (S0 calls it; until then an admin command can call it).
 - The Fisher: comes first, fishes from the shore (from the dock once S6 is built), talks about strange things in the water and hints at the Tidewife, and tells you where fish are biting.
 - The Cook: keeps the central fire, takes food you give for meals (S5), talks about home.
 - The Tinkerer: picks through tide finds, makes things from tide junk (recipes only they can do) and mends tools for less (Q17); the "Where did you find this?" lines.
