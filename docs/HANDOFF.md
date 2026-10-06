@@ -564,6 +564,30 @@ The browser code is `public/js/NNN-name.js`, one file per part, joined in number
 file). They share one scope as if they were one file. New parts are new numbered files and
 plug in with `UI.net.on`, `UI.onFrame` and `UI.panels.register` (`000-start.js`,
 `240-input.js`). Details: `docs/roadmap/CONTRACTS.md` section 3.
+Frame cost (keep it down): `scene.autoUpdate` is off, and the loop updates every object's
+matrix once a frame, just before the passes (390); code that moves something and needs its
+`matrixWorld` the same frame calls `updateMatrixWorld()` itself (`getWorldPosition` already
+does). `389-fog-cull.js` moves small and medium things wholly past the fog's far edge out of
+the camera's layer (not `visible`, which stays the game's); mark something `userData.noCull`
+to keep it (the ground chunks are), and instanced meshes cull themselves. Grass is one
+instanced mesh per clump part for all the chunks around you (091), rebuilt when a chunk comes
+or goes. The tree batches (102) cache each tree's matrix and hide empty batches, and draw the
+palms' coconuts too (`userData.on` on each nut, set by applyState). Three.js itself is patched
+in `010-renderer.js`: `updateMatrix` only rebuilds a matrix when position, rotation or scale
+changed (`add` to a new parent forces it once), the walk skips hidden branches (marked to be
+rebuilt when shown), and `freezeParts(root)` makes a world object one unit whose parts are only
+worked out when it moves (every world object from 100's buildMesh, unless a part is animated:
+116's `animate` marks it). So: never write an object's `matrix` by hand while
+`matrixAutoUpdate` is on, and if you move a part of a built world object on its own, give it
+`userData.animated` (before buildMesh) or it won't follow. `bake()` (100) merges plain toon
+materials that differ only in colour into vertex colours. Flat or tiny world objects (soil
+patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
+quality the shadow map is redrawn every other frame, and on Auto and Low the resolution
+follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
+most; up again with room to spare; `__dbg.pr()`). Below High the ink pass's normal render
+(`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
+half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
+else needs to know.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
 EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
 lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a
@@ -572,7 +596,7 @@ opens a wheel under it (`openWheel`: hue round, saturation out to SAT_MAX, a lig
 and a wheel colour is named after its nearest swatch ("Moss-ish"). A player's look
 is `players.look` (JSONB, migration 0011), saved by `POST /api/look` and sent back by `/api/me`;
 on the island `p.look` is in `selfView`/`publicView`, so `welcome` and `join` carry it.
-`215-frog-looks.js` is the screen (shown right after signing up, and from *Change your look*
+`215-frog-looks.js` (`UI.frogLook`; `UI.looks` is the model kit from 114) is the screen (shown right after signing up, and from *Change your look*
 on the ready screen) with its own small renderer for the preview; `120-castaways.js` keeps
 everyone's look (`setLook`, `lookFor(id)`) and `makeCastaway(look)` paints the skin (spots
 darker, throat paler), the eye rings and the cloak; `colorFor(id)` (chat names, map dots,

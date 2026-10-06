@@ -1,4 +1,63 @@
   // ================= Renderer =================
+  // Most of the island never moves, yet three.js rebuilds every object's matrix every frame (and
+  // then every child's under it). Here an object's matrix is only rebuilt when its position,
+  // rotation or scale actually changed since the last time, and only then are its children's
+  // world matrices worked out again: the same result, without the work for what stood still.
+  // Moving an object to a new parent rebuilds it once (`add`). Hidden things (a tree's unused
+  // levels of detail, its shadow shapes, a picked bush's berries) aren't walked at all: they're
+  // marked to be worked out afresh the moment they're shown again.
+  (() => {
+    const O = THREE.Object3D.prototype, add = O.add;
+    O.updateMatrixWorld = function (force) {
+      if (this.matrixAutoUpdate) this.updateMatrix();
+      if (this.matrixWorldNeedsUpdate || force) {
+        if (this.parent === null) this.matrixWorld.copy(this.matrix); else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix);
+        this.matrixWorldNeedsUpdate = false;
+        force = true;
+      }
+      const ch = this.children;
+      for (let i = 0, l = ch.length; i < l; i++) {
+        const c = ch[i];
+        if (c.visible) c.updateMatrixWorld(force);
+        else if (c._mc) c._mc[0] = NaN;   // (hidden: skipped, and rebuilt once it's shown)
+      }
+    };
+    O.updateMatrix = function () {
+      const p = this.position, q = this.quaternion, s = this.scale;
+      let c = this._mc;
+      if (c && c[0] === p.x && c[1] === p.y && c[2] === p.z && c[3] === q._x && c[4] === q._y && c[5] === q._z && c[6] === q._w && c[7] === s.x && c[8] === s.y && c[9] === s.z) return;
+      if (!c) c = this._mc = new Float64Array(10);
+      c[0] = p.x; c[1] = p.y; c[2] = p.z; c[3] = q._x; c[4] = q._y; c[5] = q._z; c[6] = q._w; c[7] = s.x; c[8] = s.y; c[9] = s.z;
+      this.matrix.compose(p, q, s);
+      this.matrixWorldNeedsUpdate = true;
+    };
+    // Every node's world matrix under `o`, hidden ones too (the patched walk above skips those).
+    const fullUpdate = (o, pw) => {
+      o.updateMatrix();
+      if (pw) o.matrixWorld.multiplyMatrices(pw, o.matrix); else o.matrixWorld.copy(o.matrix);
+      o.matrixWorldNeedsUpdate = false;
+      for (const c of o.children) fullUpdate(c, o.matrixWorld);
+    };
+    const frozenUpdate = function (force) {
+      if (this.matrixAutoUpdate) this.updateMatrix();
+      if (!force && !this.matrixWorldNeedsUpdate) return;   // (it hasn't moved: nothing under it has either)
+      fullUpdate(this, this.parent && this.parent.matrixWorld);
+    };
+    // A world object whose parts never move on their own (they may be shown and hidden): walked as
+    // one thing, its parts only worked out again when it moves. Not one with animated parts.
+    window.freezeParts = root => {
+      let animated = false;
+      root.traverse(n => { if (n.userData.animated) animated = true; });
+      if (animated) return false;
+      fullUpdate(root, root.parent && root.parent.matrixWorld);
+      root.updateMatrixWorld = frozenUpdate;
+      return true;
+    };
+    O.add = function (...objs) {
+      for (const o of objs) if (o && o._mc) o._mc[0] = NaN;   // (a new parent: its world matrix must be worked out again)
+      return add.apply(this, objs);
+    };
+  })();
   const stage = document.getElementById('stage');
   const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: false });
@@ -10,6 +69,7 @@
   stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  scene.autoUpdate = false;   // (the loop updates every object's place once a frame, not once per pass: 390-loop.js)
   scene.fog = new THREE.Fog(0xEFE3C8, 50, 125);
   const camera = new THREE.PerspectiveCamera(55, 1, .1, 400);
 

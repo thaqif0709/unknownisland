@@ -40,7 +40,7 @@ test('a new frog is made after signing up, saved, and worn on the island', async
   await page.click(`#lkEyes button[aria-label="${L.EYES[2][1]}"]`);
   await page.click(`#lkCloak button[aria-label="${L.CLOAK[11][1]}"]`);
   const want = { skin: L.SKIN[5][0], eyes: L.EYES[2][0], cloak: L.CLOAK[11][0] };
-  assert.deepEqual(await page.evaluate(() => window.UI.looks.pick), want);
+  assert.deepEqual(await page.evaluate(() => window.UI.frogLook.pick), want);
   assert.equal(await page.locator('#lkSkin button[aria-checked="true"]').getAttribute('aria-label'), L.SKIN[5][1]);
   // a cloak of your own from the colour wheel: it opens under its row, a click on it colours the frog
   await page.click('#lkCloak button.own');
@@ -48,7 +48,7 @@ test('a new frog is made after signing up, saved, and worn on the island', async
   const box = await page.locator('#lkWheel').boundingBox();
   await page.mouse.click(box.x + box.width * .8, box.y + box.height * .35);
   await page.locator('#lkLight').evaluate(el => { el.value = '0.4'; el.dispatchEvent(new Event('input')); });
-  const own = (await page.evaluate(() => window.UI.looks.pick)).cloak;
+  const own = (await page.evaluate(() => window.UI.frogLook.pick)).cloak;
   assert.ok(!L.CLOAK.some(([c]) => c === own), 'not one of the swatches');
   assert.ok(WG.wheelColourOk(own), 'but one the island takes');
   assert.equal(await page.locator('#lkCloak button.own').getAttribute('aria-checked'), 'true');

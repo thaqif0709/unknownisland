@@ -566,7 +566,9 @@
       body.scale.setScalar(heights ? RULES.TREES.BASE / (natural(kind, v).H + lift) : K.scale * look); body.rotation.y = rngObj() * Math.PI * 2;
       root.add(body);
       for (let l = 0; l < 3; l++) { const lv = new THREE.Group(); lv.visible = false; body.add(lv); levels.push(lv); }
-      const nuts = (kind === 'palm' ? variant(kind, v, 0).nuts : []).map(n => { const m = new THREE.Mesh(n.geo, n.mat); m.castShadow = true; body.add(m); return m; });   // (palms)
+      // (palms) coconuts: drawn with the batches below, like the trees, not one mesh each; `on` says
+      // whether one still hangs there (applyState, 100-plants-and-rocks.js)
+      const nuts = (kind === 'palm' ? variant(kind, v, 0).nuts : []).map(n => { const m = new THREE.Mesh(n.geo, n.mat); m.visible = false; m.userData.batched = true; m.userData.on = true; body.add(m); return m; });
       // the shadow, cast by the bare form whatever level is shown (only drawn into the shadow map)
       const shadowHold = new THREE.Group();
       for (const p of variant(kind, v, 2, lift).parts) { const m = new THREE.Mesh(p.geo, SHADOW_ONLY); m.visible = false; shadowHold.add(m); }
@@ -575,7 +577,7 @@
       card.visible = false; cardHold.scale.copy(body.scale); cardHold.add(card); root.add(cardHold);
       levels.push(cardHold);
       root.userData.prebaked = true; root.userData.levels = levels; root.userData.level = 3; root.userData.card = cardHold;
-      root.userData.spec = { kind, v, lift }; root.userData.body = body; root.userData.pic = pic; root.userData.parts = [];
+      root.userData.spec = { kind, v, lift }; root.userData.body = body; root.userData.pic = pic; root.userData.parts = []; root.userData.nuts = nuts;
       root.userData.shadowParts = variant(kind, v, 2, lift).parts; root.userData.sphere = sphereOf(kind, v, lift);
       const { leafBottom: lb, leafR } = variant(kind, v, 1, lift);
       if (lb != null) root.userData.leafBottom = Math.max(2.1, lb * body.scale.y);   // (always room to walk underneath)
@@ -648,15 +650,23 @@
         const inView = frustum.intersectsSphere(S), level = u.level;
         const nearShadow = level < 3 && Math.hypot(root.position.x - px, root.position.z - pz) < 24;   // (the sun's shadow reaches about that far: 030)
         if (!inView && !nearShadow) continue;
-        root.updateMatrixWorld(true);
-        const bw = u.body.matrixWorld;
+        // (a tree stays where it grew: its place is worked out once, and again only if it's moved)
+        if (!u.bw || u.bwAt.x !== root.position.x || u.bwAt.z !== root.position.z || u.bwAt.s !== root.scale.x) {
+          root.updateMatrixWorld(true);
+          u.bw = (u.bw || new THREE.Matrix4()).copy(u.body.matrixWorld); u.bwAt = { x: root.position.x, z: root.position.z, s: root.scale.x };
+        }
+        const bw = u.bw;
         if (inView) {
-          if (level < 3) { if (!u.parts[level]) fill(root, level); for (const p of u.parts[level]) put(batch(p.geo, p.mat, p.mat.userData.cards || level === 2 ? 'plain' : 'inked'), bw); }
-          else put(batch(u.pic.geo, u.pic.mat, 'plain'), _m.multiplyMatrices(u.card.matrixWorld, u.card.children[0].matrix));
+          if (level < 3) {
+            if (!u.parts[level]) fill(root, level);
+            for (const p of u.parts[level]) put(batch(p.geo, p.mat, p.mat.userData.cards || level === 2 ? 'plain' : 'inked'), bw);
+            if (u.nuts) for (const n of u.nuts) if (n.userData.on) put(batch(n.geometry, n.material, 'inked'), bw);   // (a palm's coconuts)
+          }
+          else { u.card.updateMatrixWorld(); put(batch(u.pic.geo, u.pic.mat, 'plain'), _m.multiplyMatrices(u.card.matrixWorld, u.card.children[0].matrix)); }   // (the picture turns to face you)
         }
         if (nearShadow) for (const p of u.shadowParts) put(batch(p.geo, SHADOW_ONLY, 'shadow'), bw);
       }
-      for (const b of batches.values()) if (b.im) { b.im.count = b.n; b.im.instanceMatrix.needsUpdate = b.n > 0; }
+      for (const b of batches.values()) if (b.im) { b.im.count = b.n; b.im.visible = b.n > 0; b.im.instanceMatrix.needsUpdate = b.n > 0; }   // (an empty batch isn't even looked at)
     }
 
     return {

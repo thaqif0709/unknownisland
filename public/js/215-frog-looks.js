@@ -142,9 +142,9 @@
     } finally { btn.disabled = false; }
   });
   function close() { closeWheel(); if (prev) prev.on = false; }
-  $('changeLook').addEventListener('click', () => UI.looks.open(false));
+  $('changeLook').addEventListener('click', () => UI.frogLook.open(false));
 
-  UI.looks = {
+  UI.frogLook = {   // (not UI.looks: that's the model kit, 114-item-looks.js)
     // fresh: just signed up
     open(fresh) {
       pick = { ...(me.look || lookFor(me.id)) };

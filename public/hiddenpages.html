@@ -774,7 +774,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="settings"><h2>Settings</h2>
-      <p><kbd>Esc</kbd> or the cog button: change any key, look sensitivity and invert, turn the creepy sounds on or off, graphics quality (Low for older phones; it also draws trees with less detail up close), a how-to for chat and items, rewatch the intro, log out.</p>
+      <p><kbd>Esc</kbd> or the cog button: change any key, look sensitivity and invert, turn the creepy sounds on or off, graphics quality (Low for older phones; it also draws trees with less detail up close. On <b>Auto</b> and Low the picture gets a little softer by itself when the game can't keep up, and sharp again when it can; <b>High</b> always draws at full sharpness, and draws the creases in the ink at full size too), a how-to for chat and items, rewatch the intro, log out.</p>
     </section>
 
     <section id="changelog"><h2>Changelog</h2>
@@ -782,6 +782,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <ul class="log">
         <li data-feature="settlement"><b>The Landing's quest:</b> five carvings in a row at the stones, each heard all over the island when it appears; the stone glows until you've read it. The ridge stone has moved to the west shore, looking out over an old wreck, and is called the watch stone now.</li>
         <li data-feature="settlement"><b>Something on the west shore:</b> an old wreck lies half sunk in the sand there.</li>
+        <li><b>Smoother on Auto:</b> the second picture the game draws to find where the ink lines go is now drawn at a quarter of the size below High. Fold and crease lines inside things are a touch softer; the outline round each thing is as sharp as before.</li>
+        <li><b>Smoother still:</b> things that never move aren't worked out again every frame, rocks and bushes are drawn in fewer pieces, palms' coconuts are drawn together, and flat or tiny things no longer cast shadows (Auto also uses a lighter shadow map).</li>
+        <li><b>Smoother:</b> the game does a lot less work each frame (things hidden in the fog aren't drawn, grass is drawn in far fewer pieces, shadows refresh every other frame on Auto), and on Auto it softens the picture a little when your device can't keep up.</li>
         <li data-feature="looks"><b>A colour wheel for your frog:</b> besides the swatches, the last button in each row (skin, eyes, cloak) opens a colour wheel for a colour of your own.</li>
         <li><b>The journal as a book:</b> <kbd>J</kbd> opens it like a book in a leather cover, your finds on the left page and the one you point at on the right, with its kinds as coloured bookmarks along the edge.</li>
         <li><b>Roots fixed:</b> on taller trees, the roots over a pine's boulder no longer arch into the air beside it, and the lowest branches' needles no longer stay behind on the ground.</li>
