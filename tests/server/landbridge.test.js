@@ -7,9 +7,9 @@ const WG = require('../../server/shared/world-gen');
 
 const withBridge = (on, fn) => { const before = WG.features(); WG.setFeatures({ ...before, bigworld: true, streaming: true, landbridge: on }); try { return fn(); } finally { WG.setFeatures(before); } };
 
-test('the Landing’s own ground is the same with the bridge', () => {
+test('the Landing’s own ground is the same with the bridge (but for its old north beach, raised to meet it)', () => {
   const pts = [];
-  for (let x = -220; x <= 220; x += 9) for (let z = -220; z <= 220; z += 9) if (WG.landingHeightAt(x, z) >= .05) pts.push([x, z]);
+  for (let x = -220; x <= 220; x += 9) for (let z = -220; z <= 220; z += 9) { const L = WG.landingHeightAt(x, z); if (L >= .05 && !(z < -90 && L < 1.2)) pts.push([x, z]); }
   assert.ok(pts.length > 500);
   withBridge(true, () => { for (const [x, z] of pts) assert.equal(WG.heightAt(x, z), WG.landingHeightAt(x, z), `at ${x}, ${z}`); });
 });
@@ -24,6 +24,18 @@ test('north of the Landing is land now, all the way to the Stairs; its other sho
     assert.ok(!land(0, 230), 'the sea south of the spawn beach');
     assert.ok(!land(200, 20), 'the sea off the east shore (the sea cave)');
     assert.equal(WG.regionAt(0, -260), 'landing', 'the bridge is part of the Landing');
+  });
+});
+
+test('no low dips inland that the sea’s waves would show through', () => {
+  withBridge(true, () => {
+    for (let x = -300; x <= 300; x += 4) for (let z = -460; z <= -40; z += 4) {
+      const h = WG.heightAt(x, z);
+      if (h <= -.05 || h >= .25) continue;
+      let sea = false;
+      for (let a = 0; a < 6.3 && !sea; a += .3) for (let d = 3; d <= 24; d += 3) if (WG.heightAt(x + Math.cos(a) * d, z + Math.sin(a) * d) < -.3) { sea = true; break; }
+      assert.ok(sea, `ground at ${h.toFixed(2)} m at ${x}, ${z}, away from the sea`);
+    }
   });
 });
 

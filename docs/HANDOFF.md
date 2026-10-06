@@ -553,7 +553,8 @@ Default content is in `server/content/<topic>.js`.
   mainland's coast comes in to a ragged radius (`rSea`, closer on the north side) and slopes down
   to a beach there. The Landing's own ground keeps its exact height. The bridge is the Landing's
   region; `landing.js` `bridgeSpawn` gives it trees, bushes, palms and rocks (placed after every other region's rules, so nothing else moves; `offLanding`: never
-  on the Landing's own ground). Test: `tests/server/landbridge.test.js`.
+  on the Landing's own ground). The Landing's old north beach (z < -90, below 1.2 m) is raised to the
+  bridge where it's lower, so no inland dip sits under the waves. Test: `tests/server/landbridge.test.js`.
 - **The Veil (W5, part of `bigworld`):** every region but the Landing is locked until
   `openRegion` (the previous region's boss, C0; or an admin's `/open <region>` in chat, with
   usernames in the `ADMINS` env var); the Veil lifts at the next dawn (`regions_open`,

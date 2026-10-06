@@ -676,7 +676,8 @@
     const hw = (120 + 180 * t + (fbm(x * .012 + 3, z * .012) - .5) * 70) * start;
     const k = 1 - Math.abs(x - axis) / Math.max(1, hw);
     if (k <= 0) return -6;
-    return .3 + smooth(0, .22, k) * (1 + 7 * t + (fbm(x * .015 - 4, z * .015 + 2) - .5) * 4 * smooth(.2, .6, k));
+    // (gentle near the Landing, a little rolling further north: 0.4 m of bumps there, 2 m by the Stairs)
+    return .3 + smooth(0, .22, k) * (1 + 7 * t + (fbm(x * .008 - 4, z * .008 + 2) - .5) * (.8 + 3.2 * t) * smooth(.2, .6, k));
   }
   const bridgeOn = () => !!(activeFeatures || RULES.FEATURES).landbridge;
   const bridgeAt = (x, z) => (bridgeOn() ? bridgeHeight(x, z) : -6);
@@ -711,6 +712,10 @@
     if (dl >= 420) return mainlandHeightAt(x, z);
     // Near the Landing, its land (even wet beach) keeps its exact height; only water is filled in.
     const L = landingHeightAt(x, z);
+    if (bridgeOn() && z < -90 && L < 1.2) {   // (the land bridge: the Landing's old north beach, low by the sea that was there, rises to meet it: no dips the waves show through)
+      const b = bridgeHeight(x, z);
+      if (b > L) return b;
+    }
     if (L >= .05) return L;
     if (bridgeOn()) {   // (land bridge: no round bay; the mainland's coast comes in, ragged, closer on the north side, and slopes down to a beach)
       const a = Math.atan2(x, z), rSea = 235 + 75 * clamp((z + 120) / 260, 0, 1) + (fbm(Math.cos(a) * 2.2 + 11, Math.sin(a) * 2.2 - 3) - .5) * 90;
