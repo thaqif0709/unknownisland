@@ -323,8 +323,13 @@ body{background:var(--paper);font-family:var(--hand);color:var(--ink);-webkit-us
 .chat-log p.system{color:var(--soft);font-style:italic}
 #chatForm{display:flex;gap:6px;margin-top:6px;pointer-events:auto}
 #chatInput{flex:1;font-size:16px;padding:6px 12px;border:3px solid var(--ink);border-radius:14px;background:var(--field);color:var(--card-ink);-webkit-user-select:text;user-select:text}
-#tags div .bubble{display:block;max-width:220px;white-space:normal;margin:0 auto 3px;padding:3px 10px;border:2px solid var(--ink);border-radius:12px 12px 12px 3px;
-  background:#F5ECD7;color:var(--ink);text-shadow:none;font-weight:500;font-size:14px;line-height:1.25;text-align:center;width:max-content}
+#tags div .bubble{position:relative;display:block;max-width:220px;white-space:normal;margin:0 auto 9px;padding:3px 10px;border:2px solid var(--ink);border-radius:12px;
+  background:#F5ECD7;color:var(--ink);text-shadow:none;font-weight:500;font-size:14px;line-height:1.25;text-align:center;width:max-content;
+  transform-origin:50% 100%;animation:bubblePop .22s ease-out}
+#tags div .bubble::after{content:'';position:absolute;left:50%;bottom:-7px;width:10px;height:10px;margin-left:-6px;background:#F5ECD7;
+  border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg)}   /* the tail, pointing down at whoever's talking */
+@keyframes bubblePop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#tags div .bubble{animation:none}}
 .howto{font-size:15px;margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline}
 .howto code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:rgba(43,33,31,.08);border-radius:6px;padding:1px 6px;white-space:nowrap}
 kbd.k{font-family:var(--hand);font-weight:600;border:2px solid var(--ink);border-radius:6px;padding:0 6px}
