@@ -235,10 +235,12 @@ planned separately by Thaqif):
   `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
   re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;
   it sends `bossfx 'stir'` so her lantern flares). With the flag the ridge stone stands at
-  `QUEST.RIDGE` (up the west shore from the Tidewife). In the browser (180, 270, 290) a new carving is announced to
+  `QUEST.RIDGE` (up the west shore from the Tidewife, called the watch stone there: the view's `name`, its key stays 'ridge'). In the browser (180, 270, 290) a new carving is announced to
   everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
   localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`
-  if S1/S4 have defined it. Tests: `tests/server/tidewife-dormant.test.js`,
+  if S1/S4 have defined it. An admin's `/questreset` (`questReset`) starts the quest over for the beta: the Landing chain back to
+  step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
+  the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east

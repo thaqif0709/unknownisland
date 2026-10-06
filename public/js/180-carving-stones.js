@@ -86,12 +86,12 @@
       if (!c) { c = Object.assign({ id: v.id, type: 'carving', r: .8, state: {} }, makeCarvingStone(v)); carvings.set(v.id, c); }
       const textChanged = c.text !== undefined && c.text !== v.text;
       if (textChanged) { c.old = c.text; c.oldWorn = c.stateName === 'idle'; c.anim = 0; }
-      Object.assign(c, { key: v.key, x: v.x, z: v.z, text: v.text, stateName: v.state, tally: v.tally, offer: v.offer });
+      Object.assign(c, { key: v.key, name: v.name || v.key, x: v.x, z: v.z, text: v.text, stateName: v.state, tally: v.tally, offer: v.offer });
       if (c.anim == null) drawCarving(c);   // otherwise the re-inking redraws it
     }
     if (why === 'new' && state === 'play') {
-      const c = carvings.get(changedId), WHERE = { shore: 'down by the shore', spring: 'by the spring', ridge: 'up on the ridge' };
-      if (c && WG.feature('settlement')) { toast(`Far off, ${WHERE[c.key] || 'somewhere'}, stone scrapes on stone.`); Sound.init(); if (Sound.rumble) Sound.rumble(.5); }   // (heard everywhere: S0)
+      const c = carvings.get(changedId), WHERE = { shore: 'down by the shore', spring: 'by the spring', ridge: 'up on the ridge', watch: 'up the west shore' };
+      if (c && WG.feature('settlement')) { toast(`Far off, ${WHERE[c.name] || WHERE[c.key] || 'somewhere'}, stone scrapes on stone.`); Sound.init(); if (Sound.rumble) Sound.rumble(.5); }   // (heard everywhere: S0)
       else if (c && Math.hypot(c.x - px, c.z - pz) < 60) toast('Somewhere close, stone scrapes on stone.');
     }
     if (!ui.carvingPanel.classList.contains('gone')) renderCarving();

@@ -97,6 +97,7 @@ const COMMANDS = {
     return { key: req.key, status: req.status, progress: req.progress, need: req.need };
   },
   carvings() { return { list: this.sleeperView() }; },
+  questReset() { return { key: this.questReset() }; },
   // Every bucket on a fire is done boiling.
   boil() {
     for (const f of this.fires) if (f.pot) f.pot.left = 0;

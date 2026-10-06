@@ -116,9 +116,33 @@ test('with the quest line the ridge stone stands up the shore from the sleeping 
   const a = await server.join('ridge');
   try {
     const list = (await a.test('carvings')).list, ridge = list.find(c => c.key === 'ridge'), spring = list.find(c => c.key === 'spring');
-    assert.deepEqual([ridge.x, ridge.z], [WG.RULES.SLEEPER.QUEST.RIDGE.x, WG.RULES.SLEEPER.QUEST.RIDGE.z]);
+    assert.deepEqual([ridge.x, ridge.z, ridge.name], [WG.RULES.SLEEPER.QUEST.RIDGE.x, WG.RULES.SLEEPER.QUEST.RIDGE.z, 'watch'], 'called the watch stone there');
     assert.ok(Math.hypot(ridge.x - spring.x, ridge.z - spring.z) > 40);
     const dt = Math.hypot(ridge.x - REST.x, ridge.z - REST.z);
     assert.ok(dt > WG.RULES.BOSSES.ARENA && dt < 60, `near her, outside the arena (${dt.toFixed(0)} m)`);
+  } finally { a.close(); }
+});
+
+test('/questreset (an admin): the quest from step 1 again, and the beaten Tidewife asleep on the shore again', async () => {
+  const a = await server.join('reset');
+  try {
+    await a.test('chainAt', { region: 'landing', done: 3 });
+    await a.test('boss', { boss: 'tidewife', now: true });
+    const mob = (await a.test('mobs')).mobs.find(m => m.kind === 'boss_tidewife');
+    await a.test('mobHit', { mob: mob.id, amount: 99999, source: ['fire'] });
+    await sleep(300);
+    const asleep = tw(a, m => m.state === 'dormant');
+    const r = await a.test('questReset');
+    await asleep;
+    assert.equal(r.key, 'landing_watch', 'step 1 carved again');
+    assert.equal((await a.test('sleeperReq')).status, 'active');
+    // and she can be woken again at the end
+    await a.test('give', { inv: { oil: 1 } });
+    await a.test('chainAt', { region: 'landing', done: 4 });
+    await a.test('place', { x: REST.x + 3, z: REST.z });
+    await sleep(300);
+    const woke = tw(a, m => m.state === 'fighting');
+    a.send({ t: 'boss-wake', id: 'tidewife' });
+    await woke;
   } finally { a.close(); }
 });

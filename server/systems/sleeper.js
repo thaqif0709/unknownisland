@@ -32,7 +32,7 @@ const methods = {
   sleeperLoad(events) {
     this.carvings = WG.generateCarvings(this.seed);
     const R = questOn() && RULES.SLEEPER.QUEST.RIDGE;   // with the quest line the ridge stone stands on the hilltop
-    if (R) this.carvings = this.carvings.map(c => c.key !== 'ridge' ? c : { ...c, x: R.x, z: R.z, face: Math.atan2(WG.SPAWN.x - R.x, WG.SPAWN.z - R.z) });
+    if (R) this.carvings = this.carvings.map(c => c.key !== 'ridge' ? c : { ...c, x: R.x, z: R.z, name: R.name, face: Math.atan2(WG.SPAWN.x - R.x, WG.SPAWN.z - R.z) });
     const S = this.sleeper = { req: null, calmUntil: -1, pressUntil: -1, recent: [], effects: [], chain: Promise.resolve() };
     for (const e of events) {
       if (e.key === 'sleeper') { S.req = { ...e.state, eventId: e.id }; S.recent.push(e.state.key); }
@@ -86,7 +86,7 @@ const methods = {
     this.saveReq();
     if (S.req.quest) this.questPlace(def, stone);   // what the step needs, washed up for it
     this.sleeperChanged(stone.id, 'new');
-    console.log(`[island ${this.id}] the Sleeper carves "${def.text}" on the ${stone.key} stone`);
+    console.log(`[island ${this.id}] the Sleeper carves "${def.text}" on the ${stone.name || stone.key} stone`);
   },
   // The next request of the first open region whose chain isn't finished, or null.
   chainStep() {
@@ -124,7 +124,7 @@ const methods = {
   sleeperView() {
     const req = this.sleeper.req, def = this.reqDef();
     return this.carvings.map(c => {
-      const v = { id: c.id, key: c.key, x: c.x, z: c.z, face: c.face };
+      const v = { id: c.id, key: c.key, name: c.name || c.key, x: c.x, z: c.z, face: c.face };
       if (req && def && req.stone === c.id) {
         v.state = req.status;
         v.text = req.status === 'done' ? (def.doneText || 'Yes.') : req.status === 'failed' ? (def.failText || '...') : def.text;
@@ -152,7 +152,7 @@ const methods = {
     req.status = 'done'; req.resolvedDay = this.day; req.progress = req.need; req.resolvedAt = Date.now();
     if (req.quest) { this.questClear(req.key); if (this.settlementStep) this.settlementStep(req.key); }   // (the village hears of it: S1/S4)
     this.saveReq();
-    if (this.players.size) this.broadcast({ t: 'toast', msg: `The carving on the ${stone.key} stone has changed.` });
+    if (this.players.size) this.broadcast({ t: 'toast', msg: `The carving on the ${stone.name || stone.key} stone has changed.` });
     for (const r of [].concat(def.reward || [])) this.sleeperEffect(r, stone);
     if (req.region && chainsOn()) this.chainAdvance(req.region);
     this.sleeperChanged(stone.id, 'done');
@@ -266,6 +266,24 @@ const methods = {
           if ((p.fogWalk || 0) >= (c.seconds || 30) && p.warm) { this.send(p, { t: 'toast', msg: 'You came back out of the fog.' }); return this.sleeperComplete(); }
         }
     }
+  },
+  // The Landing's quest from the start again (an admin's /questreset, for the beta): the chain
+  // back to step 1, the Tidewife asleep again (her beaten state forgotten), and step 1 carved now.
+  questReset() {
+    const S = this.sleeper;
+    if (S.req && S.req.quest) this.questClear(S.req.key);
+    this.chains.landing = { done: 0 };
+    if (this.bossState && this.bossState.has('tidewife')) {
+      const b = this.bossState.get('tidewife');
+      if (b.mob && !b.mob.gone) this.mobs.remove(b.mob);
+      this.bossState.delete('tidewife');
+      this.store.deleteBoss(this.id, 'tidewife').catch(e => console.error('[sleeper] boss not reset', e.message));
+      const r = RULES.BOSSES.DORMANT && RULES.BOSSES.DORMANT.tidewife;
+      this.broadcast({ t: 'boss', id: 'tidewife', name: 'The Tidewife', state: 'dormant', x: r ? r.x : 0, z: r ? r.z : 0 });
+    }
+    S.req = null;
+    this.sleeperPick();
+    return S.req && S.req.key;
   },
   // ---- the quest line's finds (flag settlement) ----
   // A step that needs things washed up for it: the sea glass near its stone (collect_order), or

@@ -60,7 +60,7 @@
     draw(g, at, dotScale) {
       if (!bossesOn()) return;
       bossList.forEach(b => {
-        if (b.x == null) return;
+        if (b.x == null || b.state === 'dormant') return;   // (asleep again: /questreset, S0)
         const [cx, cy] = at(b.x, b.z), r = 6 * dotScale;
         g.save();
         g.globalAlpha = b.state === 'beaten' ? .5 : 1;
