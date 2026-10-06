@@ -48,8 +48,9 @@ They only live in Render's settings.
 ## Inviting friends
 
 Send them the Render address and the invite code. The first time, they choose
-**I have an invite**, pick a name and password, and type the invite code. After
-that they just log in. Everyone lands on the same island.
+**I have an invite**, pick a name and password, and type the invite code. Then they
+make their frog (skin, eyes and cloak colour; *Change your look* on the screen before the
+island changes it later). After that they just log in. Everyone lands on the same island.
 
 To change the invite code later, edit `INVITE_CODE` in Render (*your service →
 Environment*). Existing players aren't affected.

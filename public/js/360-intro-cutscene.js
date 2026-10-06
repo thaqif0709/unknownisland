@@ -90,7 +90,7 @@
       for (const e of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(.24, .9, 10), reedM); c.rotation.x = e * Math.PI / 2 + e * -.35; c.position.set(sx, .32, e * 1.85); g.add(c); }
     }
     for (const z of [-.9, 0, .9]) { const t2 = new THREE.Mesh(new THREE.TorusGeometry(.42, .04, 6, 16), tieM); t2.position.set(0, .15, z); t2.scale.y = .7; g.add(t2); }
-    const frog = makeCastaway(me ? colorFor(me.id) : CLOAKS[0]); scene.remove(frog.root);
+    const frog = makeCastaway(me ? lookFor(me.id) : CLOAKS[0]); scene.remove(frog.root);
     frog.root.scale.setScalar(.8); frog.root.position.set(0, .2, -.3); frog.root.rotation.set(.5, .3, 0); frog.armL.rotation.x = -2.2; frog.armR.rotation.x = -2.4;
     g.add(frog.root);
     shadows(g); scene.add(g);
@@ -115,7 +115,7 @@
     if (Cut.on || !hero) return;
     closePanels(); showHud(false); releaseKeys();
     const spot = rewatch ? { x: SPAWN.x, z: SPAWN.z } : { x: px, z: pz };
-    const actor = makeCastaway(colorFor(me.id)); setPatches(actor, rewatch ? [] : myPatches);
+    const actor = makeCastaway(lookFor(me.id)); setPatches(actor, rewatch ? [] : myPatches);
     const lie = Math.PI * .85;   // lying with the head up the beach
     Cut = { on: true, T: 0, rewatch, spot, actor, lie, savedEnv: env, boat: makeReedBoat(), shape: makeSleeperShape(), stilled: makeStilled(7),
       wreck: [], focus: { x: spot.x, z: spot.z + 60 }, waves: 0, flashes: [.25, .55, .8], grey: 0, light: null };
