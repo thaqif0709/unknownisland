@@ -337,6 +337,15 @@ input{font-family:var(--hand);font-size:18px;padding:6px 10px;color:var(--card-i
 .err{color:var(--rose);font-size:16px;min-height:1.3em;margin:0}
 .view{display:none}
 .view.on{display:block}
+/* making your frog (flag looks, 215-frog-looks.js) */
+#lookPrev{display:block;width:100%;height:200px;margin-top:10px;border-radius:16px;background:var(--field);border:2px solid var(--soft)}
+.lookRow{display:grid;grid-template-columns:52px 1fr;align-items:center;gap:8px;margin-top:12px}
+.lookRow span{font-size:16px;color:var(--soft)}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.card .swatches button{width:30px;height:30px;margin:0;padding:0;border-radius:50%;border:2px solid var(--ink);box-shadow:none}
+.card .swatches button[aria-checked="true"]{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.lookName{font-size:15px !important;color:var(--soft);min-height:1.4em;margin-top:10px !important}
+@media (max-width:600px),(max-height:760px){ #lookPrev{height:150px} .card .swatches button{width:27px;height:27px} .lookRow{margin-top:8px} #vLook .err{min-height:0} }
 /* minigames (P8): a sheet sitting just above the hotbar, big tap targets */
 .mg{place-items:end center;padding-bottom:calc(var(--invH,80px) + 24px);background:rgba(43,33,31,.18)}
 .mg .sheet{width:min(560px,100%);max-height:calc(100vh - var(--invH,80px) - 48px)}
@@ -618,7 +627,20 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
       <p id="readyText"></p>
       <p class="keys">WASD to walk, Shift to sprint, drag to look around, E to use things, B for the recipe book, Esc for settings. On a phone, use the left thumb stick and the buttons.</p>
       <button type="button" id="goIsland">Go to the island</button>
+      <button type="button" class="link" id="changeLook" hidden>Change your look</button>
       <button type="button" class="link" id="logout">Log out</button>
+    </div>
+
+    <div class="view" id="vLook">
+      <p id="lookText">Make your frog. It's how your friends will know you out there.</p>
+      <canvas id="lookPrev" aria-label="Your frog, turning slowly"></canvas>
+      <div class="lookRow"><span id="lkSkinL">Skin</span><div class="swatches" id="lkSkin" role="radiogroup" aria-labelledby="lkSkinL"></div></div>
+      <div class="lookRow"><span id="lkEyesL">Eyes</span><div class="swatches" id="lkEyes" role="radiogroup" aria-labelledby="lkEyesL"></div></div>
+      <div class="lookRow"><span id="lkCloakL">Cloak</span><div class="swatches" id="lkCloak" role="radiogroup" aria-labelledby="lkCloakL"></div></div>
+      <p class="lookName" id="lookName" aria-live="polite"></p>
+      <p class="err" id="lookErr" role="alert"></p>
+      <button type="button" id="lookDone">This is me</button>
+      <button type="button" class="link" id="lookRandom">Surprise me</button>
     </div>
 
     <div class="view" id="vMsg">

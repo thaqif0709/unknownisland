@@ -20,7 +20,8 @@
     const tag = document.createElement('div');
     tag.textContent = p.name;
     ui.tags.appendChild(tag);
-    const av = makeCastaway(colorFor(p.id));
+    setLook(p.id, p.look);
+    const av = makeCastaway(lookFor(p.id));
     setPatches(av, p.patches); setHood(av, !p.hoodDown); setHeld(av, p.hold); av.sitting = !!p.sit;
     remotes.set(p.id, { name: p.name, remote: new Net.Remote(p.x, p.z, p.face), av, tag, dead: p.dead, patches: p.patches || [] });
   }
@@ -54,7 +55,8 @@
         $('chatLog').innerHTML = ''; (m.chat || []).forEach(c => addChat(c, true));
         resetRemotes(); m.players.forEach(addRemote);
         if (hero) removeCastaway(hero);
-        hero = makeCastaway(colorFor(me.id));
+        setLook(me.id, m.you.look);   // (the frog you made, flag looks)
+        hero = makeCastaway(lookFor(me.id));
         applySelf(m.you);
         myPatches = m.you.patches || []; setPatches(hero, myPatches);
         hoodDown = !!m.you.hoodDown; setHood(hero, !hoodDown);

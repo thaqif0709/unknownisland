@@ -537,6 +537,16 @@ The browser code is `public/js/NNN-name.js`, one file per part, joined in number
 file). They share one scope as if they were one file. New parts are new numbered files and
 plug in with `UI.net.on`, `UI.onFrame` and `UI.panels.register` (`000-start.js`,
 `240-input.js`). Details: `docs/roadmap/CONTRACTS.md` section 3.
+Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
+EYES, CLOAK) and `WG.cleanLook` keeps a look only if all three are from them. A player's look
+is `players.look` (JSONB, migration 0011), saved by `POST /api/look` and sent back by `/api/me`;
+on the island `p.look` is in `selfView`/`publicView`, so `welcome` and `join` carry it.
+`215-frog-looks.js` is the screen (shown right after signing up, and from *Change your look*
+on the ready screen) with its own small renderer for the preview; `120-castaways.js` keeps
+everyone's look (`setLook`, `lookFor(id)`) and `makeCastaway(look)` paints the skin (spots
+darker, throat paler), the eye rings and the cloak; `colorFor(id)` (chat names, map dots,
+pennants) is the chosen cloak. Without a look: the green frog in `CLOAKS[(id - 1) % 10]`.
+Tests: `tests/server/looks.test.js`, `tests/browser/looks.test.js`.
 With the `farview` flag, `125-far-view.js` draws a coarse ring of land out to 2 km (1 km on
 phones) around the detailed chunks, with its own shader hole where the chunks are, and pushes
 the camera range and haze out to match; the ink pass takes fog beyond its fog map from height.
