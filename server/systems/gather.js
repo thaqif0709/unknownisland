@@ -118,7 +118,7 @@ const uses = {
     use(p, o, { say, changed }) {
       const pick = this.toolFor(p, 'pick');
       if (!pick) return say(`Too hard to break by hand. You need a pickaxe.${holdIt(p, this, this.hasTool(p, 'ironpick') ? 'ironpick' : 'pickaxe')}`);
-      const s = o.state, got = pick === 'ironpick' ? 2 : 1;
+      const s = o.state, got = WG.itemInfo(pick).ore || 1;   // (iron and bronze: two)
       s.left--; this.give(p, o.ore, got);
       if (s.left <= 0) { s.gone = true; s.goneDay = this.day; }
       this.fx(p, 'swing', o.id);

@@ -110,3 +110,46 @@ test('the Stairs have a chain of five requests, one of them for the old mine', (
   assert.deepEqual([mine.conditions.type, mine.conditions.cave], ['in_cave', 'oldmine']);
   assert.ok(CONTENT.BUGS.filter(b => b.region === 'stair').length === 3, 'three bugs of its own');
 });
+
+test('the bronze tier: a bronze pickaxe and axe are made from copper and the Stairs’ tin', async () => {
+  const a = await server.join('bronze');
+  for (const id of ['bronze_pick', 'bronze_axe']) {
+    await a.test('give', { inv: WG.recipeById(id).cost });
+    await a.request({ t: 'build', recipe: id }, 'toast');
+    await a.settle();
+    assert.ok((a.me.slots || []).some(s => s && s.k === id), `${id} made`);
+  }
+  assert.equal(WG.itemInfo('bronze_pick').ore, 2, 'twice the ore, like iron');
+  assert.equal(WG.itemInfo('bronze_axe').tool, 'axe');
+  assert.ok(WG.RULES.TOOLS.USES.bronze_pick > WG.RULES.TOOLS.USES.pickaxe, 'and it outlasts stone');
+});
+
+test('the Keeper of Steps: stone soaks blows; the stone with the mark on its back brings it to its knees, the wrong one hurts; beaten, the Wood opens', async () => {
+  const KEEPER = require('../../server/bosses').BOSSES.keeper, KT = KEEPER.tune;
+  const a = await server.join('keeper');
+  await onStairs(a, KEEPER.appear.x + 4, KEEPER.appear.z + 4);
+  await a.test('set', { health: 100, hunger: 100, thirst: 100 });
+  const came = a.next(m => m.t === 'boss' && m.id === 'keeper' && m.state === 'fighting');
+  await a.test('boss', { boss: 'keeper', now: true });
+  const boss = await came;
+  // its four carved stones, and the mark on its back (from the snapshot: [id, kind, x, z, face, state, extra])
+  const rows = await until(() => { const m = a.snap && a.snap.m; const st = m && m.filter(r => r[1] === 'keeper_stone'); return st && st.length === KT.MARKS && m.find(r => r[0] === boss.mob) ? m : null; }, 5000, 'the stones');
+  const stones = rows.filter(r => r[1] === 'keeper_stone'), mark = rows.find(r => r[0] === boss.mob)[6] % 10;
+  assert.deepEqual(stones.map(r => r[6]).sort(), [0, 1, 2, 3], 'one stone for each mark');
+  for (const s of stones) assert.ok(Math.abs(Math.hypot(s[2] - KEEPER.appear.x, s[3] - KEEPER.appear.z) - KT.STONE_R) < 1, 'round the village');
+  assert.equal((await a.test('mobHit', { mob: boss.mob, amount: 100 })).dmg, 100 * KT.STONE, 'its stone takes most of a blow');
+  // the wrong stone: the ground bucks
+  const wrong = stones.find(r => r[6] !== mark), hurt = a.next(m => m.t === 'toast' && /Wrong mark/.test(m.msg));
+  await a.test('mobHit', { mob: wrong[0], amount: 5 });
+  await hurt;
+  // the right one: down it goes, and blows land full
+  const kneels = a.next(m => m.t === 'toast' && /sinks to its knees/.test(m.msg));
+  await a.test('mobHit', { mob: stones.find(r => r[6] === mark)[0], amount: 5 });
+  await kneels;
+  assert.equal((await a.test('mobHit', { mob: boss.mob, amount: 40 })).dmg, 40, 'on its knees: full');
+  const opens = a.next(m => m.t === 'toast' && /fog stirs/.test(m.msg));
+  const relic = a.next(m => m.t === 'journal' && m.key === KEEPER.trophy.relic);
+  await a.test('mobHit', { mob: boss.mob, amount: 100000 });
+  await opens; await relic;
+  await until(() => !(a.snap.m || []).some(r => r[1] === 'keeper_stone'), 3000, 'the stones going with it');
+});

@@ -574,8 +574,7 @@ Deep like a branch, the cave like the main way), steps you across in `caveStep` 
 the sea plane is hidden while you're in the Deep (390); `136-the-deep.js` has the toasts
 (`UI.deep.crossed`) and the glowing fungus. Tests: `tests/server/deep.test.js`,
 `tests/browser/deep.test.js`.
-The Stairs' pack (C3, flag `region-stair`; the Keeper of Steps still to come, it needs the
-boss system C0) is the pattern for the other region packs: `server/regions/stair.js` adds
+The Stairs' pack (C3, flag `region-stair`) is the pattern for the other region packs: `server/regions/stair.js` adds
 `spawnMore` rules (only while the flag is on, after the region's own rules so existing ids
 never move), `server/systems/stair.js` says what E does to its things (`uses`), `WG.THINGS`
 gives their starting state, regrow days and size, `server/mobs/leaning.js` is its Stilled
@@ -584,6 +583,16 @@ and journal entries carry `region`/`flag`, and its chain is in `server/content/s
 The browser side is one part, `108-the-stairs.js`, through `UI.things` (models, E labels,
 solidity, swing), `UI.itemIcons` and `UI.bugLooks`, plus `public/js/mobs/leaning.js`. Tests:
 `tests/server/stair.test.js`, `tests/browser/stairs.test.js`.
+Its last part: the bronze tier (`bronze_pick`, `bronze_axe`: tools in `RULES.TOOLS.USES`,
+`ITEM_INFO` with `tool` and, for picks, `ore` (what a swing at an ore rock gets: 2 for iron and
+bronze), recipes flagged `region-stair`; models in 114, icons in 239, the grip in 122) and the
+Keeper of Steps (`server/bosses/keeper.js`, `public/js/mobs/keeper.js`): at dusk on the village
+terrace at (188, -1338); stone (`STONE` of a blow gets through) until it kneels; its helpers are
+four `keeper_stone`s round the village (`STONE_R`), each with a mark (snapshot extra), and its
+own mark (extra, +10 kneeling) changes each time it rises; a blow on the matching stone
+(`onHit`, `hit.from`) puts it in `kneel`, the wrong one hurts the striker (`WRONG`). Trophies
+`keeper_mark`, `keeper_chip` (the `stone_patch`: shelter from the Leaning reaches twice as far,
+and they steer harder at you, `server/mobs/leaning.js`).
 The Weeping Wood's pack (C4, flag `region-wood`, off) follows the same pattern:
 `server/regions/wood.js` (`spawnMore`: giant, resin, vine, fruit, bigleaf, amber; the
 `roothollow` cave; `requests`, `bossHint`), `server/systems/wood.js` (E: an axe hews

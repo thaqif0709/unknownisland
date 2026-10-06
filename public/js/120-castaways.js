@@ -94,10 +94,10 @@
       // Swung tools: a handle hanging from the fist with the head at the tip. The axe
       // blade's edge faces -x, the way the sideways chop sweeps (the right arm sits at +x);
       // the pick's two points lie along z, the plane the overhead strike comes down in.
-      case 'axe': add(new THREE.CylinderGeometry(.022, .026, .42, 6), logM, 0, -.24, 0);
+      case 'axe': case 'bronze_axe': add(new THREE.CylinderGeometry(.022, .026, .42, 6), logM, 0, -.24, 0);
         add(new THREE.BoxGeometry(.14, .15, .04), softShared(0x8C6B4A), -.06, -.42, 0); break;
-      case 'pickaxe': case 'ironpick': {   // (the iron one a cold blue-grey, P3)
-        const head = key === 'ironpick' ? softShared(0x9AA4B0) : rockM[1];
+      case 'pickaxe': case 'ironpick': case 'bronze_pick': {   // (the iron one a cold blue-grey, P3; bronze, C3)
+        const head = key === 'ironpick' ? softShared(0x9AA4B0) : key === 'bronze_pick' ? softShared(0xC08A4A) : rockM[1];
         add(new THREE.CylinderGeometry(.02, .024, .42, 6), logM, 0, -.24, 0);
         add(new THREE.ConeGeometry(.022, .2, 5), head, 0, -.45, .1).rotation.x = Math.PI / 2;
         add(new THREE.ConeGeometry(.022, .2, 5), head, 0, -.45, -.1).rotation.x = -Math.PI / 2; break; }
@@ -268,7 +268,7 @@
   }
   function removeCastaway(av) { scene.remove(av.root); sleepZs(av, 0, 0); sleepBlanket(av, 0, 0); }
   // Cloak patches: small stitched squares in the colour of what they were made from.
-  const PATCH_COL = { moon_wing: 0xF3EAD6, violet_charm: 0xA88BD8, firefly_jar: 0xE8F27A, silverfin_scale: 0xB9C3C6, conch_charm: 0xE3A89A, tide_shell: 0x6F8F7A, silk_patch: 0xE8E2EC, fleece_patch: 0xF2EDE2 };
+  const PATCH_COL = { moon_wing: 0xF3EAD6, violet_charm: 0xA88BD8, firefly_jar: 0xE8F27A, silverfin_scale: 0xB9C3C6, conch_charm: 0xE3A89A, tide_shell: 0x6F8F7A, silk_patch: 0xE8E2EC, stone_patch: 0x8C8A80, fleece_patch: 0xF2EDE2 };
   // [angle round the robe from the front, height]; placed on the robe's surface
   const PATCH_SPOTS = [[.55, .6], [-.35, .92], [2.6, .75]].map(([a, y]) => { const r = .38 - (y - .35) / .78 * .18 + .025; return [Math.sin(a) * r, y, Math.cos(a) * r, a]; });
   const stitchM = new THREE.MeshBasicMaterial({ color: 0x2B211F });

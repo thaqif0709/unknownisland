@@ -29,10 +29,11 @@ function wind(now) {
 // Is p sheltered from the wind by a standing stone or an old wall?
 function sheltered(island, p, a) {
   const up = { x: -Math.sin(a), z: -Math.cos(a) };   // towards where the wind comes from
-  for (const o of island.objectsNear ? island.objectsNear(p.x, p.z, L.SHELTER + 1.5) : []) {
+  const reach = L.SHELTER * (island.has && island.has(p, 'stone_patch') ? 2 : 1);   // (the Keeper's stone patch, C3)
+  for (const o of island.objectsNear ? island.objectsNear(p.x, p.z, reach + 1.5) : []) {
     if ((o.type !== 'standing' && o.type !== 'ruin') || o.state.gone) continue;
     const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz);
-    if (d < L.SHELTER + o.r && (dx * up.x + dz * up.z) / (d || 1) > .35) return true;
+    if (d < reach + o.r && (dx * up.x + dz * up.z) / (d || 1) > .35) return true;
   }
   return false;
 }
@@ -85,9 +86,10 @@ module.exports = {
         if (!onStairs(p) || p.knockedUntil > now) continue;
         const d = Math.hypot(p.x - mob.x, p.z - mob.z);
         let da = Math.atan2(p.x - mob.x, p.z - mob.z) - w.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
-        if (d < bd && Math.abs(da) < L.STEER + .4) { bd = d; best = { p, da }; }
+        if (d < bd && Math.abs(da) < L.STEER + .4 + (island.has(p, 'stone_patch') ? .4 : 0)) { bd = d; best = { p, da }; }
       }
-      const a = w.a + (best ? Math.max(-L.STEER, Math.min(L.STEER, best.da)) : 0);
+      const steer = L.STEER + (best && island.has(best.p, 'stone_patch') ? .4 : 0);   // (the Keeper's stone patch draws them, C3)
+      const a = w.a + (best ? Math.max(-steer, Math.min(steer, best.da)) : 0);
       const nx = mob.x + Math.sin(a) * L.SPEED * dt, nz = mob.z + Math.cos(a) * L.SPEED * dt;
       if (WG.regionAt(nx, nz) === 'stair' && heightAt(nx, nz) > .3) { mob.x = nx; mob.z = nz; }
       mob.face = w.a;

@@ -25,6 +25,8 @@ const JOURNAL = [
   { key: 'frozen_seen', flag: 'region-teeth', category: 'stilled', name: 'The Frozen', rarity: 'rare', description: 'Figures white with frost that come with the blizzard and walk into the wind. Their hands take the warmth out of you. They wouldn’t come near the fire, or the rocks.' },
   { key: 'ram_horn', flag: 'region-teeth', category: 'relics', name: 'The White Ram’s horn', rarity: 'rare', description: 'One curl of it is longer than you are. There is ice in the rings, and it never melts.' },
   { key: 'ram_fleece', flag: 'region-teeth', category: 'relics', name: 'A hank of the White Ram’s fleece', rarity: 'rare', description: 'Thick, greasy and warmer than a fire. It smells of snow.' },
+  { key: 'keeper_mark', flag: 'region-stair', category: 'relics', name: 'A carved mark from the Keeper’s back', rarity: 'rare', description: 'A slab of stone with one of its marks cut deep in it. Warm to the touch, and it hums when you hold it up to the wind.' },
+  { key: 'keeper_chip', flag: 'region-stair', category: 'relics', name: 'A chip of the Keeper of Steps', rarity: 'rare', description: 'Grey stone with moss still growing on it. Heavy for its size. Wherever you put it down, the wind seems to go round.' },
   { key: 'leaning_seen', flag: 'region-stair', category: 'stilled', name: 'The Leaning', rarity: 'rare', description: 'Pale shapes on the steps that lean into the wind and only move when it blows. You stood behind a stone and it went past.' },
   // shells
   { key: 'spiral_shell', category: 'shells', name: 'Spiral shell', rarity: 'common', description: 'Hold it to your ear and it hums. Everything here hums.' },
