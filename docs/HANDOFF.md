@@ -679,7 +679,9 @@ label and swing agree). In `102-tree-studies.js` a tree is scaled to its height 
 (`BASE / (natural H + lift)` on the body, the size on the mesh), and its trunk is lengthened by a
 `lift` (`liftFor`, in steps of a tenth of the tree) so its leaves start at least `TREES.CLEAR` m
 up: `liftUp` cuts the variant low on the trunk (`natural().cut`), stretches the trunk (and ivy
-up it) and moves every branch, card and lump above the cut up whole. Lifted variants are cached
+up it) and moves every branch, card and lump above the cut up whole. What a builder grows inside
+`onGround()` (roots over the ground, the pine's boulder, the cypress's knees) is never moved, and
+what it grows inside `aloft()` (the pine's whorls) always moves up whole, however low it hangs. Lifted variants are cached
 per lift, so a tree's fuller levels are only grown when it's first shown near (`fill`); its
 leaf spread for bumping into leaves comes from `userData.leafR`. Far pictures are the tree's
 own width and height (they no longer stick up above wide trees).
