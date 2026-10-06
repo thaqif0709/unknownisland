@@ -1,0 +1,4 @@
+amb-landing.mp3: the Landing background, from a recording Thaqif provided on 6 Oct 2026
+(ScreenRecording_10-06-2026_09-19-46). Trimmed to 1.5-122 s, its end crossfaded into its start
+so it loops, normalised to -20 LUFS.
+Licence / original source: TO CONFIRM

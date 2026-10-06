@@ -861,5 +861,7 @@ To test against Postgres, create a database from `db/schema.sql` and set
   a minute), hence the long waits there.
 
 Sounds (UI-12): `docs/SOUNDS.md` lists every sound the game wants, by name, with when each plays.
-Recordings go in `public/sfx/<name>/`; today only the dread sounds, the bell, the call and the
+Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sound.loop(name)` in
+`public/js/355-recorded-sounds.js` plays a loop, and its ambience plays `amb-landing` on the
+Landing, softer at night, off in caves and away from it); besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).

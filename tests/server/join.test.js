@@ -92,3 +92,12 @@ test("coming back to a spot you can't stand on any more puts you on the beach", 
   assert.ok(Math.hypot(b.welcome.you.x - WG.SPAWN.x, b.welcome.you.z - WG.SPAWN.z) < .01, `back on the beach, not at ${b.welcome.you.x}, ${b.welcome.you.z}`);
   b.close();
 });
+
+test('the recorded sounds: /api/sfx lists each folder of clips, and they are served (UI-12)', async () => {
+  const list = (await server.api('/api/sfx')).body;
+  assert.ok(Array.isArray(list['amb-landing']) && list['amb-landing'].length, 'the Landing background');
+  assert.ok(!list.crawler, 'a folder without clips (only a README) is left out');
+  const r = await fetch(server.base + list['amb-landing'][0]);
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'audio/mpeg');
+});
