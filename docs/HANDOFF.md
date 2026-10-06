@@ -611,6 +611,18 @@ meshes under the same joint in the same material are merged; the eyes merge only
 other. Settings has "Show how the game is running" (`315-perf-readout.js`, `prefs.perf`): fps,
 slowest frame, draws and triangles a frame (it turns `renderer.info.autoReset` off while shown),
 resolution, quality.
+The frog with limbs (flag `frog2`, on; `121-frog-limbs.js`, `UI.frog2`): `makeCastaway` (120) builds it
+instead of the robed frog. It keeps the robed frog's joints so every pose in 120/122/380 drives it
+unchanged: `legL/legR` are the hips (`.userData.knee` the knee), `armL/armR` the shoulders. Its own
+detail sits underneath and is set by `finishPose(av, dt, t, moving)` after all other posing (call
+it wherever a castaway is posed: 390, 330, 340): the crouch (`userData.thigh` / `bend`, eased off
+when sitting or asleep), ankles keeping the feet flat (toes pointing as a foot leaves the ground),
+knee lift on the swing, the chest (`av.limbs.chest`, holding the arms and head) turning against
+the stride, elbows (straight while a tool swings or a sword is held), breathing, the throat,
+blinking lids (`av.eyesOpen/eyesShut` are empty; asleep the lids close), the satchel and poncho.
+Held things go on `av.hand`, which carries the old arm's frame on the elbow, so `holdIn` and the
+sword grip (122) sit as before; patches go on the poncho (`av.patchParent`, `av.patchSpots`).
+The preview page this came from: the "Frog Castaway Study" artifact.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
 EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
 lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a
