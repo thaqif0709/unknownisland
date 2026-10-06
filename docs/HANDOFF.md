@@ -907,7 +907,9 @@ The bag (I, `public/js/255-inventory.js`) is a fixed-size page like the recipe b
 the left (`renderBag`, unchanged moves: drag, right-drag, Shift-click, tap-then-tap), and on the
 right `renderBagInfo`: the last stack pointed at (or the picked one), with its kind, food value,
 uses left, weapon damage, and the recipes that use it (`UI.crafting.open(id)` opens the book there).
-The journal (J, `renderJournal` in `public/js/250-journal.js`) is the same kind of page: tabs
-(`jTabs`: Your cloak, then each `JCATS` category with entries), 15 flash cards a page, and
+The journal (J, `renderJournal` in `public/js/250-journal.js`) is drawn as an open book: a leather
+cover (`.jrnl`), two pages with a fold (`.jL` finds, `.jR` details), and its tabs as bookmarks out
+of the right edge (`.jMarks`; on a phone, a row of tabs over the page): `jTabs` gives Your cloak,
+then each `JCATS` category with entries. 15 flash cards a page, and
 `renderJInfo` for the card pointed at or picked (a patch's tab shows the cloak's places and
 Stitch on / Unpick, sending 'patch'). It redraws only when what it shows changes (`jKey`).
