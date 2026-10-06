@@ -1,9 +1,15 @@
   // ================= Resize =================
+  const NORMAL_SCALE = .5;   // the normal pass's size below High quality (each way)
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     const rw = Math.floor(w * PR), rh = Math.floor(h * PR);
-    colorRT.setSize(rw, rh); normalRT.setSize(rw, rh);
+    colorRT.setSize(rw, rh);
+    // The normal pass (for the crease lines; silhouettes come from the full-size depth) is a whole
+    // second scene render. Below High it's drawn at half size each way, a quarter of the pixels:
+    // creases come out a touch softer, the outline of things stays as sharp as before.
+    const nk = prefs.quality === 'high' ? 1 : NORMAL_SCALE;
+    normalRT.setSize(Math.max(1, Math.floor(rw * nk)), Math.max(1, Math.floor(rh * nk)));
     inkMat.uniforms.res.value.set(rw, rh);
     inkMat.uniforms.width.value = Math.max(1.5, rh / 420);   // line thickness follows screen size
     camera.aspect = w / h; camera.fov = w / h < .8 ? 68 : 55;
