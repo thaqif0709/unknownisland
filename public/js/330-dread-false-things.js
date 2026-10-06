@@ -19,7 +19,7 @@
       const gone = phantom.life <= 0 || Math.hypot(phantom.x - px, phantom.z - pz) < 7 || a < .2
         || (phantom.behind && phantom.seen && (phantom.seenFor = (phantom.seenFor || 0) + (inView ? dt : 0)) > .6);
       if (gone || d < 45 || state !== 'play') { removeCastaway(phantom.av); phantom = null; phantomNext = 6 + Math.random() * 14 * (1.3 - d / 100); }
-      else poseCastaway(phantom.av, phantom.x, phantom.z, Math.atan2(px - phantom.x, pz - phantom.z), 0, false, dt, 0);
+      else { poseCastaway(phantom.av, phantom.x, phantom.z, Math.atan2(px - phantom.x, pz - phantom.z), 0, false, dt, 0); finishPose(phantom.av, dt, 0, 0); }
       return;
     }
     if (state !== 'play' || Cut.on || d < 65 || (phantomNext -= dt) > 0) return;

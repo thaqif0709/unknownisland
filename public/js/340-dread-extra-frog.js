@@ -11,7 +11,7 @@
       const a = viewAngle(extra.x, groundAt(extra.x, extra.z) + 1, extra.z);
       if (a < .18) extra.stare += dt;
       if (!ok || extra.life <= 0 || extra.stare > 2.5 || Math.hypot(extra.x - px, extra.z - pz) < 1.6) { removeCastaway(extra.av); extra = null; extraNext = 25 + Math.random() * 40; }
-      else poseCastaway(extra.av, extra.x, extra.z, Math.atan2(extra.f.x - extra.x, extra.f.z - extra.z), 0, false, dt, elapsed);
+      else { poseCastaway(extra.av, extra.x, extra.z, Math.atan2(extra.f.x - extra.x, extra.f.z - extra.z), 0, false, dt, elapsed); finishPose(extra.av, dt, elapsed, 0); }
       return;
     }
     if (!ok || (extraNext -= dt) > 0) return;

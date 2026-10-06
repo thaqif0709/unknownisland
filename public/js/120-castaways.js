@@ -125,10 +125,11 @@
   // in the closed fist, pointing forward, a sword's flat side out (122-sword-moves.js).
   function holdIn(av, key) {
     const g = heldModel(key);
-    if (!(UI.swords && UI.swords.held(key))) { g.position.set(0, -.5, .07); av.armR.add(g); return g; }
+    const hand = av.hand || av.armR;   // (the frog with limbs carries it in its hand, on the elbow: 121)
+    if (!(UI.swords && UI.swords.held(key))) { g.position.set(0, -.5, .07); hand.add(g); return g; }
     const G = UI.swords.grip, pivot = new THREE.Group();
     pivot.position.set(...G.pos); pivot.rotation.set(...G.rot); g.rotation.y = G.spinFor(key);
-    pivot.add(g); pivot.userData = g.userData; av.armR.add(pivot);
+    pivot.add(g); pivot.userData = g.userData; hand.add(pivot);
     return pivot;
   }
   function showGrip(av) {   // the fist closes round a sword in hand, and opens again after
@@ -137,7 +138,7 @@
   }
   function setHeld(av, key) {
     if (!av || av.heldKey === (key || null)) return;
-    if (av.held) { av.armR.remove(av.held); av.held = null; }
+    if (av.held) { av.held.parent.remove(av.held); av.held = null; }
     av.heldKey = key || null;
     if (key) av.held = holdIn(av, key);
     showGrip(av);
@@ -148,7 +149,7 @@
   // you don't appear to be chopping a tree with a fistful of wood.
   function setSwingTool(av, key) {
     if (!av) return;
-    if (av.swingTool) { av.armR.remove(av.swingTool); av.swingTool = null; }
+    if (av.swingTool) { av.swingTool.parent.remove(av.swingTool); av.swingTool = null; }
     av.swingKey = key || null;
     if (key) av.swingTool = holdIn(av, key);
     if (av.held) av.held.visible = !key;
@@ -189,6 +190,7 @@
     return out;
   }
   function makeCastaway(look) {
+    if (UI.frog2 && WG.feature('frog2')) return UI.frog2.make(look);   // the frog with limbs (121-frog-limbs.js)
     const L = typeof look === 'number' ? { cloak: look } : (look || {}), cloak = L.cloak ?? CLOAKS[0], skin = L.skin ?? SKIN0;
     const frogM = skin === SKIN0 ? FROG : softShared(skin), ringM = eyeMat(L.eyes ?? EYES0);
     const spotM = skin === SKIN0 ? SPOT : softShared(new THREE.Color(skin).multiplyScalar(.62).getHex());
@@ -284,6 +286,8 @@
     scene.add(root);
     return av;
   }
+  // after every other pose (poseCastaway, the jump, climbing and gliding): the frog with limbs' own detail (121)
+  function finishPose(av, dt, t, moving) { if (av && av.limbs) UI.frog2.pose(av, dt, t, moving); }
   function removeCastaway(av) { scene.remove(av.root); sleepZs(av, 0, 0); sleepBlanket(av, 0, 0); }
   // Cloak patches: small stitched squares in the colour of what they were made from.
   const PATCH_COL = { moon_wing: 0xF3EAD6, violet_charm: 0xA88BD8, firefly_jar: 0xE8F27A, silverfin_scale: 0xB9C3C6, conch_charm: 0xE3A89A, tide_shell: 0x6F8F7A, silk_patch: 0xE8E2EC, stone_patch: 0x8C8A80, fleece_patch: 0xF2EDE2 };
@@ -292,10 +296,11 @@
   const stitchM = new THREE.MeshBasicMaterial({ color: 0x2B211F });
   function setPatches(av, list) {
     if (!av) return;
-    if (av.patches) av.body.remove(av.patches);
-    av.patches = new THREE.Group(); av.body.add(av.patches);
-    (list || []).slice(0, PATCH_SPOTS.length).forEach((key, i) => {
-      const [x, y, z, ry] = PATCH_SPOTS[i], m = new THREE.Mesh(new THREE.BoxGeometry(.12, .11, .02), softShared(PATCH_COL[key] || 0xD9C9A6));
+    const on = av.patchParent || av.body, spots = av.patchSpots || PATCH_SPOTS;   // (the frog with limbs: on its poncho)
+    if (av.patches) av.patches.parent.remove(av.patches);
+    av.patches = new THREE.Group(); on.add(av.patches);
+    (list || []).slice(0, spots.length).forEach((key, i) => {
+      const [x, y, z, ry] = spots[i], m = new THREE.Mesh(new THREE.BoxGeometry(.12, .11, .02), softShared(PATCH_COL[key] || 0xD9C9A6));
       m.position.set(x, y, z); m.rotation.set(0, ry, 0); m.rotateX(-.23); av.patches.add(m);
       const st = new THREE.Mesh(new THREE.BoxGeometry(.13, .012, .024), stitchM); st.position.copy(m.position); st.rotation.copy(m.rotation); av.patches.add(st);
     });
@@ -388,7 +393,7 @@
     // asleep by a hearth (P4): curled up on your side, knees tucked, head down
     av.sleepK = (av.sleepK || 0) + ((av.sleeping && !moving ? 1 : 0) - (av.sleepK || 0)) * Math.min(1, dt * 7);   // settled in about half a second
     const q = av.sleepK, shut = q > .5;
-    if (av.eyesShut && av.eyesShut[0].visible !== shut) { av.eyesShut.forEach(m => { m.visible = shut; }); av.eyesOpen.forEach(m => { m.visible = !shut; }); }
+    if (av.eyesShut && av.eyesShut.length && av.eyesShut[0].visible !== shut) { av.eyesShut.forEach(m => { m.visible = shut; }); av.eyesOpen.forEach(m => { m.visible = !shut; }); }
     if (q > .01) {
       av.root.rotation.z = -1.3 * q;
       av.root.position.y += .3 * q;
