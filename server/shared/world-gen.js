@@ -151,6 +151,7 @@
       trees2: true,      // the new tree models: branching oaks and blossoms, wind-bent (and snowy) pines, ringed palms with fronds, the Mire's cypress (FEATURES=-trees2 brings the old ones back)
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
+      landbridge: false, // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
       settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)
       deep: false,             // C8: the Deep, tunnels far underground joining the regions' caves (the Landing's sea cave to the Stairs' old mine to the Wood's root hollow); needs caves and bigworld
@@ -660,6 +661,22 @@
     if (k <= 0) return -6;
     return .35 + (.07 + 3.6 * clamp((-z - 150) / 490, 0, 1)) * smooth(0, .4, k);
   }
+  // The land bridge (flag landbridge): the sea north of the Landing filled with land, so the
+  // Landing reads as the tip of the mainland, not an island on a string. About 240 m wide where
+  // it leaves the Landing's north shore, widening to some 600 m where it meets the Stairs; ragged
+  // beaches down both sides, meadow in the middle rising a few metres towards the Stairs. The
+  // Landing's west and east shores and its south beach stay coast (it only begins north of z -90).
+  function bridgeHeight(x, z) {
+    if (z > -90) return -6;
+    const t = clamp((-z - 120) / 580, 0, 1), start = smooth(-90, -150, z);
+    const axis = (fbm(z * .004 + 5, 1.7) - .5) * 70;
+    const hw = (120 + 180 * t + (fbm(x * .012 + 3, z * .012) - .5) * 70) * start;
+    const k = 1 - Math.abs(x - axis) / Math.max(1, hw);
+    if (k <= 0) return -6;
+    return .3 + smooth(0, .22, k) * (1 + 7 * t + (fbm(x * .015 - 4, z * .015 + 2) - .5) * 4 * smooth(.2, .6, k));
+  }
+  const bridgeOn = () => !!(activeFeatures || RULES.FEATURES).landbridge;
+  const bridgeAt = (x, z) => (bridgeOn() ? bridgeHeight(x, z) : -6);
   // Region shapes are measured in warped space, so coasts and borders wander instead of
   // being circles and straight lines.
   const warpX = (x, z) => x + (fbm(x * .0011 + 3, z * .0011) - .5) * 800 + (fbm(x * .006 + 9, z * .006) - .5) * 140;
@@ -676,7 +693,7 @@
     }
     mask += (fbm(x * .004 + 7, z * .004 + 3) - .47) * .3;   // a ragged coast
     let h = mask > 0 && wsum > 0 ? .35 + (hsum / wsum) * smooth(0, .14, mask) : .35 + mask * 60;
-    h = Math.max(h, neckHeight(x, z));
+    h = Math.max(h, neckHeight(x, z), bridgeAt(x, z));
     for (const r of RIVERS) {   // river valleys: a 10 m bed just below the water, walls rising out
       const rd = polyDist(x, z, r) + (fbm(x * .02 + 1, z * .02) - .5) * 14;
       if (rd < 500) h = Math.min(h, -.4 + Math.max(0, rd - 10) * .13);
@@ -692,11 +709,16 @@
     // Near the Landing, its land (even wet beach) keeps its exact height; only water is filled in.
     const L = landingHeightAt(x, z);
     if (L >= .05) return L;
+    if (bridgeOn()) {   // (land bridge: no round bay; the mainland's coast comes in, ragged, closer on the north side, and slopes down to a beach)
+      const a = Math.atan2(x, z), rSea = 235 + 75 * clamp((z + 120) / 260, 0, 1) + (fbm(Math.cos(a) * 2.2 + 11, Math.sin(a) * 2.2 - 3) - .5) * 90;
+      const edge = (dl - rSea) / 25, m = mainlandHeightAt(x, z);
+      return Math.max(L, neckHeight(x, z), bridgeHeight(x, z), edge >= 0 ? m : Math.min(m, .35 + edge * 3));
+    }
     return Math.max(L, dl < LANDING_R ? neckHeight(x, z) : mainlandHeightAt(x, z));
   }
   // Which region a spot is in (land only; the neck belongs to the Landing).
   function worldRegionAt(x, z) {
-    if (Math.hypot(x, z) < LANDING_R + 40 || (z > -370 && neckHeight(x, z) > 0)) return 'landing';   // the neck, up to the Stairs' shore
+    if (Math.hypot(x, z) < LANDING_R + 40 || (z > -370 && (neckHeight(x, z) > 0 || bridgeAt(x, z) > 0))) return 'landing';   // the neck (or the land bridge), up to the Stairs' shore
     const wx = warpX(x, z), wz = warpZ(x, z);
     let best = 'landing', bd = 1e9;
     for (const R of WORLD) { const dd = Math.hypot(wx - R.x, wz - R.z) / R.r; if (dd < bd) { bd = dd; best = R.id; } }
@@ -1098,6 +1120,7 @@
         while (n > 0 && tries++ < 20 + n * 20 && out.length < CHUNK_MAX) {
           const x = x0 + EDGE + rng() * (CHUNK - 2 * EDGE), z = z0 + EDGE + rng() * (CHUNK - 2 * EDGE), h = heightAt(x, z);
           if (regionOf(x, z) !== region) continue;
+          if (rule.offLanding && landingHeightAt(x, z) >= .05) continue;   // (not on the Landing's own ground: it has its own things)
           if (rule.biomes && !rule.biomes.includes(biomeAt(x, z, h))) continue;
           if ((rule.minH != null && h < rule.minH) || (rule.maxH != null && h > rule.maxH)) continue;
           if (!clear(x, z, rule.pad ?? .8)) continue;

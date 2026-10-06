@@ -47,7 +47,9 @@ the Stairs' old mine, and the old mine to the Wood's root hollow; the route down
 Sleeper comes with C9.)
 
 Layout as built in W4 (x east, z south, metres, the Landing stays at the origin so nothing on
-it moves): Stairs (0, -1250) straight north across a sandy neck from the Landing's north shore,
+it moves): Stairs (0, -1250) straight north across a sandy neck from the Landing's north shore
+(with the `landbridge` flag, a broad land bridge instead, and no round bay: the Landing reads as
+the mainland's southern tip),
 Weeping Wood (1400, -1350) with a river valley to the east coast, Mire (-1350, -1150) with pools
 and a river, Hollow (200, -2350) a crater, Teeth (350, -3150) up to about 600 m, Ashen Shore
 (-1300, -2750) an old volcano on the north-west coast. Rivers only run through the lowlands

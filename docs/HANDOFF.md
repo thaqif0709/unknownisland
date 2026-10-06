@@ -545,6 +545,13 @@ Default content is in `server/content/<topic>.js`.
   neck, with river valleys through the Wood and the Mire. Near the Landing, old land keeps
   its exact height (`landingHeightAt`, used for all Landing placement). The browser rebuilds
   terrain and the map when the server switches it on. Placeholder colours and spawn tables.
+  Land bridge (flag `landbridge`): `bridgeHeight` fills the sea north of the Landing with land
+  (from z -90, about 240 m wide at the Landing, widening to ~600 m at the Stairs; ragged beaches,
+  meadow rising towards the Stairs), and near the Landing the round bay is gone: within 420 m the
+  mainland's coast comes in to a ragged radius (`rSea`, closer on the north side) and slopes down
+  to a beach there. The Landing's own ground keeps its exact height. The bridge is the Landing's
+  region; `landing.js` `bridgeSpawn` gives it trees, bushes, palms and rocks (`offLanding`: never
+  on the Landing's own ground). Test: `tests/server/landbridge.test.js`.
 - **The Veil (W5, part of `bigworld`):** every region but the Landing is locked until
   `openRegion` (the previous region's boss, C0; or an admin's `/open <region>` in chat, with
   usernames in the `ADMINS` env var); the Veil lifts at the next dawn (`regions_open`,

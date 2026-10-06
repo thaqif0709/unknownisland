@@ -17,7 +17,8 @@ const REGION_FILES = Object.fromEntries(WG.REGIONS.map(r => [r.id, require(`../r
 // trees and rocks over the Landing's chunks (never set this on the live island).
 const LANDING_TEST = process.env.SPAWN_TEST ? [{ type: 'tree', per: 3, pad: .5 }, { type: 'rock', per: 1.5 }, { type: 'bush', per: 1 }] : null;
 const spawnTables = () => Object.fromEntries(Object.entries(REGION_FILES).map(([id, f]) =>
-  [id, id === 'landing' && LANDING_TEST ? LANDING_TEST : [...(f.spawn || []), ...(f.spawnMore && f.spawnFlag && WG.feature(f.spawnFlag) ? f.spawnMore : [])]]));
+  [id, id === 'landing' && LANDING_TEST ? LANDING_TEST : [...(f.spawn || []), ...(f.spawnMore && f.spawnFlag && WG.feature(f.spawnFlag) ? f.spawnMore : []),
+    ...(f.bridgeSpawn && WG.feature('landbridge') ? f.bridgeSpawn : [])]]));   // (the land bridge's own things: landing.js)
 
 const methods = {
   // One object by id, or undefined (also for a chunk that isn't loaded).

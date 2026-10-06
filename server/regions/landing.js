@@ -5,6 +5,14 @@ module.exports = {
   // What grows and lies here, per 32 m chunk (W4): [{ type, per, biomes?, minH?, maxH?, pad?, extra? }]
   // (see WG.generateChunk). The Landing keeps its own objects and stays empty here.
   spawn: [],
+  // On the land bridge north of it (flag landbridge), never on the Landing's own ground: the
+  // Landing's kind of trees, bushes and palms, and rocks.
+  bridgeSpawn: [
+    { type: 'tree', per: 2.2, biomes: ['meadow', 'forest'], minH: .8, offLanding: true },
+    { type: 'bush', per: 1.6, biomes: ['meadow', 'forest'], minH: .8, offLanding: true },
+    { type: 'palm', per: .5, biomes: ['beach'], offLanding: true },
+    { type: 'rock', per: 1.2, minH: .6, offLanding: true },
+  ],
   stilled: null,   // this region's kind of Stilled (a mob kind, P5)
   boss: 'tidewife',   // this region's boss (server/bosses/tidewife.js, C1)
   // Its Sleeper request chain, in order (keys in server/content/sleeper.js). Finishing it
