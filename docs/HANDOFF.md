@@ -557,7 +557,10 @@ materials that differ only in colour into vertex colours. Flat or tiny world obj
 patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
 quality the shadow map is redrawn every other frame, and on Auto and Low the resolution
 follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
-most; up again with room to spare; `__dbg.pr()`).
+most; up again with room to spare; `__dbg.pr()`). Below High the ink pass's normal render
+(`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
+half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
+else needs to know.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
 EYES, CLOAK), and `LOOKS.WHEEL` the limits of a colour of your own (saturation at most SAT_MAX,
 lightness LIGHT_MIN..LIGHT_MAX, HSL): `WG.cleanLook` keeps a look only if each colour is a
