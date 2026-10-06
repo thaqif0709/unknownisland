@@ -20,6 +20,8 @@
     PR = fullPR = lowGfx ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(PR);
     sun.castShadow = !lowGfx;
+    const sm = prefs.quality === 'high' && !coarse ? 2048 : 1024;   // (Auto: a smaller shadow map, a pass a quarter the size)
+    if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
     inkMat.uniforms.useNormals.value = lowGfx ? 0 : 1;
     resize();
   }
