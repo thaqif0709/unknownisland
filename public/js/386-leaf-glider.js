@@ -1,15 +1,15 @@
   // ================= The leaf glider, open overhead (flag leafglider) =================
-  // As in the "Leaf Glider Study": gliding with a leaf glider in the bag (region-wood), the leaf
-  // swings up from the frog's back and opens over its head: a giant heart-shaped leaf, tip
+  // As in the "Leaf Glider Study": whenever a frog glides (jump, then hold Space), a giant leaf
+  // swings up from its back and opens over its head: a giant heart-shaped leaf, tip
   // forward, arched like a canopy, its stem curling up at the back, a hardwood bar lashed under it
   // with vine, and a vine line from each end of the bar down to a loop in each hand. The frog
   // hangs from the lines, legs dangling and kicking slowly; in a turn the leaf banks into it and
   // the frog leans with it; the leaf's edges ripple in the wind. Landing, it folds away again.
-  // Who has one: you, from your bag; friends, from the snapshot's pose (4: gliding with a leaf
-  // glider, server/world.js). Posed from finishPose (120), after everything else.
+  // Everyone's glide opens it: you, and friends gliding (snapshot pose 2). Posed from finishPose
+  // (120), after everything else.
   (() => {
   const LEAF = { RINGS: 12, SEG: 60, ARCH: .3, Y: 2.28, COLOUR: 0x6FA055 };
-  const has = () => WG.feature('leafglider') && WG.feature('region-wood') && (stats.inv.leaf_glider || 0) > 0;
+  const on = () => WG.feature('leafglider');
   const top = soft(LEAF.COLOUR), under = soft(new THREE.Color(LEAF.COLOUR).multiplyScalar(.86).getHex());
   const veinM = soft(new THREE.Color(LEAF.COLOUR).lerp(new THREE.Color(0xF4F1CF), .45).getHex()), woodM = softShared(0x8C6B4A), vineM = softShared(0x5F7A3A);
   under.side = THREE.BackSide;
@@ -118,5 +118,5 @@
       line.visible = G.loops[i].visible = k > .6;
     });
   }
-  UI.leafGlider = { has, pose };
+  UI.leafGlider = { on, pose };
   })();
