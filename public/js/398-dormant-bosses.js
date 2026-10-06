@@ -69,6 +69,43 @@
     scene.add(g);
     return g;
   }
+  // Her torn sail stirs in the wind while she sleeps: the top stays on the yard, the cloth lower
+  // down sways, slowly and in gusts, a little more in rain and storms (a softer version of her
+  // fighting sway in mobs/tidewife.js; only while someone's near enough to see it).
+  function sailInWind(d, t) {
+    const sail = d.mesh.userData.sail;
+    if (!sail || !sail.visible) return;
+    const a = sail.geometry.attributes.position.array, b = sail.userData.base;
+    const gust = .55 + .45 * Math.sin(t * .23 + d.x) * Math.sin(t * .61 + d.z), k = gust * (env.weather === 'storm' || env.weather === 'fogstorm' ? 1.6 : env.weather === 'rain' ? 1.25 : 1);
+    for (let i = 0; i < a.length; i += 3) {
+      const u = (i / 3) % 15 / 14, v = Math.floor((i / 3) / 15) / 10;
+      a[i] = b[i] + Math.sin(t * .9 + v * 3.2 + u * 4.5) * .05 * v * k;
+      a[i + 2] = b[i + 2] + (Math.sin(t * 1.1 + u * 3.6 + v * 2) * .07 + .05) * v * k;   // (and bellies out a little downwind)
+    }
+    sail.geometry.attributes.position.needsUpdate = true; sail.geometry.computeVertexNormals();
+  }
+  // She's solid while she lies there (asleep, or her broken shell): a row of circles along her
+  // hull, measured from her model, that you walk round like a rock (390-loop.js pushes you out of
+  // UI.blockers). Too tall to jump onto. Gone while she's up and fighting.
+  function hullBlockers(d) {
+    const m = d.mesh, ry = m.rotation.y, b = new THREE.Box3();
+    m.rotation.y = 0; m.position.set(0, 0, 0); m.updateMatrixWorld(true);
+    m.userData.body.traverse(o => { if (o.isMesh && o.visible && o !== m.userData.sail) b.expandByObject(o); });
+    m.rotation.y = ry; m.position.set(d.x, groundAt(d.x, d.z), d.z); m.updateMatrixWorld(true);
+    const lx = b.max.x - b.min.x, lz = b.max.z - b.min.z, along = lx > lz, len = Math.max(lx, lz), r = Math.min(lx, lz) * .42;
+    const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, n = Math.max(1, Math.round(len / (r * 1.4)));
+    const out = [];
+    for (let i = 0; i < n; i++) {
+      const k = n === 1 ? 0 : (i / (n - 1) - .5) * (len - 2 * r), x = along ? cx + k : cx, z = along ? cz : cz + k;   // (her own frame)
+      out.push({ type: 'wreck', state: {}, r, x: d.x + x * Math.cos(ry) + z * Math.sin(ry), z: d.z - x * Math.sin(ry) + z * Math.cos(ry) });
+    }
+    return out;
+  }
+  function setSolid(d, on) {
+    if (on && !d.hull) d.hull = hullBlockers(d);
+    UI.blockers = UI.blockers.filter(o => !(d.hull || []).includes(o));
+    if (on) UI.blockers.push(...d.hull);
+  }
   function dormantShow(d) {
     if (!d.debris && typeof BK !== 'undefined') d.debris = debrisAround(d);
     const b = UI.bosses.get(d.id), st = b ? b.state : 'dormant';
@@ -82,10 +119,10 @@
       d.mesh.rotation.y = d.face;
       scene.add(d.mesh);
     }
-    if (d.mesh) { d.mesh.visible = want; if (want) stillPose(d, st === 'beaten'); }
+    if (d.mesh) { d.mesh.visible = want; if (want) stillPose(d, st === 'beaten'); setSolid(d, want); }
   }
   UI.net.on('welcome', m => {
-    dormant.forEach(d => { if (d.mesh) scene.remove(d.mesh); if (d.debris) scene.remove(d.debris); });
+    dormant.forEach(d => { if (d.mesh) scene.remove(d.mesh); if (d.debris) scene.remove(d.debris); setSolid(d, false); });
     dormant.clear();
     for (const r of m.dormant || []) dormant.set(r.id, { ...r, mesh: null, debris: null, flickerAt: 0 });
     layoutReady.then(() => dormant.forEach(dormantShow));
@@ -125,6 +162,7 @@
     }
     // now and then, at night, one of her lanterns flickers in its sleep
     const now = performance.now();
+    dormant.forEach(dd => { if (dd.mesh && dd.mesh.visible && Math.hypot(dd.x - px, dd.z - pz) < 160) sailInWind(dd, now / 1000); });
     dormant.forEach(dd => {
       const u = dd.mesh && dd.mesh.visible && dd.mesh.userData, b = UI.bosses.get(dd.id);
       if (!u || !u.glow || (b && b.state === 'beaten')) return;
@@ -134,4 +172,4 @@
       if (now > dd.flickerAt + len) { dd.flickerAt = now + 30000 + Math.random() * 60000; dd.flickerLong = false; }
     });
   });
-  if (window.__dbg) __dbg.dormant = () => [...dormant.values()].map(d => ({ id: d.id, shown: !!(d.mesh && d.mesh.visible), debris: d.debris ? d.debris.children.length : 0, y: d.mesh ? +d.mesh.userData.body.position.y.toFixed(2) : null, near: nearDormant() === d }));
+  if (window.__dbg) __dbg.dormant = () => [...dormant.values()].map(d => ({ id: d.id, shown: !!(d.mesh && d.mesh.visible), debris: d.debris ? d.debris.children.length : 0, y: d.mesh ? +d.mesh.userData.body.position.y.toFixed(2) : null, near: nearDormant() === d, hull: (d.hull || []).map(o => [+o.x.toFixed(1), +o.z.toFixed(1), +o.r.toFixed(1)]), sail: d.mesh && d.mesh.userData.sail ? +d.mesh.userData.sail.geometry.attributes.position.array[d.mesh.userData.sail.geometry.attributes.position.array.length - 1].toFixed(3) : null }));

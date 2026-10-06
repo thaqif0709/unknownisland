@@ -68,6 +68,17 @@ test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp 
   await page.evaluate(() => { const c = window.__dbg; c.lookAt && c.lookAt(-187, -12); });
   await shot('wreck-day');
   assert.equal((await dormant()).near, true, 'close enough to touch');
+  const s0 = (await dormant()).sail; await page.waitForTimeout(700);
+  assert.notEqual((await dormant()).sail, s0, 'her sail stirs in the wind');
+  // she's solid: walking straight at her stops at her hull, still close enough to touch
+  const hull = (await dormant()).hull;
+  assert.ok(hull.length > 0, 'her hull is solid');
+  await page.evaluate(() => window.__dbg.lookAt(-187, -12));
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
+  const me = await page.evaluate(() => window.__dbg.pos());
+  for (const [x, z, r] of hull) assert.ok(Math.hypot(me.x - x, me.z - z) > r, `kept out of her hull (${me.x.toFixed(1)}, ${me.z.toFixed(1)} vs ${x}, ${z} r ${r})`);
+  assert.equal((await dormant()).near, true, 'against her hull, still close enough to touch');
+  if (process.env.SHOT) console.log('hull', JSON.stringify(hull), 'me', me.x.toFixed(1), me.z.toFixed(1));
   assert.match(await page.textContent('.revivetag:not(.hidden)'), /look at the old wreck/);
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => /old wreck/.test(document.getElementById('toast') ? document.getElementById('toast').textContent : document.body.innerText), null, { timeout: 4000 });

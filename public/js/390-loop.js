@@ -202,7 +202,7 @@
             const ox = nx - o.x, oz = nz - o.z, d = Math.hypot(ox, oz), min = radius(o) + .3;
             if (d < min && d > 0) { nx = o.x + ox / d * min; nz = o.z + oz / d * min; }
           };
-          if (!under) { nearbyObjects(nx, nz, push); fires.forEach(push); lanterns.forEach(push); carvings.forEach(push); if (board) push(board); }
+          if (!under) { nearbyObjects(nx, nz, push); fires.forEach(push); lanterns.forEach(push); carvings.forEach(push); if (board) push(board); UI.blockers.forEach(push); }
           // other frogs are solid too (unless you jump clean over one)
           if (hop.y < 1.5) remotes.forEach(r => {
             if (r.dead || (r.av.under || 0) !== (under ? cs.cave.id : 0)) return;

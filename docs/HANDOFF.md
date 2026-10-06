@@ -219,7 +219,9 @@ planned separately by Thaqif):
   on the west shore (-187, -12) from the start: the welcome's `dormant` list says where, and
   `public/js/398-dormant-bosses.js` draws her own model there in a still pose (sunk in the sand,
   claws tucked, lanterns cold, a flicker now and then at night) whenever she isn't fighting, and
-  lower and broken (no kelp or sail) once beaten. E beside her sends `{ t: 'boss-wake', id }`
+  lower and broken (no kelp or sail) once beaten. Asleep her sail still sways in the wind (`sailInWind`,
+  only within 160 m), and while she lies there her hull is solid: a row of circles measured from
+  her model goes in `UI.blockers`, which the walk in 390-loop.js pushes you out of like rocks. E beside her sends `{ t: 'boss-wake', id }`
   (`island.bossWake`): before her time it only says so; while the Landing's last quest
   (`landing_wake`, condition `{ type: 'wake', boss }`) is carved, one `WAKE_ITEM` (lamp oil)
   answers it, the chain calls her (`bossWakeNext` makes her come woken) and she appears where
