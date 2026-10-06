@@ -5,7 +5,7 @@
     closePanels();
     if (!opening) return;
     if (which !== 'map') releaseKeys();   // the map doesn't block movement, so don't drop held keys
-    if (which === 'book') renderBook(true); else if (which === 'journal') renderJournal(); else if (which === 'board') renderBoard();
+    if (which === 'book') renderBook(true); else if (which === 'journal') renderJournal(true); else if (which === 'board') renderBoard();
     else if (panelHooks[which] && panelHooks[which].onOpen) panelHooks[which].onOpen();
     else if (which === 'carvingPanel') renderCarving(); else if (which === 'map') renderMap(); else renderSettings();
     el.classList.remove('gone');

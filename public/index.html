@@ -172,6 +172,55 @@ body{background:var(--paper);font-family:var(--hand);color:var(--ink);-webkit-us
   .craftInfo{flex:none}
 }
 .journal-sheet{width:min(720px,100%)}
+/* the journal (J): a fixed-size page like the recipe book */
+.journal-sheet.jrnl{width:min(980px,100%);height:min(640px,calc(100vh - 32px));max-height:none;overflow:hidden;display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 18px}
+.jrnl header{grid-column:1/-1;flex-wrap:wrap}
+.jrnl header .note{margin:0 auto 0 12px;font-size:14px}
+.jrnl .craftTabs{gap:5px}
+.jrnl .craftTabs button{font-size:13.5px;padding:2px 9px;border-radius:10px}
+.sw{position:relative;display:grid;place-items:center}
+.sw img{width:78%;height:78%}
+.sw.unk{border-style:dashed!important;background:transparent!important;font:700 20px/1 sans-serif;color:var(--soft)}
+.jL,.jR{display:flex;flex-direction:column;min-height:0;gap:8px}
+.jGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0}
+.jtile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border:3px solid var(--ink);border-radius:14px;
+  background:#FBF4E3;box-shadow:3px 3px 0 var(--ink);font:inherit;font-size:13px;line-height:1.15;color:#2B211F;cursor:pointer;min-height:0;overflow:hidden}
+.jtile img{width:min(60px,72%);aspect-ratio:1;flex:none}
+.jtile span{text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-weight:600}
+.jtile i{position:absolute;top:4px;left:6px;font-style:normal;font-size:11px;letter-spacing:-1px}
+.jtile.r-common i{color:var(--rose)} .jtile.r-uncommon i{color:var(--blue)} .jtile.r-rare i{color:#B8801A}
+.jtile em{position:absolute;top:3px;right:6px;font-style:normal;font-size:11px;font-weight:700;color:var(--soft)}
+.jtile.unknown{background:rgba(251,244,227,.45);border-style:dashed;box-shadow:none;color:var(--soft)}
+.jtile.unknown img{opacity:.55}
+.jtile.sel{outline:3px solid var(--rose);outline-offset:2px}
+.jtile:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.jtile.blank{visibility:hidden}
+.jtile .sw{width:min(50px,60%);aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;flex:none}
+.jtile.on{box-shadow:3px 3px 0 var(--ink),0 0 0 3px var(--leaf) inset}
+.jInfo{flex:1;min-height:0;overflow-y:auto;border:2px solid rgba(43,33,31,.2);border-radius:16px;padding:14px}
+.jInfo .ji-top{display:flex;gap:14px;align-items:center}
+.jInfo .ji-top img{width:96px;height:96px;flex:none}
+.jInfo .ji-top .sw{width:72px;height:72px;border:3px solid var(--ink);border-radius:14px;flex:none}
+.jInfo .ji-top .sw img{width:78%;height:78%}
+.jInfo h3{display:inline-block;margin:0 0 6px;font-size:19px;background:var(--rose);color:#FBF4E3;border:2px solid var(--ink);border-radius:10px 4px 10px 4px;padding:1px 12px}
+.jInfo.r-uncommon h3{background:var(--blue)} .jInfo.r-rare h3{background:var(--ochre);color:var(--ink)}
+.jInfo p{margin:8px 0;font-size:15px;line-height:1.38}
+.jInfo .hint{color:var(--soft);font-style:italic}
+.jInfo .meta{font-size:14px;color:var(--soft)}
+.jInfo .empty{color:var(--soft)}
+.jInfo em{color:var(--rose);font-style:normal}
+.jInfo button{margin-top:6px}
+.jSlots{display:flex;gap:8px;align-items:center;margin:0 0 4px;font-size:14px;color:var(--soft)}
+.jSlots i{width:26px;height:26px;border:2.5px dashed rgba(43,33,31,.35);border-radius:8px}
+.jSlots i.on{border-style:solid;border-color:var(--ink)}
+@media (max-width:720px){
+  .journal-sheet.jrnl{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto;max-height:calc(100vh - 32px);overflow-y:auto}
+  .jGrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:104px;flex:none}
+  .jrnl header .note{order:3;width:100%;margin:2px 0 0}
+  .jtile{font-size:11.5px}
+  .jInfo{flex:none}
+}
 .flash{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
 .flashcard{margin:0;border:3px solid var(--ink);border-radius:14px;background:#FBF4E3;padding:8px 8px 10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
 .flashcard img{width:84px;height:84px;display:block;margin:0 auto 4px}
@@ -528,10 +577,14 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
 </div>
 
 <div class="panel gone" id="journal" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
-  <div class="sheet journal-sheet">
-    <header><h2 id="journalTitle">Journal</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
-    <p class="note" id="journalCount"></p>
-    <div id="journalBody"></div>
+  <div class="sheet journal-sheet jrnl">
+    <header><h2 id="journalTitle">Journal</h2><p class="note" id="journalCount"></p><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
+    <div class="jL">
+      <div class="craftTabs" id="jTabs" role="tablist" aria-label="Kinds of finds"></div>
+      <div class="jGrid" id="journalBody" role="listbox" aria-label="Finds"></div>
+      <div class="craftPager" id="jPager"></div>
+    </div>
+    <div class="jR"><div class="jInfo" id="jInfo" aria-live="polite"></div></div>
   </div>
 </div>
 <div class="stamp" id="stamp" aria-live="polite"></div>

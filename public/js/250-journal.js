@@ -118,39 +118,86 @@
     uncommon: { name: 'Uncommon', pips: '\u25c6\u25c6', tip: 'Turns up now and then. Keep an eye out.' },
     rare: { name: 'Rare', pips: '\u25c6\u25c6\u25c6', tip: 'Hard to find: only in the right place, time or weather, or very seldom.' },
   };
-  function renderJournal() {
+  // ---- the page (J): a fixed-size sheet like the recipe book. On the left, tabs for your cloak
+  // and each kind of find (with how many you've found), and that tab's finds as flash cards, a
+  // page at a time; on the right, the one pointed at or picked: what it is, where to look, how
+  // often you've found it and who found it first (or, for a patch, what it does and Stitch on).
+  const J_PAGE = 15;
+  const jv = { tab: null, page: 0, sel: null, hover: null };
+  let jKey = '';
+  const rarityOf = e => RARITY[e.rarity] || RARITY.common;
+  function jTabs() {
+    const tabs = [['cloak', 'Your cloak']];
+    for (const [cat, title] of JCATS) if (journal.entries.some(e => e.category === cat)) tabs.push([cat, title]);
+    return tabs;
+  }
+  function jItems() {
+    if (jv.tab === 'cloak') return WG.PATCHES.map(pt => ({ patch: pt, key: 'patch:' + pt.key }));
+    return journal.entries.filter(e => e.category === jv.tab);
+  }
+  function renderJournal(force) {
+    const key = JSON.stringify([journal.mine, journal.firsts, journal.entries.length, myPatches, jv.tab, jv.page, jv.sel]);
+    if (key === jKey && force !== true) return;
+    jKey = key;
+    const tabs = jTabs();
+    if (!tabs.some(([t]) => t === jv.tab)) jv.tab = (tabs[1] || tabs[0])[0];
     const found = Object.keys(journal.mine).length;
-    $('journalCount').innerHTML = `${found} of ${journal.entries.length} found. How hard to find: `
-      + Object.entries(RARITY).map(([k, r]) => `<span class="rar r-${k}">${r.pips} ${r.name}</span>`).join(' ');
-    $('journalBody').innerHTML = renderCloak() + JCATS.map(([cat, title]) => {
-      const list = journal.entries.filter(e => e.category === cat);
-      if (!list.length) return '';
-      return `<h3>${esc(title)}</h3><div class="flash">` + list.map(e => {
-        const n = journal.mine[e.key] || 0, known = n > 0, first = journal.firsts[e.key];
-        return `<figure class="flashcard ${known ? '' : 'unknown'} r-${esc(e.rarity)}">
-          <img src="${flashIcon(e.key, known)}" alt="">
-          <figcaption><b>${known ? esc(e.name) : '???'}</b>
-          <span class="rar r-${esc(e.rarity)}" title="${esc((RARITY[e.rarity] || RARITY.common).tip)}">${(RARITY[e.rarity] || RARITY.common).pips} ${(RARITY[e.rarity] || RARITY.common).name}</span>
-          ${e.hint ? `<span class="hint">${esc(e.hint)}</span>` : ''}
-          ${known ? `<span class="desc">${esc(e.description)}</span><span class="meta">Found ${n}\u00d7${first ? ` \u00b7 first found by ${esc(first)}` : ''}</span>`
-                  : first ? `<span class="meta">Someone has found this</span>` : ''}</figcaption></figure>`;
-      }).join('') + '</div>';
+    $('journalCount').innerHTML = `${found} of ${journal.entries.length} found &middot; `
+      + Object.entries(RARITY).map(([k, r]) => `<span class="rar r-${k}" title="${esc(r.tip)}">${r.pips} ${r.name}</span>`).join(' ');
+    $('jTabs').innerHTML = tabs.map(([t, title]) => {
+      const n = t === 'cloak' ? `${myPatches.length}/${RULES.PATCH_SLOTS || 3}` : (() => { const l = journal.entries.filter(e => e.category === t); return `${l.filter(e => journal.mine[e.key]).length}/${l.length}`; })();
+      return `<button type="button" role="tab" data-jtab="${t}" aria-selected="${jv.tab === t}">${esc(title)}<span>${n}</span></button>`;
     }).join('');
+    const list = jItems(), pages = Math.max(1, Math.ceil(list.length / J_PAGE));
+    jv.page = Math.min(jv.page, pages - 1);
+    if (!list.some(x => x.key === jv.sel)) jv.sel = (list.find(x => x.patch ? myPatches.includes(x.patch.key) : journal.mine[x.key]) || list[0] || {}).key || null;
+    const shown = list.slice(jv.page * J_PAGE, (jv.page + 1) * J_PAGE);
+    $('journalBody').innerHTML = shown.map(x => {
+      if (x.patch) {
+        const pt = x.patch, on = myPatches.includes(pt.key), known = on || (journal.mine[pt.needs] || 0) > 0;
+        return `<button type="button" class="jtile${known ? '' : ' unknown'}${on ? ' on' : ''}${x.key === jv.sel ? ' sel' : ''}" data-jkey="${x.key}" role="option" aria-selected="${x.key === jv.sel}">${patchSwatch(pt, known)}<span>${esc(known ? pt.name : '???')}</span>${on ? '<em>stitched</em>' : ''}</button>`;
+      }
+      const n = journal.mine[x.key] || 0, r = rarityOf(x);
+      return `<button type="button" class="jtile r-${esc(x.rarity)}${n ? '' : ' unknown'}${x.key === jv.sel ? ' sel' : ''}" data-jkey="${x.key}" role="option" aria-selected="${x.key === jv.sel}" title="${esc(n ? x.name : '???')}"><i>${r.pips}</i>${n ? `<em>&times;${n}</em>` : ''}<img src="${flashIcon(x.key, n > 0)}" alt="" draggable="false"><span>${esc(n ? x.name : '???')}</span></button>`;
+    }).join('') + '<div class="jtile blank"></div>'.repeat(Math.max(0, J_PAGE - shown.length));
+    $('jPager').innerHTML = pages > 1 ? `<button type="button" data-jpage="-1" aria-label="Previous page"${jv.page ? '' : ' disabled'}>&lsaquo;</button><span>${jv.page + 1} / ${pages}</span><button type="button" data-jpage="1" aria-label="Next page"${jv.page < pages - 1 ? '' : ' disabled'}>&rsaquo;</button>` : '';
+    renderJInfo();
   }
-  // Your cloak: stitch patches made from things you've found (up to PATCH_SLOTS).
-  function renderCloak() {
+  // A patch: its colour with the find it's made from on it (or a dashed "?" until you've found that)
+  const patchSwatch = (pt, known) => known ? `<b class="sw" style="background:${hex(PATCH_COL[pt.key] || 0xD9C9A6)}"><img src="${flashIcon(pt.needs, true)}" alt=""></b>` : '<b class="sw unk">?</b>';
+  // The right side: the find (or patch) pointed at, or the one picked.
+  function renderJInfo() {
+    const k = jv.hover || jv.sel, el = $('jInfo');
+    el.className = 'jInfo';
+    if (!k) { el.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
     const slots = RULES.PATCH_SLOTS || 3;
-    return `<h3>Your cloak <small>(${myPatches.length} of ${slots} patches)</small></h3><div class="patches">` + WG.PATCHES.map(pt => {
-      const on = myPatches.includes(pt.key), found = (journal.mine[pt.needs] || 0) > 0;
-      const need = journal.entries.find(e => e.key === pt.needs);
-      const btn = on ? `<button type="button" class="link" data-patch="${pt.key}" data-on="0">Unpick</button>`
-        : found ? `<button type="button" class="main" data-patch="${pt.key}" data-on="1"${myPatches.length >= slots ? ' disabled' : ''}>Stitch on</button>`
-        : `<span class="meta">Find a ${esc(need ? need.name.toLowerCase() : pt.needs)} first</span>`;
-      return `<div class="patch${on ? ' on' : ''}"><i style="background:${hex(PATCH_COL[pt.key] || 0xD9C9A6)}"></i><div><b>${esc(found || on ? pt.name : '???')}</b>
-        ${found || on ? `<span class="desc">${esc(pt.perk)} <em>${esc(pt.cost)}</em></span>` : ''}</div>${btn}</div>`;
-    }).join('') + '</div>';
+    if (k.startsWith('patch:')) {
+      const pt = WG.PATCHES.find(p => 'patch:' + p.key === k), on = myPatches.includes(pt.key), found = (journal.mine[pt.needs] || 0) > 0;
+      const need = journal.entries.find(e => e.key === pt.needs), known = on || found;
+      const slotsRow = `<div class="jSlots">Your cloak: ${Array.from({ length: slots }, (_, i) => `<i class="${myPatches[i] ? 'on' : ''}" style="${myPatches[i] ? `background:${hex(PATCH_COL[myPatches[i]] || 0xD9C9A6)}` : ''}" title="${esc(myPatches[i] ? (WG.PATCHES.find(p => p.key === myPatches[i]) || {}).name || '' : 'an empty place')}"></i>`).join('')} <span>${myPatches.length} of ${slots}</span></div>`;
+      const act = k !== jv.sel ? '<p class="meta">Click it to choose it.</p>'
+        : on ? `<button type="button" class="link" data-patch="${pt.key}" data-on="0">Unpick it</button>`
+        : found ? `<button type="button" class="main" data-patch="${pt.key}" data-on="1"${myPatches.length >= slots ? ' disabled' : ''}>Stitch it on</button>${myPatches.length >= slots ? '<p class="meta">Your cloak is full: unpick one first.</p>' : ''}`
+        : `<p class="meta">Find a ${esc(need ? need.name.toLowerCase() : pt.needs)} first.</p>`;
+      el.innerHTML = `${slotsRow}<div class="ji-top">${patchSwatch(pt, known)}<div><h3>${esc(known ? pt.name : '???')}</h3>${on ? '<div class="meta">Stitched on your cloak</div>' : ''}</div></div>
+        ${known ? `<p>${esc(pt.perk)}</p><p><em>${esc(pt.cost)}</em></p>` : '<p class="hint">A patch made from something you haven\'t found yet.</p>'}${act}`;
+      return;
+    }
+    const e = journal.entries.find(x => x.key === k);
+    if (!e) { el.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
+    const n = journal.mine[k] || 0, first = journal.firsts[k], r = rarityOf(e);
+    el.classList.add('r-' + e.rarity);
+    el.innerHTML = `<div class="ji-top"><img src="${flashIcon(k, n > 0)}" alt=""><div><h3>${esc(n ? e.name : '???')}</h3><div><span class="rar r-${esc(e.rarity)}" title="${esc(r.tip)}">${r.pips} ${r.name}</span></div></div></div>
+      ${e.hint ? `<p class="hint">${esc(e.hint)}</p>` : ''}
+      ${n ? `<p>${esc(e.description)}</p>` : `<p class="meta">${esc(r.tip)}</p>`}
+      <p class="meta">${n ? `You've found ${n}${first ? ` &middot; first found by ${esc(first)}` : ''}` : first ? 'Someone on the island has found this.' : 'Nobody has found this yet.'}</p>`;
   }
-  $('journalBody').addEventListener('click', e => {
+  $('jTabs').addEventListener('click', e => { const b = e.target.closest('[data-jtab]'); if (!b) return; jv.tab = b.dataset.jtab; jv.page = 0; jv.sel = null; renderJournal(); });
+  $('jPager').addEventListener('click', e => { const b = e.target.closest('[data-jpage]'); if (!b || b.disabled) return; jv.page += +b.dataset.jpage; renderJournal(); });
+  $('journalBody').addEventListener('click', e => { const t = e.target.closest('[data-jkey]'); if (!t) return; jv.sel = t.dataset.jkey; jv.hover = null; renderJournal(); });
+  $('journalBody').addEventListener('pointerover', e => { const t = e.target.closest('[data-jkey]'); if (!t || e.pointerType !== 'mouse' || jv.hover === t.dataset.jkey) return; jv.hover = t.dataset.jkey; renderJInfo(); });
+  $('journalBody').addEventListener('pointerleave', () => { if (!jv.hover) return; jv.hover = null; renderJInfo(); });
+  $('jInfo').addEventListener('click', e => {
     const b = e.target.closest('[data-patch]');
     if (!b || b.disabled || !net) return;
     net.send({ t: 'patch', key: b.dataset.patch, on: b.dataset.on === '1' });

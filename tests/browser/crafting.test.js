@@ -69,3 +69,21 @@ test('I: point at a stack to see what it is and what it makes; a recipe there op
   await page.waitForFunction(() => window.UI.panels.isOpen('book') && document.querySelector('#recipes .ctile.sel[data-recipe="campfire"]'), null, { timeout: 5000 });
   assert.deepEqual(errors, []);
 });
+
+test('J: tabs by kind with how many found, a find\'s details, and the cloak tab', async () => {
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.__dbg.previewJournal(['firefly', 'moon_moth']));
+  await page.keyboard.press('KeyJ');
+  await page.waitForSelector('#journal:not(.gone) .jtile', { timeout: 5000 });
+  assert.ok(await page.locator('#journalBody .jtile[data-jkey]').count() <= 15, 'a page at a time');
+  await page.click('[data-jtab="bugs"]');
+  assert.match(await page.textContent('[data-jtab="bugs"]'), /\d+\/\d+/);
+  await page.click('[data-jkey="firefly"]');
+  await page.waitForFunction(() => /Firefly/.test(document.getElementById('jInfo').textContent) && /found/i.test(document.getElementById('jInfo').textContent), null, { timeout: 5000 });
+  // the cloak: a patch from a find you have can be stitched on
+  await page.click('[data-jtab="cloak"]');
+  await page.click('[data-jkey="patch:moon_wing"]');
+  await page.waitForFunction(() => document.querySelector('#jInfo [data-patch="moon_wing"][data-on="1"]'), null, { timeout: 5000 });
+  assert.match(await page.textContent('#jInfo'), /of 3/);
+  assert.deepEqual(errors, []);
+});
