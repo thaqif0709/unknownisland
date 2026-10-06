@@ -2,6 +2,7 @@
   let reading = null;
   function readCarving(c) {
     reading = c;
+    carveMarkRead(c);   // (its glow and map ring go: S0)
     togglePanel('carvingPanel');
     if (isNight(t)) {   // at night you can hear it
       Sound.init(); Sound.breath();
@@ -11,7 +12,7 @@
   function renderCarving() {
     const c = reading && carvings.get(reading.id);
     if (!c) return;
-    $('carveTitle').textContent = `The ${c.key} stone`;
+    $('carveTitle').textContent = `The ${c.name || c.key} stone`;
     $('carveText').textContent = c.text;
     $('carveText').className = 'carved ' + (c.stateName || '');
     const [have, need] = c.tally || [0, 0];

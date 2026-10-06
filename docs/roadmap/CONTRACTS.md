@@ -664,3 +664,26 @@ As built (`server/systems/rafts.js`, `public/js/394-rafts.js`, migration `0009-r
   `island.ridesSave()` in the island snapshot. The welcome has `rafts` and `zips`.
 - Browser: `UI.ride` (`{ step(dt, ix, iz) }`) takes over the walking keys in `390-loop.js` and
   holds your height in `380-jumping.js`; `UI.rafts.act()` is asked first by `act()` (230).
+
+## 21. The settlement (S lane, proposed, flag `settlement`)
+
+Not built yet; this is what the S tasks plan to offer other lanes, so nobody reaches into
+another lane's files (DESIGN.md section 13).
+
+```js
+WG.SETTLEMENT                     // the site's spots, from S1's first PR: { x, z, fire, seats: [...], table, store, dock } (metres)
+island.settlement                 // { stage: 'campfire' | 'camp' | 'settlement' | 'village' | 'home', built: Set<projectId> }
+island.atVillage(x, z)            // inside the village (the lantern ring), for dread, music and stats
+island.onDock(p)                  // standing on the built Fishing Dock: fishing (P7) reads this for deeper water and the dock's fish
+island.effectOn(p, key)           // a timed effect (S5: 'wellfed'); players.js reads it for hunger drain
+island.settlementStep(key)        // called by sleeper.js when a step of the Landing's quest line (S0) is solved: moves the stage on, washes a villager ashore
+island.storehouse                 // the shared chest (S2): { items }, saved per island
+// Messages: { t: 'village', stage, projects: [{ id, have, need, built, givers }] },
+//           { t: 'villagers', list: [{ id, name, look, x, z, face, pose, say? }] } (near players only)
+```
+
+As built in S0: `RULES.BOSSES.DORMANT[id] = { x, z, face, WAKE_ITEM, REACH }` (a boss asleep in the
+world), the welcome's `dormant: [{ id, x, z, face }]`, `{ t: 'boss-wake', id }` from the client
+(`island.bossWake(p, id)`), the request condition `{ type: 'wake', boss }`, and `UI.bosses.get(id)`
+in the browser. Everything here is saved per island (DESIGN.md section 13, Q4). Villagers are not mobs: they're never hit, never targeted and never counted as creatures, so
+combat, the Stilled and bosses ignore them.

@@ -79,6 +79,25 @@ const COMMANDS = {
     this.sleeperChanged(stone.id, 'new');
     return { key: def.key, item: def.conditions.item, need: this.sleeper.req.need, stone: { id: stone.id, x: stone.x, z: stone.z, face: stone.face } };
   },
+  // A region's chain set to `done` steps answered, and its next step carved (as at dawn).
+  chainAt(p, { region, done }) {
+    this.chains[region] = { done: done | 0 };
+    this.sleeperPick();
+    const req = this.sleeper.req;
+    return { key: req && req.key, stone: req && this.carvings[req.stone].key };
+  },
+  // The finds the current quest step washed up (S0).
+  questFinds() { return { finds: this.washups.filter(w => w.data && w.data.quest).map(w => ({ id: w.id, key: w.key, x: w.x, z: w.z })) }; },
+  // The current carving's state; given fields are set on it first (to move its clocks).
+  sleeperReq(p, { endsAt, resolvedAt }) {
+    const req = this.sleeper.req;
+    if (!req) return { error: 'none' };
+    if (endsAt != null) req.endsAt = endsAt;
+    if (resolvedAt != null) req.resolvedAt = resolvedAt;
+    return { key: req.key, status: req.status, progress: req.progress, need: req.need };
+  },
+  carvings() { return { list: this.sleeperView() }; },
+  questReset() { return { key: this.questReset() }; },
   // Every bucket on a fire is done boiling.
   boil() {
     for (const f of this.fires) if (f.pot) f.pot.left = 0;
@@ -162,8 +181,8 @@ const COMMANDS = {
     if (typeof fuel === 'number') f.fuel = fuel;
     return { fuel: f.fuel };
   },
-  state() {
-    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length };
+  state(p) {
+    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null };
   },
 };
 

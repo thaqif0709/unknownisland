@@ -110,7 +110,17 @@
     // before it wears out; boil = seconds on a burning fire.
     BUCKET: { wood: { uses: 5, boil: 75 }, iron: { uses: 20, boil: 45 }, DRINKS: 3, DRINK: 30, MAX: 4 },
     // The Sleeper: requests carved on the stones. Days to answer, and what its moods do.
-    SLEEPER: { DAYS: 3, CALM_TOP: 1.5, PRESS_TOP: 4, PRESS_BURN: 1.5, FOG_WALK: .7, GATHER_RADIUS: 6, REACH: 2.2 },
+    SLEEPER: { DAYS: 3, CALM_TOP: 1.5, PRESS_TOP: 4, PRESS_BURN: 1.5, FOG_WALK: .7, GATHER_RADIUS: 6, REACH: 2.2,
+      // The Landing's quest line (flag settlement, S0), paced for about an hour of play: the next
+      // step is carved NEXT s after one is answered (not at dawn). TIME: days a step has before
+      // it's missed (a day is DAY_LEN s), shown on the carving, the same step coming back AGAIN s
+      // later; 0 = no deadline, a step waits until it's answered (as now: a timer felt rushed).
+      // LOW_TIDE: the sea level (m) that counts as "furthest out" for the bell; NEAR: how far
+      // from its stone (m) a step's finds wash up.
+      // RIDGE: where the ridge stone stands with the quest line: up the west shore from the
+      // sleeping Tidewife, just outside her arena (48 m), looking out over the wreck; there it's
+      // called the watch stone (`name`; its key stays 'ridge').
+      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: -150, z: -42, name: 'watch' } } },
     // Feature flags: unfinished work can be merged to main while switched off.
     // Add `name: false` when a task starts and set it to true in the task's last PR.
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
@@ -142,6 +152,7 @@
       trees2: true,      // the new tree models: branching oaks and blossoms, wind-bent (and snowy) pines, ringed palms with fronds, the Mire's cypress (FEATURES=-trees2 brings the old ones back)
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
+      settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)
       deep: false,             // C8: the Deep, tunnels far underground joining the regions' caves (the Landing's sea cave to the Stairs' old mine to the Wood's root hollow); needs caves and bigworld
       'region-wood': false,    // C4: the Weeping Wood's own things (giant trees, resin, vines, strange fruit, giant leaves, amber), bugs, fish, the Hung, the root hollow, its chain, the Hanging Mother
@@ -256,6 +267,14 @@
       WIPE: 4,                  // seconds with nobody left standing in the arena: it leaves
       ECHO: 3,                  // after it's beaten, an echo stays where it fell: E within this many m earns the trophy
       SHAKE: 18,                // the camera shakes for frogs within this many m of a boss's heavy blow
+      // Dormant bosses (flag settlement, the Landing's quests S0): one lies in the world from the
+      // start, looking like part of it, and is woken by a frog using WAKE_ITEM on it (the last
+      // quest asks for that); its fight is in an arena round where it lies, with no time limit.
+      // Left (nobody standing in the arena) it settles back down and has to be woken again.
+      // face: which way it lies (radians, like a frog's).
+      DORMANT: {
+        tidewife: { x: -187, z: -12, face: 1.57, WAKE_ITEM: 'oil', REACH: 6 },   // a wreck on the west shore, lanterns dark
+      },
     },
     // Rafts and zip lines (P10, flag rafts).
     RAFT: {

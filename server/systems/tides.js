@@ -57,6 +57,7 @@ const methods = {
     if (!w || Math.hypot(w.x - p.x, w.z - p.z) > 2 + RULES.REACH + REACH_SLACK) return;
     const t = this.content.tide.find(t => t.key === w.key) || { kind: 'resource', gives: {} };
     const say = msg => this.send(p, { t: 'toast', msg });
+    if (w.data && w.data.quest && this.questTake && this.questTake(p, w)) return;   // a find the Landing's quest washed up (S0)
     this.discover(p, t.entry);
     if (t.kind === 'strange') {
       if (w.key === 'door_in_sand') return say('It will not open. There is nothing behind it.');

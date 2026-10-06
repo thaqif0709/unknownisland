@@ -215,6 +215,33 @@ planned separately by Thaqif):
 - **The Hanging Mother (C4, flag `region-wood`, off; the Wood's boss).** See the Wood's pack
   below. Bosses now may have `kinds` (their own helper mobs, registered with the mob engine),
   `onAppear(island, b)` and `onGone(island, b)` (after a wipe, leaving or being beaten).
+- **The Tidewife asleep (S0, flag `settlement`, off).** `RULES.BOSSES.DORMANT.tidewife` puts her
+  on the west shore (-187, -12) from the start: the welcome's `dormant` list says where, and
+  `public/js/398-dormant-bosses.js` draws her own model there in a still pose (sunk in the sand,
+  claws tucked, lanterns cold, a flicker now and then at night) whenever she isn't fighting, and
+  lower and broken (no kelp or sail) once beaten. E beside her sends `{ t: 'boss-wake', id }`
+  (`island.bossWake`): before her time it only says so; while the Landing's last quest
+  (`landing_wake`, condition `{ type: 'wake', boss }`) is carved, one `WAKE_ITEM` (lamp oil)
+  answers it, the chain calls her (`bossWakeNext` makes her come woken) and she appears where
+  she lies; with a dormant boss the tide (`appear.when`, `leaves`) doesn't matter, and a wipe
+  (everyone gone from the arena or down) sends her back where she lay, `woken` false, to be lit
+  again. With the flag, the Landing's chain is `settlementRequests` in `server/regions/landing.js`
+  (and its stone hint `settlementBossHint`): `landing_watch`, `landing_glass`, `landing_together`,
+  `landing_bell`, `landing_wake`. Quest steps keep their own time (`RULES.SLEEPER.QUEST`): the next
+  is carved NEXT s after one is answered (`sleeperCheck`, not at dawn); TIME 0 means no deadline
+  (with TIME > 0 a step gets `endsAt`, the stone shows `ends`/`of`, and a missed step comes back
+  AGAIN s later). Two new conditions place their finds as washups with `data.quest` (`questPlace`,
+  cleared by `questClear` when the step ends), which `takeWashup` hands to `questTake` first:
+  `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
+  re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;
+  it sends `bossfx 'stir'` so her lantern flares). With the flag the ridge stone stands at
+  `QUEST.RIDGE` (up the west shore from the Tidewife, called the watch stone there: the view's `name`, its key stays 'ridge'). In the browser (180, 270, 290) a new carving is announced to
+  everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
+  localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`
+  if S1/S4 have defined it. An admin's `/questreset` (`questReset`) starts the quest over for the beta: the Landing chain back to
+  step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
+  the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
+  `tests/browser/tidewife-dormant.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east
   sand (140, -40) when `Caves.tideLevel` is below -2.5 and leaves whole once it's rising past

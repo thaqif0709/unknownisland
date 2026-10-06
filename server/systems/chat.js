@@ -56,6 +56,12 @@ const methods = {
         const b = this.bossCall(id, { x: p.x + Math.sin(p.face) * 10, z: p.z + Math.cos(p.face) * 10, face: p.face + Math.PI, again: true, now: true });
         return sys(`${require('../bosses').BOSSES[b.id].name} comes, right in front of you.`);
       }
+      // ...and start the Landing's quest over (flag settlement, S0): /questreset
+      if (cmd === 'questreset' && isAdmin(p)) {
+        if (!WG.feature('settlement')) return sys('The quest line is switched off (the settlement flag).');
+        const key = this.questReset();
+        return sys(`The Landing's quest starts again from the first step${key ? ` (${key})` : ''}, and the Tidewife sleeps.`);
+      }
       // ...and play a minigame (P8): /minigame trivia hard
       if (cmd === 'minigame' && isAdmin(p)) {
         const type = String(rest[0] || '').toLowerCase(), types = this.minigames.constructor.types();

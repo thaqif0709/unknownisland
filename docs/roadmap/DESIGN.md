@@ -299,7 +299,161 @@ The server picks the fish and builds the puzzle, and keeps the answer; the clien
 the question. Friends nearby can press E once per catch for +1 s. New Sleeper requests can ask
 for fish.
 
-## 13. Open questions
+## 13. The settlement (S lane, flag `settlement`)
+
+From Thaqif's plan, [SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md) (the full text). This section is
+what we build from it, with Thaqif's answers to the planning questions (Q1–Q31, answered
+2026-10-06; numbers kept so they can be referred to).
+
+**The idea.** The village doesn't exist at first: the frogs make it. Stranded → Campfire →
+Camp → Settlement → Village → Home. Survival stays the game; the village is a reason to come
+back. Three pillars: SURVIVE, BELONG, DISCOVER.
+
+**Scope: the Landing first.** The first beta is for friends, playing on the Landing only.
+So the whole first version lives on the Landing and uses only the Landing's things: its
+progress comes from the Landing's carving stones, not from bosses in other regions (Q5, Q9).
+
+### What already exists that it builds on
+
+- **Light already makes a safe place.** A lit fire or lantern clears the fog (`island.lights()`,
+  `lanterns.js`), keeps you warm, and brings dread down (twice as fast sitting, V); the Stilled
+  don't go into light or clear air; friends nearby calm you too.
+- **Shared requests.** The carving stones' requests (`sleeper.js`) already count what many
+  frogs bring (`offer`, `gather`, `lanterns_lit`...) towards one total, and chains (W8) carve
+  steps in a fixed order. The Landing's quests and the build projects work the same way.
+- **One island today, per-island data.** Almost every table is keyed by `island_id` and the
+  server loads islands by id (`getIsland`, `DEFAULT_ISLAND` in `server/index.js`).
+- **Creatures** (`server/mobs/`, `UI.mobs.register`) already move and pose; NPC frogs are a new
+  kind of thing next to them, not enemies.
+- **The frog look** (`makeCastaway(look)`, flag `looks`) can dress an NPC like a player.
+- Sitting (V), fires and hearths, cooking fish and boiling water, weather (rain, storm, fog
+  storm), the Drowning Moon, fishing, rafts and minigames are all in.
+
+### Decisions
+
+**The place and who sees it**
+- **Q1.** On the Landing, inland from the spawn beach, near the spring.
+- **Q2.** One village everyone on the island shares. Day 1 still feels lonely because you wake up
+  on the beach out of sight of it.
+- **Q3.** When the flag goes on, the live island starts at Campfire and builds up, so testers
+  watch it happen.
+- **Q4.** More than one island ("servers", like Minecraft's) is wanted, **later, after the
+  beta**. Until then, two rules: everything the village adds (stage, projects, storehouse,
+  villagers) is saved per island, never as one global value; and its progress is rules applied
+  to an island, so a new island starts from Campfire with its own.
+
+**Progression**
+- **Q5.** The village grows with the **Landing's own carving-stone quests and puzzles**, which
+  Thaqif will write properly (task S0), not with bosses. It is one quest line, each step carved
+  after the one before is done, and **the last quest is fighting the Tidewife**. Each stage opens
+  at a step of that line, and beating her makes the village Home (draft:
+  [LANDING-QUESTS.md](LANDING-QUESTS.md)).
+- **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
+  that quest line counts for now (not the random daily requests); more villagers from elsewhere
+  can come later.
+- **Q7.** Frogs can give to any project from the start, before any stage.
+
+**Build projects**
+- **Q8.** The plan's fixed costs (the Fishing Dock: 250 wood, 80 stone, 40 rope), kept in one
+  place (`server/content/projects.js`) so they're easy to change after the first test.
+- **Q9.** A new rope made from something on the Landing (to be designed in S2; vine rope stays
+  in the Weeping Wood).
+- **Q10.** A giver's name is carved on the finished building, plus a journal line; no items.
+- **Q11.** A shared **storehouse** anyone can put into and take from, from the start.
+- **Q12.** You give at the build site, with E.
+
+**The villagers**
+- **Q13.** The first three: the Fisher, the Cook and the Tinkerer. The Musician and the Wanderer
+  later.
+- **Q14.** Claude suggests names; Thaqif picks.
+- **Q15.** They talk in a bubble when you press E; a panel only if one needs to ask you something.
+- **Q16.** Claude drafts their lines in `server/content/villagers.js`; Thaqif edits them.
+- **Q17.** The Tinkerer makes things from tide junk (recipes only the Tinkerer can do) and mends
+  tools for half the materials.
+- **Q18.** They look like player frogs (skin, eyes, cloak), with a name tag in a different colour
+  and no map dot.
+- **Q19.** Villagers are never hurt and never die, at any point.
+
+**Food**
+- **Q20.** Well Fed: hunger drains 40% slower for 15 minutes (three quarters of a day).
+- **Q21.** Three foods given to the Cook make a meal of 4 portions on the table by the central
+  fire; you get Well Fed only if another frog or a villager is within 6 m when you eat.
+
+**Safety and fishing**
+- **Q22.** The village's lantern ring never goes out once it's built: the village is always safe.
+  (So a fog breach, plan section 12, can't come from oil running out; if we still want one, it
+  needs its own story trigger. S12.)
+- **Q23.** The dock has its own two or three deep-water fish.
+
+**Fun and rewards**
+- **Q24.** Emotes: wave, dance, clap and point, from a small wheel on a held key (e.g. Z).
+- **Q25.** Rewards can be cosmetics (hats, scarves), never stats.
+- **Q26.** No currency; records and trophies instead.
+
+**The story**
+- **Q27.** "The Sleeper is bringing them" fits the story.
+- **Q28.** The old settlement ("They built one too") is on the Landing, found through the quest
+  line: a buried carved plank, footprints into the fog, a drowned room behind the door in the
+  sand. The clues say the sea took them, which leads to the Tidewife (draft, to be confirmed).
+
+**How we work**
+- **Q29.** Split with Edvin so each can work on their own as much as possible: two strands that
+  meet only through CONTRACTS.md section 21.
+  - **The village and its quests** (Thaqif): S0 the Landing's quests, S1 the site, S2 projects
+    and the storehouse, S6 the dock, then S10, S12, S13.
+  - **The villagers** (Edvin): S3 the villager system, S4 the first three, S5 meals and Well Fed,
+    then S7 fishing competitions, S8 emotes, S9 music, S11 the villagers' stories.
+  - Where they meet: S1 puts the site's spots in `WG.SETTLEMENT` (fire, seats, table, dock end)
+    early, and the stub `island.settlementStep(key)` that S0 calls and S4 listens to (a villager
+    washes ashore), so neither waits on the other's code.
+- **Q30.** The server counts how long each frog spends at the village and who comes back each
+  day, shown to admins.
+- **Q31.** Player building is wanted, like Minecraft or The Forest: placing your own pieces, not
+  only shared projects. It needs its own design round (placing and snapping pieces, saving them,
+  collisions, griefing on a shared island) before it's planned as tasks (S13).
+
+### Phase 1: the Landing village (S0–S6)
+
+Goal: find out whether frogs gather at and come back to the village.
+
+0. **The Landing's quests (S0).** A proper quest line and puzzles at the Landing's carving
+   stones (Q5): Thaqif writes the steps, built on W8's chains. Each step solved moves the
+   village on and washes a villager ashore (Q6).
+1. **The place (S1).** The site inland from the spawn beach by the spring (Q1): a central fire
+   that never goes out once the village is past Campfire, log seats round it, and a lantern
+   ring that never goes out once built (Q22). Its stage is saved per island (Q4) and moves on
+   with S0's steps; when the flag goes on it starts at Campfire (Q3).
+2. **Build projects and the storehouse (S2).** A project is a site with a list of materials
+   anyone can give to with E (Q7, Q12); everyone sees the totals; when it's full it's built for
+   everyone, with its givers' names carved on it (Q10). Fixed costs (Q8). A new Landing rope
+   (Q9). The storehouse: a shared chest anyone can put into and take from (Q11).
+3. **Villagers (S3).** NPC frogs with a home, a day (work, eat, the fire, sleep) that bends to
+   weather and fog, talking in bubbles (Q15, Q16), dressed like frogs with their own name-tag
+   colour (Q18), never hurt (Q19).
+4. **The first three (S4).** The Fisher, the Cook and the Tinkerer (Q13, Q14, Q17), each washing
+   ashore at a quest step (Q6).
+5. **Shared meals (S5).** The Cook's meals and Well Fed (Q20, Q21).
+6. **The Fishing Dock (S6).** The first big project: walked on, fished from (its own fish, Q23),
+   rafts launched from it; the Fisher moves there.
+
+### Later (on hold until Phase 1 has been played)
+
+- **Phase 2, make it fun (S7–S9):** fishing competitions, emotes (Q24), a frog race, the
+  Musician and music, celebrations. Cosmetic rewards, no currency (Q25, Q26).
+- **Phase 3, make it ours (S10):** more projects, decorations, trophies, records.
+- **Phase 4, part of the story (S11, S12):** villagers' memories, the Wanderer, the old
+  settlement (Q28), and a fog breach only if it gets a story trigger (Q22).
+- **Player building (S13):** a design round first (Q31).
+- **More islands:** after the beta (Q4).
+
+### Still open
+
+- **Q14:** the villagers' names (Claude suggests, Thaqif picks).
+- **S0:** the Landing's quest steps and puzzles (draft 2 in LANDING-QUESTS.md; Thaqif rewrites them).
+- **S13:** the design round for player building.
+
+## 14. Open questions
 
 - The Hollow and the ending need Thaqif's story plan.
 - Crawler scream sounds: Thaqif is finding them.
+- The settlement: still open in section 13 (Q14, Q28, Q29, the Landing's quests, player building).

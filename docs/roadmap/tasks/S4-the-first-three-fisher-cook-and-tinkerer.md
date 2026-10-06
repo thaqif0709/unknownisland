@@ -1,0 +1,39 @@
+---
+id: S4
+title: The first three: Fisher, Cook and Tinkerer
+lane: settlement
+owner: edvin
+status: todo
+depends: [S3]
+flag: settlement
+size: 1 session
+---
+# S4: The first three: Fisher, Cook and Tinkerer
+
+The first villagers and what each one does (Q13, Q14, Q17).
+
+Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a proposed answer each.
+
+## Scope
+
+- Each washes ashore when `island.settlementStep(key)` says a step of the Landing's quest line was solved (S0 calls it; until then an admin command can call it).
+- The Fisher: comes first, fishes from the shore (from the dock once S6 is built), talks about strange things in the water and hints at the Tidewife, and tells you where fish are biting.
+- The Cook: keeps the central fire, takes food you give for meals (S5), talks about home.
+- The Tinkerer: picks through tide finds, makes things from tide junk (recipes only they can do) and mends tools for less (Q17); the "Where did you find this?" lines.
+- Each has 20–30 lines to start (Q16).
+
+## Files it touches
+
+server/content/villagers.js, server/systems/villagers.js (their services), public/js/399-villagers.js
+
+## Done when
+
+- [ ] Each of the three is at the village with their own day and lines.
+- [ ] The Tinkerer's recipes and mending work.
+- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [ ] This file's `status` set to `done` in the PR that finishes it.
+
+## Log
+
+<!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
+2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.

@@ -131,6 +131,12 @@
     WG.SPRINGS.forEach(sp => mark('spring', sp.x, sp.z));
     if (board) mark('board', board.x, board.z);
     carvings.forEach(c => mark('carving', c.x, c.z));
+    carvings.forEach(c => {   // a new carving you haven't read yet: a ring round its stone (S0)
+      if (!carveUnread(c)) return;
+      const [cx, cy] = at(c.x, c.z);
+      g.save(); g.strokeStyle = '#E0A33A'; g.lineWidth = 2.5 * dotScale; g.globalAlpha = .6 + Math.sin(performance.now() / 300) * .35;
+      g.beginPath(); g.arc(cx, cy, 11 * dotScale, 0, Math.PI * 2); g.stroke(); g.restore();
+    });
     lanterns.forEach(l => mark(l.lit ? 'lanternLit' : 'lantern', l.x, l.z, l.big ? 1.35 : 1));
     fires.forEach(f => mark(f.fuel > 0 ? 'fire' : 'fireOut', f.x, f.z));
     drops.forEach(d => mark('sack', d.x, d.z, .9));

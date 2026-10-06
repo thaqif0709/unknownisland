@@ -121,6 +121,7 @@ function createPgStore(url) {
                defeated_at = EXCLUDED.defeated_at, data = EXCLUDED.data`,
       [islandId, b.id, b.state, b.hp, b.phase, b.defeatedAt ? new Date(b.defeatedAt) : null, JSON.stringify(b.data || {})]);
     },
+    async deleteBoss(islandId, id) { await q('DELETE FROM bosses WHERE island_id = $1 AND boss_id = $2', [islandId, id]); },
     // The island day a chunk was last saved on, or null.
     async loadChunkDay(islandId, chunk) {
       const r = await q('SELECT day FROM chunk_days WHERE island_id = $1 AND chunk = $2', [islandId, chunk]);
@@ -313,6 +314,7 @@ function createMemoryStore() {
     async saveRegion(islandId, reg) { const i = islands.get(islandId); i.regions = i.regions || new Map(); i.regions.set(reg.region, clone(reg)); },
     async loadBosses(islandId) { return clone([...((islands.get(islandId).bosses || new Map()).values())]); },
     async saveBoss(islandId, b) { const i = islands.get(islandId); i.bosses = i.bosses || new Map(); i.bosses.set(b.id, clone(b)); },
+    async deleteBoss(islandId, id) { const i = islands.get(islandId); if (i && i.bosses) i.bosses.delete(id); },
     async loadChunkDay(islandId, chunk) { const d = (islands.get(islandId).chunkDays || new Map()).get(chunk); return d == null ? null : d; },
     async loadChunkStates(islandId, chunk) {
       const i = islands.get(islandId), m = i.chunkOf || new Map();

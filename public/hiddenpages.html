@@ -414,9 +414,11 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> Each boss and its trick <span class="muted">(click to show)</span></summary>
       <h3>The Tidewife (the Landing)</h3>
-      <p>A great crab wearing a wreck for a shell. When the Landing's carving requests are all answered, the shore stone says: <i>At the lowest tide. The east sand.</i></p>
+      <p data-feature-off="settlement">A great crab wearing a wreck for a shell. When the Landing's carving requests are all answered, the shore stone says: <i>At the lowest tide. The east sand.</i></p>
+      <p data-feature="settlement">A great crab wearing a wreck for a shell, and she's been on the island all along: <b>the old wreck half sunk in the sand on the west shore</b>, her two lanterns cold. She's the end of the Landing's quests.</p>
       <ul>
-        <li>She comes up onto the east sand at the lowest tide and <b>goes back down when the tide turns</b>, whole again. Beat her within one low tide.</li>
+        <li data-feature-off="settlement">She comes up onto the east sand at the lowest tide and <b>goes back down when the tide turns</b>, whole again. Beat her within one low tide.</li>
+        <li data-feature="settlement">Before the last quest, nothing will light her lanterns. When the last carving asks for them, <b>pour lamp oil into her lanterns</b> (E beside the wreck) and she wakes. The tide doesn't matter: the fight goes on until she's beaten, in the sand around where she lay. If everyone leaves or is knocked down, she sinks back into the sand, lanterns dark, and has to be woken again. At night, now and then, one of her lanterns flickers in its sleep.</li>
         <li><b>Her kelp</b> soaks up most of every blow. <b>Fire burns it off</b>: swing a torch at her, or better, throw one (a heavy swing with a torch in hand).</li>
         <li>Her wreck of a shell still takes part of each blow. <b>When she rears up</b>, her barnacle eyes are open: hit them then, hard, and get clear before she crashes down.</li>
         <li>She swipes her claw at whoever is close and heaves beams of the wreck at whoever isn't. Torn free (below half her health) she's quicker and throws at anyone.</li>
@@ -513,6 +515,17 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>A new carving appears at dawn. Put your ear to a stone at night and listen.</li>
       </ul>
       <p class="muted">There are <span id="reqCount">several</span> different requests so far; more may be added.</p></details>
+      <div data-feature="settlement">
+      <p>The Landing has its own <b>quest</b> at the stones: five carvings, one after another. When a new one is carved, everyone hears it (<i>Far off, by the spring, stone scrapes on stone</i>), and that stone glows softly, with a ring round it on the map, until you've read it. A quest carving waits as long as it takes; the next comes about a minute after it's answered. The third stone, the <b>watch stone</b>, stands up the west shore looking out over an old wreck (before, it was the ridge stone on the hill).</p>
+      <details class="spoiler"><summary><span class="warn">Spoiler</span> The Landing's quest, step by step <span class="muted">(click to show)</span></summary>
+      <ol>
+        <li><b>The shore stone:</b> keep two fires burning until sunrise.</li>
+        <li><b>The shore stone:</b> four marks, a wave, a leaf, a sun and a closed eye, and four pieces of sea glass washed up near the stone. Pick them up in that order: blue, green, amber, violet. Pick the wrong one and the sea takes all of them back, and washes them up somewhere else.</li>
+        <li><b>The watch stone:</b> two of you at the stone at night.</li>
+        <li><b>The spring stone:</b> a bell lies on the west sand. Ring it when the sea is furthest out (at the lowest tide); rung at high water, nobody hears it. Something on the west sand answers.</li>
+        <li><b>The watch stone:</b> light the lanterns on the old wreck on the west sand (see the Tidewife, under Bosses).</li>
+      </ol></details>
+      </div>
       <details class="spoiler" data-feature="chains"><summary><span class="warn">Spoiler</span> The stones tell a story <span class="muted">(click to show)</span></summary>
       <p>The stones don't only ask at random. Each part of the island has its own run of requests, carved one after another, and together they tell a story.</p>
       <ul>
@@ -768,6 +781,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <p class="muted">Newest first.</p>
       <ul class="log">
         <li><b>Smoother again:</b> bushes, rocks, ores and soft soil are drawn in groups (each kind now comes in a few shapes, turned and sized its own way), far-off ones in a simpler shape, and frogs in about half as many pieces. Below High the grass has no inner ink lines and flowers past about 45 m aren't drawn. New in Settings: <b>Show how the game is running</b>.</li>
+        <li data-feature="settlement"><b>The Landing's quest:</b> five carvings in a row at the stones, each heard all over the island when it appears; the stone glows until you've read it. The ridge stone has moved to the west shore, looking out over an old wreck, and is called the watch stone now.</li>
+        <li data-feature="settlement"><b>Something on the west shore:</b> an old wreck lies half sunk in the sand there.</li>
         <li><b>Smoother on Auto:</b> the second picture the game draws to find where the ink lines go is now drawn at a quarter of the size below High. Fold and crease lines inside things are a touch softer; the outline round each thing is as sharp as before.</li>
         <li><b>Smoother still:</b> things that never move aren't worked out again every frame, rocks and bushes are drawn in fewer pieces, palms' coconuts are drawn together, and flat or tiny things no longer cast shadows (Auto also uses a lighter shadow map).</li>
         <li><b>Smoother:</b> the game does a lot less work each frame (things hidden in the fog aren't drawn, grass is drawn in far fewer pieces, shadows refresh every other frame on Auto), and on Auto it softens the picture a little when your device can't keep up.</li>
