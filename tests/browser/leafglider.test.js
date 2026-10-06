@@ -32,6 +32,11 @@ before(async () => {
   await page.click('#goIsland');
   await page.click('#cutSkip', { timeout: 90000 });
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
+  // something in hand (a held arm is the one the leaf has to give back afterwards)
+  await page.evaluate(() => window.__dbg.send({ t: 'test', do: 'give', id: 9001, inv: { stone: 1 } }));
+  await page.waitForFunction(() => (window.__dbg.stats.inv.stone || 0) > 0, null, { timeout: 10000 });
+  await page.keyboard.press('Digit1');
+  await page.waitForFunction(() => !!window.__dbg.hero().held, null, { timeout: 10000 });
 });
 after(async () => {
   if (browser) await browser.close();
@@ -78,5 +83,8 @@ test('glide: the leaf opens overhead, a friend sees it, and it folds away on lan
   await page.keyboard.up('Space');
   await page.waitForFunction(() => { const t = window.__dbg.travel(); return !t.glide && !t.climb && t.y < .05; }, null, { timeout: 60000 });
   await page.waitForFunction(() => { const L = window.__dbg.hero()._leaf; return L && !L.G.g.visible; }, null, { timeout: 10000 });
+  await page.waitForTimeout(300);
+  const arms = await page.evaluate(() => { const h = window.__dbg.hero(); return [h.armL.rotation.z, h.armR.rotation.z]; });
+  assert.ok(Math.abs(arms[0]) < .5 && Math.abs(arms[1]) < .5, `both arms back down after landing (${arms.map(a => a.toFixed(2))})`);
   assert.deepEqual(errors, []);
 });
