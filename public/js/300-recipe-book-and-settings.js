@@ -108,6 +108,8 @@
     build(r.id);
     if (r.kind === 'fire') closePanels();   // step back and see it
   });
+  // Open the recipe book on one recipe (the bag's "Used to make")
+  UI.crafting = { open(id) { const r = WG.recipeById(id); if (!r) return; Object.assign(craft, { cat: 'all', only: false, sel: id, hover: null }); craft.page = Math.max(0, Math.floor(craftList().findIndex(x => x.id === id) / CRAFT_PAGE)); togglePanel('book'); } };
   // Enter makes the chosen one
   ui.book.addEventListener('keydown', e => {
     if (e.key === 'Enter' && !e.target.closest('button,input')) { const b = $('craftInfo').querySelector('[data-build]'); if (b && !b.disabled) b.click(); }

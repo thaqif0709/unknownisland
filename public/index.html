@@ -350,15 +350,39 @@ input{font-family:var(--hand);font-size:18px;padding:6px 10px;color:var(--card-i
 .mg{place-items:end center;padding-bottom:calc(var(--invH,80px) + 24px);background:rgba(43,33,31,.18)}
 .mg .sheet{width:min(560px,100%);max-height:calc(100vh - var(--invH,80px) - 48px)}
 /* the bag (P2, flag slots) */
-.bag .sheet{width:min(560px,100%)}
-.bagGrid{display:grid;grid-template-columns:repeat(10,var(--bs));gap:6px;--bs:44px;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.bag .sheet.bagx{width:min(960px,100%);height:min(560px,calc(100vh - 32px));max-height:none;overflow:hidden;display:grid;
+  grid-template-columns:calc(10 * 50px + 9 * 6px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:4px 20px}
+.bagx header{grid-column:1/-1}
+.bagL{display:flex;flex-direction:column;min-height:0}
+.bagL .bagLabel:first-child{margin-top:4px}
+.bagR{display:flex;flex-direction:column;gap:10px;min-height:0;padding-top:8px}
+.bagInfo{flex:1;min-height:0;overflow-y:auto;border:2px solid rgba(43,33,31,.2);border-radius:16px;padding:12px 14px}
+.bagInfo .ci-top{display:flex;gap:12px;align-items:center}
+.bagInfo .ci-top img{width:64px;height:64px;flex:none}
+.bagInfo h3{margin:0;font-size:21px} .bagInfo h3 small{font-size:15px;color:var(--soft)}
+.bagInfo .kind{font-size:13px;color:var(--soft)}
+.bagInfo p{margin:8px 0;font-size:15px;line-height:1.35}
+.bagInfo .empty{color:var(--soft)}
+.bagInfo .hint{font-size:14px;color:var(--soft)}
+.bagInfo h4{margin:12px 0 6px;font-size:14px;color:var(--soft)}
+.bagInfo .wear{height:8px;border-radius:4px;background:rgba(43,33,31,.15);overflow:hidden;margin:4px 0}
+.bagInfo .wear u{display:block;height:100%;width:var(--w);background:#5F7A4F}
+.bagInfo .wear u.low{background:var(--rose)}
+.bagInfo .uses{display:flex;flex-wrap:wrap;gap:6px}
+.bagInfo .uses button{display:flex;align-items:center;gap:4px;font:inherit;font-size:13px;padding:2px 8px 2px 4px;border:2px solid rgba(43,33,31,.3);border-radius:10px;background:rgba(233,220,192,.35);color:var(--card-ink);cursor:pointer}
+.bagInfo .uses img{width:24px;height:24px}
+.bagGrid{display:grid;grid-template-columns:repeat(10,var(--bs));gap:6px;--bs:50px;justify-content:start;touch-action:none;user-select:none;-webkit-user-select:none}
 .bagGrid.hot{grid-template-columns:repeat(8,var(--bs))}
 .bagGrid .slot{--slot:var(--bs)}
 .bagGrid .slot.sel{transform:none}
 .bagGrid .slot.picked{border-color:var(--ochre);box-shadow:0 0 0 3px var(--ochre)}
 .bagLabel{margin:14px 0 6px;font-size:15px}
 .bagLabel span{font-weight:400;font-size:13px;color:var(--soft)}
-.bagActs{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.bagActs{display:none;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
+@media (max-width:720px){
+  .bag .sheet.bagx{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;height:auto;max-height:calc(100vh - 32px);overflow-y:auto}
+  .bagInfo{flex:none}
+}
 .bagActs.on{display:flex}
 .bagActs button{font-family:var(--hand);font-weight:600;font-size:14px;border:2px solid var(--ink);color:var(--ink);background:#F5ECD7;border-radius:12px;padding:4px 12px;cursor:pointer;min-height:34px}
 .bagActs button:hover{background:#EBDDBE}
