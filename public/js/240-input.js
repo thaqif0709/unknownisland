@@ -150,77 +150,21 @@
     startSwing(hero, null, .25);
   }
   $('invList').addEventListener('click', e => { const sl = e.target.closest('[data-slot]'); if (sl) selectSlot(+sl.dataset.slot); });
-  // Small inked icons for carried things and tools, drawn once on a canvas.
+  // Small inked icons for carried things and tools, drawn once on a canvas: every item's own
+  // drawing (239-item-icons.js); a region's item that has none yet draws itself through
+  // UI.itemIcons; anything else is a plain bundle.
   const itemIcons = new Map();
   function itemIcon(key) {
     if (itemIcons.has(key)) return itemIcons.get(key);
-    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const c = document.createElement('canvas'); c.width = c.height = 128;   // (drawn on a 64-unit square, twice over: crisp on any screen)
     const g = c.getContext('2d'), INK = '#2B211F';
-    g.lineWidth = 3; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK;
-    const fill = (col, draw) => { g.beginPath(); draw(); g.fillStyle = col; g.fill(); g.stroke(); };
-    const handle = () => { g.lineWidth = 6; g.strokeStyle = INK; g.beginPath(); g.moveTo(16, 52); g.lineTo(44, 18); g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#A57A55'; g.beginPath(); g.moveTo(16, 52); g.lineTo(44, 18); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3; };
-    switch (key) {
-      case 'wood':   // two logs, cut ends showing rings
-        fill('#9A7055', () => g.rect(10, 30, 38, 14)); fill('#B98A62', () => g.ellipse(48, 37, 6, 7, 0, 0, 7));
-        fill('#8A6248', () => g.rect(16, 16, 36, 13)); fill('#C9A078', () => g.ellipse(52, 22.5, 6, 6.5, 0, 0, 7));
-        g.lineWidth = 1.5; g.beginPath(); g.arc(52, 22.5, 2.5, 0, 7); g.stroke(); g.beginPath(); g.arc(48, 37, 2.5, 0, 7); g.stroke(); break;
-      case 'stone':
-        fill('#A9A193', () => { g.moveTo(12, 44); g.lineTo(18, 24); g.lineTo(36, 16); g.lineTo(52, 26); g.lineTo(54, 44); g.lineTo(36, 52); g.closePath(); });
-        g.lineWidth = 2; g.beginPath(); g.moveTo(22, 30); g.lineTo(34, 26); g.stroke(); break;
-      case 'clay': fill('#B8704F', () => g.ellipse(32, 38, 22, 14, 0, 0, 7)); fill('#C98563', () => g.ellipse(28, 33, 10, 5, -.2, 0, 7)); break;
-      case 'copper': case 'iron': {
-        const base = key === 'copper' ? '#948E83' : '#7E8590', fleck = key === 'copper' ? '#D9803A' : '#C9D2DA';
-        fill(base, () => { g.moveTo(10, 42); g.lineTo(20, 18); g.lineTo(40, 14); g.lineTo(54, 30); g.lineTo(46, 50); g.lineTo(22, 52); g.closePath(); });
-        g.fillStyle = fleck; [[24, 28, 5], [38, 24, 4], [34, 40, 6], [46, 36, 3]].forEach(([x, y, r]) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 1.5; g.stroke(); });
-        break; }
-      case 'seeds': [[22, 38, -.5], [36, 26, .3], [40, 44, 1.1]].forEach(([x, y, a]) => fill('#C8A860', () => g.ellipse(x, y, 7, 11, a, 0, 7))); break;
-      case 'oil':   // a little stoppered flask
-        fill('#E0A33A', () => { g.moveTo(24, 22); g.lineTo(40, 22); g.lineTo(40, 28); g.quadraticCurveTo(52, 34, 50, 46); g.quadraticCurveTo(48, 56, 32, 56); g.quadraticCurveTo(16, 56, 14, 46); g.quadraticCurveTo(12, 34, 24, 28); g.closePath(); });
-        fill('#8A6A52', () => g.rect(26, 12, 12, 10)); g.fillStyle = 'rgba(255,245,210,.6)'; g.beginPath(); g.ellipse(24, 42, 3, 6, .3, 0, 7); g.fill(); break;
-      case 'torch':   // a stick with a rag head and a flame
-        g.lineWidth = 6; g.beginPath(); g.moveTo(20, 56); g.lineTo(38, 24); g.stroke(); g.lineWidth = 3.5; g.strokeStyle = '#A57A55'; g.beginPath(); g.moveTo(20, 56); g.lineTo(38, 24); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3;
-        fill('#8A6A52', () => g.ellipse(39, 22, 7, 5, -1, 0, 7));
-        fill('#F2A541', () => { g.moveTo(34, 18); g.quadraticCurveTo(34, 6, 44, 2); g.quadraticCurveTo(42, 10, 48, 14); g.quadraticCurveTo(48, 22, 40, 22); g.closePath(); }); break;
-      case 'berries':   // a little cluster on a stalk
-        g.beginPath(); g.moveTo(32, 10); g.quadraticCurveTo(36, 18, 32, 24); g.stroke();
-        fill('#6F9A55', () => g.ellipse(40, 16, 8, 4, -.5, 0, 7));
-        [[24, 34], [38, 32], [30, 46], [44, 44], [20, 48]].forEach(([x, y]) => fill('#B8475A', () => g.arc(x, y, 8, 0, 7)));
-        g.fillStyle = 'rgba(255,245,235,.7)'; [[22, 31], [36, 29], [28, 43]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }); break;
-      case 'coconut':
-        fill('#7A5238', () => g.arc(32, 36, 20, 0, 7));
-        g.lineWidth = 1.5; [[-.6, 12], [.2, 16], [1, 12]].forEach(([a, r]) => { g.beginPath(); g.arc(32, 36, r, a, a + 1.4); g.stroke(); });
-        g.fillStyle = INK; [[26, 30], [36, 29], [31, 38]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); }); break;
-      default:
-        if (UI.itemIcons[key]) { UI.itemIcons[key](g, fill, INK); break; }   // a region's own items (C3 ...)
-        if (key.startsWith('bucket:')) {
-          const [, mat, water] = key.split(':'), body = mat === 'iron' ? '#8E96A0' : '#A57A55';
-          g.lineWidth = 3;
-          if (water !== 'none') fill(water === 'sea' ? '#5E8FA8' : '#9FD3E6', () => g.ellipse(32, 22, 17, 5, 0, 0, 7));
-          fill(body, () => { g.moveTo(14, 22); g.lineTo(50, 22); g.lineTo(45, 54); g.lineTo(19, 54); g.closePath(); });
-          if (water !== 'none') fill(water === 'sea' ? '#5E8FA8' : '#9FD3E6', () => g.ellipse(32, 22, 17, 5, 0, 0, 7));
-          else { g.beginPath(); g.ellipse(32, 22, 17, 5, 0, 0, 7); g.stroke(); }
-          g.lineWidth = 2; g.beginPath(); g.moveTo(16, 34); g.lineTo(48, 34); g.moveTo(18, 46); g.lineTo(46, 46); g.stroke();   // hoops or planks
-          g.lineWidth = 2.5; g.beginPath(); g.arc(32, 22, 18, Math.PI * 1.05, Math.PI * 1.95); g.stroke();   // handle
-          if (water === 'clean') { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(26, 21, 4, 1.4, 0, 0, 7); g.fill(); }
-          break;
-        }
-        fill('#D9C9A6', () => g.arc(32, 32, 18, 0, 7)); break;
-      case 'shovel': handle(); fill('#B3AC9F', () => { g.moveTo(10, 50); g.quadraticCurveTo(6, 40, 14, 36); g.lineTo(26, 46); g.quadraticCurveTo(22, 56, 10, 50); }); break;
-      case 'pickaxe': case 'ironpick': handle();
-        fill(key === 'ironpick' ? '#9AA4B0' : '#A9A193', () => { g.moveTo(24, 10); g.quadraticCurveTo(44, 12, 56, 32); g.quadraticCurveTo(44, 22, 34, 22); g.lineTo(30, 18); g.closePath(); }); break;
-      case 'axe': handle(); fill('#D9803A', () => { g.moveTo(36, 12); g.quadraticCurveTo(56, 12, 56, 30); g.lineTo(42, 30); g.lineTo(36, 22); g.closePath(); }); break;
-      // weapons (P6): a blade on the diagonal, a spear, a club, a sling
-      case 'sword_wood': case 'sword_bronze': case 'sword_iron': case 'sword_silver': case 'sword_obsidian': {
-        const col = { sword_wood: '#B98A62', sword_bronze: '#C08A4A', sword_iron: '#9AA4B0', sword_silver: '#E6EAF0', sword_obsidian: '#3A3646' }[key];
-        fill(col, () => { g.moveTo(22, 42); g.lineTo(48, 10); g.lineTo(54, 8); g.lineTo(52, 14); g.lineTo(26, 46); g.closePath(); });
-        g.lineWidth = 5; g.beginPath(); g.moveTo(18, 38); g.lineTo(30, 50); g.stroke();   // the guard
-        g.lineWidth = 6; g.strokeStyle = INK; g.beginPath(); g.moveTo(22, 46); g.lineTo(12, 56); g.stroke();
-        g.lineWidth = 3.5; g.strokeStyle = '#8A6A52'; g.beginPath(); g.moveTo(22, 46); g.lineTo(12, 56); g.stroke(); g.strokeStyle = INK; g.lineWidth = 3; break; }
-      case 'spear': g.lineWidth = 5; g.beginPath(); g.moveTo(10, 56); g.lineTo(46, 18); g.stroke(); g.lineWidth = 3; g.strokeStyle = '#A57A55'; g.beginPath(); g.moveTo(10, 56); g.lineTo(46, 18); g.stroke(); g.strokeStyle = INK;
-        fill('#A9A193', () => { g.moveTo(44, 14); g.lineTo(56, 6); g.lineTo(50, 20); g.closePath(); }); break;
-      case 'club': fill('#9A7055', () => { g.moveTo(14, 54); g.lineTo(20, 58); g.lineTo(52, 22); g.quadraticCurveTo(56, 8, 44, 10); g.closePath(); }); break;
-      case 'sling': g.lineWidth = 2; g.beginPath(); g.moveTo(14, 12); g.quadraticCurveTo(20, 40, 32, 46); g.quadraticCurveTo(44, 40, 50, 12); g.stroke();
-        fill('#C8B48A', () => g.ellipse(32, 46, 9, 6, 0, 0, 7)); break;
+    g.scale(2, 2);
+    if (ICONS.has(key)) ICONS.draw(g, key);
+    else {
+      g.lineWidth = 3; g.lineJoin = g.lineCap = 'round'; g.strokeStyle = INK;
+      const fill = (col, draw) => { g.beginPath(); draw(); g.fillStyle = col; g.fill(); g.stroke(); };
+      if (UI.itemIcons[key]) UI.itemIcons[key](g, fill, INK);
+      else fill('#D9C9A6', () => g.arc(32, 32, 18, 0, 7));
     }
     const url = c.toDataURL(); itemIcons.set(key, url); return url;
   }

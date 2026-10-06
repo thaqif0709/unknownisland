@@ -1,0 +1,291 @@
+  // ================= Item icons =================
+  // Every item's icon, drawn to look like its model in the hand (114-item-looks.js: the same
+  // shapes and colours), in one style: bold ink outlines, each shape filled with a darker edge
+  // along its lower right and a highlight along its upper left, long things lying from the
+  // lower left to the upper right so they fill the tile. Drawn on a 64-unit square (the canvas
+  // is twice that, so they stay crisp). itemIcon (240-input.js) uses these first.
+  const ICONS = (() => {
+    const INK = '#2B211F';
+    const hex = n => typeof n === 'number' ? '#' + n.toString(16).padStart(6, '0') : n;
+    const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(hex(s).slice(i, i + 2), 16)), x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join(''); };
+    let g = null;   // the canvas being drawn on (set by itemIcon)
+    // A filled shape: the base colour, a darker edge (lower right), a highlight (upper left), ink round it.
+    function S(path, base, o = {}) {
+      base = hex(base);
+      const dark = o.dark ? hex(o.dark) : mix(base, INK, .32), light = o.light ? hex(o.light) : mix(base, '#FFFFFF', .5);
+      g.save(); path(); g.clip();
+      g.fillStyle = dark; g.fillRect(-20, -20, 104, 104);
+      g.translate(-(o.rim || 2.4), -(o.rim || 2.4)); path(); g.fillStyle = base; g.fill();
+      g.restore();
+      if (o.light !== false) { g.save(); path(); g.clip(); g.translate(-4.2, -4.2); g.globalAlpha = .6; path(); g.lineWidth = 2.2; g.strokeStyle = light; g.stroke(); g.restore(); }
+      if (o.line !== 0) { path(); g.lineWidth = o.line || 3; g.strokeStyle = INK; g.stroke(); }
+    }
+    const poly = pts => () => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); };
+    const ell = (x, y, rx, ry, a = 0) => () => { g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, 7); };
+    const circ = (x, y, r) => ell(x, y, r, r);
+    const rrect = (x, y, w, h, r) => () => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    // a bar from (x0, y0) to (x1, y1), w wide (a handle, a shaft)
+    function bar(x0, y0, x1, y1, w, col, o) {
+      const a = Math.atan2(y1 - y0, x1 - x0), nx = -Math.sin(a) * w / 2, ny = Math.cos(a) * w / 2;
+      S(poly([[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]]), col, Object.assign({ rim: w * .14, line: Math.min(2.6, 1.2 + w * .15), dark: mix(hex(col), INK, .2) }, o));   // (a thin bar keeps its colour)
+    }
+    // a flame like the models': a tall cone, licking, pointing up from (x, y), with a bright core
+    function flame(x, y, h, w = h * .5) {
+      S(() => { g.beginPath(); g.moveTo(x - w / 2, y); g.quadraticCurveTo(x - w * .7, y - h * .45, x, y - h); g.quadraticCurveTo(x + w * .1, y - h * .6, x + w * .35, y - h * .55); g.quadraticCurveTo(x + w * .75, y - h * .3, x + w / 2, y); g.closePath(); }, 0xf2a541, { light: 0xffe08a });
+      S(() => { g.beginPath(); g.moveTo(x - w * .22, y); g.quadraticCurveTo(x - w * .3, y - h * .35, x + w * .02, y - h * .62); g.quadraticCurveTo(x + w * .3, y - h * .3, x + w * .2, y); g.closePath(); }, 0xffe08a, { line: 1.6, light: false });
+    }
+    function line(pts, w, col) { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.lineWidth = w; g.strokeStyle = hex(col); g.stroke(); }
+    // turns of cord round a bar, between two points along it
+    function wrap(x0, y0, x1, y1, w, col, n = 4) {
+      for (let i = 0; i <= n; i++) {
+        const k = i / n, x = x0 + (x1 - x0) * k, y = y0 + (y1 - y0) * k, a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2;
+        line([[x - Math.cos(a) * w / 2, y - Math.sin(a) * w / 2], [x + Math.cos(a) * w / 2, y + Math.sin(a) * w / 2]], 2.4, col);
+      }
+    }
+    const C = { handle: 0x8f6a4a, handleDk: 0x5e4434, cord: 0xcdb68a, vine: 0x7d8a4c, leather: 0x6b4a36, stone: 0xa9a193, stoneDk: 0x8a8378,
+      flint: 0x4d4954, copper: 0xd9803a, copperHi: 0xf2ad6e, iron: 0x9aa4b0, ironDk: 0x6c7682, ironHi: 0xc9d1da, bronze: 0xc08a4a, bronzeHi: 0xe6b878,
+      silver: 0xdde3ea, gem: 0x5fa8d8, leaf: 0x6fa055, leafDk: 0x4f7a3c, cloth: 0xc9473f, bark: 0x9a6b4c, woodEnd: 0xd2ae7e };
+    const rock = [[8, 42], [12, 24], [26, 12], [44, 13], [56, 28], [54, 46], [36, 55], [16, 53]];
+    // a rock with bits of ore in it
+    function ore(base, nug, extra) {
+      S(poly(rock), base);
+      line([[20, 30], [32, 24]], 1.8, INK); line([[38, 40], [48, 36]], 1.8, INK);
+      for (const [x, y, r] of [[22, 40, 5], [36, 26, 4.5], [44, 44, 4], [30, 46, 3.5]]) S(circ(x, y, r), nug, { line: 2, rim: 1.4 });
+      if (extra) for (const [x, y] of [[48, 24], [16, 30]]) S(poly([[x - 4, y], [x, y - 4], [x + 4, y], [x, y + 4]]), extra, { line: 2, rim: 1 });
+    }
+    // a sword lying from its pommel (lower left) to its tip (upper right)
+    function sword(o) {
+      const tip = [56, 8], base = [24, 40], a = Math.atan2(tip[1] - base[1], tip[0] - base[0]), nx = -Math.sin(a), ny = Math.cos(a), w = o.w || 4.2;
+      const blade = o.serrated
+        ? () => { g.beginPath(); g.moveTo(base[0] + nx * w, base[1] + ny * w); for (let i = 1; i <= 6; i++) { const k = i / 6.4, x = base[0] + (tip[0] - base[0]) * k, y = base[1] + (tip[1] - base[1]) * k, s = i % 2 ? w + 2.5 : w; g.lineTo(x + nx * s, y + ny * s); } g.lineTo(...tip); g.lineTo(base[0] - nx * w, base[1] - ny * w); g.closePath(); }
+        : poly([[base[0] + nx * w, base[1] + ny * w], [tip[0] - 4 * Math.cos(a) + nx * w * .8, tip[1] - 4 * Math.sin(a) + ny * w * .8], tip, [tip[0] - 4 * Math.cos(a) - nx * w * .8, tip[1] - 4 * Math.sin(a) - ny * w * .8], [base[0] - nx * w, base[1] - ny * w]]);
+      S(blade, o.col, { light: o.edge });
+      if (o.fuller) line([[base[0] + 3, base[1] - 3], [tip[0] - 9, tip[1] + 9]], 1.6, o.fuller);
+      if (o.shards) for (const k of [.25, .5, .75]) { const x = base[0] + (tip[0] - base[0]) * k, y = base[1] + (tip[1] - base[1]) * k; S(poly([[x - nx * 3, y - ny * 3], [x - nx * 9 + 2, y - ny * 9 - 2], [x - nx * 4 + 3, y - ny * 4 + 1]]), o.shards, { line: 2, rim: 1 }); }
+      // the guard across the blade's base
+      const gx = base[0] - 1.5, gy = base[1] + 1.5;
+      S(poly([[gx + nx * 10, gy + ny * 10], [gx + nx * 10 + 3, gy + ny * 10 - 3], [gx - nx * 10 + 3, gy - ny * 10 - 3], [gx - nx * 10, gy - ny * 10]]), o.guard);
+      bar(10, 54, 22, 42, 5.6, o.grip); wrap(11, 53, 21, 43, 5.6, o.wrap, 3);
+      S(circ(8.5, 55.5, 4.2), o.pommel);
+    }
+    // a fish swimming left: body, belly, tail, fins, an eye
+    function fish(o) {
+      const L = o.L || 1, cx = 34, cy = 32, hw = 24 * L, hh = (o.H || 11) * L;
+      S(poly([[cx + hw - 3, cy], [cx + hw + 9 * L, cy - 9 * L], [cx + hw + 6 * L, cy], [cx + hw + 9 * L, cy + 9 * L]]), o.fin);   // tail
+      S(poly([[cx - 2, cy - hh + 1], [cx + 8, cy - hh - 7 * L], [cx + 12, cy - hh + 2]]), o.fin, { line: 2.4 });   // dorsal fin
+      S(ell(cx, cy, hw, hh), o.top);
+      g.save(); ell(cx, cy, hw, hh)(); g.clip(); S(ell(cx - 2, cy + hh * .7, hw * .95, hh * .6), o.belly, { line: 0, light: false }); g.restore();
+      ell(cx, cy, hw, hh)(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke();
+      if (o.extra) o.extra(cx, cy, hw, hh);
+      S(circ(cx - hw + 7, cy - 2, 2.6), '#FFFFFF', { line: 1.6, light: false }); g.fillStyle = INK; g.beginPath(); g.arc(cx - hw + 6.6, cy - 2, 1.3, 0, 7); g.fill();
+    }
+    function bucket(mat, water) {
+      const body = mat === 'iron' ? C.iron : 0xc28a5a, band = mat === 'iron' ? C.ironDk : 0x5e4434;
+      g.beginPath(); g.moveTo(14, 24); g.quadraticCurveTo(32, -2, 50, 24); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.6; g.strokeStyle = hex(band); g.stroke();
+      S(poly([[12, 24], [52, 24], [47, 56], [17, 56]]), body);
+      for (const x of [22, 32, 42]) line([[x, 25], [x - (x - 32) * .15, 55]], 1.6, mix(hex(body), INK, .35));
+      for (const y of [31, 49]) S(poly([[12.6 + (y - 24) * .15, y - 2], [51.4 - (y - 24) * .15, y - 2], [51.2 - (y - 24) * .15, y + 2], [12.8 + (y - 24) * .15, y + 2]]), band, { line: 2, rim: 1, light: false });
+      S(ell(32, 24, 20, 5), water === 'sea' ? 0x5e8fa8 : water === 'clean' ? 0x9fd3e6 : mix(hex(body), INK, .45), { line: 2.6, light: water !== 'none' ? '#FFFFFF' : false });
+    }
+    function torchBundle(tip) {
+      for (const [x0, x1] of [[16, 26], [30, 32], [46, 38]]) bar(x0, 60, x1, 24, 5.4, C.handle);
+      S(ell(32, 25, 12, 5.5), tip);
+      flame(32, 22, 21, 20);
+    }
+    const D = {
+      // ---- materials ----
+      wood() {
+        S(rrect(6, 26, 48, 18, 6), C.bark);
+        line([[18, 31], [40, 30]], 1.6, mix(hex(C.bark), INK, .4)); line([[16, 38], [44, 38]], 1.6, mix(hex(C.bark), INK, .4));
+        bar(38, 27, 46, 15, 4.2, C.bark);
+        S(ell(10, 35, 6, 9), C.woodEnd); g.lineWidth = 1.6; g.strokeStyle = mix(hex(C.woodEnd), INK, .4); g.beginPath(); g.ellipse(10, 35, 3, 5, 0, 0, 7); g.stroke();
+      },
+      hardwood() {
+        S(rrect(6, 26, 52, 16, 5), 0x6e4a36);
+        line([[18, 31], [48, 30]], 1.6, '#3E2A20'); line([[16, 37], [50, 37]], 1.6, '#3E2A20');
+        S(ell(10, 34, 5.5, 8), 0xc0703f); g.lineWidth = 1.6; g.strokeStyle = '#7A3E20'; for (const r of [2.5, 5]) { g.beginPath(); g.ellipse(10, 34, r * .7, r, 0, 0, 7); g.stroke(); }
+      },
+      stone() { S(poly(rock), C.stone); line([[20, 30], [32, 24]], 1.8, INK); line([[36, 40], [46, 36]], 1.8, INK); },
+      flint() { S(poly([[8, 40], [20, 18], [44, 14], [52, 30], [42, 50], [16, 52]]), C.flint); S(poly([[44, 14], [56, 16], [58, 28], [52, 30]]), 0xf2f0ea); line([[22, 26], [40, 22]], 1.6, '#2A2730'); },
+      clay() { S(() => { g.beginPath(); g.moveTo(8, 40); g.bezierCurveTo(6, 22, 26, 14, 40, 18); g.bezierCurveTo(56, 20, 60, 36, 50, 46); g.bezierCurveTo(40, 54, 14, 54, 8, 40); g.closePath(); }, 0xc9774f); S(ell(30, 26, 8, 3.5, -.15), 0xb0603c, { line: 2, light: false }); },
+      copper() { ore(C.stoneDk, C.copper, 0x5fa88a); },
+      tin() { S(poly(rock), 0xb9b2a4); for (const [x, y] of [[20, 34], [34, 24], [42, 40], [28, 44]]) S(rrect(x - 3.5, y - 3.5, 7, 7, 1), 0xeef0f2, { line: 2, rim: 1 }); },
+      iron() { ore(0x8a5a44, 0x5c6470, C.ironHi); },
+      silver() { S(poly(rock), 0x9a958c); line([[14, 40], [26, 28], [40, 30], [52, 20]], 4, '#FFFFFF'); line([[14, 40], [26, 28], [40, 30], [52, 20]], 1.2, '#B9C4D0'); },
+      bricks() {
+        S(poly([[6, 40], [36, 36], [38, 46], [8, 51]]), 0xc8573a); S(poly([[24, 30], [56, 25], [58, 36], [26, 41]]), 0xd8654a);
+        S(poly([[14, 22], [44, 17], [46, 27], [16, 31]]), 0xe0704f);
+      },
+      seeds() { for (const [x, y, a] of [[18, 40, -.5], [30, 30, .4], [42, 42, 1.1], [24, 50, .2], [46, 26, -.3], [36, 52, .9]]) S(ell(x, y, 5.5, 8, a), 0xe8c86a, { line: 2.4, rim: 1.6 }); },
+      flax() {
+        for (const [x1, y1] of [[18, 10], [26, 6], [36, 6], [44, 10]]) { line([[31, 58], [x1, y1]], 2.4, INK); line([[31, 58], [x1, y1]], 1.2, '#E8D27A'); S(circ(x1, y1, 4), 0x8fb5e0, { line: 1.8, rim: 1 }); }
+        S(rrect(25, 36, 13, 6, 2), C.cord, { line: 2 });
+      },
+      herbs() {
+        for (const [x1, y1] of [[20, 12], [32, 6], [44, 12]]) { line([[32, 58], [x1, y1]], 2.6, '#3E5A2C'); }
+        for (const [x, y, a] of [[22, 22, -.6], [42, 22, .6], [26, 34, -.5], [38, 34, .5], [32, 14, 0]]) S(ell(x, y, 4.5, 7.5, a), C.leaf, { line: 2, rim: 1.4 });
+        for (const [x, y] of [[20, 10], [45, 11]]) S(circ(x, y, 3.4), '#FFFFFF', { line: 1.8, light: false });
+        S(rrect(25, 44, 14, 5, 2), C.cord, { line: 2 });
+      },
+      giant_leaf() {
+        S(() => { g.beginPath(); g.moveTo(8, 58); g.bezierCurveTo(4, 30, 26, 8, 58, 4); g.bezierCurveTo(56, 34, 36, 58, 8, 58); g.closePath(); }, 0x8cc86a);
+        line([[8, 58], [54, 8]], 2, '#4F7A3C'); for (const k of [.3, .5, .7]) { const x = 8 + 46 * k, y = 58 - 50 * k; line([[x, y], [x - 8, y - 4]], 1.4, '#4F7A3C'); line([[x, y], [x + 4, y + 8]], 1.4, '#4F7A3C'); }
+      },
+      amber() { S(poly([[10, 34], [18, 18], [38, 12], [54, 22], [56, 40], [42, 52], [20, 50]]), 0xf2c43a, { light: '#FFF2B0' }); S(ell(32, 34, 8, 4, -.3), 0xc9962a, { line: 2, light: false }); },
+      resin() { S(() => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(40, 22, 52, 32, 50, 44); g.bezierCurveTo(48, 56, 16, 56, 14, 44); g.bezierCurveTo(12, 32, 24, 22, 32, 6); g.closePath(); }, 0xf0a038, { light: '#FFE0A0' }); S(circ(26, 42, 3.5), '#FFF4D8', { line: 0, light: false }); },
+      pine_resin() { S(poly([[6, 20], [50, 10], [56, 46], [12, 56]]), 0x8a5a3a); S(() => { g.beginPath(); g.moveTo(16, 30); g.bezierCurveTo(20, 18, 44, 16, 48, 28); g.bezierCurveTo(52, 42, 30, 50, 20, 44); g.bezierCurveTo(12, 40, 14, 34, 16, 30); g.closePath(); }, 0xe8dc6a); line([[20, 44], [46, 22]], 2.4, '#3E6A44'); },
+      vine_rope() { for (const [r, y] of [[18, 40], [15, 36], [12, 32]]) { g.beginPath(); g.ellipse(30, y, r, r * .45, 0, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.lineWidth = 4; g.strokeStyle = hex(0x9aab55); g.stroke(); } line([[44, 32], [56, 24]], 7, INK); line([[44, 32], [56, 24]], 4, '#9AAB55'); S(circ(57, 23, 3.5), 0xb8d27a, { line: 2 }); },
+      ice() { S(poly([[8, 36], [18, 16], [42, 12], [56, 26], [50, 48], [24, 54]]), 0xd8eef4, { light: '#FFFFFF' }); line([[18, 16], [30, 32], [56, 26]], 1.8, '#9ACCDA'); line([[30, 32], [24, 54]], 1.8, '#9ACCDA'); },
+      crystal() {
+        S(poly([[10, 56], [54, 56], [50, 48], [14, 48]]), C.stoneDk);
+        for (const [x, w, h, a] of [[22, 6, 26, -.35], [44, 6, 24, .35], [32, 8, 40, 0]]) { g.save(); g.translate(x, 50); g.rotate(a); S(poly([[-w, 0], [-w, -h + w], [0, -h], [w, -h + w], [w, 0]]), 0xeaf6fa, { light: '#FFFFFF', dark: 0x9fd0e0 }); g.restore(); }
+      },
+      hare_fur() {   // a soft oval pelt with a fluffy edge
+        const fluff = () => { g.beginPath(); const n = 16; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, m = (i - .5) / n * Math.PI * 2; if (!i) g.moveTo(32 + 26, 34); else g.quadraticCurveTo(32 + Math.cos(m) * 31, 34 + Math.sin(m) * 20, 32 + Math.cos(a) * 26, 34 + Math.sin(a) * 16); } g.closePath(); };
+        S(fluff, 0xf6f2ea, { dark: 0xd8d0c0 });
+        for (const [x, y] of [[20, 30], [34, 38], [42, 28]]) line([[x, y], [x + 6, y - 2]], 1.6, '#C8BEAA');
+      },
+      // ---- food ----
+      berries() {
+        line([[32, 30], [36, 18], [34, 8]], 2.8, '#5A3E2C');
+        S(ell(44, 12, 10, 5, -.5), C.leaf, { line: 2.4 });
+        for (const [x, y] of [[22, 38], [36, 34], [28, 50], [42, 48], [18, 52]]) S(circ(x, y, 8), 0xd8456a, { line: 2.6 });
+      },
+      coconut() { S(poly([[12, 34], [16, 18], [32, 10], [48, 16], [54, 32], [48, 50], [32, 56], [16, 50]]), 0x7a5238); for (const [x, y] of [[26, 22], [36, 20], [31, 30]]) S(circ(x, y, 2.8), 0x3a2418, { line: 1.4, light: false }); line([[30, 10], [30, 4], [36, 3]], 3, '#5A3E2C'); },
+      strange_fruit() { S(() => { g.beginPath(); g.moveTo(32, 12); g.bezierCurveTo(52, 18, 54, 50, 32, 58); g.bezierCurveTo(10, 50, 12, 18, 32, 12); g.closePath(); }, 0xd86ad8); g.save(); g.beginPath(); g.moveTo(16, 28); g.quadraticCurveTo(34, 40, 48, 26); g.moveTo(16, 42); g.quadraticCurveTo(32, 52, 48, 40); g.lineWidth = 2.6; g.strokeStyle = '#FFFFFF'; g.stroke(); g.restore(); S(ell(36, 8, 4.5, 7, .6), 0x5fc8a0, { line: 2 }); },
+      cooked_fish() { line([[4, 44], [60, 24]], 3, '#5E4434'); fish({ top: 0xa86a35, belly: 0xd9a462, fin: 0x8a5228, H: 10, extra: (cx, cy) => { for (const dx of [-8, 2, 12]) line([[cx + dx + 3, cy - 8], [cx + dx - 3, cy + 8]], 2.4, '#5A3218'); } }); },
+      catfish() { fish({ top: 0x6e6450, belly: 0xc9bc98, fin: 0x5a5040, extra: (cx, cy, hw) => { for (const d of [-1, 1]) line([[cx - hw + 3, cy + 2], [cx - hw - 4, cy + 2 + d * 7]], 1.6, INK); } }); },
+      glass_carp() { fish({ top: 0xe2eff2, belly: 0xf4fbfc, fin: 0xcfe2e8, H: 13, extra: (cx, cy, hw) => { line([[cx - hw + 10, cy], [cx + hw - 6, cy]], 1.4, '#8FB2BC'); for (let x = cx - 12; x < cx + 16; x += 6) line([[x, cy - 7], [x, cy + 7]], 1.2, '#8FB2BC'); } }); },
+      silverfin() { fish({ top: 0x8e9aa8, belly: 0xeef2f6, fin: 0xc9d6e2 }); },
+      pool_minnow() { fish({ L: .65, top: 0x8a9a6a, belly: 0xdedac0, fin: 0x7a8a5a }); },
+      lantern_fish() { fish({ top: 0x2e3446, belly: 0x4a5268, fin: 0x3a4256, H: 12, extra: (cx, cy, hw, hh) => { line([[cx - 8, cy - hh + 1], [cx - 18, cy - hh - 10], [cx - 26, cy - hh - 4]], 1.8, INK); S(circ(cx - 26, cy - hh - 3, 4), 0xf7d36b, { line: 2, light: '#FFFFFF' }); for (const x of [-6, 2, 10]) S(circ(cx + x, cy + 3, 1.6), 0x9fd3e6, { line: 0, light: false }); } }); },
+      ice_char() { fish({ top: 0x5e7a86, belly: 0xe9967a, fin: 0xd9826a, extra: (cx, cy) => { for (const x of [-6, 4, 14]) S(circ(cx + x, cy - 4, 1.6), 0xf2f6f8, { line: 0, light: false }); } }); },
+      bait() { S(poly([[14, 28], [50, 28], [46, 56], [18, 56]]), 0xd9804a); S(ell(32, 28, 18, 5), 0x8a4a2a, { light: false }); for (const [x, d] of [[26, -1], [34, 1], [40, -1]]) { g.beginPath(); g.moveTo(x, 28); g.bezierCurveTo(x + d * 8, 20, x - d * 6, 14, x + d * 2, 6); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3.4; g.strokeStyle = '#F0A0A8'; g.stroke(); } },
+      // ---- light ----
+      torch() {
+        bar(10, 58, 34, 28, 6.4, C.handle);
+        wrap(28, 35, 34, 28, 7, C.cord, 2);
+        S(ell(35, 27, 7, 5, -.75), 0x6b4a36, { line: 2.6 });
+        flame(38, 25, 28, 17);
+      },
+      resin_torch() { torchBundle(0xc98a3a); },
+      pine_torch() { torchBundle(0x4f6b45); },
+      oil() {
+        S(() => { g.beginPath(); g.moveTo(26, 18); g.lineTo(38, 18); g.lineTo(38, 24); g.bezierCurveTo(56, 28, 56, 56, 32, 58); g.bezierCurveTo(8, 56, 8, 28, 26, 24); g.closePath(); }, 0xe8894a);
+        S(rrect(23, 22, 18, 5, 2.5), 0xf2c43a, { line: 2.4 });
+        S(rrect(26, 6, 12, 13, 2), 0xd8c08a, { line: 2.4 });
+        S(ell(24, 42, 3, 7, .3), '#FFE6C8', { line: 0, light: false });
+      },
+      crystal_lamp() {
+        line([[32, 10], [32, 4]], 2.6, INK); S(circ(32, 6, 4.5), C.silver, { line: 2.4, light: false }); g.beginPath(); g.arc(32, 6, 1.6, 0, 7); g.fillStyle = '#F1E6CC'; g.fill();
+        S(poly([[18, 16], [46, 16], [42, 12], [22, 12]]), C.silver);
+        S(rrect(20, 16, 24, 32, 3), 0xbfe6f2, { light: '#FFFFFF' });
+        S(poly([[32, 20], [37, 32], [32, 44], [27, 32]]), 0x5fa8d8, { line: 2, light: '#E8F8FF' });
+        for (const x of [20, 32, 44]) line([[x, 16], [x, 48]], 2.4, INK);
+        S(rrect(16, 48, 32, 7, 2), C.silver);
+      },
+      // ---- tools ----
+      shovel() {
+        bar(14, 50, 40, 24, 4.6, C.handle);
+        g.save(); g.translate(13, 51); g.rotate(-Math.PI / 4); S(rrect(-8, -2.4, 16, 4.8, 2), C.handle, { line: 2.4, rim: 1 }); g.restore();   // the T grip
+        g.save(); g.translate(40, 24); g.rotate(-Math.PI * .75);   // the spade, on the end of the handle
+        S(() => { g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.lineTo(9, 14); g.quadraticCurveTo(9, 24, 0, 27); g.quadraticCurveTo(-9, 24, -9, 14); g.closePath(); }, C.stoneDk, { light: 0xd8d2c8 });
+        g.restore();
+        wrap(36, 28, 40, 24, 5.6, C.cord, 1);
+      },
+      pickaxe() {
+        bar(10, 58, 40, 20, 5.6, C.handle); wrap(34, 28, 40, 21, 6.4, C.cord, 2);
+        S(() => { g.beginPath(); g.moveTo(10, 16); g.quadraticCurveTo(30, 2, 60, 20); g.quadraticCurveTo(44, 14, 36, 22); g.lineTo(32, 18); g.quadraticCurveTo(22, 14, 10, 16); g.closePath(); }, C.stone);
+      },
+      ironpick() {
+        bar(10, 58, 40, 20, 5.6, C.handleDk); wrap(14, 54, 24, 41, 6.4, C.cord, 3);
+        S(() => { g.beginPath(); g.moveTo(8, 14); g.quadraticCurveTo(30, 0, 62, 18); g.quadraticCurveTo(44, 14, 36, 22); g.lineTo(32, 18); g.quadraticCurveTo(22, 12, 8, 14); g.closePath(); }, C.iron, { light: C.ironHi });
+      },
+      axe() {
+        bar(12, 58, 40, 14, 5.6, C.handle); wrap(34, 24, 40, 15, 6.4, C.cord, 2);
+        S(() => { g.beginPath(); g.moveTo(32, 10); g.quadraticCurveTo(48, 2, 58, 12); g.quadraticCurveTo(62, 30, 50, 36); g.lineTo(40, 22); g.closePath(); }, C.copper, { light: C.copperHi });
+      },
+      rod() {
+        bar(6, 58, 52, 8, 3.6, C.handle); wrap(8, 56, 16, 47, 4.6, C.cord, 3);
+        S(circ(20, 46, 4.6), C.ironDk, { line: 2.4 });
+        g.beginPath(); g.moveTo(52, 8); g.quadraticCurveTo(60, 30, 50, 48); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke();
+        S(circ(50, 50, 3.6), 0xd9534f, { line: 2 });
+      },
+      // ---- weapons ----
+      sword_wood() { sword({ col: 0xb98a62, edge: 0xd5aa80, guard: 0x8f6a4a, grip: C.handle, wrap: C.cord, pommel: 0x8f6a4a }); },
+      sword_bronze() { sword({ col: C.bronze, edge: C.bronzeHi, guard: C.bronzeHi, grip: C.leather, wrap: C.handleDk, pommel: C.bronze }); },
+      sword_iron() { sword({ col: C.iron, edge: C.ironHi, fuller: C.ironDk, guard: C.ironDk, grip: C.leather, wrap: 0x4e3628, pommel: C.ironDk }); },
+      sword_silver() { sword({ col: C.silver, edge: '#FFFFFF', fuller: 0xb9c4d0, guard: C.silver, grip: 0x3c4a6e, wrap: 0x2d3858, pommel: C.gem }); },
+      sword_obsidian() { sword({ col: 0x2e2b3a, edge: 0x6a5a8a, serrated: true, shards: 0x8a5ac8, guard: 0x4a4458, grip: C.leather, wrap: C.cord, pommel: 0x8a5ac8, w: 4.8 }); },
+      spear() {
+        bar(4, 60, 46, 16, 3.6, C.handle);
+        wrap(40, 23, 46, 16, 5, C.cloth, 2);
+        S(poly([[44, 18], [50, 8], [60, 4], [56, 14], [48, 20]]), C.flint, { light: 0x8a8494 });
+      },
+      club() {
+        S(() => { g.beginPath(); g.moveTo(8, 52); g.lineTo(14, 58); g.lineTo(52, 26); g.quadraticCurveTo(62, 14, 54, 6); g.quadraticCurveTo(44, 2, 36, 14); g.closePath(); }, 0xa0704a);
+        for (const [x, y] of [[44, 22], [38, 16], [48, 12]]) S(circ(x, y, 2.4), 0x7a5236, { line: 1.6, light: false });
+        wrap(9, 53, 19, 45, 8, C.handleDk, 3);
+      },
+      sling() {
+        S(circ(32, 8, 4.5), C.cord, { line: 2.4, light: false }); g.beginPath(); g.arc(32, 8, 1.8, 0, 7); g.fillStyle = '#F1E6CC'; g.fill();
+        line([[30, 12], [16, 44]], 3.6, INK); line([[30, 12], [16, 44]], 1.8, hex(C.cord)); line([[34, 12], [48, 44]], 3.6, INK); line([[34, 12], [48, 44]], 1.8, hex(C.cord));
+        S(() => { g.beginPath(); g.moveTo(14, 42); g.quadraticCurveTo(32, 64, 50, 42); g.quadraticCurveTo(32, 50, 14, 42); g.closePath(); }, C.leather);
+        S(circ(32, 44, 5), C.stone, { line: 2.2 });
+      },
+      bow() {
+        line([[14, 10], [54, 50]], 1.8, '#E8DCC0'); line([[14, 10], [54, 50]], .9, INK);
+        S(() => { g.beginPath(); g.moveTo(12, 8); g.quadraticCurveTo(62, 2, 56, 52); g.lineTo(52, 50); g.quadraticCurveTo(56, 10, 14, 13); g.closePath(); }, 0x8a5e3e);
+        S(rrect(46, 22, 8, 12, 2.5), C.leather, { line: 2.2 });
+      },
+      arrow() {
+        bar(8, 56, 50, 14, 3, 0xd8b884);
+        S(poly([[48, 16], [52, 6], [60, 4], [58, 12]]), C.ironDk, { line: 2.4 });
+        for (const d of [-1, 1]) S(poly([[8, 56], [14 + d * 5, 52 - d * 3], [20, 44], [14, 50]]), C.cloth, { line: 2 });
+      },
+      // ---- gear and travel ----
+      leaf_glider() {
+        line([[18, 30], [26, 52]], 4, INK); line([[18, 30], [26, 52]], 2, hex(C.handle)); line([[46, 30], [40, 52]], 4, INK); line([[46, 30], [40, 52]], 2, hex(C.handle));
+        bar(20, 52, 46, 52, 4.4, C.handle);
+        S(() => { g.beginPath(); g.moveTo(4, 30); g.quadraticCurveTo(32, 2, 60, 26); g.quadraticCurveTo(32, 18, 4, 30); g.closePath(); }, 0xa8dc78);
+        line([[8, 28], [56, 25]], 1.6, '#4F7A3C');
+      },
+      fur_cloak() {
+        S(() => { g.beginPath(); g.moveTo(8, 30); g.lineTo(54, 26); g.quadraticCurveTo(60, 40, 54, 52); g.lineTo(10, 56); g.quadraticCurveTo(4, 44, 8, 30); g.closePath(); }, 0xd08a5a);
+        line([[10, 42], [56, 39]], 1.8, '#8A4E2A');
+        S(() => { g.beginPath(); g.moveTo(6, 32); for (let i = 0; i <= 9; i++) g.lineTo(6 + i * 5.4, i % 2 ? 18 : 22); g.lineTo(56, 28); for (let i = 9; i >= 0; i--) g.lineTo(6 + i * 5.4, i % 2 ? 34 : 30); g.closePath(); }, 0xf6f2ea, { dark: 0xd8d0c0 });
+      },
+      raft() {
+        for (let i = 0; i < 4; i++) { const y = 18 + i * 9; S(rrect(8, y, 46, 9, 4.5), i % 2 ? 0x9a6b4c : 0xa8774f); S(ell(54, y + 4.5, 3.6, 4.5), C.woodEnd, { line: 2, light: false }); }
+        for (const x of [20, 40]) { line([[x, 15], [x + 2, 56]], 5.2, INK); line([[x, 15], [x + 2, 56]], 3, hex(0xe8d6a0)); }
+      },
+      zipline() {
+        for (const [r, y] of [[16, 42], [13, 38]]) { g.beginPath(); g.ellipse(30, y, r, r * .55, 0, 0, 7); g.lineWidth = 6; g.strokeStyle = INK; g.stroke(); g.lineWidth = 3.4; g.strokeStyle = hex(0xe8d6a0); g.stroke(); }
+        S(rrect(38, 8, 8, 18, 3), C.ironDk, { line: 2.4 });
+        S(circ(42, 10, 5), C.iron, { line: 2.4 }); g.beginPath(); g.arc(42, 10, 2, 0, 7); g.fillStyle = '#F1E6CC'; g.fill();
+        S(circ(42, 30, 6), C.handleDk, { line: 2.4 });
+      },
+      // ---- things that aren't carried (the recipe book shows them) ----
+      campfire() {
+        for (const [x, y] of [[12, 52], [24, 56], [40, 56], [52, 52]]) S(ell(x, y, 7.5, 5), C.stone, { line: 2.4 });
+        bar(14, 50, 48, 36, 6, C.bark); bar(50, 50, 16, 36, 6, 0xa8774f);
+        flame(32, 42, 38, 26);
+      },
+      hearth() {
+        S(() => { g.beginPath(); g.moveTo(8, 58); g.lineTo(10, 26); g.quadraticCurveTo(32, 6, 54, 26); g.lineTo(56, 58); g.closePath(); }, 0xb8704f);
+        line([[12, 36], [22, 35]], 1.8, '#7A3E20'); line([[42, 35], [52, 36]], 1.8, '#7A3E20'); line([[14, 48], [20, 48]], 1.8, '#7A3E20');
+        S(() => { g.beginPath(); g.moveTo(21, 58); g.lineTo(21, 40); g.quadraticCurveTo(32, 28, 43, 40); g.lineTo(43, 58); g.closePath(); }, 0x3a2a24, { light: false });
+        S(() => { g.beginPath(); g.moveTo(25, 58); g.quadraticCurveTo(25, 46, 32, 38); g.quadraticCurveTo(39, 47, 39, 58); g.closePath(); }, 0xf2a541, { line: 2.4, light: 0xffe08a });
+      },
+    };
+    return {
+      has: key => !!D[key] || key.startsWith('bucket:'),
+      draw(ctx, key) {
+        g = ctx; g.lineJoin = g.lineCap = 'round';
+        g.translate(32, 32); g.scale(.86, .86); g.translate(-32, -32);   // (a margin all round)
+        if (key.startsWith('bucket:')) { const [, mat, water] = key.split(':'); bucket(mat, water); }
+        else D[key]();
+        g = null;
+      },
+    };
+  })();

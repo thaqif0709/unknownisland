@@ -34,35 +34,6 @@
   const craftCat = r => CRAFT_OF[r.id] || (r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
     : WG.itemInfo(r.id).kind === 'weapon' || (RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[r.id]) || r.id === 'arrow' ? 'weapons' : 'gear');
   const CRAFT_PAGE = 15;
-  function torchBundle(tip) {
-    return (g, fill) => {
-      for (const [x0, x1] of [[18, 26], [30, 32], [44, 38]]) {
-        g.lineWidth = 6; g.strokeStyle = '#2B211F'; g.beginPath(); g.moveTo(x0, 58); g.lineTo(x1, 24); g.stroke();
-        g.lineWidth = 3.5; g.strokeStyle = '#A57A55'; g.beginPath(); g.moveTo(x0, 58); g.lineTo(x1, 24); g.stroke();
-      }
-      g.strokeStyle = '#2B211F'; g.lineWidth = 3;
-      fill(tip, () => g.ellipse(32, 22, 13, 6, 0, 0, 7));
-      fill('#F2A541', () => { g.moveTo(22, 18); g.quadraticCurveTo(24, 4, 32, 2); g.quadraticCurveTo(34, 10, 42, 12); g.quadraticCurveTo(44, 20, 36, 20); g.closePath(); });
-    };
-  }
-  // icons for the things that aren't carried: a campfire (logs, stones, flame) and the clay hearth
-  Object.assign(UI.itemIcons, {
-    campfire(g, fill) {
-      [[14, 50], [24, 54], [40, 54], [50, 50]].forEach(([x, y]) => fill('#A9A193', () => g.ellipse(x, y, 7, 5, 0, 0, 7)));
-      g.lineWidth = 6; g.beginPath(); g.moveTo(16, 46); g.lineTo(46, 34); g.moveTo(48, 46); g.lineTo(18, 34); g.stroke();
-      g.lineWidth = 3.5; g.strokeStyle = '#9A7055'; g.beginPath(); g.moveTo(16, 46); g.lineTo(46, 34); g.moveTo(48, 46); g.lineTo(18, 34); g.stroke(); g.strokeStyle = '#2B211F'; g.lineWidth = 3;
-      fill('#F2A541', () => { g.moveTo(22, 38); g.quadraticCurveTo(20, 20, 32, 6); g.quadraticCurveTo(34, 18, 42, 22); g.quadraticCurveTo(46, 32, 40, 38); g.closePath(); });
-      fill('#F7D36B', () => { g.moveTo(28, 38); g.quadraticCurveTo(28, 28, 33, 20); g.quadraticCurveTo(38, 30, 36, 38); g.closePath(); });
-    },
-    // the regions' torches: the torch, a bundle of three (resin: amber; pine: dark green tips)
-    resin_torch: torchBundle('#C98A3A'), pine_torch: torchBundle('#4F6B45'),
-    hearth(g, fill) {
-      fill('#B8704F', () => { g.moveTo(10, 56); g.lineTo(12, 26); g.quadraticCurveTo(32, 8, 52, 26); g.lineTo(54, 56); g.closePath(); });
-      fill('#3A2A24', () => { g.moveTo(22, 56); g.lineTo(22, 38); g.quadraticCurveTo(32, 28, 42, 38); g.lineTo(42, 56); g.closePath(); });
-      fill('#F2A541', () => { g.moveTo(26, 56); g.quadraticCurveTo(26, 44, 32, 38); g.quadraticCurveTo(38, 46, 38, 56); g.closePath(); });
-      g.lineWidth = 2; g.beginPath(); g.moveTo(14, 34); g.lineTo(24, 33); g.moveTo(40, 33); g.lineTo(50, 34); g.stroke();
-    },
-  });
   const craft = { cat: 'all', page: 0, sel: null, hover: null, only: false };
   const recipeIcon = r => itemIcon(r.kind === 'bucket' ? `bucket:${r.id.replace('bucket_', '')}:none` : r.id);
   const recipeState = r => {

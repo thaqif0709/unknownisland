@@ -870,4 +870,8 @@ Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fix
 from its kind and whether it's a weapon), 15 a page, the hovered or chosen one's details and
 Make button, and what you're carrying with the recipe's ingredients ringed. It only redraws when
 what it shows changes (`craftKey`), so 'me' every second doesn't cut a hover or click short. A
-recipe whose result has no icon yet shows a blank circle: add it to `UI.itemIcons`.
+Item icons: `public/js/239-item-icons.js` draws every item (and the fires, buckets and regional
+torches) on a 64-unit square at 2x, in one style (`S`: base colour, a darker edge, a highlight,
+ink round it; `bar`, `sword`, `fish`, `ore` for the families), shaped and coloured like its model
+in `114-item-looks.js`. `itemIcon` (240) uses it first; an item not in it falls back to
+`UI.itemIcons[key]` (a region's own), then a plain bundle. A new item: add its drawing to `D` there.
