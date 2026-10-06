@@ -10,6 +10,11 @@ so it never sounds like a loop. Loops should start and end so they join without 
 clips we're allowed to use (your own recordings, or CC0 / a licence that allows it), and note
 where each came from in a `SOURCE.txt` in its folder.
 
+**Playing them** (for whoever adds one to the game): `/api/sfx` lists each folder's clips, and
+`Sound.loop(name)` (`public/js/355-recorded-sounds.js`) gives a looping track whose `want`
+(0..1) it eases towards; the ambience there picks the loops for where you are. A name with no
+clips stays silent, so the game never breaks for a missing sound.
+
 **Loop** = plays continuously while it applies. **Once** = a single clip each time it happens.
 **Takes** = how many variations help. ★ = do these first.
 
@@ -17,7 +22,7 @@ where each came from in a `SOURCE.txt` in its folder.
 
 | Name | When it plays | Kind | Notes |
 |---|---|---|---|
-| ★ `amb-landing` | The Landing (the starting island), by day | Loop, 1–3 min | From your video recording |
+| ✅ `amb-landing` | The Landing (the starting island); softer at night | Loop, 1–3 min | In: from Thaqif's recording, looped |
 | `amb-landing-night` | The Landing at night | Loop, 1–3 min | Quieter: insects, frogs, sea |
 | ★ `waves` | Near the shore, louder the closer you are | Loop, 20–60 s | Small waves on sand |
 | `wind` | High up and out in the open | Loop, 30–60 s | Soft |

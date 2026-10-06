@@ -49,7 +49,7 @@ async function getIsland(id) {
 // ================= HTTP =================
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json',
-  '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg' };
+  '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.m4a': 'audio/mp4' };
 
 function sendJson(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
@@ -107,6 +107,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/world') return sendWorld(req, res);
     if (pathname === '/wiki' || pathname === '/wiki/') { res.writeHead(301, { Location: '/hiddenpages' }); return res.end(); }   // the old name
     if (pathname === '/api/hiddenpages') return sendHiddenPages(res);
+    if (pathname === '/api/sfx') return sendJson(res, 200, soundClips());
     if (pathname.startsWith('/api/')) {
       if (req.method === 'GET' && pathname === '/api/me') {
         const player = await auth.playerForToken(bearer(req));
@@ -133,6 +134,23 @@ const server = http.createServer(async (req, res) => {
 // Live facts for the Hidden Pages (/hiddenpages, the game's wiki): the journal with rarities and where to look,
 // and how many carving-stone requests exist. Numbers the page shows come from
 // /shared/world-gen.js directly, so the page never goes out of date.
+// The recorded sounds (UI-12, docs/SOUNDS.md): { name: ['/sfx/name/clip.mp3', ...] } for each
+// folder under public/sfx/ that holds audio, so a clip dropped in a folder is found by name.
+let sfxCache = null;
+function soundClips() {
+  if (sfxCache && Date.now() - sfxCache.at < 10000) return sfxCache.list;
+  const dir = path.join(PUBLIC, 'sfx'), list = {};
+  try {
+    for (const name of fs.readdirSync(dir)) {
+      if (!/^[a-z0-9-]+$/.test(name) || !fs.statSync(path.join(dir, name)).isDirectory()) continue;
+      const files = fs.readdirSync(path.join(dir, name)).filter(f => /\.(mp3|ogg|wav|m4a)$/i.test(f)).sort();
+      if (files.length) list[name] = files.map(f => `/sfx/${name}/${encodeURIComponent(f)}`);
+    }
+  } catch (e) { /* no sfx folder: no recordings */ }
+  sfxCache = { at: Date.now(), list };
+  return list;
+}
+
 async function sendHiddenPages(res) {
   try {
     const island = await getIsland(DEFAULT_ISLAND);
