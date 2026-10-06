@@ -157,7 +157,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td><kbd>V</kbd></td><td>Sit down / get up<span data-feature="checkpoints">. <b>Hold</b> it by a lit clay hearth to sleep there, and wake there</span></td></tr>
         <tr><td><kbd>C</kbd></td><td>Call out to friends (phones: the <b>Call</b> button)</td></tr>
         <tr data-feature="travel"><td>Walk into a tall palm or a cliff</td><td>Climb it: <kbd>W</kbd> / <kbd>S</kbd> up and down, <kbd>A</kbd> / <kbd>D</kbd> around, <kbd>Space</kbd> to let go</td></tr>
-        <tr data-feature="travel"><td><kbd>Space</kbd> (hold, falling)</td><td>Glide with your cloak</td></tr>
+        <tr data-feature="travel"><td><kbd>Space</kbd> (hold, falling)</td><td>Glide <span data-feature="leafglider">under a giant leaf</span><span data-feature-off="leafglider">with your cloak</span></td></tr>
         <tr><td><kbd>T</kbd></td><td>Hood up / down</td></tr>
         <tr><td><kbd>B</kbd></td><td>Crafting (the recipe book)</td></tr>
         <tr><td><kbd>J</kbd></td><td>Journal (and cloak patches)</td></tr>
@@ -234,7 +234,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Sitting</b> (<kbd>V</kbd>): sit on the ground with your knees up. Moving or jumping gets you up. Sitting by a fire calms dread twice as fast. You can't attack while sitting or asleep.</li>
         <li>Wading in the sea is slow, and you can't jump in water.</li>
         <li data-feature="travel"><b>Climbing:</b> walk into one of the tall palms, or into a cliff (ground too steep to walk up), and you grab on. <kbd>W</kbd> / <kbd>S</kbd> climb up and down, <kbd>A</kbd> / <kbd>D</kbd> go round the trunk or along the cliff, <kbd>Space</kbd> lets go. It costs <span data-r="TRAVEL.CLIMB_ENERGY"></span> energy a second while you climb (<span data-r="TRAVEL.HANG_ENERGY"></span> just hanging on); run out and you slide back down. Keep climbing at the top of a palm to pull yourself up onto its leaves; at the top of a cliff you step out onto the ground above.</li>
-        <li data-feature="travel"><b>Gliding:</b> falling from at least <span data-r="TRAVEL.GLIDE_MIN_HEIGHT"></span> m up (off a palm, a cliff or a tree top), hold <kbd>Space</kbd> and your cloak catches the air: you sink slowly and drift forward, steering with the walking keys, for <span data-r="TRAVEL.GLIDE_ENERGY"></span> energy a second. Let go of <kbd>Space</kbd> to drop.</li>
+        <li data-feature="travel"><b>Gliding:</b> falling from at least <span data-r="TRAVEL.GLIDE_MIN_HEIGHT"></span> m up (off a palm, a cliff or a tree top), hold <kbd>Space</kbd> and <span data-feature="leafglider">a giant leaf swings up from your back and opens over your head on a hardwood bar, and you hang from it by two vine lines (it banks into your turns, its edges ripple in the wind, and it folds away when you land; friends see it too)</span><span data-feature-off="leafglider">your cloak catches the air</span>: you sink slowly and drift forward, steering with the walking keys, for <span data-r="TRAVEL.GLIDE_ENERGY"></span> energy a second. Let go of <kbd>Space</kbd> to drop.</li>
       </ul>
     </section>
 
@@ -784,6 +784,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <ul class="log">
         <li><b>New phone controls:</b> the main buttons sit in an arc under your right thumb (Act, attack, jump, drop), everything else is small icons along the top, the panel of bars is smaller so you see more of the island, and the hotbar sits between your thumbs. Push the stick past its ring to run, or slide it up into Auto-run to keep going hands-free.</li>
         <li data-feature="settlement"><b>The old wreck on the west shore</b> is solid now (you walk round it instead of through it), and its torn sail stirs in the wind.</li>
+        <li data-feature="leafglider"><b>A leaf to glide under:</b> whenever you glide (jump, then hold Space), a giant leaf opens over your head on a bar you hang from by two vine lines. It banks into your turns and folds away when you land. Friends see it too.</li>
         <li data-feature="frog2"><b>Your frog walks better:</b> its steps keep up with the ground instead of sliding, its legs reach further, its knees lift high and its toes push off and lift to land, its arms swing a beat behind its legs, it dips a little at each footfall rather than bouncing, and running it leans in and pumps its arms.</li>
         <li><b>Low land in the distance</b> no longer looks flooded: beaches and the land north of the Landing stay above the sea when seen from far off.</li>
         <li data-feature="frog2"><b>Your frog stands easier:</b> standing still it's more upright, knees and toes turned out (they turned in before), resting its weight on one leg and then the other.</li>

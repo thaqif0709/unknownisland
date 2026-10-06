@@ -287,7 +287,10 @@
     return av;
   }
   // after every other pose (poseCastaway, the jump, climbing and gliding): the frog with limbs' own detail (121)
-  function finishPose(av, dt, t, moving) { if (av && av.limbs) UI.frog2.pose(av, dt, t, moving); }
+  function finishPose(av, dt, t, moving) {
+    if (av && av.limbs) UI.frog2.pose(av, dt, t, moving);
+    if (av && UI.leafGlider) UI.leafGlider.pose(av, dt, t);   // (the leaf glider open overhead: 386)
+  }
   function removeCastaway(av) { scene.remove(av.root); sleepZs(av, 0, 0); sleepBlanket(av, 0, 0); }
   // Cloak patches: small stitched squares in the colour of what they were made from.
   const PATCH_COL = { moon_wing: 0xF3EAD6, violet_charm: 0xA88BD8, firefly_jar: 0xE8F27A, silverfin_scale: 0xB9C3C6, conch_charm: 0xE3A89A, tide_shell: 0x6F8F7A, silk_patch: 0xE8E2EC, stone_patch: 0x8C8A80, fleece_patch: 0xF2EDE2 };

@@ -448,7 +448,7 @@ the air your height is kept against the sea (`hop.abs`), so you fall off cliffs 
 carries you out over the drop. The server (`players.js`) takes `pose: 'climb' | 'glide'` with
 `pos`: a glide may drift at `TRAVEL.GLIDE_SPEED`, `stand` may go up to `TRAVEL.MAX_HEIGHT`,
 both use energy (`WG.stepEnergy(p, dt, sprint, drain)`, the same on both sides), and each
-snapshot row gets a 9th value (after W9's cave), the pose (0, 1 climbing, 2 gliding), which the browser plays
+snapshot row gets a 9th value (after W9's cave), the pose (0, 1 climbing, 2 gliding, 3 flying in creative), which the browser plays
 back with `poseTravel`.
 
 ## 13. Minigames (P8)
