@@ -31,6 +31,15 @@ after(async () => {
   if (server) await server.stop();
 });
 const send = m => page.evaluate(m => window.__dbg.send({ t: 'test', id: Math.floor(Math.random() * 1e6), ...m }), m);
+// Put me at `at` (the server moves me, and the page follows); try again until I stay there.
+async function goTo(at) {
+  for (let i = 0; i < 5; i++) {
+    await send({ do: 'place', x: at.x, z: at.z });
+    await page.waitForTimeout(700);
+    if (await page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .3; }, at)) return;
+  }
+  assert.fail(`could not get to ${at.x.toFixed(1)}, ${at.z.toFixed(1)}`);
+}
 const shot = async name => { if (SHOT) { await page.waitForTimeout(2500); await page.screenshot({ path: `${SHOT}/${name}.png` }); } };
 
 test('a torch at night lights the way; G plants it; E takes it back', async () => {
@@ -47,12 +56,14 @@ test('a torch at night lights the way; G plants it; E takes it back', async () =
   assert.equal(await page.evaluate(() => window.UI.torches.planted().length), 1, 'planted');
   assert.equal(await page.evaluate(() => window.__dbg.stats.inv.torch), before - 1);
   await shot('t2-planted');
-  // step back to look at it, then take it back with E
+  // step back to look at it, then take it back with E. (Moved by the server: a jump the page
+  // makes itself is too fast for the server, which pulls you back out of reach. And the prompt
+  // keeps its last words when it's hidden, so it must be showing.)
   const tp = await page.evaluate(() => { const t = window.UI.torches.planted()[0]; return { x: t.x, z: t.z }; });
-  await page.evaluate(p => window.__dbg.teleport(p.x + 3, p.z + 3), tp);
+  await goTo({ x: tp.x + 3, z: tp.z + 3 });
   await shot('t3-planted-away');
-  await page.evaluate(p => window.__dbg.teleport(p.x + 1, p.z), tp);
-  await page.waitForFunction(() => /Take the torch/.test(document.getElementById('prompt').textContent), null, { timeout: 10000 });
+  await goTo({ x: tp.x + 1, z: tp.z });
+  await page.waitForFunction(() => { const p = document.getElementById('prompt'); return !p.classList.contains('hidden') && /Take the torch/.test(p.textContent); }, null, { timeout: 10000 });
   for (let i = 0; i < 4 && (await page.evaluate(() => window.UI.torches.planted().length)); i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(1500); }
   assert.equal(await page.evaluate(() => window.UI.torches.planted().length), 0, 'taken back');
   assert.deepEqual(errors, []);
