@@ -20,6 +20,7 @@ Design: DESIGN.md section 13 (Q5, Q6).
 
 - Thaqif writes the steps and puzzles; Claude sets out the structure (what kinds of request
   and puzzle the stones can already ask, and what new kinds each step needs).
+- The draft: docs/roadmap/LANDING-QUESTS.md.
 - Built on W8's chains (`server/regions/landing.js` `requests`, `server/content/sleeper.js` rows),
   with new request kinds where a puzzle needs one.
 - Which steps open which village stage, and which villager each step brings.
