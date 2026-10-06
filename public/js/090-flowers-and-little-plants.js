@@ -42,6 +42,7 @@
   // vertices), so a chunk costs a handful of draws instead of one per part per species.
   const vcMats = new Map();   // the materials, with vertex colours on
   const vcMat = m => { if (!vcMats.has(m)) { const c = m.clone(); c.vertexColors = true; vcMats.set(m, c); } return vcMats.get(m); };
+  const DECOR_NEAR = 45;   // m: flowers and little plants further than this are specks (below High they aren't drawn)
   function buildDecor(cx, cz) {
     const out = [], r = mulberry32((cx * 92821) ^ (cz * 68917) ^ 0x51f1), byMat = new Map(), white = new THREE.Color(1, 1, 1);
     DECOR.forEach(sp => {
@@ -84,6 +85,7 @@
       g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
       g.computeBoundingSphere();
       const mesh = new THREE.Mesh(g, vcMat(mat)); mesh.receiveShadow = true;
+      mesh.userData.cullAt = DECOR_NEAR;   // (below High, not drawn once wholly past this: 389-fog-cull.js)
       scene.add(mesh); noInk.add(mesh); out.push(mesh);
     }
     return out;

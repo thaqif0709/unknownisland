@@ -261,19 +261,20 @@
     const grown = UI.trees && WG.feature('trees2');   // the lighter new models (101-tree-models.js)
     if (o.type === 'palm') { const p = studies ? UI.treeStudies.make(o, rng) : grown ? UI.trees.palm(rng, o) : makePalm(rng); o.mesh = p.g; o.nuts = p.nuts; }
     else if (o.type === 'tree') o.mesh = studies ? UI.treeStudies.make(o, rng).g : grown ? UI.trees.tree(rng, o) : makeTree(rng, o.species);
+    else if (PROPS.usable(o)) { const b = PROPS.make(o, rng); o.mesh = b.g; o.berryMesh = b.berries; o.mound = b.mound; o.hole = b.hole; }   // (drawn together: 103-prop-batches.js)
     else if (o.type === 'bush') { const b = (UI.world2 && UI.world2.bush(rng, o)) || makeBush(rng, o.species); o.mesh = b.g; o.berryMesh = b.berries; }
     else if (o.type === 'ore') o.mesh = (UI.world2 && UI.world2.ore(rng, o.s || 1, o.ore)) || makeOre(rng, o.s || 1, o.ore);
     else if (o.type === 'dig') { const d = (UI.world2 && UI.world2.dig(rng)) || makeDig(rng); o.mesh = d.g; o.mound = d.mound; o.hole = d.hole; }
     else if (UI.things[o.type]) { const t = UI.things[o.type].make(rng, o); o.mesh = t.g; o.parts = t.parts || {}; }   // a region's own (C3 ...)
     else o.mesh = (UI.world2 && UI.world2.rock(rng, o.s || 1, o.species)) || makeRock(rng, o.s || 1, o.species);   // (flag world2: 116-world-looks.js)
-    if (o.berryMesh) bake(o.berryMesh);
-    if (o.mound) bake(o.mound);
+    if (o.berryMesh && !o.mesh.userData.prebaked) bake(o.berryMesh);
+    if (o.mound && !o.mesh.userData.prebaked) bake(o.mound);
     if (!o.mesh.userData.prebaked) bake(o.mesh, [...(o.nuts || []), o.berryMesh, o.mound, o.hole, ...Object.values(o.parts || {})]);   // (the tree studies come merged, in levels of detail)
     o.mesh.position.set(o.x, groundAt(o.x, o.z), o.z);
-    shadows(o.mesh);
+    if (!o.mesh.userData.props) shadows(o.mesh);   // (the batches decide their own shadows)
     // (no shadow from what's flat or tiny: a patch of soil, a pebble of a thing; the shadow pass
     // draws every caster near you, and these hardly show)
-    if (o.type === 'dig' || _bx.setFromObject(o.mesh).getSize(_bs).length() < 1.1) o.mesh.traverse(m => { if (m.isMesh) m.castShadow = false; });
+    if (!o.mesh.userData.props && (o.type === 'dig' || _bx.setFromObject(o.mesh).getSize(_bs).length() < 1.1)) o.mesh.traverse(m => { if (m.isMesh) m.castShadow = false; });
     scene.add(o.mesh);
     applyState(o);
     freezeParts(o.mesh);   // (its parts never move on their own: 010-renderer.js)

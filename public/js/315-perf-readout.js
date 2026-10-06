@@ -1,0 +1,32 @@
+  // ================= How it's running (Settings: "Show how the game is running") =================
+  // A small line at the top of the screen, refreshed twice a second: frames a second (and the
+  // slowest frame in that half second), draws and triangles a frame, the resolution it's drawing
+  // at (Auto and Low lower it when frames come slowly: DYN above) and the quality setting. For
+  // telling, on a real phone, what's slow there.
+  (() => {
+  const el = document.createElement('div');
+  el.id = 'perf'; el.className = 'perf'; el.hidden = true; el.setAttribute('aria-live', 'off');
+  document.body.appendChild(el);
+  const box = $('perfShow');
+  let on = false, frames = 0, worst = 0, last = performance.now(), since = last, calls = 0, tris = 0;
+  function show(v) {
+    on = v; el.hidden = !v;
+    renderer.info.autoReset = !v && !window.__dbg;   // (counted over the whole frame: several passes)
+    if (v) renderer.info.reset();
+    frames = worst = calls = tris = 0; since = last = performance.now();
+  }
+  box.checked = !!prefs.perf;
+  box.addEventListener('change', e => { prefs.perf = e.target.checked; savePrefs(); show(prefs.perf); });
+  UI.onFrame(() => {
+    if (!on) return;
+    const now = performance.now();
+    worst = Math.max(worst, now - last); last = now; frames++;
+    if (!window.__dbg) { calls += renderer.info.render.calls; tris += renderer.info.render.triangles; renderer.info.reset(); }   // (?debug resets it itself, each frame)
+    if (now - since < 500) return;
+    const fps = frames * 1000 / (now - since), q = prefs.quality === 'high' ? 'High' : prefs.quality === 'low' ? 'Low' : lowGfx ? 'Auto (Low)' : 'Auto';
+    const drawn = window.__dbg ? '' : ` · ${Math.round(calls / frames)} draws · ${Math.round(tris / frames / 1000)}k tris`;
+    el.textContent = `${Math.round(fps)} fps · slowest ${Math.round(worst)} ms${drawn} · ${Math.round(PR / fullPR * 100)}% res · ${q}`;
+    frames = worst = calls = tris = 0; since = now;
+  });
+  show(!!prefs.perf);
+  })();
