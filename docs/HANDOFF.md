@@ -61,6 +61,13 @@ don't assume command-line fluency, and build in playable stages.
    settings cog is moved into it). The stick rests faintly bottom-left; past 1.3x its ring
    `joy.run` sprints, and let go in the Auto-run box (105 px above) `joy.lock` keeps you running
    ahead until the left side is touched, a panel or chat opens. The Run button is gone (hidden).
+   The phone look is see-through (a second `@media (pointer:coarse)` block, "phones, calmer"): the
+   HUD's stat names become icons (CSS masks on `.stat span`, picked with `:has(.b-…)`), and
+   `public/js/306-phone-hud.js` sets `html.panelup` while any `.panel` is open (the touch buttons
+   and stick hide) and `html.nodread` while dread is 0 (its bar hides). Held sideways the dialogs
+   are sized to `100dvh`: the map beside its legend, the journal's tabs scroll, bag slots shrink;
+   `.keysOnly` (key bindings in settings) is hidden on phones. `tests/browser/touch-controls.test.js`
+   checks the buttons and every dialog fit, both ways up.
 5. **Content added after v1**: flora sizes and growth, tree/bush/rock species by
    biome, decorative flowers by biome, ore rocks and dig patches, tools and
    recipes (recipe book, B), sprint with energy/exhaustion, settings (Esc) with

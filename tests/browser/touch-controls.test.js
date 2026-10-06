@@ -81,3 +81,23 @@ test('the stick: run past the ring, Auto-run when let go in the box, a touch sto
   assert.ok(dist(c, d) < .05, 'a touch on the left side stops it');
   assert.deepEqual(errors, []);
 });
+
+test('every dialog fits on the screen, sideways and upright, and the game buttons step aside', async () => {
+  for (const [W, H] of [[844, 390], [390, 844]]) {
+    await page.setViewportSize({ width: W, height: H }); await page.waitForTimeout(500);
+    for (const [name, btn] of [['settings', '#btnSettings'], ['map', '#btnMap'], ['inventory', '#btnBag'], ['book', '#btnBook'], ['journal', '#btnJournal']]) {
+      await page.tap(btn);
+      await page.waitForSelector(`#${name}:not(.gone)`, { timeout: 3000 });
+      await page.waitForTimeout(300);
+      const r = await page.evaluate(n => { const s = document.querySelector(`#${n} .sheet`).getBoundingClientRect(); return { l: s.left, t: s.top, r: s.right, b: s.bottom }; }, name);
+      assert.ok(r.l >= 0 && r.t >= 0 && r.r <= W + .5 && r.b <= H + .5, `${W}x${H}: the ${name} fits (${JSON.stringify(r)})`);
+      assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('touchUi')).display), 'none', `${W}x${H}: buttons hidden under the ${name}`);
+      await page.tap(`#${name} .x`);
+      await page.waitForSelector(`#${name}.gone`, { state: 'attached', timeout: 3000 });
+    }
+  }
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.waitForTimeout(300);
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.getElementById('touchUi')).display), 'none', 'buttons back once it closes');
+  assert.deepEqual(errors, []);
+});

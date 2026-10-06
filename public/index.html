@@ -446,6 +446,70 @@ kbd.k{font-family:var(--hand);font-weight:600;border:2px solid var(--ink);border
   .slot,:root{--slot:36px}
   .hud .temp:empty{display:none}
 }
+/* ---- phones, calmer: see-through buttons, a HUD of icons and thin bars, dialogs that fit ---- */
+@media (pointer:coarse){
+  .touch button{background:rgba(245,236,215,.34);border-color:rgba(43,33,31,.5);border-width:2px;box-shadow:none;color:rgba(43,33,31,.9)}
+  .touch button:active,.touch button.on{transform:scale(.94);box-shadow:none;background:rgba(241,217,168,.75)}
+  .tPad button:active{transform:scale(.94)}
+  #btnAct{background:rgba(245,236,215,.5);text-shadow:0 0 6px rgba(245,236,215,.9)}
+  #btnAttack{background:rgba(232,196,186,.42)}
+  .tIcon span{display:none}
+  .tMenu{gap:6px}
+  .tIcon,.touch #btnSettings{width:40px;height:40px;border-radius:12px;border-width:2px;box-shadow:none}
+  #joy{background:rgba(255,255,255,.2);border-color:rgba(52,51,90,.28)}
+  #joy i{background:rgba(52,51,90,.3)}
+  /* the HUD: no card, just the day and five thin bars with an icon each (dread only once it's there) */
+  .hud{background:rgba(245,236,215,.42);border:0;box-shadow:none;width:128px;padding:5px 9px 6px;border-radius:12px}
+  .day{font-size:14px} .day small{font-size:11px}
+  .day .sky:not(.drown){display:none}
+  .hud .temp:empty{display:none} .hud .temp{font-size:11px}
+  .stat{grid-template-columns:14px 1fr;gap:5px}
+  .stat span{font-size:0;width:13px;height:13px;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;background:var(--c,var(--ink))}
+  .stat:has(.b-health) span{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z'/%3E%3C/svg%3E");--c:var(--rose)}
+  .stat:has(.b-food) span{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 7c-1-3 1-5 3-5-.5 2-1.5 3-3 5zM12 7c-4-2-8 0-8 5s3 10 6 10c1 0 1.5-.5 2-.5s1 .5 2 .5c3 0 6-5 6-10s-4-7-8-5z'/%3E%3C/svg%3E");--c:var(--ochre)}
+  .stat:has(.b-water) span{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z'/%3E%3C/svg%3E");--c:var(--blue)}
+  .stat:has(.b-energy) span{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2L4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E");--c:var(--leaf)}
+  .stat:has(.b-dread) span{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z'/%3E%3C/svg%3E");--c:var(--ink)}
+  html.nodread .stat:has(.b-dread){display:none}
+  .bar{height:6px;border-width:1.5px;border-color:rgba(43,33,31,.7);background:rgba(43,33,31,.12)}
+  .online{background:rgba(245,236,215,.42);border:0;box-shadow:none}
+  .minimap canvas{border-width:2px;box-shadow:none;opacity:.92}
+  .inv{background:rgba(245,236,215,.38);border:0;box-shadow:none}
+  .slot.empty{background:rgba(233,220,192,.25);border-color:rgba(43,33,31,.3)}
+  /* a dialog open: the game's buttons step aside */
+  html.panelup .touch,html.panelup .joy,html.panelup .runlock{display:none!important}
+  /* dialogs */
+  .keysOnly{display:none}
+  .panel{padding:8px}
+  #map.panel{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .sheet{max-height:calc(100dvh - 16px);padding:12px 16px 14px;border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+  .sheet h2{font-size:22px}
+}
+@media (pointer:coarse) and (orientation:landscape){
+  /* the map beside its key, as big as the screen is tall */
+  .map-sheet{width:min(860px,100%);height:calc(100dvh - 16px);display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 14px;overflow:hidden}
+  .map-sheet header{grid-column:1/-1}
+  .map-sheet .map-wrap{grid-row:2;align-self:start}
+  .map-sheet #mapCanvas{width:calc(100dvh - 16px - 66px);height:calc(100dvh - 16px - 66px)}
+  .map-legend{grid-row:2;overflow-y:auto;min-height:0}
+  .map-legend ul{grid-template-columns:1fr}
+  /* the bag and the journal fit the height */
+  html .bag .sheet.bagx{height:calc(100dvh - 16px)}
+  #map.panel{padding-top:8px;align-items:center}
+  html .bagGrid{--bs:clamp(30px,calc((100dvh - 190px) / 4.6),46px)}
+  .journal-sheet.jrnl{height:calc(100dvh - 16px)}
+  .jMarks{top:12px;bottom:8px;overflow-y:auto;scrollbar-width:none;gap:2px;padding-right:8px}
+  .jMarks::-webkit-scrollbar{display:none}
+  .jMarks button{padding:3px 8px 3px 18px;font-size:12px;flex-direction:row;gap:5px;align-items:baseline;flex:none}
+  .jMarks button span{font-size:11px}
+  html .crafting{height:calc(100dvh - 16px)}
+}
+@media (pointer:coarse) and (orientation:portrait){
+  /* the journal's tabs in one strip you swipe along, so the page gets the room */
+  .jMarks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:40px}
+  .jMarks::-webkit-scrollbar{display:none}
+  .jMarks button{flex:none;flex-direction:row;gap:5px;align-items:baseline;white-space:nowrap}
+}
 .joy{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid rgba(52,51,90,.35);
   background:rgba(255,255,255,.35);pointer-events:none;display:none}
 .joy.idle{opacity:.45}
@@ -745,10 +809,12 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
   <div class="sheet">
     <header><h2 id="setTitle">Settings</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
     <p class="note">The island keeps going while this is open.</p>
+    <div class="keysOnly">
     <h3>Controls</h3>
     <div id="binds"></div>
     <p class="note">Click a key, then press the new one. The arrow keys always walk too.</p>
     <button type="button" class="link" id="resetKeys">Reset controls to defaults</button>
+    </div>
     <h3>Items</h3>
     <p class="note">Press <kbd class="k">1</kbd> to <kbd class="k">8</kbd> (or tap a slot) to hold that item; press the same number again to put it away. <kbd class="k">Q</kbd> moves to the next item (Shift + <kbd class="k">Q</kbd> goes back). <kbd class="k" id="dropKeyLbl">G</kbd> drops one at your feet in a sack, Shift + <kbd class="k">G</kbd> drops them all. Anyone can pick a sack up with <kbd class="k">E</kbd>, so that's how you give things to a friend.</p>
     <h3>Chat</h3>
