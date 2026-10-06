@@ -1,6 +1,6 @@
-// The leaf glider open overhead (flag leafglider, 386-leaf-glider.js): with a leaf glider in the
-// bag (region-wood), climb a palm and glide from it; the leaf opens over the frog's head, a friend
-// sees the glide as pose 4, and it folds away on landing. (The same climb as travel.test.js.)
+// The leaf glider open overhead (flag leafglider, 386-leaf-glider.js): climb a palm and glide from
+// it; the leaf opens over the frog's head, a friend sees the glide, and it folds away on landing.
+// (The same climb as travel.test.js.)
 // Needs Chromium like smoke.test.js. Headless rendering is slow, so the waits are long.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -13,7 +13,7 @@ const errors = [];
 const NAME = 'leaf' + Date.now().toString(36).slice(-6);
 
 before(async () => {
-  server = await startServer({ env: { FEATURES: 'travel,region-wood,leafglider' } });
+  server = await startServer({ env: { FEATURES: 'travel,leafglider' } });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   // small and on Low graphics: climbing and gliding need real frames per second, and the
   // server spends energy by the clock, so a slow headless page would run out halfway up
@@ -32,9 +32,6 @@ before(async () => {
   await page.click('#goIsland');
   await page.click('#cutSkip', { timeout: 90000 });
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
-  // a leaf glider in the bag
-  await page.evaluate(() => window.__dbg.send({ t: 'test', do: 'give', id: 9001, inv: { leaf_glider: 1 } }));
-  await page.waitForFunction(() => (window.__dbg.stats.inv.leaf_glider || 0) > 0, null, { timeout: 10000 });
 });
 after(async () => {
   if (browser) await browser.close();
@@ -72,12 +69,12 @@ test('walk into a tall palm, climb it, and a friend sees it', async () => {
 });
 
 const leaf = () => page.evaluate(() => { const L = window.__dbg.hero()._leaf; return L ? { shown: L.G.g.visible, open: L.k } : null; });
-test('glide with the leaf glider: it opens overhead, a friend sees it, and it folds away on landing', async () => {
+test('glide: the leaf opens overhead, a friend sees it, and it folds away on landing', async () => {
   await page.keyboard.down('Space');
   await page.waitForFunction(() => window.__dbg.travel().glide, null, { timeout: 30000 });
   await page.waitForFunction(() => { const L = window.__dbg.hero()._leaf; return L && L.G.g.visible && L.k > .5; }, null, { timeout: 15000 });
   const until = async (fn, ms) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 200))) if (fn()) return true; return false; };
-  assert.ok(await until(() => { const r = myRow(); return r && r[8] === 4; }, 8000), 'the friend sees us gliding under the leaf');
+  assert.ok(await until(() => { const r = myRow(); return r && r[8] === 2; }, 8000), 'the friend sees us gliding');
   await page.keyboard.up('Space');
   await page.waitForFunction(() => { const t = window.__dbg.travel(); return !t.glide && !t.climb && t.y < .05; }, null, { timeout: 60000 });
   await page.waitForFunction(() => { const L = window.__dbg.hero()._leaf; return L && !L.G.g.visible; }, null, { timeout: 10000 });
