@@ -164,7 +164,7 @@
       let ix = free ? (held('right') || keys.ArrowRight ? 1 : 0) - (held('left') || keys.ArrowLeft ? 1 : 0) + joy.x : 0;
       let iz = free ? (held('forward') || keys.ArrowUp ? 1 : 0) - (held('back') || keys.ArrowDown ? 1 : 0) - joy.y : 0;
       const l = Math.hypot(ix, iz); if (l > 1) { ix /= l; iz /= l; }
-      wantSprint = free && l > .08 && (held('sprint') || runToggle) && !flying;   // (flying: Shift sinks instead)
+      wantSprint = free && l > .08 && (held('sprint') || runToggle || joy.run) && !flying;   // (flying: Shift sinks instead)
       running = WG.stepEnergy(nrg, dt, wantSprint, travelDrain());   // (climbing and gliding use energy too)
       if (UI.ride) moving = UI.ride.step(dt, ix, iz);   // on a raft or a zip line: it carries you (394-rafts.js)
       else if (flying) moving = flyStep(dt, ix, iz);   // creative mode (387-creative.js)
@@ -280,7 +280,7 @@
       const ba = bucketAction();
       const food = !target && !ba && UI.consumable && UI.consumable();
       const lab = ba && ba.label ? ba.label : food ? `Hold to eat the ${WG.ITEMS[food.key.replace(/\d+$/, '')].toLowerCase()}` : label(target);
-      if (lab) { ui.prompt.innerHTML = `<kbd>${esc(keyLabel(prefs.binds.act))}</kbd>${esc(lab)}`; ui.prompt.classList.remove('hidden'); $('btnAct').textContent = lab.split(' ').slice(0, 2).join(' '); }
+      if (lab) { ui.prompt.innerHTML = `<kbd>${esc(keyLabel(prefs.binds.act))}</kbd>${esc(lab)}`; ui.prompt.classList.remove('hidden'); $('btnAct').textContent = lab.split(' ').slice(0, 2).join(' ').replace(/[:,]$/, ''); }
       else { ui.prompt.classList.add('hidden'); $('btnAct').textContent = 'Act'; }
 
       $('bHealth').style.setProperty('--v', stats.health + '%');

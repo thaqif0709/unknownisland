@@ -150,23 +150,37 @@
     showAuth();
   });
 
-  const joyEl = $('joy'), knob = $('joyKnob');
-  const joy = { id: null, sx: 0, sy: 0, x: 0, y: 0 };
+  // The stick (phones): put a thumb down anywhere on the left side and it's there; when you're not
+  // touching it, it rests faintly in the bottom-left corner so you know where it is. Pushed out past
+  // its ring you run. Slide it right up into the Auto-run box that shows above it and let go: you
+  // keep running on your own (steer by looking) until you touch the left side again.
+  const joyEl = $('joy'), knob = $('joyKnob'), runLock = $('runLock');
+  const joy = { id: null, sx: 0, sy: 0, x: 0, y: 0, run: false, lock: false, hot: false };
+  const JOY_R = 45, JOY_RUN = JOY_R * 1.3, LOCK_UP = 105;   // px: the ring; past it, you run; this far up, the Auto-run box
   const orb = { id: null, lx: 0, ly: 0 };
+  const joyHome = () => ({ x: 16 + 55 + 10, y: window.innerHeight - 16 - 55 - 14 - (window.innerHeight > window.innerWidth ? ui.inv.offsetHeight + 10 : 0) });   // (held upright, above the hotbar)
+  function stopAutoRun() { if (!joy.lock) return; joy.lock = false; joy.run = false; joy.x = joy.y = 0; runLock.classList.remove('locked'); }
+  if (coarse) { const g = $('btnSettings'); if (g) $('tMenu').appendChild(g); }   // the cog joins the little buttons along the top
   stage.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && mouseLookOn()) { lockPointer(); return; }   // mouse-look: a click locks the pointer instead of dragging
     if (e.pointerType !== 'mouse' && e.clientX < window.innerWidth * .45 && joy.id === null) {
-      joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.x = joy.y = 0;
-      joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; joyEl.style.display = 'block';
+      stopAutoRun();
+      joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.x = joy.y = 0; joy.run = joy.hot = false;
+      joyEl.style.left = e.clientX + 'px'; joyEl.style.top = e.clientY + 'px'; joyEl.style.display = 'block'; joyEl.classList.remove('idle', 'run');
       knob.style.transform = '';
+      runLock.style.left = e.clientX + 'px'; runLock.style.top = (e.clientY - LOCK_UP - 50) + 'px'; runLock.classList.add('show'); runLock.classList.remove('hot');
     } else if (orb.id === null) { orb.id = e.pointerId; orb.lx = e.clientX; orb.ly = e.clientY; }
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}
   });
   stage.addEventListener('pointermove', e => {
     if (e.pointerId === joy.id) {
-      let dx = e.clientX - joy.sx, dy = e.clientY - joy.sy; const l = Math.hypot(dx, dy);
-      if (l > 45) { dx *= 45 / l; dy *= 45 / l; }
-      joy.x = dx / 45; joy.y = dy / 45; knob.style.transform = `translate(${dx}px,${dy}px)`;
+      const rx = e.clientX - joy.sx, ry = e.clientY - joy.sy, rl = Math.hypot(rx, ry);
+      let dx = rx, dy = ry;
+      if (rl > JOY_R) { dx *= JOY_R / rl; dy *= JOY_R / rl; }
+      joy.x = dx / JOY_R; joy.y = dy / JOY_R; knob.style.transform = `translate(${dx}px,${dy}px)`;
+      joy.run = rl > JOY_RUN;
+      joy.hot = ry < -LOCK_UP && Math.abs(rx) < 55;
+      joyEl.classList.toggle('run', joy.run); runLock.classList.toggle('hot', joy.hot);
     } else if (e.pointerId === orb.id) {
       yaw -= (e.clientX - orb.lx) * .007 * prefs.sens;
       pitch = clamp(pitch + (e.clientY - orb.ly) * .004 * prefs.sens * (prefs.invertY ? -1 : 1), -1.1, 1.15);   // below .18 you look up
@@ -174,9 +188,26 @@
     }
   });
   const endPtr = e => {
-    if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; joyEl.style.display = 'none'; }
+    if (e.pointerId === joy.id) {
+      joy.id = null; joyEl.classList.remove('run'); runLock.classList.remove('show', 'hot');
+      if (joy.hot && e.type === 'pointerup') {   // let go in the Auto-run box: keep running ahead
+        joy.lock = true; joy.x = 0; joy.y = -1; joy.run = true; joy.hot = false;
+        const h = joyHome(); runLock.style.left = h.x + 'px'; runLock.style.top = (h.y - 55 - 66) + 'px'; runLock.classList.add('locked');
+      } else { joy.x = joy.y = 0; joy.run = joy.hot = false; }
+    }
     if (e.pointerId === orb.id) orb.id = null;
   };
+  // the resting stick, and Auto-run ending when you can't be walking (a panel, chat, knocked down...)
+  UI.onFrame(() => {
+    if (!coarse) return;
+    const playing = state === 'play' && !panelOpen() && !(typeof chatOpen === 'function' && chatOpen());
+    if (!playing) stopAutoRun();
+    if (joy.id === null) {
+      const h = joyHome();
+      joyEl.style.display = playing ? 'block' : 'none';
+      if (playing) { joyEl.classList.add('idle'); joyEl.classList.toggle('run', joy.lock); joyEl.style.left = h.x + 'px'; joyEl.style.top = h.y + 'px'; knob.style.transform = joy.lock ? `translate(0,${-JOY_R}px)` : ''; }
+    }
+  });
   stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
   stage.addEventListener('wheel', e => {
     if (!mouseLookOn()) { camDist = clamp(camDist + e.deltaY * .01, 5, 16); return; }

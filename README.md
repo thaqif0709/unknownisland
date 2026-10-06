@@ -87,8 +87,11 @@ Environment*). Existing players aren't affected.
   text goes to everyone. `/w name message` whispers to one person (their number
   from `/who` works too), `/r message` replies to your last whisper, `/who` lists
   who's on the island, `/help` shows the commands. Settings has the same list.
-- **Phone:** drag on the left side to walk, drag on the right side to look around,
-  and use the **Act**, **Run** and **Recipes** buttons. The gear button opens settings.
+- **Phone:** a stick on the left (put your thumb down anywhere on the left side; push it
+  past its ring to run, or slide it up into **Auto-run** to keep going hands-free), drag on
+  the right side to look around, and the big buttons under your right thumb: **Act**,
+  attack (the sword), jump (hold to charge) and drop. Bag, recipes, journal, map, chat,
+  call, hood and settings are the small icons along the top.
 - **Settings (Esc):** change any key, camera sensitivity and invert. Settings are
   saved in your browser.
 

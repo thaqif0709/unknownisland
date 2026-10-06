@@ -54,7 +54,13 @@ don't assume command-line fluency, and build in playable stages.
    30-day sessions, saving to Neon every 30 s, on disconnect and on shutdown.
 3. **Catch-up when the island wakes**: done (it was a small addition to step 2).
 4. **Polish**: partly done (name tags, online list, reconnect with backoff).
-   Still open: chat bubbles or emotes, mobile tuning.
+   Still open: chat bubbles or emotes.
+   Phone controls (index.html `@media (pointer:coarse)`, the stick in 300-recipe-book-and-settings.js):
+   `#touchUi` covers the screen with `.tPad` (Act, attack, jump, drop in an arc at the bottom
+   right) and `.tMenu` (icon buttons along the top, or a row under the map held upright; the
+   settings cog is moved into it). The stick rests faintly bottom-left; past 1.3x its ring
+   `joy.run` sprints, and let go in the Auto-run box (105 px above) `joy.lock` keeps you running
+   ahead until the left side is touched, a panel or chat opens. The Run button is gone (hidden).
 5. **Content added after v1**: flora sizes and growth, tree/bush/rock species by
    biome, decorative flowers by biome, ore rocks and dig patches, tools and
    recipes (recipe book, B), sprint with energy/exhaustion, settings (Esc) with

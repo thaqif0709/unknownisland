@@ -169,7 +169,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="mouselook"><td>Mouse wheel</td><td>Next / previous item slot</td></tr>
         <tr data-feature="mouselook"><td><kbd>Ctrl</kbd> + wheel, or pinch</td><td>Zoom in and out</td></tr>
       </table></div>
-      <p><b>On a phone:</b> drag the left side to walk, the right side to look, and use the buttons (Act, Run, Jump &ndash; hold it to charge &ndash;, Drop, Hood, Chat, Journal, Recipes). Tap a slot to hold it.</p>
+      <p><b>On a phone:</b> put your left thumb down anywhere on the left side and a stick appears there (when you're not touching it, it rests faintly in the bottom-left corner). Push it out past its ring to <b>run</b>. Slide it right up into the <b>Auto-run</b> box that shows above it and let go to keep running on your own, steering by looking; touch the left side again to stop. Drag the right side to look. Under your right thumb: <b>Act</b> (it says what it will do), the sword to <b>attack</b> (swipe it to roll), the arrow to <b>jump</b> (hold it to charge) and <b>drop</b>. Along the top (down the side, held upright, a row under the map): Bag, Make (recipes), Journal, Map, Chat, Call, Hood and settings. Tap a slot to hold it.</p>
     </section>
 
     <section id="hud"><h2>The screen</h2>
@@ -370,9 +370,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
 
     <section id="fighting" data-feature="combat"><h2>Fighting</h2>
       <ul>
-        <li><b>Attack:</b> with mouse-look, click; or press <kbd>R</kbd>; on a phone, the <b>Attack</b> button. You swing what's in your hand the way your frog is facing (the camera can look elsewhere): a weapon, an axe or pickaxe, or your fists.</li>
+        <li><b>Attack:</b> with mouse-look, click; or press <kbd>R</kbd>; on a phone, the sword button. You swing what's in your hand the way your frog is facing (the camera can look elsewhere): a weapon, an axe or pickaxe, or your fists.</li>
         <li><b>Heavy swing:</b> hold the attack for a moment, then let go. It hits <span data-r="COMBAT.HEAVY.MULT"></span>&times; as hard and costs <span data-r="COMBAT.HEAVY.ENERGY"></span> energy.</li>
-        <li><b>Roll:</b> double-tap <kbd>Shift</kbd> (on a phone, swipe the Attack button). For <span data-r="COMBAT.DODGE.TIME"></span> s nothing can touch you, for <span data-r="COMBAT.DODGE.ENERGY"></span> energy, and you can roll again after <span data-r="COMBAT.DODGE.GAP"></span> s. Every creature's attack is marked on the ground before it lands: that's your moment.</li>
+        <li><b>Roll:</b> double-tap <kbd>Shift</kbd> (on a phone, swipe the sword button). For <span data-r="COMBAT.DODGE.TIME"></span> s nothing can touch you, for <span data-r="COMBAT.DODGE.ENERGY"></span> energy, and you can roll again after <span data-r="COMBAT.DODGE.GAP"></span> s. Every creature's attack is marked on the ground before it lands: that's your moment.</li>
         <li><b>Light is a weapon:</b> holding a torch, or close to a lit fire or lantern, your blows carry light. The things of the fog don't like it.</li>
         <li><b>Throw a torch:</b> with a torch in hand, a heavy swing throws it. It flies up to <span data-r="COMBAT.THROW.RANGE"></span> m, stops at the first thing in its way, and bursts into fire: <span data-r="COMBAT.THROW.DAMAGE"></span> damage (fire and light) to everything within <span data-r="COMBAT.THROW.RADIUS"></span> m. The torch is gone.</li>
         <li><b>Down, not dead:</b> a blow that would kill you leaves you down instead. A friend can pick you up by holding <kbd>E</kbd> beside you within <span data-r="COMBAT.DOWNED.TIME"></span> s. Otherwise you come to at your hearth (or on the beach), aching.</li>
@@ -782,6 +782,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>New phone controls:</b> the main buttons sit in an arc under your right thumb (Act, attack, jump, drop), everything else is small icons along the top, the panel of bars is smaller so you see more of the island, and the hotbar sits between your thumbs. Push the stick past its ring to run, or slide it up into Auto-run to keep going hands-free.</li>
         <li data-feature="settlement"><b>The old wreck on the west shore</b> is solid now (you walk round it instead of through it), and its torn sail stirs in the wind.</li>
         <li data-feature="frog2"><b>Your frog walks better:</b> its steps keep up with the ground instead of sliding, its legs reach further, its knees lift high and its toes push off and lift to land, its arms swing a beat behind its legs, it dips a little at each footfall rather than bouncing, and running it leans in and pumps its arms.</li>
         <li><b>Low land in the distance</b> no longer looks flooded: beaches and the land north of the Landing stay above the sea when seen from far off.</li>
