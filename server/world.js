@@ -171,8 +171,8 @@ class Island {
 
   // Where a player is saved: underground, just outside the cave's mouth (W9).
   savedSpot(p) {
-    const c = p.under && this.caveById && this.caveById(p.under);
-    return c ? { x: c.out.x, z: c.out.z } : { x: r2(p.x), z: r2(p.z) };
+    const out = this.caveOut && this.caveOut(p);   // (the Deep: the mouth of the cave it joins nearest, C8)
+    return out ? { x: out.x, z: out.z } : { x: r2(p.x), z: r2(p.z) };
   }
   fx(p, kind, obj) { this.broadcast({ t: 'fx', id: p.id, k: kind, o: obj }); }
 

@@ -50,7 +50,7 @@
     }
     geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     // a cave mouth: leave out the triangles where the tunnel comes up through the ground
-    if (caveList.some(c => c.bbox[0] < x0 + CH && c.bbox[2] > x0 && c.bbox[1] < z0 + CH && c.bbox[3] > z0)) {
+    if (caveList.some(c => !c.deep && c.bbox[0] < x0 + CH && c.bbox[2] > x0 && c.bbox[1] < z0 + CH && c.bbox[3] > z0)) {
       const idx = geo.index.array, keep = [];
       for (let k = 0; k < idx.length; k += 3) {
         const a = idx[k], b = idx[k + 1], c = idx[k + 2];

@@ -607,6 +607,15 @@ island.caveList() / caveById(id) / caveHitOf(p) / caveCut(x, z) / caveLit(p)
   them on the cave floor). The sea's shader leaves out the nearest cave's footprint (a mask
   texture); the camera stays under the roof; daylight fades with `Caves.darkness`; up to two
   torch lights. `__dbg.cave()` for tests.
+- The Deep (C8, flag `deep`): `server/regions/deep.js` is `{ id, flag, routes: [{ from: { cave,
+  at, side }, to: { cave, at, side }, via: [[x, z]], chambers: [k] }] }`; on the server
+  `Caves.generateDeep(spec, caves, heightAt)` makes it one cave with `deep: true` (no mouth;
+  `caveAt` and `groundCut` leave it out), `joins: [{ cave, x, z, y, r }]`, `exits: [{ x, z,
+  out }]`, `routes: [{ a, b }]` and `k` (its route) on each node, and it's in `welcome.caves`
+  like the others. `Caves.joinAt(a, b, x, z)`: may you step between caves a and b here?
+  `Caves.outNear(cave, x, z)` / `island.caveOut(p)`: the way out to the surface for someone
+  there (where they're saved; their sack if they die). `caveMove` returns `'veil'` under a
+  land that isn't open. A region pack that adds a cave can add a route to `deep.js`.
 - The Crawler (C2) lives in caves whose description has `lair: ['crawler']` (section 8).
   Test command `place { x, z, under }` puts a player in (or out of) a cave.
 

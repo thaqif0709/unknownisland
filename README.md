@@ -176,6 +176,9 @@ Caves (the Landing's sea cave, torches and the Dark, and the Crawler that lives 
 are their own flag: `caves`. It works with or without the big world. The Crawler's screams:
 put sound clips in `public/sfx/crawler/` and list their names in `list.json` there (see the
 README in that folder); until then it uses a made-up screech.
+The Deep (tunnels far underground joining the caves: the Landing's sea cave to the Stairs'
+old mine to the Wood's root hollow) is the `deep` flag; it needs `caves,streaming,bigworld`,
+and each way needs the caves at both its ends (`region-stair`, `region-wood`).
 
 The Stairs' own things (flint, herbs, flax, old walls, standing stones, tin, three bugs, the
 Leaning on windy nights, the old mine and the Stairs' run of carvings) are the `region-stair`

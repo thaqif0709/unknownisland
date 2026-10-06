@@ -145,6 +145,7 @@ const methods = {
     const wasUnder = p.under || null;
     const cave = this.caveMove(p, x, z, under);   // in a cave (W9): its floor, not the ground, is what counts
     if (cave === 'block') { this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }
+    if (cave === 'veil') { this.veilTurned(p); this.send(p, { t: 'veil' }); this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }   // (the Deep, under a land that isn't open)
     if (!cave && !flying && heightAt(x, z) <= -1) { this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }   // (flying: over the sea too)
     if (!cave && !flying && this.veilAt(x, z) && !this.veilAt(p.x, p.z)) {   // (and over the Veil)   // the Veil: you're turned around, not let through
       this.veilTurned(p);
@@ -224,8 +225,8 @@ const methods = {
         if (p.downedUntil) { p.downedUntil = 0; p.reviving = null; this.broadcast({ t: 'revived', id: p.id, by: null }); }
         // what you carried stays where you fell, in a sack anyone can pick up (it never goes away);
         // in a cave, at its mouth (W9)
-        const items = this.takeCarried(p), cave = p.under && this.caveById ? this.caveById(p.under) : null;
-        if (Object.keys(items).length) this.sackAt(cave ? cave.out.x : p.x, cave ? cave.out.z : p.z, items);
+        const items = this.takeCarried(p), out = this.caveOut ? this.caveOut(p) : null;
+        if (Object.keys(items).length) this.sackAt(out ? out.x : p.x, out ? out.z : p.z, items);
         this.send(p, { t: 'died', cause: p.cause, day: this.day });
         this.sendMe(p);
       }

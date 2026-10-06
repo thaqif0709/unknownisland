@@ -232,7 +232,8 @@ test('an avalanche: a crack, a warning, then the snow knocks you down and chills
   await until(() => a.messages.some(m => m.t === 'knocked' && m.id === a.id), (A.WARN + A.UP / A.SPEED + 3) * 1000, 'the snow knocking a down');
   await a.settle();
   assert.ok(a.me.health <= 100 - A.DMG + 1, `it hurts (${a.me.health})`);
-  assert.ok(lastWarmth(a) <= 100 - A.CHILL + 2, `and chills (${lastWarmth(a)})`);
+  const coldest = Math.min(...a.messages.filter(m => m.t === 'warmth').map(m => m.v));   // (a fire an earlier test lit nearby may be warming it back already)
+  assert.ok(coldest <= 100 - A.CHILL + 2, `and chills (${coldest})`);
   await until(() => b.messages.some(m => m.t === 'toast' && /safe behind it/.test(m.msg)), (A.WARN + A.UP / A.SPEED + 3) * 1000, 'the rock sheltering b');
   assert.ok(!b.messages.some(m => m.t === 'knocked' && m.id === b.id), 'b, beside a boulder, stays up');
 });

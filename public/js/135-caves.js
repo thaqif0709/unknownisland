@@ -33,11 +33,26 @@
     const chains = caveChains(cave);
     const others = chains.map((ch, ci) => ({ nodes: cave.nodes, bbox: cave.bbox, segs: chains.flatMap((c2, cj) => (cj === ci ? [] : c2.slice(1).map((n, k) => [c2[k], n]))) }));
     const bump = (s, a) => fbm(s * .35 + a * 1.7, a * 2.3 + cave.nodes.length);
+    // Where the Deep (C8) joins this cave: its route opens into this cave's passage the way a
+    // branch opens into the main way (this cave keeps its floor; the Deep reaches a little in).
+    const foreign = cave.deep ? caveList.filter(c => !c.deep && cave.joins.some(j => j.cave === c.id))
+      : caveList.filter(c => c.deep && c.joins.some(j => j.cave === cave.id)).flatMap(d => caveChains(d)
+        .filter(ch => { const r = d.routes[d.nodes[ch[0]].k]; return r && (r.a === cave.id || r.b === cave.id); })
+        .map(ch => ({ nodes: d.nodes, bbox: d.bbox, segs: ch.slice(1).map((n, k) => [ch[k], n]) })));
+    const inForeign = (a, b, c, floor) => {
+      if (!foreign.length) return false;
+      const x = (pos[a * 3] + pos[b * 3] + pos[c * 3]) / 3, y = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1]) / 3, z = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2]) / 3;
+      for (const f of foreign) {
+        const hit = Caves.caveHit(f, x, z);
+        if (hit && (cave.deep ? hit.d < hit.w - .7 && y > hit.floor - .1 && y < hit.roof + .1 : !floor && hit.d < hit.w * .85 && y > hit.floor + .12 && y < hit.roof - .25)) return true;   // (a little short of its walls: no crack shows)
+      }
+      return false;
+    };
     chains.forEach((chain, ci) => {
       // samples along the chain
       const S = [];
       for (let k = 0; k < chain.length - 1; k++) {
-        const A = cave.nodes[chain[k]], B = cave.nodes[chain[k + 1]], L = Math.hypot(B.x - A.x, B.z - A.z), n = Math.max(1, Math.round(L / .6));
+        const A = cave.nodes[chain[k]], B = cave.nodes[chain[k + 1]], L = Math.hypot(B.x - A.x, B.z - A.z), n = Math.max(1, Math.round(L / (cave.deep ? 1.2 : .6)));   // (the Deep is long: coarser rings)
         for (let q = k === 0 ? 0 : 1; q <= n; q++) { const u = q / n; S.push({ x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u, y: A.y + (B.y - A.y) * u, w: A.w + (B.w - A.w) * u, h: A.h + (B.h - A.h) * u, s: A.s + (B.s - A.s) * u }); }
       }
       S.forEach((p, i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(S.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; p.dx = (b.x - a.x) / l; p.dz = (b.z - a.z) / l; });
@@ -77,6 +92,7 @@
           const a = base + i * P + k, b = base + i * P + (k + 1) % P, c = a + P, d = b + P;
           for (const tri of [[a, c, b], [b, c, d]]) {
             if ((ci > 0 || k >= FLOOR.length - 1) && inOther(...tri)) continue;   // the main way keeps its floor where a branch starts
+            if (inForeign(...tri, k < FLOOR.length - 1)) continue;   // where the Deep joins it (C8)
             idx.push(...tri);
             if (k < FLOOR.length - 1 && !S[i + 1].cap) widx.push(...tri);   // floor: also the water's shape
           }
@@ -116,9 +132,15 @@
   function fillMask(c) {
     maskFor = c;
     if (!c) { caveBox.value.w = 0; return; }
-    const [x0, z0, x1, z1] = c.bbox, size = Math.max(x1 - x0, z1 - z0);
+    let [x0, z0, x1, z1] = c.bbox;
+    // (where the Deep leaves this cave it can straddle sea level for a few metres too, C8)
+    const deep = caveList.find(d => d.deep && d.joins.some(j => j.cave === c.id)), near = deep ? deep.joins.filter(j => j.cave === c.id) : [];
+    if (deep) for (const n of deep.nodes) if (near.some(j => Math.hypot(n.x - j.x, n.z - j.z) < 25)) { x0 = Math.min(x0, n.x - n.w - 1); z0 = Math.min(z0, n.z - n.w - 1); x1 = Math.max(x1, n.x + n.w + 1); z1 = Math.max(z1, n.z + n.w + 1); }
+    const size = Math.max(x1 - x0, z1 - z0);
     for (let j = 0; j < MASK_N; j++) for (let i = 0; i < MASK_N; i++) {
-      const hit = Caves.caveHit(c, x0 + (i + .5) / MASK_N * size, z0 + (j + .5) / MASK_N * size);
+      const x = x0 + (i + .5) / MASK_N * size, z = z0 + (j + .5) / MASK_N * size;
+      let hit = Caves.caveHit(c, x, z);
+      if (!(hit && hit.d < hit.w + .4) && deep && near.some(q => Math.hypot(x - q.x, z - q.z) < 25)) hit = Caves.caveHit(deep, x, z);
       caveMaskData[(j * MASK_N + i) * 4] = hit && hit.d < hit.w + .4 ? 255 : 0;
     }
     caveMask.needsUpdate = true;
@@ -146,10 +168,22 @@
     if (myCave) {
       const hit = Caves.caveHit(myCave, nx, nz), cur = Caves.caveHit(myCave, px, pz);
       if (hit) {
+        if (myCave.deep && veilBlocks(nx, nz) && !veilBlocks(px, pz)) { veilTurn(); return BLOCK; }   // the Veil holds underground too
         const lv = Caves.waterLevel(myCave, t);
         if (lv != null && lv - hit.floor > CAVE.PUSH && (!cur || lv - hit.floor > lv - cur.floor)) { caveSay('The water is too deep that way.'); return BLOCK; }
         return { k: 'in', cave: myCave, hit };
       }
+      // into another cave where the two join (the Deep, C8)
+      for (const c of caveList) {
+        if (c === myCave || !Caves.joinAt(myCave, c, nx, nz)) continue;
+        const h2 = Caves.caveHit(c, nx, nz);
+        if (!h2 || (cur && Math.abs(h2.floor - cur.floor) > CAVE.STEP_UP)) continue;
+        if (c.deep && veilBlocks(nx, nz) && !veilBlocks(px, pz)) { veilTurn(); return BLOCK; }
+        const lv2 = Caves.waterLevel(c, t);
+        if (lv2 != null && lv2 - h2.floor > CAVE.PUSH - .2) { caveSay('The sea has filled the cave beyond. It might be clear at low tide.'); return BLOCK; }
+        return { k: 'in', cave: c, hit: h2, swap: true };
+      }
+      if (myCave.deep) return BLOCK;   // (no way out of the Deep but into a cave it joins)
       // out of the cave: only at the mouth, onto ground about as high as the floor
       const g = heightAt(nx, nz);
       if (!cur || cur.s > CAVE.MOUTH || Caves.groundCut(caveList, nx, nz, g) || Math.abs(g - cur.floor) > CAVE.STEP_UP) return BLOCK;
@@ -167,7 +201,10 @@
   }
   // The step was taken.
   function caveCommit(r) {
-    if (r.enter) {
+    if (r.swap) {   // from one cave into another (the Deep, C8)
+      const was = myCave; myCave = r.cave;
+      if (UI.deep) UI.deep.crossed(was, myCave);
+    } else if (r.enter) {
       myCave = r.cave;
       if (!(stats.inv.torch > 0)) caveSay('It gets dark quickly in here. A torch would help.');
     } else if (r.exit) myCave = null;
@@ -177,6 +214,11 @@
   const caveDepth = () => { const hit = myCave && Caves.caveHit(myCave, px, pz), lv = hit && Caves.waterLevel(myCave, t); return lv != null && hit ? Math.max(0, lv - hit.floor) : 0; };
   const myFloor = () => (myCave ? caveFloorAt(myCave.id, px, pz) : null);
 
+  // Inside a cave joined to yours, near where they join (the Deep, C8), or null.
+  function joinedHit(x, z) {
+    for (const c of caveList) if (c !== myCave && Caves.joinAt(myCave, c, x, z)) { const h = Caves.caveHit(c, x, z); if (h) return h; }
+    return null;
+  }
   // Keep the camera inside the tunnel: as far back as it wants to be if that's still inside,
   // ducking under the roof, otherwise pulled in towards you.
   const camTo = new THREE.Vector3();
@@ -184,7 +226,7 @@
     const f = myFloor(), head = f + 1.3 + (camLift || 0);
     camTo.copy(camera.position);
     for (let k = 1; k >= 0; k -= .05) {
-      const x = px + (camTo.x - px) * k, z = pz + (camTo.z - pz) * k, hit = Caves.caveHit(myCave, x, z);
+      const x = px + (camTo.x - px) * k, z = pz + (camTo.z - pz) * k, hit = Caves.caveHit(myCave, x, z) || joinedHit(x, z);
       if (!(hit && hit.d < hit.w - .3) && k > .05) continue;
       const y = hit ? Math.max(hit.floor + .6, Math.min(head + (camTo.y - head) * k, hit.roof - .35)) : head + .2;
       camera.position.set(x, y, z);
@@ -235,11 +277,13 @@
     if ((maskT -= dt) <= 0) {
       maskT = 1;
       let best = null, bd = 220;
-      for (const c of caveList) { const d = Math.hypot((c.bbox[0] + c.bbox[2]) / 2 - camera.position.x, (c.bbox[1] + c.bbox[3]) / 2 - camera.position.z); if (d < bd) { bd = d; best = c; } }
+      for (const c of caveList) { if (c.deep) continue; const d = Math.hypot((c.bbox[0] + c.bbox[2]) / 2 - camera.position.x, (c.bbox[1] + c.bbox[3]) / 2 - camera.position.z); if (d < bd) { bd = d; best = c; } }
       if (best !== maskFor) fillMask(best);
     }
     // the tide inside sea caves
     for (const d of caveDraw) if (d.water) { d.water.position.y = Caves.waterLevel(d.cave, t); d.water.visible = !Cut.on; }
+    // the Deep is only drawn from inside it, or from a cave it opens into (C8)
+    for (const d of caveDraw) if (d.cave.deep) d.mesh.visible = !!myCave && (myCave === d.cave || d.cave.joins.some(j => j.cave === myCave.id));
     // underground: the camera stays inside, daylight fades with depth, no fog
     const hit = myCave && inGame() ? Caves.caveHit(myCave, px, pz) : null;
     caveDk += ((hit ? Caves.darkness(hit) : 0) - caveDk) * Math.min(1, dt * 2);
