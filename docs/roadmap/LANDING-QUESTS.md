@@ -1,4 +1,4 @@
-# The Landing's quests (S0): draft 1
+# The Landing's quests (S0): draft 2
 
 The quest line at the Landing's three carving stones for the friends' beta (Landing only).
 It drives the village (DESIGN.md section 13): steps move the village's stage on, and each step
@@ -23,42 +23,38 @@ first, so draft 1 adds a few new kinds (marked **new**).
 
 ## The shape
 
-Two acts, because finishing a chain calls its boss: act 1 is today's chain (it calls the
-Tidewife); act 2 is a second chain that starts once she's beaten. On the live island the
-Tidewife is already beaten, so act 1's villagers wash up over the first few days when the flag
-goes on (Q3), and act 2 starts straight away.
+**One quest line, one step after another, and the last quest is fighting the Tidewife.** Each
+step is carved at the dawn after the one before it is done. The last step calls her, and
+beating her finishes the Landing's quests (and the beta).
 
-| | Act 1: Something in the water | The Tidewife | Act 2: They built one too |
-|---|---|---|---|
-| Village | Campfire | → **Camp** | → **Settlement** → **Village** |
-| Feeling | alone, watched from the sea | the fight | staying; finding who was here before |
+The story: something is coming up out of the sea; the frogs find out that others lived here
+before them, built a village too, and vanished; the clues say the sea took them; and the last
+step calls up what took them.
 
-## Act 1: Something in the water (calls the Tidewife)
+The village grows along the way: Campfire at the start, **Camp** after step 3, **Settlement**
+after step 6, **Village** after step 9, and **Home** once the Tidewife is beaten.
 
-Today's chain, kept as the backbone, with "feed the east flame" swapped for a puzzle (step 3).
+## The quest line
 
-| # | Stone | What it says (draft) | What you do | Kind | Brings |
+| # | Stone | What it says (draft) | What you do | Kind | After it |
 |---|---|---|---|---|---|
-| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it. | Keep 2 fires burning to dawn (a first, easy step) | fires_dawn | the **Fisher**, clinging to driftwood at dawn |
+| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it. | Keep 2 fires burning to dawn (an easy first step) | fires_dawn | the **Fisher** washes up, clinging to driftwood |
 | 2 | spring | It digs at my shore. Bring twelve stones to the spring, so I can hold the sand down. | Bring 12 stone | offer | a survivor |
-| 3 | shore | **new puzzle.** The carving shows four marks: a wave, a leaf, a sun, a closed eye. *The sea keeps four colours. Give them back to me in the order I showed you.* | Find sea glass of four colours and offer them in that order: blue (wave), green (leaf), amber (sun), violet (night). A wrong colour spits the glass back out. | **offer_order** | the **Cook**, with a dented pot |
+| 3 | shore | **puzzle.** The carving shows four marks: a wave, a leaf, a sun, a closed eye. *The sea keeps four colours. Give them back to me in the order I showed you.* | Offer sea glass in that order: blue (wave), green (leaf), amber (sun), violet (night). A wrong colour is handed back and the order starts again. | **offer_order** | the **Cook**, with a dented pot; the village becomes a **Camp** |
 | 4 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather | a survivor |
-| 5 | ridge | Light three lanterns, so it can find its way to you. Then it will come. | 3 lanterns lit at once | lanterns_lit | (the Tidewife is called) |
+| 5 | shore | The bell in the sand rang for the ones before you. Ring it when the sea is furthest away. | Find the ringing bell (a strange tide find) and ring it at the lowest tide | **ring_at** | the **Tinkerer**, who heard it from the sea |
+| 6 | spring | **puzzle.** When the sun is highest, the great lantern points at what they buried. | At noon, follow the great lantern's shadow to its end and dig there: an old carved plank, "THEY BUILT ONE TOO" | **dig_at** | a survivor; the village becomes a **Settlement** |
+| 7 | ridge | **puzzle.** We remember the water coming in. Touch us in the order it reached us. | Touch the three stones in the order a rising tide reaches them, lowest first (shore, spring, ridge), within a minute | **stones_order** | a survivor |
+| 8 | spring | They walked into the fog, one by one. Follow their feet, and come back. | Follow the footprints (a strange tide find) into thick fog to where they stop, wait there, come back | **fog_walk** at a spot | a survivor |
+| 9 | shore | There is a door in my sand. Three of you, under the full moon. Knock. | 3 frogs at the door in the sand on a full-moon night. Behind it, a drowned room and the last thing the old settlers carved: "SHE CAME AT THE LOWEST TIDE" | **gather_at** | a survivor; the village becomes a **Village** |
+| 10 | ridge | Light three lanterns, so she can find her way to you. Then she will come. | 3 lanterns lit at once | lanterns_lit | **the Tidewife is called: the final quest is the fight.** Beaten, the village becomes **Home** |
 
-Beating the Tidewife: the village becomes a **Camp**: "Looks like we're staying awhile."
+(Today's "feed the east flame" step is dropped; its idea could come back as a random request.)
 
-## Act 2: They built one too (after the Tidewife)
-
-The frogs start finding signs that someone lived here before and built a village too, and
-that they vanished. This answers Q28 for the beta: the old settlement is on the Landing.
-
-| # | Stone | What it says (draft) | What you do | Kind | Brings |
-|---|---|---|---|---|---|
-| 6 | shore | The bell in the sand rang for them. Ring it when the sea is furthest away. | Find the ringing bell (a strange tide find) and ring it at the lowest tide | **ring_at** | the **Tinkerer**, who heard it from the sea |
-| 7 | spring | **puzzle.** When the sun is highest, the great lantern points at what they buried. | At noon, follow the great lantern's shadow to where it ends and dig there: an old carved plank, "THEY BUILT ONE TOO" | **dig_at** (a spot and a time) | a survivor; the village becomes a **Settlement** |
-| 8 | ridge | **puzzle.** Three stones remember three songs. Touch us in the order the tide comes in. | Touch the three stones in the order a rising tide would reach them, lowest first (shore, spring, ridge), within a minute | **stones_order** | a survivor |
-| 9 | spring | They walked into the fog, one by one. Follow their feet, and come back. | Follow the footprints (a strange tide find) into thick fog to where they stop, stay 20 s, come back | **fog_walk** at a spot | a survivor |
-| 10 | shore | There is a door in my sand. Three of you, under the full moon. Knock. | 3 frogs at the door in the sand on a full-moon night | **gather_at** (a place and a moon) | the village becomes a **Village**; what's behind the door is the end of the beta |
+**The live island** has already finished today's 5-step chain and beaten the Tidewife. A chain's
+progress is only a count of steps done, so a new 10-step list would pick up at step 6 in the
+wrong place. For the beta, the Landing's quests and the Tidewife start again from step 1 when
+the flag goes on (see question 4).
 
 ## New kinds to build (Claude)
 
@@ -74,15 +70,16 @@ that they vanished. This answers Q28 for the beta: the old settlement is on the 
 - **fog_walk** grows an optional spot.
 
 Each step also gets `brings` (who washes ashore) and `stage` (the village stage it opens),
-read by the village (`island.settlementStep(key)`, CONTRACTS.md section 21).
+read by the village (`island.settlementStep(key)`, CONTRACTS.md section 21). The Tidewife being
+beaten moves the village to Home.
 
 ## Questions for Thaqif
 
-1. Keep the Tidewife as the middle of the story (act 1 calls her), or move her to the end?
-2. How long should it take your friends? 10 steps is at least 10 in-game days (about 3½ hours
-   of play), plus waits: the full moon comes every 8 days.
-3. Only three named villagers exist so far, but each step brings one (Q6). Should the other
+1. How long should it take your friends? 10 steps is at least 10 in-game days (about 3½ hours
+   of play), plus waits: the full moon comes every 8 days, so step 9 can mean a wait.
+2. Only three named villagers exist so far, but each step brings one (Q6). Should the other
    steps bring nameless survivors (they sit at the fire and say a line or two), or should only
    some steps bring someone?
-4. Puzzles or chores: draft 1 has 4 puzzles in 10 steps. More, fewer?
-5. What's behind the door in the sand (step 10)? It ends the beta, so it can be a cliffhanger.
+3. Puzzles or chores: 4 puzzles in 10 steps. More, fewer?
+4. The live island: start the Landing's quests and the Tidewife again from step 1 for the beta
+   (recommended), or start the beta on a fresh island?

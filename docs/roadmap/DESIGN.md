@@ -344,8 +344,10 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 
 **Progression**
 - **Q5.** The village grows with the **Landing's own carving-stone quests and puzzles**, which
-  Thaqif will write properly (task S0), not with bosses. Each stage opens at a step of that
-  quest line.
+  Thaqif will write properly (task S0), not with bosses. It is one quest line, each step carved
+  after the one before is done, and **the last quest is fighting the Tidewife**. Each stage opens
+  at a step of that line, and beating her makes the village Home (draft:
+  [LANDING-QUESTS.md](LANDING-QUESTS.md)).
 - **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
   that quest line counts for now (not the random daily requests); more villagers from elsewhere
   can come later.
@@ -390,9 +392,9 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 
 **The story**
 - **Q27.** "The Sleeper is bringing them" fits the story.
-- **Q28.** Open: where the old settlement is (plan section 14, "They built one too": frogs find
-  a village built by those who lived here before). With a Landing-only beta it would be on the
-  Landing (old foundations in the forest) or wait for later regions.
+- **Q28.** The old settlement ("They built one too") is on the Landing, found through the quest
+  line: a buried carved plank, footprints into the fog, a drowned room behind the door in the
+  sand. The clues say the sea took them, which leads to the Tidewife (draft, to be confirmed).
 
 **How we work**
 - **Q29.** Split with Edvin so each can work on their own as much as possible: two strands that
@@ -446,9 +448,8 @@ Goal: find out whether frogs gather at and come back to the village.
 
 ### Still open
 
-- **Q28:** where the old settlement is.
 - **Q14:** the villagers' names (Claude suggests, Thaqif picks).
-- **S0:** the Landing's quest steps and puzzles (Thaqif writes them).
+- **S0:** the Landing's quest steps and puzzles (draft 2 in LANDING-QUESTS.md; Thaqif rewrites them).
 - **S13:** the design round for player building.
 
 ## 14. Open questions
