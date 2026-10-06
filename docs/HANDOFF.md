@@ -618,7 +618,9 @@ when sitting or asleep), ankles keeping the feet flat (toes pointing as a foot l
 knee lift on the swing, the chest (`av.limbs.chest`, holding the arms and head) turning against
 the stride, elbows (straight while a tool swings or a sword is held), breathing, the throat,
 blinking lids (`av.eyesOpen/eyesShut` are empty; asleep the lids close), the satchel and poncho.
-Held things go on `av.hand`, which carries the old arm's frame on the elbow, so `holdIn` and the
+Its stride is its own (`UI.frog2.walk`, called from `poseCastaway` before sitting and swings, which
+still win): `GAIT.RATE` steps as fast as the ground goes by (`av.limbs.ph`, not `av.walk`),
+legs and arms swing from it, the body dips at footfalls. Held things go on `av.hand`, which carries the old arm's frame on the elbow, so `holdIn` and the
 sword grip (122) sit as before; patches go on the poncho (`av.patchParent`, `av.patchSpots`).
 The preview page this came from: the "Frog Castaway Study" artifact.
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
