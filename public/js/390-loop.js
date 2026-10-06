@@ -1,7 +1,7 @@
   // ================= Loop =================
   const clock = new THREE.Clock();
   const tagV = new THREE.Vector3();
-  let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false;
+  let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false, frameNo = 0;
   const inGame = () => state === 'play' || state === 'dead';
 
   function tick() {
@@ -347,7 +347,11 @@
     // Lights waiting unused (fires out, torches unlit) are switched off: every light in the scene costs every pixel.
     if (!pooledLights) pooledLights = scene.children.filter(o => o.isPointLight);
     for (const l of pooledLights) l.visible = l.intensity > .001;
-    renderer.shadowMap.needsUpdate = true;   // (drawn once a frame, with the colour pass; not again for the normal pass)
+    // Shadows: drawn with the colour pass (not again for the normal pass). With Auto quality, every
+    // other frame: they barely move from one frame to the next, and they cost a pass of their own.
+    renderer.shadowMap.needsUpdate = prefs.quality === 'high' || (frameNo & 1) === 0;
+    frameNo++;
+    scene.updateMatrixWorld();   // (once for all three passes: scene.autoUpdate is off, 010)
     // in the Deep (C8) the sea, one plane at sea level, would show through the tunnel where it dips under it
     const seaHide = !!(myCave && myCave.deep);
     if (seaHide) { sea.visible = false; seaWasHidden = true; } else if (seaWasHidden) { sea.visible = true; seaWasHidden = false; }

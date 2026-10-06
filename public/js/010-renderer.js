@@ -10,6 +10,7 @@
   stage.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
+  scene.autoUpdate = false;   // (the loop updates every object's place once a frame, not once per pass: 390-loop.js)
   scene.fog = new THREE.Fog(0xEFE3C8, 50, 125);
   const camera = new THREE.PerspectiveCamera(55, 1, .1, 400);
 

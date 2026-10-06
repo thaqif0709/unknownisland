@@ -648,15 +648,19 @@
         const inView = frustum.intersectsSphere(S), level = u.level;
         const nearShadow = level < 3 && Math.hypot(root.position.x - px, root.position.z - pz) < 24;   // (the sun's shadow reaches about that far: 030)
         if (!inView && !nearShadow) continue;
-        root.updateMatrixWorld(true);
-        const bw = u.body.matrixWorld;
+        // (a tree stays where it grew: its place is worked out once, and again only if it's moved)
+        if (!u.bw || u.bwAt.x !== root.position.x || u.bwAt.z !== root.position.z || u.bwAt.s !== root.scale.x) {
+          root.updateMatrixWorld(true);
+          u.bw = (u.bw || new THREE.Matrix4()).copy(u.body.matrixWorld); u.bwAt = { x: root.position.x, z: root.position.z, s: root.scale.x };
+        }
+        const bw = u.bw;
         if (inView) {
           if (level < 3) { if (!u.parts[level]) fill(root, level); for (const p of u.parts[level]) put(batch(p.geo, p.mat, p.mat.userData.cards || level === 2 ? 'plain' : 'inked'), bw); }
-          else put(batch(u.pic.geo, u.pic.mat, 'plain'), _m.multiplyMatrices(u.card.matrixWorld, u.card.children[0].matrix));
+          else { u.card.updateMatrixWorld(); put(batch(u.pic.geo, u.pic.mat, 'plain'), _m.multiplyMatrices(u.card.matrixWorld, u.card.children[0].matrix)); }   // (the picture turns to face you)
         }
         if (nearShadow) for (const p of u.shadowParts) put(batch(p.geo, SHADOW_ONLY, 'shadow'), bw);
       }
-      for (const b of batches.values()) if (b.im) { b.im.count = b.n; b.im.instanceMatrix.needsUpdate = b.n > 0; }
+      for (const b of batches.values()) if (b.im) { b.im.count = b.n; b.im.visible = b.n > 0; b.im.instanceMatrix.needsUpdate = b.n > 0; }   // (an empty batch isn't even looked at)
     }
 
     return {
