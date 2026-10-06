@@ -117,9 +117,9 @@
       // later; 0 = no deadline, a step waits until it's answered (as now: a timer felt rushed).
       // LOW_TIDE: the sea level (m) that counts as "furthest out" for the bell; NEAR: how far
       // from its stone (m) a step's finds wash up.
-      // RIDGE: where the ridge stone stands with the quest line, on the hilltop (44 m from the
-      // spring stone instead of 28, clear of rocks, so the two don't feel like one place).
-      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: 28, z: -62 } } },
+      // RIDGE: where the ridge stone stands with the quest line: up the west shore from the
+      // sleeping Tidewife, just outside her arena (48 m), looking out over the wreck.
+      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: -150, z: -42 } } },
     // Feature flags: unfinished work can be merged to main while switched off.
     // Add `name: false` when a task starts and set it to true in the task's last PR.
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").

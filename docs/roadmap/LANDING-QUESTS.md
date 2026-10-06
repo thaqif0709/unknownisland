@@ -44,7 +44,7 @@ after the last is answered (not at the next dawn). **No timer and no punishment*
 waits on its stone until it's answered (a timer felt like rushing the players; it can be switched
 back on with `RULES.SLEEPER.QUEST.TIME`). When a step is carved everyone hears where ("Far off, by
 the spring, stone scrapes on stone"), and the stone glows, with a ring on the map, until you've
-read it. The ridge stone moved up onto the hilltop, 44 m from the spring stone.
+read it. The ridge stone moved to the west shore, 48 m up the beach from the sleeping Tidewife (just outside her arena).
 
 | # | Stone | What it says | What you do | Kind |
 |---|---|---|---|---|

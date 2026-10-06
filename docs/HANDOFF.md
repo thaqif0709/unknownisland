@@ -235,7 +235,7 @@ planned separately by Thaqif):
   `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
   re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;
   it sends `bossfx 'stir'` so her lantern flares). With the flag the ridge stone stands at
-  `QUEST.RIDGE` (the hilltop). In the browser (180, 270, 290) a new carving is announced to
+  `QUEST.RIDGE` (up the west shore from the Tidewife). In the browser (180, 270, 290) a new carving is announced to
   everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
   localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`
   if S1/S4 have defined it. Tests: `tests/server/tidewife-dormant.test.js`,

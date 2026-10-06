@@ -112,11 +112,13 @@ test('the quest line: glass in order, the bell at the lowest tide, no deadline, 
   } finally { a.close(); }
 });
 
-test('with the quest line the ridge stone stands on the hilltop, well away from the spring stone', async () => {
+test('with the quest line the ridge stone stands up the shore from the sleeping Tidewife, outside her arena', async () => {
   const a = await server.join('ridge');
   try {
     const list = (await a.test('carvings')).list, ridge = list.find(c => c.key === 'ridge'), spring = list.find(c => c.key === 'spring');
     assert.deepEqual([ridge.x, ridge.z], [WG.RULES.SLEEPER.QUEST.RIDGE.x, WG.RULES.SLEEPER.QUEST.RIDGE.z]);
     assert.ok(Math.hypot(ridge.x - spring.x, ridge.z - spring.z) > 40);
+    const dt = Math.hypot(ridge.x - REST.x, ridge.z - REST.z);
+    assert.ok(dt > WG.RULES.BOSSES.ARENA && dt < 60, `near her, outside the arena (${dt.toFixed(0)} m)`);
   } finally { a.close(); }
 });
