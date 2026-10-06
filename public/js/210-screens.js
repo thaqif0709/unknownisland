@@ -67,7 +67,7 @@
       setToken(r.data.token); memToken = r.data.token;
       me = { id: r.data.player.id, name: r.data.player.username, look: r.data.player.look || null };
       $('inPass').value = '';
-      if (signupMode && WG.feature('looks')) UI.looks.open(true);   // a new frog: make it first (215-frog-looks.js)
+      if (signupMode && WG.feature('looks')) UI.frogLook.open(true);   // a new frog: make it first (215-frog-looks.js)
       else showReady();
     } catch (err) {
       $('authErr').textContent = 'Couldn’t reach the island. Check your connection.';

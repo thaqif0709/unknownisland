@@ -537,11 +537,22 @@ The browser code is `public/js/NNN-name.js`, one file per part, joined in number
 file). They share one scope as if they were one file. New parts are new numbered files and
 plug in with `UI.net.on`, `UI.onFrame` and `UI.panels.register` (`000-start.js`,
 `240-input.js`). Details: `docs/roadmap/CONTRACTS.md` section 3.
+Frame cost (keep it down): `scene.autoUpdate` is off, and the loop updates every object's
+matrix once a frame, just before the passes (390); code that moves something and needs its
+`matrixWorld` the same frame calls `updateMatrixWorld()` itself (`getWorldPosition` already
+does). `389-fog-cull.js` moves small and medium things wholly past the fog's far edge out of
+the camera's layer (not `visible`, which stays the game's); mark something `userData.noCull`
+to keep it (the ground chunks are), and instanced meshes cull themselves. Grass is one
+instanced mesh per clump part for all the chunks around you (091), rebuilt when a chunk comes
+or goes. The tree batches (102) cache each tree's matrix and hide empty batches. With Auto
+quality the shadow map is redrawn every other frame, and on Auto and Low the resolution
+follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
+most; up again with room to spare; `__dbg.pr()`).
 Character looks (flag `looks`, on): `RULES.LOOKS` lists the swatches ([colour, name] for SKIN,
 EYES, CLOAK) and `WG.cleanLook` keeps a look only if all three are from them. A player's look
 is `players.look` (JSONB, migration 0011), saved by `POST /api/look` and sent back by `/api/me`;
 on the island `p.look` is in `selfView`/`publicView`, so `welcome` and `join` carry it.
-`215-frog-looks.js` is the screen (shown right after signing up, and from *Change your look*
+`215-frog-looks.js` (`UI.frogLook`; `UI.looks` is the model kit from 114) is the screen (shown right after signing up, and from *Change your look*
 on the ready screen) with its own small renderer for the preview; `120-castaways.js` keeps
 everyone's look (`setLook`, `lookFor(id)`) and `makeCastaway(look)` paints the skin (spots
 darker, throat paler), the eye rings and the cloak; `colorFor(id)` (chat names, map dots,

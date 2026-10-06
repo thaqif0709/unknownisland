@@ -192,31 +192,55 @@
           spots.push([x, groundAt(x, z) - .02, z, .8 + r() * .4, r() * 6.28, tall]);
         }
         if (!spots.length) continue;
-        for (const part of clump(k)) {
-          const im = new THREE.InstancedMesh(part.geo, part.mat, spots.length);
-          spots.forEach(([x, y, z, s, rot, tall], i) => { dummy.position.set(x, y, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(s, s * tall, s); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });   // (taller, not wider)
-          im.receiveShadow = true; im.frustumCulled = false;   // (the instances spread over the chunk; the template's own bounds are tiny)
-          scene.add(im); if (!part.ink) noInk.add(im); out.push(im);
-        }
+        // where each clump stands (taller, not wider), once for all its parts
+        const m = new Float32Array(spots.length * 16);
+        spots.forEach(([x, y, z, s, rot, tall], i) => { dummy.position.set(x, y, z); dummy.rotation.set(0, rot, 0); dummy.scale.set(s, s * tall, s); dummy.updateMatrix(); dummy.matrix.toArray(m, i * 16); });
+        for (const part of clump(k)) out.push({ part, m });
       }
       return out;
     }
-    function drop(list) { for (const im of list) { scene.remove(im); noInk.delete(im); im.dispose(); } }
+
+    // ---------- drawn: one instanced mesh per part for all the chunks around you ----------
+    // (a mesh per part per chunk was hundreds of draw calls a frame; the chunks around you are
+    // nearly always in view, so they're drawn together and rebuilt only when a chunk comes or goes)
+    const merged = new Map();   // part -> { im, cap }
+    function rebuild() {
+      const want = new Map();
+      for (const l of live.values()) for (const { part, m } of l) { if (!want.has(part)) want.set(part, []); want.get(part).push(m); }
+      for (const [part, e] of merged) if (!want.has(part)) { e.im.count = 0; e.im.visible = false; }
+      for (const [part, ms] of want) {
+        const n = ms.reduce((a, m) => a + m.length / 16, 0);
+        let e = merged.get(part);
+        if (!e || e.cap < n) {
+          if (e) { scene.remove(e.im); noInk.delete(e.im); e.im.dispose(); }
+          const cap = Math.ceil(n * 1.4) + 16, im = new THREE.InstancedMesh(part.geo, part.mat, cap);
+          im.receiveShadow = true; im.frustumCulled = false; im.userData.noCull = true;   // (the instances spread over the chunks round you; the template's own bounds are tiny)
+          scene.add(im); if (!part.ink) noInk.add(im);
+          e = { im, cap }; merged.set(part, e);
+        }
+        let at = 0;
+        for (const m of ms) { e.im.instanceMatrix.array.set(m, at * 16); at += m.length / 16; }
+        e.im.count = n; e.im.visible = n > 0; e.im.instanceMatrix.needsUpdate = true;
+      }
+    }
+    function clearAll() { live.clear(); rebuild(); }
 
     // ---------- the chunks around you have grass ----------
     const live = new Map();   // chunk key -> meshes
     let check = 0;
-    UI.net.on('welcome', () => { for (const l of live.values()) drop(l); live.clear(); });   // (the ground may have changed: the big world)
+    UI.net.on('welcome', () => clearAll());   // (the ground may have changed: the big world)
     UI.onFrame(dt => {
       wind.time.value += dt;
-      if (!WG.feature('grass2')) { if (live.size) { for (const l of live.values()) drop(l); live.clear(); } return; }
+      if (!WG.feature('grass2')) { if (live.size) clearAll(); return; }
       if ((check -= dt) > 0) return;
       check = .4;
       const ccx = Math.floor(px / CH), ccz = Math.floor(pz / CH), want = new Set();
       for (let i = -GRASS_VIEW; i <= GRASS_VIEW; i++) for (let j = -GRASS_VIEW; j <= GRASS_VIEW; j++) want.add((ccx + i) + ',' + (ccz + j));
-      for (const [key, l] of live) if (!want.has(key)) { drop(l); live.delete(key); }
-      for (const key of want) if (!live.has(key)) { const [x, z] = key.split(',').map(Number); live.set(key, build(x, z)); break; }   // (one chunk a beat, so it never stalls a frame)
+      let changed = false;
+      for (const key of live.keys()) if (!want.has(key)) { live.delete(key); changed = true; }
+      for (const key of want) if (!live.has(key)) { const [x, z] = key.split(',').map(Number); live.set(key, build(x, z)); changed = true; break; }   // (one chunk a beat, so it never stalls a frame)
+      if (changed) rebuild();
     });
-    return { live, build, KINDS, MIX };
+    return { live, build, KINDS, MIX, meshes: () => [...merged.values()].filter(e => e.im.visible).length };
   })();
   UI.grass = GRASS;

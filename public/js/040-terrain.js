@@ -60,7 +60,7 @@
       geo.setIndex(keep);
     }
     geo.computeBoundingSphere();
-    const m = new THREE.Mesh(geo, terrainMat); m.receiveShadow = true;
+    const m = new THREE.Mesh(geo, terrainMat); m.receiveShadow = true; m.userData.noCull = true;   // (the ground stays, fogged, against the sky: 389-fog-cull.js)
     return m;
   }
 

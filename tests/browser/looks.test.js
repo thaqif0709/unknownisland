@@ -40,7 +40,7 @@ test('a new frog is made after signing up, saved, and worn on the island', async
   await page.click(`#lkEyes button[aria-label="${L.EYES[2][1]}"]`);
   await page.click(`#lkCloak button[aria-label="${L.CLOAK[11][1]}"]`);
   const want = { skin: L.SKIN[5][0], eyes: L.EYES[2][0], cloak: L.CLOAK[11][0] };
-  assert.deepEqual(await page.evaluate(() => window.UI.looks.pick), want);
+  assert.deepEqual(await page.evaluate(() => window.UI.frogLook.pick), want);
   assert.equal(await page.locator('#lkSkin button[aria-checked="true"]').getAttribute('aria-label'), L.SKIN[5][1]);
   await page.click('#lookDone');
   await page.waitForSelector('#vReady.on', { timeout: 5000 });
