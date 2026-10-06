@@ -151,7 +151,7 @@
       trees2: true,      // the new tree models: branching oaks and blossoms, wind-bent (and snowy) pines, ringed palms with fronds, the Mire's cypress (FEATURES=-trees2 brings the old ones back)
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
-      landbridge: false, // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
+      landbridge: true,  // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
       settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)
       deep: false,             // C8: the Deep, tunnels far underground joining the regions' caves (the Landing's sea cave to the Stairs' old mine to the Wood's root hollow); needs caves and bigworld
@@ -668,7 +668,8 @@
   // Landing's west and east shores and its south beach stay coast (it only begins north of z -90).
   function bridgeHeight(x, z) {
     if (z > -90) return -6;
-    const t = clamp((-z - 120) / 580, 0, 1), start = smooth(-90, -150, z);
+    if (z < -820) return -6;   // (it ends where it meets the Stairs' shore: north of that it's the mainland's own ground)
+    const t = clamp((-z - 120) / 580, 0, 1), start = smooth(-90, -150, z) * smooth(-820, -700, z);
     const axis = (fbm(z * .004 + 5, 1.7) - .5) * 70;
     const hw = (120 + 180 * t + (fbm(x * .012 + 3, z * .012) - .5) * 70) * start;
     const k = 1 - Math.abs(x - axis) / Math.max(1, hw);
@@ -1119,7 +1120,7 @@
         let n = Math.floor(rule.per) + (rng() < rule.per % 1 ? 1 : 0), tries = 0;
         while (n > 0 && tries++ < 20 + n * 20 && out.length < CHUNK_MAX) {
           const x = x0 + EDGE + rng() * (CHUNK - 2 * EDGE), z = z0 + EDGE + rng() * (CHUNK - 2 * EDGE), h = heightAt(x, z);
-          if (regionOf(x, z) !== region) continue;
+          if (regionOf(x, z) !== (rule.region || region)) continue;   // (a rule may name its region: the land bridge's, listed last so nothing else moves)
           if (rule.offLanding && landingHeightAt(x, z) >= .05) continue;   // (not on the Landing's own ground: it has its own things)
           if (rule.biomes && !rule.biomes.includes(biomeAt(x, z, h))) continue;
           if ((rule.minH != null && h < rule.minH) || (rule.maxH != null && h > rule.maxH)) continue;

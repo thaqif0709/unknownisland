@@ -27,8 +27,22 @@ test('north of the Landing is land now, all the way to the Stairs; its other sho
   });
 });
 
+test('the bridge ends at the Stairs: further north the mainland is as it was', () => {
+  const pts = [];
+  for (let x = -600; x <= 600; x += 40) for (let z = -900; z >= -3400; z -= 60) pts.push([x, z]);
+  const before = withBridge(false, () => pts.map(([x, z]) => WG.heightAt(x, z)));
+  withBridge(true, () => pts.forEach(([x, z], i) => assert.equal(WG.heightAt(x, z), before[i], `at ${x}, ${z}`)));
+});
+
+test('everything else in the world stays where it was (the bridge\'s things are placed last)', () => {
+  const objs = require('../../server/systems/objects');
+  const before = withBridge(false, () => { const t = objs.methods.spawnTables(); const out = []; for (let cx = -30; cx <= 30; cx += 6) for (let cz = -100; cz <= -20; cz += 8) out.push(JSON.stringify(WG.generateChunk(11, cx, cz, t))); return out; });
+  withBridge(true, () => { const t = objs.methods.spawnTables(); let i = 0;
+    for (let cx = -30; cx <= 30; cx += 6) for (let cz = -100; cz <= -20; cz += 8) { const now = WG.generateChunk(11, cx, cz, t), was = JSON.parse(before[i++]); assert.deepEqual(now.slice(0, was.length), was, `chunk ${cx}, ${cz}`); } });
+});
+
 test('the bridge has its own trees and bushes, never on the Landing’s own ground', () => {
-  const tables = { landing: require('../../server/regions/landing').bridgeSpawn };
+  const tables = { bridge: require('../../server/regions/landing').bridgeSpawn.map(r => ({ ...r, region: 'landing' })) };
   withBridge(true, () => {
     let n = 0;
     for (let cx = -4; cx <= 3; cx++) for (let cz = -12; cz <= -6; cz++) for (const o of WG.generateChunk(11, cx, cz, tables)) {
