@@ -1,4 +1,4 @@
-# The Landing's quests (S0): draft 3
+# The Landing's quests (S0): draft 4 (built)
 
 The quest line at the Landing's three carving stones for the friends' beta (Landing only).
 It drives the village (DESIGN.md section 13): steps move the village's stage on, and each step
@@ -37,57 +37,25 @@ lanterns cold. Players walk past her, climb round her, and take her for a wreck.
 - **Beaten,** her broken shell stays on the shore (lower, no kelp or sail). Her lantern eyes as a
   trophy by the village fire, and the village becoming Home, come with S1.
 
-## The shape
+## The quest line (built, flag `settlement`)
 
-**One quest line, one step after another, and the last quest is fighting the Tidewife.** Each
-step is carved at the dawn after the one before it is done. The last step calls her, and
-beating her finishes the Landing's quests (and the beta).
+About **an hour of play**, the Tidewife fight included: five steps, each carved about a minute
+after the last is answered (not at the next dawn). **No timer and no punishment**: a quest step
+waits on its stone until it's answered (a timer felt like rushing the players; it can be switched
+back on with `RULES.SLEEPER.QUEST.TIME`). When a step is carved everyone hears where ("Far off, by
+the spring, stone scrapes on stone"), and the stone glows, with a ring on the map, until you've
+read it. The ridge stone moved up onto the hilltop, 44 m from the spring stone.
 
-The story: something is coming up out of the sea; the frogs find out that others lived here
-before them, built a village too, and vanished; the clues say the sea took them; and the last
-step calls up what took them.
+| # | Stone | What it says | What you do | Kind |
+|---|---|---|---|---|
+| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it. | Keep 2 fires burning to dawn; teaches fire and night | fires_dawn |
+| 2 | shore | Wave. Leaf. Sun. A closed eye. The sea has left four colours near me. Pick them up in the order I showed you. | Four pieces of sea glass wash up near the stone: pick them up blue, green, amber, violet. A wrong one and the sea takes them all back and washes them up elsewhere | **collect_order** (new) |
+| 3 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather |
+| 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck: ring it at the lowest tide; the wreck's lantern flares in answer | **ring_at** (new) |
+| 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** (new) |
 
-The village grows along the way: Campfire at the start, **Camp** after step 3, **Settlement**
-after step 6, **Village** after step 9, and **Home** once the Tidewife is beaten.
-
-## The quest line
-
-| # | Stone | What it says (draft) | What you do | Kind | After it |
-|---|---|---|---|---|---|
-| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it. | Keep 2 fires burning to dawn (an easy first step) | fires_dawn | the **Fisher** washes up, clinging to driftwood |
-| 2 | spring | It digs at my shore. Bring twelve stones to the spring, so I can hold the sand down. | Bring 12 stone | offer | a survivor |
-| 3 | shore | **puzzle.** The carving shows four marks: a wave, a leaf, a sun, a closed eye. *The sea keeps four colours. Give them back to me in the order I showed you.* | Offer sea glass in that order: blue (wave), green (leaf), amber (sun), violet (night). A wrong colour is handed back and the order starts again. | **offer_order** | the **Cook**, with a dented pot; the village becomes a **Camp** |
-| 4 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather | a survivor |
-| 5 | shore | The bell in the sand rang for the ones before you. Ring it when the sea is furthest away. | Find the ringing bell (a strange tide find) and ring it at the lowest tide | **ring_at** | the **Tinkerer**, who heard it from the sea |
-| 6 | spring | **puzzle.** When the sun is highest, the great lantern points at what they buried. | At noon, follow the great lantern's shadow to its end and dig there: an old carved plank, "THEY BUILT ONE TOO" | **dig_at** | a survivor; the village becomes a **Settlement** |
-| 7 | ridge | **puzzle.** We remember the water coming in. Touch us in the order it reached us. | Touch the three stones in the order a rising tide reaches them, lowest first (shore, spring, ridge), within a minute | **stones_order** | a survivor |
-| 8 | spring | They walked into the fog, one by one. Follow their feet, and come back. | Follow the footprints (a strange tide find) into thick fog to where they stop, wait there, come back | **fog_walk** at a spot | a survivor |
-| 9 | shore | There is a door in my sand. Three of you, under the full moon. Knock. | 3 frogs at the door in the sand on a full-moon night. Behind it, a drowned room and the last thing the old settlers carved: "SHE CAME AT THE LOWEST TIDE" | **gather_at** | a survivor; the village becomes a **Village** |
-| 10 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Pour lamp oil into the wreck's two lanterns: **she wakes, and the final quest is the fight** | **wake** (built) | beaten, the village becomes **Home** |
-
-(Today's "feed the east flame" step is dropped; its idea could come back as a random request.)
-
-**The live island** has already finished today's 5-step chain and beaten the Tidewife. A chain's
-progress is only a count of steps done, so a new 10-step list would pick up at step 6 in the
-wrong place. For the beta, the Landing's quests and the Tidewife start again from step 1 when
-the flag goes on (see question 4).
-
-## New kinds to build (Claude)
-
-- **offer_order** `{ items: [...] }`: the stone takes the items one at a time in that order; a
-  wrong one is handed back and the order starts again.
-- **ring_at** `{ what: 'bell', when: 'lowest-tide' }`: use a thing in the world at a time of
-  tide, day or moon.
-- **dig_at** `{ x, z, r, when: 'noon' }`: dig with a shovel at a spot (shown only by the clue)
-  within a window; it turns up the step's relic.
-- **stones_order** `{ order: ['shore', 'spring', 'ridge'], within: 60 }`: hit the stones (E or a
-  blow) in order.
-- **gather_at** `{ x, z, r, count, moon: 'full' }`: like gather, at a place, on a moon.
-- **fog_walk** grows an optional spot.
-
-Each step also gets `brings` (who washes ashore) and `stage` (the village stage it opens),
-read by the village (`island.settlementStep(key)`, CONTRACTS.md section 21). The Tidewife being
-beaten moves the village to Home.
+Each step solved washes a named villager ashore (S4, Edvin; names to pick). The live island
+restarts the quest from step 1 when it's finished changing (not yet).
 
 ## Decided (2026-10-06)
 

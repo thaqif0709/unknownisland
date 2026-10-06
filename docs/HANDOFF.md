@@ -226,7 +226,19 @@ planned separately by Thaqif):
   she lies; with a dormant boss the tide (`appear.when`, `leaves`) doesn't matter, and a wipe
   (everyone gone from the arena or down) sends her back where she lay, `woken` false, to be lit
   again. With the flag, the Landing's chain is `settlementRequests` in `server/regions/landing.js`
-  (and its stone hint `settlementBossHint`). Tests: `tests/server/tidewife-dormant.test.js`,
+  (and its stone hint `settlementBossHint`): `landing_watch`, `landing_glass`, `landing_together`,
+  `landing_bell`, `landing_wake`. Quest steps keep their own time (`RULES.SLEEPER.QUEST`): the next
+  is carved NEXT s after one is answered (`sleeperCheck`, not at dawn); TIME 0 means no deadline
+  (with TIME > 0 a step gets `endsAt`, the stone shows `ends`/`of`, and a missed step comes back
+  AGAIN s later). Two new conditions place their finds as washups with `data.quest` (`questPlace`,
+  cleared by `questClear` when the step ends), which `takeWashup` hands to `questTake` first:
+  `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
+  re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;
+  it sends `bossfx 'stir'` so her lantern flares). With the flag the ridge stone stands at
+  `QUEST.RIDGE` (the hilltop). In the browser (180, 270, 290) a new carving is announced to
+  everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
+  localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`
+  if S1/S4 have defined it. Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east

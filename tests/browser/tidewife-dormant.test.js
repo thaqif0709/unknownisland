@@ -87,3 +87,27 @@ test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp 
   await shot('wreck-beaten');
   assert.deepEqual(errors, []);
 });
+
+test('a new carving is heard all over the island; its stone glows (and rings on the map) until you read it', async () => {
+  const toastSeen = page.waitForFunction(() => /Far off, down by the shore, stone scrapes on stone/.test(document.getElementById('toast').textContent), null, { timeout: 6000 });
+  await test_('chainAt', { region: 'landing', done: 1 });   // the sea glass, on the shore stone
+  await toastSeen;
+  const glowing = () => page.evaluate(() => [...window.__dbg.carvings().values()].filter(c => c.glow && c.glow.visible).map(c => c.key));
+  await page.waitForFunction(() => [...window.__dbg.carvings().values()].some(c => c.glow && c.glow.visible), null, { timeout: 4000 });
+  assert.deepEqual(await glowing(), ['shore']);
+  if (process.env.SHOT) {
+    const shore = await page.evaluate(() => { const c = [...window.__dbg.carvings().values()].find(x => x.key === 'shore'); return { x: c.x, z: c.z }; });
+    await goTo({ x: shore.x + 5, z: shore.z + 6 });
+    await test_('set', { time: .85, weather: 'clear' });
+    await page.evaluate(s => window.__dbg.lookAt(s.x, s.z), shore);
+    await shot('carving-glow');
+    await page.keyboard.press('KeyM');
+    await shot('carving-map');
+    await page.keyboard.press('KeyM');
+  }
+  const id = await page.evaluate(() => [...window.__dbg.carvings().values()].find(c => c.key === 'shore').id);
+  await page.evaluate(i => window.__dbg.read(i), id);
+  await page.waitForFunction(() => ![...window.__dbg.carvings().values()].some(c => c.glow && c.glow.visible), null, { timeout: 4000 });
+  await page.keyboard.press('Escape');
+  assert.deepEqual(errors, []);
+});

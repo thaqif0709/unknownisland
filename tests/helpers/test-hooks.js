@@ -86,6 +86,17 @@ const COMMANDS = {
     const req = this.sleeper.req;
     return { key: req && req.key, stone: req && this.carvings[req.stone].key };
   },
+  // The finds the current quest step washed up (S0).
+  questFinds() { return { finds: this.washups.filter(w => w.data && w.data.quest).map(w => ({ id: w.id, key: w.key, x: w.x, z: w.z })) }; },
+  // The current carving's state; given fields are set on it first (to move its clocks).
+  sleeperReq(p, { endsAt, resolvedAt }) {
+    const req = this.sleeper.req;
+    if (!req) return { error: 'none' };
+    if (endsAt != null) req.endsAt = endsAt;
+    if (resolvedAt != null) req.resolvedAt = resolvedAt;
+    return { key: req.key, status: req.status, progress: req.progress, need: req.need };
+  },
+  carvings() { return { list: this.sleeperView() }; },
   // Every bucket on a fire is done boiling.
   boil() {
     for (const f of this.fires) if (f.pot) f.pot.left = 0;

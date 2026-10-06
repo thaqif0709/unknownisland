@@ -11,6 +11,8 @@
 //   find         someone finds a journal entry   { key }
 //   in_cave      frogs in a cave at once         { cave, count }
 //   wake         light a dormant boss (bosses.js bossWake) { boss } (flag settlement)
+//   collect_order pick up finds the step washes up, in this order { items: [tide keys] } (flag settlement)
+//   ring_at      ring the bell the step washes up, at the lowest tide { what, by: the dormant boss it lies by } (flag settlement)
 // reward / penalty: a list of { type } from calm, gift, relic, note, light / press, dread, douse
 // pool: false = only asked as a step of a region's chain (the order is in server/regions/<id>.js),
 // never picked at random.
@@ -60,6 +62,13 @@ const SLEEPER = [
     conditions: { type: 'lanterns_lit', count: 3, minHeight: 0 }, reward: [{ type: 'note' }], penalty: [{ type: 'press', days: 2 }],
     doneText: 'It is coming. At the lowest tide, on the east sand.', failText: 'It lost its way. Light them again.' },
 
+  // The Landing's quest line with the settlement flag (S0, docs/roadmap/LANDING-QUESTS.md): its own steps.
+  { key: 'landing_glass', pool: false, text: 'Wave. Leaf. Sun. A closed eye. The sea has left four colours near me. Pick them up in the order I showed you.', stone: 'shore', days: 1,
+    conditions: { type: 'collect_order', items: ['glass_blue', 'glass_green', 'glass_amber', 'glass_violet'] }, reward: [{ type: 'calm', nights: 1 }], penalty: [{ type: 'press', days: 1 }],
+    doneText: 'Yes. That is the order they came in.', failText: 'Out of order. The sea took them back.' },
+  { key: 'landing_bell', pool: false, text: 'A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out.', stone: 'spring', days: 1,
+    conditions: { type: 'ring_at', what: 'ringing_bell', by: 'tidewife' }, reward: [{ type: 'note' }], penalty: [{ type: 'press', days: 1 }],
+    doneText: 'You heard it answer. So did I.', failText: 'The bell is still. The sea came in.' },
   // The last step of the Landing's quest line with the settlement flag (S0): the wreck on the
   // west shore is the Tidewife, asleep. Lighting her lanterns wakes her, and the fight is the end.
   { key: 'landing_wake', pool: false, text: 'There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see.', stone: 'ridge', days: 5,

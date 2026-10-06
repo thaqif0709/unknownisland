@@ -91,6 +91,8 @@
     layoutReady.then(() => dormant.forEach(dormantShow));
   });
   UI.net.on('boss', v => { const d = dormant.get(v.id); if (d) dormantShow(d); });
+  // the bell rung at the lowest tide: she answers in her sleep, one lantern flaring for a moment
+  UI.net.on('bossfx', m => { if (m.k !== 'stir') return; const d = dormant.get(m.boss); if (d) { d.flickerAt = performance.now(); d.flickerLong = true; } });
 
   // E beside her (asked by 230-actions act() through UI.bosses.act, before a beaten boss's echo)
   const nearDormant = () => {
@@ -127,9 +129,9 @@
       const u = dd.mesh && dd.mesh.visible && dd.mesh.userData, b = UI.bosses.get(dd.id);
       if (!u || !u.glow || (b && b.state === 'beaten')) return;
       if (!dd.flickerAt) dd.flickerAt = now + 20000 + Math.random() * 40000;
-      const on = WG.nightFactor(t) > .5 && now > dd.flickerAt && now < dd.flickerAt + 350;
-      u.glow.emissiveIntensity = on ? .5 : 0;
-      if (now > dd.flickerAt + 350) dd.flickerAt = now + 30000 + Math.random() * 60000;
+      const len = dd.flickerLong ? 1600 : 350, on = (dd.flickerLong || WG.nightFactor(t) > .5) && now > dd.flickerAt && now < dd.flickerAt + len;
+      u.glow.emissiveIntensity = on ? (dd.flickerLong ? 1.2 : .5) : 0;
+      if (now > dd.flickerAt + len) { dd.flickerAt = now + 30000 + Math.random() * 60000; dd.flickerLong = false; }
     });
   });
   if (window.__dbg) __dbg.dormant = () => [...dormant.values()].map(d => ({ id: d.id, shown: !!(d.mesh && d.mesh.visible), debris: d.debris ? d.debris.children.length : 0, y: d.mesh ? +d.mesh.userData.body.position.y.toFixed(2) : null, near: nearDormant() === d }));

@@ -2,6 +2,7 @@
   let reading = null;
   function readCarving(c) {
     reading = c;
+    carveMarkRead(c);   // (its glow and map ring go: S0)
     togglePanel('carvingPanel');
     if (isNight(t)) {   // at night you can hear it
       Sound.init(); Sound.breath();

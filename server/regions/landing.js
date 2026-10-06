@@ -12,7 +12,7 @@ module.exports = {
   requests: ['landing_watch', 'landing_weight', 'landing_together', 'landing_east', 'landing_call'],
   // With the settlement flag: the Landing's quest line (S0, docs/roadmap/LANDING-QUESTS.md). Its
   // last step wakes the Tidewife where she lies (RULES.BOSSES.DORMANT); draft 3 fills in the rest.
-  settlementRequests: ['landing_watch', 'landing_weight', 'landing_together', 'landing_east', 'landing_wake'],
+  settlementRequests: ['landing_watch', 'landing_glass', 'landing_together', 'landing_bell', 'landing_wake'],
   settlementBossHint: { stone: 'ridge', text: 'Her lanterns went dark again. Light them, and finish it.' },
   // While the boss is waiting to be met, this stone says when and where.
   bossHint: { stone: 'shore', text: 'At the lowest tide. The east sand.' },

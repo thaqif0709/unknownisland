@@ -110,7 +110,16 @@
     // before it wears out; boil = seconds on a burning fire.
     BUCKET: { wood: { uses: 5, boil: 75 }, iron: { uses: 20, boil: 45 }, DRINKS: 3, DRINK: 30, MAX: 4 },
     // The Sleeper: requests carved on the stones. Days to answer, and what its moods do.
-    SLEEPER: { DAYS: 3, CALM_TOP: 1.5, PRESS_TOP: 4, PRESS_BURN: 1.5, FOG_WALK: .7, GATHER_RADIUS: 6, REACH: 2.2 },
+    SLEEPER: { DAYS: 3, CALM_TOP: 1.5, PRESS_TOP: 4, PRESS_BURN: 1.5, FOG_WALK: .7, GATHER_RADIUS: 6, REACH: 2.2,
+      // The Landing's quest line (flag settlement, S0), paced for about an hour of play: the next
+      // step is carved NEXT s after one is answered (not at dawn). TIME: days a step has before
+      // it's missed (a day is DAY_LEN s), shown on the carving, the same step coming back AGAIN s
+      // later; 0 = no deadline, a step waits until it's answered (as now: a timer felt rushed).
+      // LOW_TIDE: the sea level (m) that counts as "furthest out" for the bell; NEAR: how far
+      // from its stone (m) a step's finds wash up.
+      // RIDGE: where the ridge stone stands with the quest line, on the hilltop (44 m from the
+      // spring stone instead of 28, clear of rocks, so the two don't feel like one place).
+      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: 28, z: -62 } } },
     // Feature flags: unfinished work can be merged to main while switched off.
     // Add `name: false` when a task starts and set it to true in the task's last PR.
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
