@@ -129,4 +129,5 @@
   inkScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), inkMat));
   const inkCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const noInk = new Set();   // things drawn with their own outlines (clouds), hidden from the normal pass
+  const inkHighOnly = new Set();   // things in the normal pass only on High quality (small or busy ones: grass, soft soil); below it, their outline still comes from depth
 

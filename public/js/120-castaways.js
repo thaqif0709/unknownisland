@@ -175,6 +175,19 @@
 
   // A frog castaway in a simple hooded cloak: part wizard, part wanderer.
   // `look`: { skin, eyes, cloak } (lookFor(id)), or just a cloak colour.
+  // Merge these meshes (all children of g, none moving on its own) into one per material; returns
+  // what's left of them (the merged ones, and any alone in their material).
+  function mergeJoint(g, list) {
+    const byMat = new Map(), out = [];
+    for (const m of list) { const k = m.material.uuid + (m.visible ? '' : '|hidden'); if (!byMat.has(k)) byMat.set(k, []); byMat.get(k).push(m); }
+    for (const ms of byMat.values()) {
+      if (ms.length < 2) { out.push(ms[0]); continue; }
+      const geos = ms.map(m => { m.updateMatrix(); let q = m.geometry.clone().applyMatrix4(m.matrix); if (q.index) q = q.toNonIndexed(); return q; });
+      ms.forEach(m => { g.remove(m); m.geometry.dispose(); });
+      const one = new THREE.Mesh(mergeGeos(geos), ms[0].material); one.visible = ms[0].visible; g.add(one); out.push(one);
+    }
+    return out;
+  }
   function makeCastaway(look) {
     const L = typeof look === 'number' ? { cloak: look } : (look || {}), cloak = L.cloak ?? CLOAKS[0], skin = L.skin ?? SKIN0;
     const frogM = skin === SKIN0 ? FROG : softShared(skin), ringM = eyeMat(L.eyes ?? EYES0);
@@ -259,7 +272,12 @@
     }
     const armL = arm(-.27), armR = arm(.27);
 
-    const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, eyesOpen, eyesShut, cloak, look: L };
+    // Pieces under the same joint in the same material are drawn as one (a frog was 55 draws a pass,
+    // now about half that); the eyes, which open and shut, are merged only with each other.
+    const kept = new Set([...eyesOpen, ...eyesShut]);
+    for (const g of [body, head, legL, legL.userData.knee, legR, legR.userData.knee, armL, armR, armL.userData.open, armR.userData.open, armR.userData.grip, hoodUp, hoodDown]) if (g) mergeJoint(g, g.children.filter(m => m.isMesh && !kept.has(m)));
+    const eyesO = mergeJoint(head, eyesOpen), eyesS = mergeJoint(head, eyesShut);
+    const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, eyesOpen: eyesO, eyesShut: eyesS, cloak, look: L };
     av.armL.rotation.z = -.18; av.armR.rotation.z = .18;
     av.armR.rotation.order = 'YXZ';   // yaw applies after the pitch, so a chop can sweep sideways (same pose as before while y is 0)
     shadows(root);

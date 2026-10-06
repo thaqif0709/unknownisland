@@ -761,12 +761,13 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="settings"><h2>Settings</h2>
-      <p><kbd>Esc</kbd> or the cog button: change any key, look sensitivity and invert, turn the creepy sounds on or off, graphics quality (Low for older phones; it also draws trees with less detail up close. On <b>Auto</b> and Low the picture gets a little softer by itself when the game can't keep up, and sharp again when it can; <b>High</b> always draws at full sharpness, and draws the creases in the ink at full size too), a how-to for chat and items, rewatch the intro, log out.</p>
+      <p><kbd>Esc</kbd> or the cog button: change any key, look sensitivity and invert, turn the creepy sounds on or off, graphics quality (Low for older phones; it also draws trees with less detail up close. On <b>Auto</b> and Low the picture gets a little softer by itself when the game can't keep up, and sharp again when it can; <b>High</b> always draws at full sharpness, and draws the creases in the ink at full size too, ink on the grass, and flowers and bushes in full detail however far off they are; <b>Show how the game is running</b> puts a small line at the top of the screen: frames a second, the slowest frame lately, how many pieces are drawn each frame, the resolution and the quality), a how-to for chat and items, rewatch the intro, log out.</p>
     </section>
 
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>Smoother again:</b> bushes, rocks, ores and soft soil are drawn in groups (each kind now comes in a few shapes, turned and sized its own way), far-off ones in a simpler shape, and frogs in about half as many pieces. Below High the grass has no inner ink lines and flowers past about 45 m aren't drawn. New in Settings: <b>Show how the game is running</b>.</li>
         <li><b>Smoother on Auto:</b> the second picture the game draws to find where the ink lines go is now drawn at a quarter of the size below High. Fold and crease lines inside things are a touch softer; the outline round each thing is as sharp as before.</li>
         <li><b>Smoother still:</b> things that never move aren't worked out again every frame, rocks and bushes are drawn in fewer pieces, palms' coconuts are drawn together, and flat or tiny things no longer cast shadows (Auto also uses a lighter shadow map).</li>
         <li><b>Smoother:</b> the game does a lot less work each frame (things hidden in the fog aren't drawn, grass is drawn in far fewer pieces, shadows refresh every other frame on Auto), and on Auto it softens the picture a little when your device can't keep up.</li>

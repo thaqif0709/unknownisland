@@ -360,6 +360,8 @@
     const bg = scene.background, fog = scene.fog;
     scene.background = null; scene.fog = null; scene.overrideMaterial = normalMat;
     noInk.forEach(o => { o.visible = false; });
+    const inkLite = prefs.quality !== 'high', liteHid = [];   // (below High, the small and busy things' creases aren't drawn: inkHighOnly, 020)
+    if (inkLite) inkHighOnly.forEach(o => { if (o.visible) { o.visible = false; liteHid.push(o); } });
     sea.visible = false;
     // The normal pass only needs what the ink reaches (flag inknear: RULES.INK.FAR), so it stops just past it.
     const nearFar = WG.feature('inknear') ? RULES.INK.FAR + 8 : 0, fullFar = camera.far;
@@ -374,6 +376,7 @@
     }
     if (camera.far !== fullFar) { camera.far = fullFar; camera.updateProjectionMatrix(); }
     noInk.forEach(o => { o.visible = true; });
+    for (const o of liteHid) o.visible = true;
     scene.background = bg; scene.fog = fog;
     renderer.setRenderTarget(null); renderer.render(inkScene, inkCam);
     requestAnimationFrame(tick);
