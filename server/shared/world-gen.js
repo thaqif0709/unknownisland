@@ -154,6 +154,7 @@
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
       landbridge: true,  // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
       settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
+      cliffrock: true,   // cliffs drawn as layered rock (strata, seams, cracks) wherever the ground is steep (040-terrain.js), instead of the grass or sand colour stretched down them
       leafglider: true,  // every glide (jump, hold Space) opens a giant leaf over the frog's head on a bar it hangs from by two vine lines (386-leaf-glider.js); off: the cloak spread wide
       frog2: true,       // the frog with limbs (121-frog-limbs.js): a frog's head, bare spotted arms and legs that bend at elbow, hip, knee and ankle, a short poncho with the hood, a wrap and a satchel; off: the frog in the long robe
       looks: true,       // character looks: a new player makes their frog (skin, eyes, cloak) before going to the island; "Change your look" on the screen before it (215-frog-looks.js)

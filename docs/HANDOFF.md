@@ -724,7 +724,10 @@ the stride, elbows (straight while a tool swings or a sword is held), breathing,
 blinking lids (`av.eyesOpen/eyesShut` are empty; asleep the lids close), the satchel and poncho.
 Its stride is its own (`UI.frog2.walk`, called from `poseCastaway` before sitting and swings, which
 still win): `GAIT.RATE` steps as fast as the ground goes by (`av.limbs.ph`, not `av.walk`),
-legs and arms swing from it, the body dips at footfalls. Speech bubbles: friends' lines show in their name tag (`renderTag`, 280); yours in your own tag over
+legs and arms swing from it, the body dips at footfalls. Cliffs (flag `cliffrock`, `040-terrain.js`): the terrain material's shader turns steep ground
+(`CLIFF.STEEP`, from the normal) into rock, worked out per pixel from the world position: wavy
+layers (`CLIFF.LAYER`) in three toon shades, a seam at each layer's foot, cracks (`CLIFF.CRACKS`).
+Speech bubbles: friends' lines show in their name tag (`renderTag`, 280); yours in your own tag over
 your frog (`281-own-bubble.js`, `sayOverHead`: chat to everyone and your call, timed by the clock).
 The leaf glider (flag `leafglider`, `386-leaf-glider.js`): every glide opens it. `av.leafGlide` (you:
 gliding; friends: snapshot pose 2) opens a leaf over the
