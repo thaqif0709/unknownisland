@@ -93,7 +93,7 @@
     const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
     if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
     const dock = dockTop(x, z);   // the Fishing Dock (399-settlement.js): a little step up onto it from the sand
-    if (dock != null && dock <= y + RULES.SETTLEMENT.DOCK_DECK.STEP && dock > f) f = dock;
+    if (dock != null && (dock <= y + RULES.SETTLEMENT.DOCK_DECK.STEP || heightAt(x, z) <= -1) && dock > f) f = dock;   // (put down over deep water, e.g. back where you left: on it, never under it)
     return f;
   }
   // The Fishing Dock's deck under (x, z), once it's built, as a height over the ground you're drawn on
