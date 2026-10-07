@@ -51,7 +51,7 @@
   const CHARGE_FULL = .55, LEAP_SPEED = 4.2;   // forward speed of a full-charge leap (walking is 4.6)
   let jumpBtnHeld = false; let camLift = 0;
   const hop = { y: 0, v: 0, air: false, land: 0, charge: -1 };
-  const canJump = () => !(state !== 'play' || hop.air || climb || flying || knockT > 0 || stats.down || nrg.exhausted || panelOpen() || (myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1));   // not while wading
+  const canJump = () => !(state !== 'play' || hop.air || climb || flying || knockT > 0 || stats.down || nrg.exhausted || panelOpen() || (myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1 && !onDeck()));   // not while wading
   function startCharge() {
     if (climb) { letGo(); return; }   // on a trunk or a cliff, Space lets go (385-climbing.js)
     if (canJump() && hop.charge < 0) { if (sitting) setSitting(false); hop.charge = 0; }
@@ -92,8 +92,20 @@
     if (seat != null && seat <= y + .08 && seat > f) f = seat;
     const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
     if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
+    const dock = dockTop(x, z);   // the Fishing Dock (399-settlement.js): a little step up onto it from the sand
+    if (dock != null && dock <= y + RULES.SETTLEMENT.DOCK_DECK.STEP && dock > f) f = dock;
     return f;
   }
+  // The Fishing Dock's deck under (x, z), once it's built, as a height over the ground you're drawn on
+  // (the sea floor, or -0.75 over deep water, as poseCastaway draws you), or null when there's none.
+  function dockTop(x, z) {
+    const d = !myCave && UI.dockAt ? UI.dockAt(x, z) : null;
+    return d == null ? null : d - Math.max(groundAt(x, z), -.75);
+  }
+  // up on the deck (not in the water under it): no wading, and you can jump
+  function onDeck() { const d = dockTop(px, pz); return d != null && hop.y >= d - .05; }
+  // what a height in the air is kept against: the ground as you're drawn on it (over deep water, -0.75)
+  const travelGround = (x, z) => myCave ? groundAt(x, z) : Math.max(groundAt(x, z), -.75);
   function stepHop(h, dt) {   // own frog: simple physics
     stepHopInner(h, dt);
     h.gPrev = groundAt(px, pz); h.xPrev = px; h.zPrev = pz;   // for noticing a cliff edge next frame
@@ -110,14 +122,14 @@
     if (h.air && travelOn()) {
       // With travel on, height in the air is kept against the sea, not the ground under you, so
       // leaping off a cliff drops you to the ground below (and a glide carries you out over it).
-      const g = groundAt(px, pz);
+      const g = travelGround(px, pz);
       if (h.abs == null) h.abs = g + h.y;
       if (updateGlide(h)) h.v = -RULES.TRAVEL.GLIDE_FALL;   // (a leaf glider in the bag sinks slower, C4)
       else h.v -= GRAVITY * dt;
       h.abs += h.v * dt; h.y = h.abs - g;
     } else if (h.air) h.v -= GRAVITY * dt, h.y += h.v * dt;
     if (h.air) {
-      if (h.v > 0) { const ceil = leafCeiling(px, pz, h.y - h.v * dt); if (h.y + FROG_H > ceil) { h.y = Math.max(h.floor, ceil - FROG_H); h.v = 0; if (h.abs != null) h.abs = groundAt(px, pz) + h.y; } }   // bonk: the leaves stop you
+      if (h.v > 0) { const ceil = leafCeiling(px, pz, h.y - h.v * dt); if (h.y + FROG_H > ceil) { h.y = Math.max(h.floor, ceil - FROG_H); h.v = 0; if (h.abs != null) h.abs = travelGround(px, pz) + h.y; } }   // bonk: the leaves stop you
       if (h.y <= h.floor) { h.y = h.floor; h.v = 0; h.air = false; h.land = .18; h.fwd = 0; h.abs = null; glide = false; }
     }
     else {
@@ -128,7 +140,7 @@
       if (!myCave && drop > .35 && drop > Math.hypot(px - h.xPrev, pz - h.zPrev) * 1.5) {
         h.air = true; h.v = 0; h.y += drop; h.abs = g + h.y; h.fwd = 0;
       }
-      else if (h.y > h.floor + .02) { h.air = true; h.v = 0; }   // walked off the edge: drop
+      else if (h.y > h.floor + .02 && !(h.y - h.floor < .3 && dockTop(px, pz) === h.floor)) { h.air = true; h.v = 0; }   // walked off the edge: drop (not just the sand rising under the dock)
       else h.y = h.floor;
       if (h.land > 0) h.land -= dt;
     }

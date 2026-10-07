@@ -303,7 +303,14 @@ planned separately by Thaqif):
   it still needs (within `RULES.SETTLEMENT.PROJECT_REACH`), and the last of it builds it
   (`projectBuilt`: a toast naming the givers); `{ t: 'store', item, n, put }` moves items in or out of
   the storehouse (within `STORE_REACH`); every change broadcasts `{ t: 'village', stage, projects:
-  [{ id, have, need, built, givers }], store }` (the welcome's `village` is the same). Other lanes ask
+  [{ id, have, need, built, givers }], store }` (the welcome's `village` is the same).
+  The built dock is walkable: `WG.dockDeckAt(x, z)` gives its deck's top (`RULES.SETTLEMENT.DOCK_DECK`:
+  the footprint along and across it, the top over the sea, and the step up from the sand). The server
+  (`players.js` `onDock`, once `projectBuiltOn('dock')`) lets you stand there over deep water (onPos,
+  safeSpot, /tp); the browser asks `UI.dockAt` (399-settlement.js) in `floorAt`/`dockTop`/`onDeck`
+  (380-jumping.js): a floor over the ground you're drawn on (`max(ground, -0.75)`), no wading and
+  jumping allowed up on it, and 390-loop.js lets you walk there. Air heights while travelling are kept
+  against that same clamped ground (`travelGround`), so you land on the deck where you see it. Other lanes ask
   `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
   1 coconut makes 2. Browser (399-settlement.js): each site as stakes and a sign drawn on a canvas
   with live totals, the building once built (the dock's jetty and the shelter; S6 makes the dock
