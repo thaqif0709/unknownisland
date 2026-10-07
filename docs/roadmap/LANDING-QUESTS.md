@@ -2,8 +2,7 @@
 
 The quest line at the Landing's three carving stones for the friends' beta (Landing only).
 It drives the village (DESIGN.md section 13): steps move the village's stage on, and each step
-solved washes a villager ashore (Q6). **Draft for Thaqif to rewrite**: the texts are in the
-Sleeper's voice as placeholders, and every step can change.
+solved washes a villager ashore (Q6). The texts are Thaqif's (2026-10-07).
 
 ## How the stones work today
 
@@ -51,7 +50,7 @@ read it. The ridge stone moved to the west shore, 48 m up the beach from the sle
 | 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun. | Keep 2 fires burning to dawn; teaches fire and night | fires_dawn |
 | 2 | shore | Wave. Leaf. Sun. Lavender. The sea has left four colours near me. Pick them up in the order I showed you. | Four pieces of sea glass wash up near the stone: pick them up blue, green, amber, violet. A wrong one and the sea takes them all back and washes them up elsewhere | **collect_order** (new) |
 | 3 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather |
-| 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck: ring it at the lowest tide; the wreck's lantern flares in answer | **ring_at** (new) |
+| 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck, in a shallow pool that fills with the tide: ring it when the pool is dry (the lowest tide); the wreck's lantern flares in answer | **ring_at** (new) |
 | 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** (new) |
 
 Each step solved washes a named villager ashore (S3, S4; DESIGN.md Q14): step 1 **Hob** the Cook,

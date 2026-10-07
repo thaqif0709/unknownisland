@@ -254,7 +254,9 @@ planned separately by Thaqif):
   cleared by `questClear` when the step ends), which `takeWashup` hands to `questTake` first:
   `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
   re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;
-  it sends `bossfx 'stir'` so her lantern flares). With the flag the ridge stone stands at
+  it sends `bossfx 'stir'` so her lantern flares). In the browser the quest's bell stands in a shallow
+  pool (160-tides.js `bellPool`, set each frame by `tidePool` from 390) that fills with the tide and is dry
+  once `Caves.tideLevel` is at or below `QUEST.LOW_TIDE`, exactly when the bell can be rung. With the flag the ridge stone stands at
   `QUEST.RIDGE` (up the west shore from the Tidewife, called the watch stone there: the view's `name`, its key stays 'ridge'). In the browser (180, 270, 290) a new carving is announced to
   everyone and its stone glows (a sprite) and rings on the map until you read it (kept in
   localStorage `unknown-island-read`). Answered quest steps call `island.settlementStep(key)`

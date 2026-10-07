@@ -5,7 +5,7 @@
   const glassMats = { glass_green: 0x7FBF8A, glass_blue: 0x6FA3D0, glass_amber: 0xE0A33A, glass_violet: 0xA88BD8 };
   function makeWashup(w) {
     const remade = UI.world2 && UI.world2.washup(w, printM);   // (flag world2: 116-world-looks.js)
-    if (remade) { remade.position.set(w.x, groundAt(w.x, w.z), w.z); if (w.key !== 'footprints') shadows(remade); return remade; }
+    if (remade) { remade.position.set(w.x, groundAt(w.x, w.z), w.z); if (w.key !== 'footprints') shadows(remade); return bellPool(remade, w); }
     const g = new THREE.Group(), r = mulberry32(w.id * 31 + 7);
     const add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
     switch (w.key) {
@@ -49,7 +49,27 @@
     }
     g.position.set(w.x, groundAt(w.x, w.z), w.z);
     if (w.key !== 'footprints') shadows(g);
+    return bellPool(g, w);
+  }
+  // The quest's bell (S0) stands in a shallow pool that fills with the tide and drains when the sea
+  // is furthest out, so you can see when to ring it (390-loop.js sets its level: tidePools).
+  const poolWaterM = new THREE.MeshBasicMaterial({ color: 0x4F8F98, transparent: true, opacity: .62, depthWrite: false }),
+    poolWetM = new THREE.MeshBasicMaterial({ color: 0x6E5E48, transparent: true, opacity: .45, depthWrite: false });
+  function bellPool(g, w) {
+    if (w.key !== 'ringing_bell' || !(w.data && w.data.quest)) return g;
+    const wet = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), poolWetM); wet.rotation.x = -Math.PI / 2; wet.position.y = .03; g.add(wet);
+    const water = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32), poolWaterM); water.rotation.x = -Math.PI / 2; g.add(water);
+    noInk.add(wet); noInk.add(water);
+    g.userData.pool = water;
+    tidePool(water);
     return g;
+  }
+  // how full the pool is: 1 at high tide, 0 (dry) once the tide is low enough for the bell
+  function tidePool(water) {
+    const lo = RULES.SLEEPER.QUEST.LOW_TIDE, hi = Caves.CAVE.TIDE.HIGH, f = Math.max(0, Math.min(1, (Caves.tideLevel(t) - lo) / (hi - lo)));
+    water.visible = f > 0;
+    water.position.y = .04 + f * .3;
+    const r = .35 + .65 * Math.sqrt(f); water.scale.set(r, r, 1);
   }
   function addWash(w) {
     if (washups.has(w.id)) return;

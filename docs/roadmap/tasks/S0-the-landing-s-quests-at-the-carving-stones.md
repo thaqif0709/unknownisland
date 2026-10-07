@@ -3,7 +3,7 @@ id: S0
 title: The Landing's quests at the carving stones
 lane: settlement
 owner: thaqif
-status: doing
+status: done
 depends: [W8]
 flag: settlement
 size: 1 session (plus writing)
@@ -33,13 +33,14 @@ a hook into server/systems/settlement.js (`island.settlementStep(key)`, CONTRACT
 
 ## Done when
 
-- [ ] The Landing's quest line is written and can be played through.
-- [ ] Each step solved calls the village's step hook.
+- [x] The Landing's quest line is written and can be played through.
+- [x] Each step solved calls the village's step hook.
 - [x] The last step wakes the Tidewife asleep on the west shore (built behind the flag).
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned (Q5, Q6).
+2026-10-07 thaqif: carving words final; the bell stands in a tide pool that's dry at the lowest tide. Done (villagers washing ashore are S4).
