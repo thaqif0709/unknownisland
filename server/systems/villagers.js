@@ -48,7 +48,8 @@ const methods = {
   },
   villagerSpawn(id, fromShore) {
     const def = VILLAGERS.find(v => v.id === id);
-    const v = { id, def, ix: VILLAGERS.indexOf(def), x: 0, z: 0, face: 0, pose: 'stand', talkUntil: 0, talkFace: 0, wanderAt: 0, wander: null };
+    const v = { id, def, ix: VILLAGERS.indexOf(def), x: 0, z: 0, face: 0, pose: 'stand', talkUntil: 0, talkFace: 0, wanderAt: 0, wander: null,
+      lag: Math.random() * V().LAG, pace: .85 + Math.random() * .3, wait: 0, goalKey: null };   // (their own clock and stride, so they don't move as one)
     const goal = this.villagerGoal(v);
     Object.assign(v, fromShore ? { x: SHORE.x + (v.ix - 2) * .8, z: SHORE.z } : { x: goal.x, z: goal.z, face: goal.face, pose: goal.pose });
     this.villagers.set(id, v);
@@ -101,8 +102,9 @@ const methods = {
       const a = SITE.sea + v.ix * (Math.PI * 2 / 5) + Date.now() / 1000 * .12, p = at(a, 4.6);
       return { ...p, face: faceTo(p, SITE.fire), pose: 'dance', walkTo: true };
     }
-    const part = dayPart(this.time);
-    if (part === 'sleep') return v.def.work === 'wander' ? seat() : has('settlement') ? this.villagerLeanto(v, -.25, 'sleep') : { ...at(SITE.sea + Math.PI + (v.ix - 1.5) * .6, 2.4), face: 0, pose: 'sleep' };
+    const part = dayPart((this.time - (v.lag || 0) + 1) % 1);   // (each a little behind or ahead of the others)
+    if (part === 'sleep' && v.def.work === 'wander') return env.storm || env.rain ? underRoof() : seat();   // (the Wanderer stays up, but not out in the rain)
+    if (part === 'sleep') return has('settlement') ? this.villagerLeanto(v, -.25, 'sleep') : { ...at(SITE.sea + Math.PI + (v.ix - 1.5) * .6, 2.4), face: 0, pose: 'sleep' };
     if (env.storm || env.rain) return underRoof();
     if (env.fogStorm) return seat();
     if (part === 'fire' && v.def.work === 'seat') { const g = seat(); return g.pose === 'sit' ? { ...g, pose: 'play' } : g; }   // (the Musician hums at the fire)
@@ -151,6 +153,12 @@ const methods = {
     for (const v of this.villagers.values()) {
       if (now < v.talkUntil) { v.face = v.talkFace; if (v.pose !== 'sit' && v.pose !== 'play' && v.pose !== 'sleep') v.pose = 'stand'; continue; }
       const g = this.villagerGoal(v), dx = g.x - v.x, dz = g.z - v.z, d = Math.hypot(dx, dz);
+      // somewhere new to be (the rain, the evening, a celebration): each notices in their own time,
+      // and finishes what they're doing for a moment before setting off
+      const key = g.pose === 'dance' ? 'dance' : `${g.pose}:${Math.round(g.x)}:${Math.round(g.z)}`;
+      if (seen && v.goalKey && key !== v.goalKey) v.wait = V().NOTICE[0] + Math.random() * (V().NOTICE[1] - V().NOTICE[0]);
+      v.goalKey = key;
+      if (seen && v.wait > 0 && d >= .08) { v.wait -= dt; if (v.pose === 'walk') v.pose = 'stand'; continue; }
       if (!seen || d < .08) {
         v.x = g.x; v.z = g.z; v.face = g.face; v.pose = g.pose;
         if (g === v.wander && !v.wanderAt) v.wanderAt = now + (V().WANDER[0] + Math.random() * (V().WANDER[1] - V().WANDER[0])) * 1000;   // (there: stay a while)
@@ -160,7 +168,7 @@ const methods = {
       // round the fire: steer sideways when the next steps would go through it
       const fx = SITE.fire.x - v.x, fz = SITE.fire.z - v.z, fd = Math.hypot(fx, fz), ahead = (fx * mx + fz * mz);
       if (fd < 2.6 && ahead > 0 && d > fd) { const side = (fx * mz - fz * mx) > 0 ? 1 : -1; mx = mx * .3 + side * -fz / fd; mz = mz * .3 + side * fx / fd; const n = Math.hypot(mx, mz); mx /= n; mz /= n; }
-      const step = Math.min(d, speed * dt);
+      const step = Math.min(d, speed * (v.pace || 1) * dt);
       v.x += mx * step; v.z += mz * step; v.face = Math.atan2(mx, mz); v.pose = g.pose === 'dance' && d < .6 ? 'dance' : 'walk';
     }
   },

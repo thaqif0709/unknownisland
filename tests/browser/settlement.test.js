@@ -117,3 +117,18 @@ test('villagers (S3): drawn with their name tag, and E beside one makes them tal
   await page.waitForFunction(() => !window.__dbg.villagers().length, null, { timeout: 5000 });
   assert.deepEqual(errors, []);
 });
+
+test('the village lights itself when it gets dark, one light after another, and goes dark by day', async () => {
+  await test_('village', { stage: 'home' });
+  await test_('set', { time: .45, weather: 'clear' });
+  await page.waitForFunction(() => { const L = window.__dbg.villageLights(); return L.list.length > 5 && L.list.every(l => l.k === 0); }, null, { timeout: 15000 });
+  await test_('set', { time: .9 });
+  // a moment after dark, some are lit and some not yet
+  await page.waitForFunction(() => window.__dbg.villageLights().list.some(l => l.k > 0), null, { timeout: 12000 });
+  const early = (await page.evaluate(() => window.__dbg.villageLights())).list;
+  assert.ok(early.some(l => l.k === 0), 'not all at once: ' + JSON.stringify(early));
+  await page.waitForFunction(() => window.__dbg.villageLights().list.every(l => l.k === 1), null, { timeout: 15000 });
+  await test_('set', { time: .45 });
+  await test_('village', { stage: 'campfire' });
+  assert.deepEqual(errors, []);
+});

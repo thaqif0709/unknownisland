@@ -391,6 +391,8 @@
       RANGE: 140,          // only players this close to the village are sent them
       CELEBRATE: 90,       // seconds of celebrating (a project built, the Tidewife beaten)
       WANDER: [5, 11],     // how long the Wanderer stops at each place before ambling on (s, between)
+      NOTICE: [.5, 7],     // somewhere new to be (rain, evening): each sets off after this long (s, between)
+      LAG: .012,           // and keeps the day up to this much behind the others (of a day: about 15 s)
     },
   };
 
