@@ -77,11 +77,11 @@
     x.strokeText('\u266A', 32, 34); x.fillText('\u266A', 32, 34);
     return new THREE.CanvasTexture(c);
   })();
-  const notes = [];
+  const villNotes = [];
   function villNote(v) {
     const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex, transparent: true, depthWrite: false }));
     m.scale.setScalar(.32); m.position.set(v.x + (Math.random() - .5) * .3, v.av.root.position.y + 1.6, v.z + (Math.random() - .5) * .3);
-    scene.add(m); noInk.add(m); notes.push({ m, t: 0, dx: (Math.random() - .5) * .25 });
+    scene.add(m); noInk.add(m); villNotes.push({ m, t: 0, dx: (Math.random() - .5) * .25 });
   }
   function villWork(v, on, dt) {
     const a = v.av, t = elapsed + v.x;
@@ -106,10 +106,10 @@
     }
   }
   UI.onFrame(dt => {
-    for (let i = notes.length - 1; i >= 0; i--) {
-      const n = notes[i]; n.t += dt;
+    for (let i = villNotes.length - 1; i >= 0; i--) {
+      const n = villNotes[i]; n.t += dt;
       n.m.position.y += dt * .45; n.m.position.x += n.dx * dt; n.m.material.opacity = Math.min(1, 3 - n.t * 1.2);
-      if (n.t > 2.5) { scene.remove(n.m); noInk.delete(n.m); n.m.material.dispose(); notes.splice(i, 1); }
+      if (n.t > 2.5) { scene.remove(n.m); noInk.delete(n.m); n.m.material.dispose(); villNotes.splice(i, 1); }
     }
   });
 
