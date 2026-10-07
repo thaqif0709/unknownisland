@@ -151,6 +151,12 @@
   $('btnMap').addEventListener('click', () => togglePanel('map'));
   $('btnSettings').addEventListener('click', () => togglePanel('settings'));
   $('btnHood').addEventListener('click', () => toggleHood());
+  // Phones: Sit works like V, press and release (so holding it by a lit hearth sleeps there: 145)
+  const sitKey = type => window.dispatchEvent(new KeyboardEvent(type, { code: prefs.binds.sit, key: prefs.binds.sit }));
+  $('btnSit').addEventListener('pointerdown', e => { e.preventDefault(); sitKey('keydown'); });
+  $('btnSit').addEventListener('pointerup', () => sitKey('keyup'));
+  $('btnSit').addEventListener('pointercancel', () => sitKey('keyup'));
+  UI.onFrame(() => { const on = String(!!sitting); if ($('btnSit').getAttribute('aria-pressed') !== on) { $('btnSit').setAttribute('aria-pressed', on); $('btnSit').setAttribute('aria-label', sitting ? 'Stand up' : 'Sit'); } });
   $('btnDrop').addEventListener('click', () => dropHeld(false));
   // phones: hold the Jump button to charge
   $('btnJump').addEventListener('pointerdown', e => { e.preventDefault(); jumpBtnHeld = true; startCharge(); });
