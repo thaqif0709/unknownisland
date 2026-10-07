@@ -332,7 +332,9 @@ planned separately by Thaqif):
   `{ t: 'villager-talk', id }` picks a line and sends `villager-say` to everyone within 40 m; talking
   stops them and turns them to you for `TALK` s. They're not mobs: nothing can hit them (Q19).
   Admins: `/villager <id|all|none>`. Browser (399-villagers.js): `makeCastaway(look)`, a name tag in
-  their colour (no map dot), walk/sit (`av.bench`)/sleep (`av.sleeping`)/dance poses, chasing the
+  their colour (no map dot), walk/sit (`av.bench`)/sleep (`av.sleeping`)/dance poses, and a little action of their own at work
+  (pose `work`, or `play` for the Musician on a log: `villWork`, with music-note sprites; the Wanderer walks
+  `villagerWanderSpots`, stopping `WANDER` s at each), chasing the
   sent positions at a little over walking speed, and E through `UI.acts` (ahead of the village's own E
   when they're nearer than the storehouse or a project's site). Tests: `tests/server/villagers.test.js`
   and the S3 test in `tests/browser/settlement.test.js`.

@@ -6,7 +6,7 @@
   // village; here they walk smoothly between those. E beside one: they say something, in a bubble
   // (UI.acts, ahead of the village's own E when they're the nearer).
   const vill = new Map();   // id -> { name, tag, av, x, z, face, tx, tz, tface, pose, bubble, bubbleUntil, seenAt }
-  const VPOSE = ['stand', 'walk', 'sit', 'sleep', 'dance'];
+  const VPOSE = ['stand', 'walk', 'sit', 'sleep', 'dance', 'work', 'play'];
   function villRoster(list) {
     const want = new Set((list || []).map(v => v.id));
     for (const [id, v] of vill) if (!want.has(id)) { removeCastaway(v.av); v.tag.remove(); vill.delete(id); }
@@ -50,7 +50,7 @@
       let df = v.tface - v.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2;
       v.face += df * Math.min(1, dt * 8);
       const moving = d > .03 || v.pose === 'walk';
-      v.av.bench = v.av.sitting = v.pose === 'sit'; v.av.sleeping = v.pose === 'sleep';
+      v.av.bench = v.av.sitting = v.pose === 'sit' || v.pose === 'play'; v.av.sleeping = v.pose === 'sleep';
       poseCastaway(v.av, v.x, v.z, v.face, moving ? 1 : 0, false, dt, elapsed);
       if (v.pose === 'sit') v.av.root.position.y += seatY;
       if (v.pose === 'dance' && !moving) {   // a little hop, arms up
@@ -58,6 +58,7 @@
         v.av.root.position.y += k * .22; v.av.armL.rotation.z = -1.1 - k * .4; v.av.armR.rotation.z = 1.1 + k * .4;
       } else if (v._danced) { v.av.armL.rotation.z = -.18; v.av.armR.rotation.z = .18; }
       v._danced = v.pose === 'dance';
+      villWork(v, !moving && (v.pose === 'work' || v.pose === 'play'), dt);
       finishPose(v.av, dt, elapsed, moving);
       if (v.bubble && now > v.bubbleUntil) { v.bubble = null; villTagRender(v); }
       _vv.set(v.x, v.av.root.position.y + (v.pose === 'sleep' ? 1.1 : 2.05), v.z).project(camera);
@@ -65,6 +66,51 @@
       if (_vv.z > 1 || far) v.tag.style.display = 'none';
       else { v.tag.style.display = ''; v.tag.style.transform = `translate(${(_vv.x * .5 + .5) * innerWidth}px,${(-_vv.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
     });
+  });
+
+  // A little action at their work, each their own (until S4 gives them real work): Hob pokes the
+  // fire, Rivet crouches over tide junk, Wade shades their eyes and watches the water, Fen looks
+  // about, and Reed sways on a log with music notes floating up. Back to normal when they stop.
+  const noteTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    x.font = 'bold 50px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = '#2B2622'; x.fillStyle = '#F5ECD7';
+    x.strokeText('\u266A', 32, 34); x.fillText('\u266A', 32, 34);
+    return new THREE.CanvasTexture(c);
+  })();
+  const notes = [];
+  function villNote(v) {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex, transparent: true, depthWrite: false }));
+    m.scale.setScalar(.32); m.position.set(v.x + (Math.random() - .5) * .3, v.av.root.position.y + 1.6, v.z + (Math.random() - .5) * .3);
+    scene.add(m); noInk.add(m); notes.push({ m, t: 0, dx: (Math.random() - .5) * .25 });
+  }
+  function villWork(v, on, dt) {
+    const a = v.av, t = elapsed + v.x;
+    if (!a.armR || !a.head) return;   // (another frog model: no little actions)
+    if (!on) {
+      if (v._work) { a.armR.rotation.x = 0; a.armL.rotation.z = -.18; a.armR.rotation.z = .18; a.head.rotation.y = 0; a.body.rotation.z = 0; v._work = false; }
+      return;
+    }
+    v._work = true;
+    if (v.id === 'hob') {   // poking the fire with a stick
+      a.body.rotation.x = .22; a.armR.rotation.x = -1.05 + Math.sin(t * 2.6) * .28; a.armR.rotation.z = .05;
+    } else if (v.id === 'rivet') {   // crouched over something, turning it over in both hands
+      a.root.position.y -= .12; a.body.rotation.x = .45; a.head.rotation.x = .3;
+      a.armL.rotation.x = -1.1 + Math.sin(t * 3.1) * .18; a.armR.rotation.x = -1.1 + Math.sin(t * 3.1 + 1.6) * .18;
+    } else if (v.id === 'wade') {   // a hand shading the eyes, looking slowly along the water
+      a.armR.rotation.x = -2.5; a.armR.rotation.z = -.35; a.head.rotation.y = Math.sin(t * .35) * .5;
+    } else if (v.id === 'fen') {   // looking about
+      a.head.rotation.y = Math.sin(t * .5) * .7; a.head.rotation.x = -.1;
+    } else if (v.id === 'reed') {   // swaying on the log, humming
+      a.body.rotation.z = Math.sin(t * 2.2) * .09; a.head.rotation.x += Math.sin(t * 4.4) * .06;
+      if ((v.noteT = (v.noteT || 0) - dt) <= 0) { v.noteT = 1 + Math.random() * 1.2; villNote(v); }
+    }
+  }
+  UI.onFrame(dt => {
+    for (let i = notes.length - 1; i >= 0; i--) {
+      const n = notes[i]; n.t += dt;
+      n.m.position.y += dt * .45; n.m.position.x += n.dx * dt; n.m.material.opacity = Math.min(1, 3 - n.t * 1.2);
+      if (n.t > 2.5) { scene.remove(n.m); noInk.delete(n.m); n.m.material.dispose(); notes.splice(i, 1); }
+    }
   });
 
   // E: talk to the nearest villager in reach, unless the village's own E (a project's site, the

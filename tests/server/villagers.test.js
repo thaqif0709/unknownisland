@@ -35,7 +35,7 @@ test('a quest step brings its villager up from the shore, and they keep a day', 
     // he walks to his work by the fire
     r = await a.test('villagers', { steps: 120 });
     let h = find(r, 'hob');
-    assert.ok(dist(h, h.goal) < .1, 'got there'); assert.ok(dist(h, SITE.fire) < 2.5, 'by the fire'); assert.equal(h.pose, 'stand');
+    assert.ok(dist(h, h.goal) < .1, 'got there'); assert.ok(dist(h, SITE.fire) < 2.5, 'by the fire'); assert.equal(h.pose, 'work', 'tending it');
     // evening: on a seat by the fire; night: asleep under the lean-to
     await a.test('set', { time: .75 });
     h = find(await a.test('villagers', { steps: 80 }), 'hob');

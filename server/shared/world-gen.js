@@ -389,7 +389,7 @@
       TALK: 5,             // seconds they stop and face you after talking
       RANGE: 140,          // only players this close to the village are sent them
       CELEBRATE: 90,       // seconds of celebrating (a project built, the Tidewife beaten)
-      WANDER: 25,          // the Wanderer picks a new spot this often (s)
+      WANDER: [5, 11],     // how long the Wanderer stops at each place before ambling on (s, between)
     },
   };
 

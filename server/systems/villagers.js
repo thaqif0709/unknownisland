@@ -17,7 +17,7 @@ const { r2, REACH_SLACK } = require('./util');
 const on = () => WG.feature('settlement');
 const V = () => RULES.VILLAGERS;
 const STEP_S = .24;   // how often they're stepped and sent (s)
-const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, dance: 4 };
+const POSE = { stand: 0, walk: 1, sit: 2, sleep: 3, dance: 4, work: 5, play: 6 };   // (work: standing at their work; play: the Musician on a seat, playing)
 const at = (a, r) => ({ x: SITE.x + Math.sin(a) * r, z: SITE.z + Math.cos(a) * r });
 const faceTo = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 const STAGE_IX = s => RULES.SETTLEMENT.STAGES.indexOf(s);
@@ -105,6 +105,7 @@ const methods = {
     if (part === 'sleep') return v.def.work === 'wander' ? seat() : has('settlement') ? this.villagerLeanto(v, -.25, 'sleep') : { ...at(SITE.sea + Math.PI + (v.ix - 1.5) * .6, 2.4), face: 0, pose: 'sleep' };
     if (env.storm || env.rain) return underRoof();
     if (env.fogStorm) return seat();
+    if (part === 'fire' && v.def.work === 'seat') { const g = seat(); return g.pose === 'sit' ? { ...g, pose: 'play' } : g; }   // (the Musician hums at the fire)
     if (part === 'eat' || part === 'fire') return seat();
     if (part === 'wake') { const p = at(SITE.sea + Math.PI + (v.ix - 2) * .5, 5.4); return { ...p, face: faceTo(p, SITE.fire), pose: 'stand' }; }
     return this.villagerWork(v);
@@ -114,18 +115,33 @@ const methods = {
     return { x: L.x + sx * side + fx * fwd, z: L.z + sz * side + fz * fwd, face: pose === 'sleep' ? L.face + Math.PI / 2 : L.face, pose };
   },
   villagerWork(v) {
-    const w = v.def.work, stand = (p, look) => ({ x: p.x, z: p.z, face: faceTo(p, look), pose: 'stand' });
-    if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }
-    if (w === 'store') { const S = SITE.store, p = { x: S.x + 1.1, z: S.z + .4 }; return stand(p, S); }
-    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? SITE.dock : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'stand' }; }
-    if (w === 'seat') { const s = SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'sit' }; }
-    // the Wanderer: somewhere in the village, a new spot now and then
-    const now = Date.now();
-    if (!v.wander || now > v.wanderAt) {
-      const r = 5 + Math.random() * Math.max(2, this.villageSize()[0] - 7), p = at(Math.random() * Math.PI * 2, r);
-      v.wander = { ...p, face: Math.random() * Math.PI * 2, pose: 'stand' }; v.wanderAt = now + V().WANDER * 1000;
+    // at their work: each has their own little action there in the browser (pose 'work', or 'play')
+    const w = v.def.work, stand = (p, look) => ({ x: p.x, z: p.z, face: faceTo(p, look), pose: 'work' });
+    if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
+    if (w === 'store') { const S = SITE.store, p = { x: S.x + 1.1, z: S.z + .4 }; return stand(p, S); }   // fiddling with tide junk by the storehouse
+    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? SITE.dock : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water
+    if (w === 'seat') { const s = SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
+    // the Wanderer: ambles from one place to another round the village (a lantern post, the trophy,
+    // the path to the sea, the edge), stops a while to look about, and moves on
+    if (!v.wander || (v.wanderAt && Date.now() > v.wanderAt)) {
+      const spots = this.villagerWanderSpots(), pick = spots.filter(q => !v.wander || Math.hypot(q.x - v.wander.x, q.z - v.wander.z) > 3);
+      v.wander = pick[Math.floor(Math.random() * pick.length)] || spots[0]; v.wanderAt = 0;
     }
     return v.wander;
+  },
+  // where the Wanderer goes: beside each lantern post (spread as the village has grown), by the
+  // trophy, down the path toward the sea, and out at the village's edge, looking away from the fire
+  villagerWanderSpots() {
+    const S = RULES.SETTLEMENT, k = S.LANTERN_SPREAD[this.settlement.stage] || 1, safe = Math.max(8, this.villageSize()[0]), out = [];
+    const outward = p => ({ ...p, face: faceTo(SITE.fire, p), pose: 'work' });
+    if (STAGE_IX(this.settlement.stage) >= STAGE_IX('village')) for (const l of SITE.lanterns) {
+      const lx = SITE.x + (l.x - SITE.x) * k, lz = SITE.z + (l.z - SITE.z) * k, d = Math.hypot(lx - SITE.x, lz - SITE.z);
+      out.push(outward({ x: lx - (lx - SITE.x) / d * 1.1, z: lz - (lz - SITE.z) / d * 1.1 }));
+    }
+    const t = SITE.trophy; out.push({ x: t.x + 1, z: t.z, face: faceTo({ x: t.x + 1, z: t.z }, t), pose: 'work' });
+    out.push({ ...at(SITE.sea, Math.min(safe - 2, 11)), face: SITE.sea, pose: 'work' });
+    for (const a of [.9, 2.2, 3.6, 4.9]) out.push(outward(at(SITE.sea + a, safe - 2.5)));
+    return out;
   },
 
   // Step everyone: walk toward where they want to be (round the fire, not through it), or teleport
@@ -133,9 +149,13 @@ const methods = {
   villagersStep(dt, seen) {
     const now = Date.now(), speed = V().SPEED;
     for (const v of this.villagers.values()) {
-      if (now < v.talkUntil) { v.face = v.talkFace; if (v.pose === 'walk' || v.pose === 'dance') v.pose = 'stand'; continue; }
+      if (now < v.talkUntil) { v.face = v.talkFace; if (v.pose !== 'sit' && v.pose !== 'play' && v.pose !== 'sleep') v.pose = 'stand'; continue; }
       const g = this.villagerGoal(v), dx = g.x - v.x, dz = g.z - v.z, d = Math.hypot(dx, dz);
-      if (!seen || d < .08) { v.x = g.x; v.z = g.z; v.face = g.face; v.pose = g.pose; continue; }
+      if (!seen || d < .08) {
+        v.x = g.x; v.z = g.z; v.face = g.face; v.pose = g.pose;
+        if (g === v.wander && !v.wanderAt) v.wanderAt = now + (V().WANDER[0] + Math.random() * (V().WANDER[1] - V().WANDER[0])) * 1000;   // (there: stay a while)
+        continue;
+      }
       let mx = dx / d, mz = dz / d;
       // round the fire: steer sideways when the next steps would go through it
       const fx = SITE.fire.x - v.x, fz = SITE.fire.z - v.z, fd = Math.hypot(fx, fz), ahead = (fx * mx + fz * mz);
@@ -178,7 +198,7 @@ const methods = {
     const best = score(pool[0]), top = pool.filter(l => score(l) >= best - 2), line = (top.length ? top : pool)[Math.floor(Math.random() * (top.length || pool.length))];
     if (!line) return;
     p.villagerLast = { ...(p.villagerLast || {}), [id]: line.text };
-    if (v.pose !== 'sleep' && v.pose !== 'sit') { v.talkUntil = Date.now() + V().TALK * 1000; v.talkFace = faceTo(v, p); v.face = v.talkFace; }
+    if (v.pose !== 'sleep' && v.pose !== 'sit' && v.pose !== 'play') { v.talkUntil = Date.now() + V().TALK * 1000; v.talkFace = faceTo(v, p); v.face = v.talkFace; }
     for (const q of this.players.values()) if (Math.hypot(q.x - v.x, q.z - v.z) < 40) this.send(q, { t: 'villager-say', id, text: line.text });
     return line.text;
   },
