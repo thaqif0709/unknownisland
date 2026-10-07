@@ -334,8 +334,10 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 ### Decisions
 
 **The place and who sees it**
-- **Q1.** On the Landing, inland from the spawn beach, near the spring: picked (2026-10-07) as the
-  meadow **east of the spring** at (39, 29) (`WG.SETTLEMENT`), so a stone lantern stands on its ring.
+- **Q1.** On the Landing. First picked inland east of the spring, then moved (2026-10-07) to the
+  coast so the Fishing Dock (S6) can stand beside it and for the view: the **north-east cove** at
+  (92, -76) (`WG.SETTLEMENT`), looking north across the strait to the mainland, the sea 21 m off,
+  about 100 m from the spring and out of sight of where you wake.
 - **Q2.** One village everyone on the island shares. Day 1 still feels lonely because you wake up
   on the beach out of sight of it.
 - **Q3.** When the flag goes on, the live island starts at Campfire and builds up, so testers

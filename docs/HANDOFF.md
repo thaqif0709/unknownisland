@@ -264,9 +264,9 @@ planned separately by Thaqif):
   step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
   the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
-- **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site east of
-  the spring at (39, 29): the fire in the middle, six seats, eight lantern posts on a 14 m ring, the
-  lean-to, the driftwood pile and the trophy post (and spots kept for S2/S5/S6: table, store, dock).
+- **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site on the
+  Landing's north-east cove at (92, -76), the sea 21 m north (`sea`, the way to the water): the fire in the middle, six seats, eight lantern posts on a 14 m ring, the
+  lean-to, the driftwood pile and the trophy post (and spots kept for S2/S5/S6: table, store, and the dock at the waterline 20 m north).
   `server/systems/settlement.js` keeps `island.settlement = { stage }` (saved in `islands.settlement`,
   migration 0012), starting at `campfire`; `settlementStep(key)` (called by sleeper.js when a quest
   step is answered) opens the stage `RULES.SETTLEMENT.STEPS[key]` names (watch → camp, glass →

@@ -16,7 +16,7 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 ## Scope
 
-- A fixed site on the Landing, inland from the spawn beach by the spring (Q1), kept clear of trees and rocks by the seed.
+- A fixed site on the Landing (Q1: in the end the north-east cove, by the sea for the dock), kept clear of trees and rocks by the seed.
 - The central fire: lit from Camp on, it never goes out; it warms, clears fog and calms like any fire.
 - Log seats round it (V sits on them, facing the fire).
 - A ring of village lanterns that never goes out once built (Q22): the village is always safe.
@@ -39,4 +39,4 @@ new server/systems/settlement.js, new public/js/399-settlement.js (398 was taken
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
-2026-10-07 thaqif: built: the site east of the spring (picked from three on a map), its stages tied to the quest steps (watch, glass, bell; the Tidewife for Home), the fire that never goes out, seats you sit on, the lantern ring, the map mark.
+2026-10-07 thaqif: built: the site on the north-east cove (moved from inland so the dock can stand beside it; picked from five coastal sites on a map), its stages tied to the quest steps (watch, glass, bell; the Tidewife for Home), the fire that never goes out, seats you sit on, the lantern ring, the map mark.

@@ -1,5 +1,5 @@
 // The village (flag settlement, S1; DESIGN.md section 13, CONTRACTS.md section 21).
-// One site everyone on the island shares, east of the spring (WG.SETTLEMENT). Its stage
+// One site everyone on the island shares, on the Landing's north-east cove (WG.SETTLEMENT). Its stage
 // (campfire -> camp -> settlement -> village -> home) is saved per island (Q4) and moves on as
 // the Landing's quest line is solved (S0 calls island.settlementStep(key)); beating the Tidewife
 // makes it Home. From Camp on its central fire burns for good: it's one of the island's fires
@@ -38,7 +38,7 @@ const methods = {
     console.log(`[island ${this.id}] the village is now at ${stage}${why ? ` (${why})` : ''}`);
     if (this.players && this.players.size) {
       this.broadcast({ t: 'village', ...this.villageView(), why: why || null });
-      if (why !== 'reset') this.broadcast({ t: 'toast', msg: stage === 'home' ? 'Over by the spring, the village feels like home.' : 'Something has changed in the clearing east of the spring.' });
+      if (why !== 'reset') this.broadcast({ t: 'toast', msg: stage === 'home' ? 'Down on the north-east cove, the village feels like home.' : 'Something has changed in the clearing on the north-east cove.' });
     }
   },
   // A step of the Landing's quest line was solved (sleeper.js calls this, S0): some steps open a stage.

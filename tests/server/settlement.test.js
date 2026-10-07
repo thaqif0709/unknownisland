@@ -1,4 +1,4 @@
-// The village site (flag settlement, S1): east of the spring, cleared of the seed's growth; its
+// The village site (flag settlement, S1): on the north-east cove, cleared of the seed's growth; its
 // stage starts at Campfire and moves on with the Landing's quest steps; from Camp on its central
 // fire burns for good (never burns down, never doused, never saved); /questreset starts it over.
 const { test, before, after } = require('node:test');
@@ -18,8 +18,10 @@ after(async () => {
 const SITE = WG.SETTLEMENT, S = WG.RULES.SETTLEMENT;
 const fireIn = list => list.find(f => f.id === S.FIRE_ID);
 
-test('the site is east of the spring, on the Landing, and nothing the seed grows stands on it', async () => {
-  assert.ok(SITE.x > WG.SPRING.x && WG.heightAt(SITE.x, SITE.z) > 2, 'inland, east of the spring');
+test('the site is on the Landing by the sea, and nothing the seed grows stands on it', async () => {
+  assert.ok(WG.heightAt(SITE.x, SITE.z) > 1.2, 'above the beach');
+  for (const p of [...SITE.seats, ...SITE.lanterns, SITE.leanto, SITE.pile, SITE.trophy]) assert.ok(WG.heightAt(p.x, p.z) > .3, `on dry ground at ${p.x}, ${p.z}`);
+  assert.ok(WG.heightAt(SITE.dock.x, SITE.dock.z) < 0, 'the dock’s spot is at the water');
   assert.equal(WG.worldRegionAt ? WG.worldRegionAt(SITE.x, SITE.z) : 'landing', 'landing');
   const a = await server.join('clearing');
   try {

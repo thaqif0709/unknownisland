@@ -142,7 +142,7 @@ left in a sack where you fell, until someone picks it up.
 - **The driftwood board** by the first lantern holds notes anyone pins.
 - **The carving stones.** Three old stones where the island itself asks for
   things. Answer and it gives something back; ignore it and the fog gets worse.
-- **The village** (with the settlement flag): one clearing east of the spring that everyone shares.
+- **The village** (with the settlement flag): one clearing on the Landing's north-east cove that everyone shares.
   It grows as the Landing's quest goes on, from a cold fire ring to a lit village; its fire never
   goes out, and you can sit on its logs (V).
 - **The intro** plays the first time you arrive (Settings → Rewatch the intro).

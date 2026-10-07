@@ -1,5 +1,5 @@
   // ================= The village (flag settlement, S1) =================
-  // The site east of the spring (WG.SETTLEMENT) as it grows through its stages (the welcome's
+  // The site on the Landing's north-east cove (WG.SETTLEMENT) as it grows through its stages (the welcome's
   // `village`, then { t: 'village', stage } as the Landing's quest line is solved):
   //   campfire   a cold ring of stones and two driftwood logs: somebody was here once
   //   camp       its fire burns for good (that's the island's fire RULES.SETTLEMENT.FIRE_ID, drawn by
