@@ -298,7 +298,9 @@
     t.needsUpdate = true;
   }
   // ---- project models (the viewer page loads this part on its own: keep it to BK, THREE and K) ----
-  // Each builds into K.g at `at`: K.y(x, z) is the ground's height, K.block(x, z, r) marks it solid,
+  // Each builds into K.g at `at`: K.y(x, z) is the ground's height, K.block(x, z, r, top, base) marks it
+  // solid (from `base` up to `top`, heights over the sea, if they're given: you can jump over it, or
+  // wade under it; or all the way up),
   // K.sign(p, x, z, face) puts up a sign, K.fire is the village fire and K.sea the way to the water.
   const PROJ_MODELS = {
     // the storehouse: a chest with iron bands, facing the fire
@@ -498,6 +500,14 @@
         // Extra stacked crates and tackle boxes.
         crate(local(-1.05,5.65),.72,.56,.36); crate(local(-.92,6.15),.62,.48,.31);
         crate(local(1.03,7.75),.82,.60,.40); crate(local(.92,8.30),.58,.45,.30);
+        // The crates, buckets, barrels and baskets on the deck are solid (each with its height over the
+        // sea, so you can still jump over one): walk round them.
+        for (const [side, d, r, h] of [
+          [-1.15, 1.0, .29, .4], [-1.12, 1.65, .25, .36], [1.15, 5.8, .29, .4], [-1.05, 5.65, .27, .38], [-.92, 6.15, .23, .33], [1.03, 7.75, .3, .42], [.92, 8.30, .22, .32],   // crates
+          [-1.02, 2.55, .28, .45], [.82, 8.75, .26, .42], [1.18, 2.15, .24, .36],   // fish buckets and the bait bucket
+          [-1.15, -.15, .26, .5], [1.10, 6.65, .24, .45], [-1.12, 9.15, .22, .42],   // barrels
+          [-1.12, 7.9, .22, .3], [1.10, .25, .22, .3],   // baskets
+        ]) { const c = local(side, d); K.block(c.x, c.z, r, deck + h, deck); }
         // Rods actually lying across the planks.
         groundRod(local(.15,2.25),.18,1.0);
         groundRod(local(-.25,5.65),-.28,.95);
@@ -1266,7 +1276,7 @@
     projs.signs.clear();
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
     const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
-    const block = (x, z, r) => UI.blockers.push({ type: 'project', state: {}, x, z, r });
+    const block = (x, z, r, top, base) => UI.blockers.push({ type: 'project', state: {}, x, z, r, top, base });
     const signs = [];
     const sign = (p, x, z, face) => {   // a plank board between two legs, facing `face`, readable from both sides
       const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);
