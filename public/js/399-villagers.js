@@ -5,7 +5,7 @@
   // celebrate. The server sends where they are a few times a second, only while you're near the
   // village; here they walk smoothly between those. E beside one: they say something, in a bubble
   // (UI.acts, ahead of the village's own E when they're the nearer).
-  const vill = new Map();   // id -> { name, tag, av, x, z, face, tx, tz, tface, pose, bubble, bubbleT, seenAt }
+  const vill = new Map();   // id -> { name, tag, av, x, z, face, tx, tz, tface, pose, bubble, bubbleUntil, seenAt }
   const VPOSE = ['stand', 'walk', 'sit', 'sleep', 'dance'];
   function villRoster(list) {
     const want = new Set((list || []).map(v => v.id));
@@ -15,7 +15,7 @@
       const tag = document.createElement('div'); tag.className = 'villtag'; tag.style.color = d.tag; tag.style.display = 'none';
       ui.tags.appendChild(tag);
       const av = makeCastaway(d.look); av.root.visible = false;
-      const v = { id: d.id, name: d.name, role: d.role, tag, av, x: 0, z: 0, face: 0, tx: 0, tz: 0, tface: 0, pose: 'stand', bubble: null, bubbleT: 0, seenAt: 0 };
+      const v = { id: d.id, name: d.name, role: d.role, tag, av, x: 0, z: 0, face: 0, tx: 0, tz: 0, tface: 0, pose: 'stand', bubble: null, bubbleUntil: 0, seenAt: 0 };
       villTagRender(v);
       vill.set(d.id, v);
     }
@@ -33,7 +33,7 @@
   });
   UI.net.on('villager-say', m => {
     const v = vill.get(m.id); if (!v) return;
-    v.bubble = m.text; v.bubbleT = Math.min(10, 3.5 + m.text.length / 12); villTagRender(v);
+    v.bubble = m.text; v.bubbleUntil = performance.now() + 1000 * Math.min(10, 3.5 + m.text.length / 12); villTagRender(v);   // (by the clock, as 281 does)
   });
 
   const _vv = new THREE.Vector3();
@@ -50,7 +50,7 @@
       let df = v.tface - v.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2;
       v.face += df * Math.min(1, dt * 8);
       const moving = d > .03 || v.pose === 'walk';
-      v.av.bench = v.pose === 'sit'; v.av.sleeping = v.pose === 'sleep';
+      v.av.bench = v.av.sitting = v.pose === 'sit'; v.av.sleeping = v.pose === 'sleep';
       poseCastaway(v.av, v.x, v.z, v.face, moving ? 1 : 0, false, dt, elapsed);
       if (v.pose === 'sit') v.av.root.position.y += seatY;
       if (v.pose === 'dance' && !moving) {   // a little hop, arms up
@@ -59,7 +59,7 @@
       } else if (v._danced) { v.av.armL.rotation.z = -.18; v.av.armR.rotation.z = .18; }
       v._danced = v.pose === 'dance';
       finishPose(v.av, dt, elapsed, moving);
-      if (v.bubble && (v.bubbleT -= dt) <= 0) { v.bubble = null; villTagRender(v); }
+      if (v.bubble && now > v.bubbleUntil) { v.bubble = null; villTagRender(v); }
       _vv.set(v.x, v.av.root.position.y + (v.pose === 'sleep' ? 1.1 : 2.05), v.z).project(camera);
       const far = Math.hypot(v.x - camera.position.x, v.z - camera.position.z) > 45;
       if (_vv.z > 1 || far) v.tag.style.display = 'none';
