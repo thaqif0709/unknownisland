@@ -53,7 +53,7 @@
   }
   // The quest's bell (S0) stands in a shallow pool that fills with the tide and drains when the sea
   // is furthest out, so you can see when to ring it (390-loop.js sets its level: tidePools).
-  const poolWaterM = new THREE.MeshBasicMaterial({ color: 0x4F8F98, transparent: true, opacity: .62, depthWrite: false }),
+  const poolWaterM = soft(0x6F8FA3, { transparent: true, opacity: .9, depthWrite: false }),   // (the sea's own colour and light: 040 seaMat)
     poolWetM = new THREE.MeshBasicMaterial({ color: 0x6E5E48, transparent: true, opacity: .45, depthWrite: false });
   function bellPool(g, w) {
     if (w.key !== 'ringing_bell' || !(w.data && w.data.quest)) return g;
