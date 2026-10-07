@@ -79,10 +79,13 @@ const methods = {
   // (a feature was switched off, e.g. the big world, and it's open sea now; or it's behind the
   // Veil, or a cave's mouth). Then the Landing's beach, where everyone first arrives.
   safeSpot(x, z) {
-    if (heightAt(x, z) > -1 && !this.veilAt(x, z) && !this.caveCut(x, z)) return { x, z };
+    if ((heightAt(x, z) > -1 || this.onDock(x, z)) && !this.veilAt(x, z) && !this.caveCut(x, z)) return { x, z };
     console.log(`[island ${this.id}] a saved spot (${r2(x)}, ${r2(z)}) is no longer walkable: back to the beach`);
     return { x: SPAWN.x, z: SPAWN.z };
   },
+
+  // On the Fishing Dock's deck, once it's built (S6): somewhere to stand, out over the sea.
+  onDock(x, z) { return WG.dockDeckAt(x, z) != null && !!this.projectBuiltOn && this.projectBuiltOn('dock'); },
 
   // Creative mode on or off (admins only, for testing; not saved: it's off again after a rejoin).
   // In it your health, hunger and thirst stay full and nothing can hurt you. Turning it off over the sea or behind the Veil puts you back on the beach.
@@ -102,7 +105,7 @@ const methods = {
   teleportTo(p, q) {
     if (p.ride && this.dismount) this.dismount(p);   // (off a raft or a zip line first, P10)
     let x = q.x - Math.sin(q.face || 0) * 1.5, z = q.z - Math.cos(q.face || 0) * 1.5;
-    if (q.under || heightAt(x, z) <= -1 || this.veilAt(x, z)) { x = q.x; z = q.z; }
+    if (q.under || (heightAt(x, z) <= -1 && !this.onDock(x, z)) || this.veilAt(x, z)) { x = q.x; z = q.z; }
     p.x = x; p.z = z; p.face = q.face || 0; p.under = q.under || null;
     p.lastPosAt = Date.now(); p.moving = false; p.sitting = false;
     this.send(p, { t: 'correct', x, z, under: p.under || 0 });
@@ -147,7 +150,7 @@ const methods = {
     const cave = this.caveMove(p, x, z, under);   // in a cave (W9): its floor, not the ground, is what counts
     if (cave === 'block') { this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }
     if (cave === 'veil') { this.veilTurned(p); this.send(p, { t: 'veil' }); this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }   // (the Deep, under a land that isn't open)
-    if (!cave && !flying && heightAt(x, z) <= -1) { this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }   // (flying: over the sea too)
+    if (!cave && !flying && heightAt(x, z) <= -1 && !this.onDock(x, z)) { this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }   // (flying: over the sea too; and out along the dock)
     if (!cave && !flying && this.veilAt(x, z) && !this.veilAt(p.x, p.z)) {   // (and over the Veil)   // the Veil: you're turned around, not let through
       this.veilTurned(p);
       this.send(p, { t: 'veil' });
@@ -243,7 +246,7 @@ const messages = {
   // An admin double-clicked the big map: straight there (onto open sea only in creative mode, where you can hover).
   mapjump(p, { x, z }) {
     if (!isAdmin(p) || p.dead || !num(x) || !num(z) || Math.hypot(x - SPAWN.x, z - SPAWN.z) > 6000) return;
-    if (!p.creative && heightAt(x, z) <= -1) return this.send(p, { t: 'toast', msg: 'That\u2019s open sea. Pick land, or go /creative to hover there.' });
+    if (!p.creative && heightAt(x, z) <= -1 && !this.onDock(x, z)) return this.send(p, { t: 'toast', msg: 'That\u2019s open sea. Pick land, or go /creative to hover there.' });
     if (p.ride && this.dismount) this.dismount(p);
     p.x = x; p.z = z; p.under = null; p.lastPosAt = Date.now(); p.moving = false; p.sitting = false;
     this.send(p, { t: 'correct', x, z, under: 0 });

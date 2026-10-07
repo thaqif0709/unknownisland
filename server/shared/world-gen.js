@@ -378,6 +378,11 @@
       FIRE_ID: -1,      // the central fire's id among the island's fires (never saved: it never goes out)
       SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
       SEAT_R: 3.2, SEAT_TOP: .36,          // how far out the seats are, and how high you sit (the log's top)
+      // The Fishing Dock's deck, once it's built (S6): you can walk on it, out over the sea.
+      // Along the dock from its spot (m, seaward), how far either side of its middle, and the
+      // height of the planks' top over the sea (y, not over the ground); STEP is how high a step
+      // up onto it you take without jumping (its landward end sits a little above the sand).
+      DOCK_DECK: { FROM: -3.2, TO: 10.2, HALF_W: 1.7, TOP: .6, STEP: .35 },
     },
     // The villagers (flag settlement, S3): frogs who live at the village (server/content/villagers.js).
     // Their day, by time of day (0-1, sunrise .25): asleep in the lean-to, up and about, at work, a
@@ -1204,13 +1209,21 @@
       store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea } };
   })();
 
+  // The Fishing Dock's deck under (x, z): the height of its top (over the sea, y), or null when
+  // (x, z) isn't on it. Whether the dock is built is the caller's to know.
+  function dockDeckAt(x, z) {
+    const D = SETTLEMENT.dock, R = RULES.SETTLEMENT.DOCK_DECK, dx = x - D.x, dz = z - D.z;
+    const along = dx * Math.sin(D.face) + dz * Math.cos(D.face), side = dx * Math.cos(D.face) - dz * Math.sin(D.face);
+    return along >= R.FROM && along <= R.TO && Math.abs(side) <= R.HALF_W ? R.TOP : null;
+  }
+
   const WorldGen = {
     RULES, ITEMS, ITEM_INFO, itemInfo, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
     cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
-    THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk, SETTLEMENT,
+    THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk, SETTLEMENT, dockDeckAt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;
   else root.WorldGen = WorldGen;
