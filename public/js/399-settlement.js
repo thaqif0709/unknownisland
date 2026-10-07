@@ -125,7 +125,7 @@
     }
     if (villageHas('camp')) village.lights.push({ fire: true });   // the central fire flares up after dark too
     const dark = villageDark(), now = performance.now();
-    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
+    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
     village.dark = dark;
     scene.add(g); village.group = g;
     UI.blockers.push(...village.blockers);
@@ -160,13 +160,11 @@
   UI.onFrame(dt => {
     if (!village.lights.length && !projs.lights.length) return;
     const now = performance.now(), dark = villageDark();
-    if (dark !== village.dark) {   // it's turned: each light gets its own moment to follow
-      village.dark = dark;
-      for (const L of allLights()) L.at = now + Math.random() * LIGHT_SPREAD * 1000;
-    }
+    village.dark = dark;
     const flick = 1 + Math.sin(now / 260) * .04, now2 = now / 1000;
     for (const L of allLights()) {
-      if (L.on !== dark && now >= L.at) L.on = dark;
+      if (L.want !== dark) { L.want = dark; L.at = now + Math.random() * LIGHT_SPREAD * 1000; }   // it's turned: this light gets its own moment to follow
+      if (L.on !== L.want && now >= L.at) L.on = L.want;
       L.k = Math.max(0, Math.min(1, L.k + (L.on ? 1 : -1) * dt / LIGHT_FADE));
       // catching: a few quick flickers on the way up
       const k = L.on && L.k < 1 ? L.k * (.55 + .45 * Math.abs(Math.sin(now2 * 31 + L.k * 9))) : L.k;
@@ -797,7 +795,7 @@
       for (const m of [o, flame, halo]) if (m) { keep.push(m); noInk.add(m); }
     });
     const dark = villageDark(), now = performance.now();
-    for (const L of projs.lights) { L.k = dark ? 1 : 0; L.on = dark; L.at = now; }
+    for (const L of projs.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; }
     g.traverse(o => { if (o.isMesh && !keep.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
     bake(g, keep);
     scene.add(g); projs.group = g;
