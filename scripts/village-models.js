@@ -84,10 +84,13 @@ ${models}
     const p = PROJ.find(x => x.id === id) || { name: 'The storehouse', cost: {} };
     const K = { g: world, y, block() {}, fire: dock ? { x: 0, z: 20 } : { x: -9.5, z: 0 }, sea: Math.PI,
       sign(pp, x, z, face) {
-        const gy = y(x, z), sx = Math.cos(face) * .55, sz = -Math.sin(face) * .55;
-        for (const s of [-1, 1]) BK.taperTube(world, [BK.V(x + sx * s, gy, z + sz * s), BK.V(x + sx * s, gy + 1.5, z + sz * s)], .05, .04, BK.M.wood2);
-        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex(p, built), side: THREE.DoubleSide }));
-        board.position.set(x, gy + 1.15, z); board.rotation.y = face; world.add(board);
+        const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);   // (as the game's sign in 399)
+        for (const s of [-1, 1]) BK.taperTube(world, [BK.V(x + sx * s, gy, z + sz * s), BK.V(x + sx * s, gy + 1.72, z + sz * s)], .055, .045, BK.M.wood2);
+        BK.add(world, new THREE.BoxGeometry(1.62, 1.04, .06), BK.M.wood2, [x, gy + 1.15, z]).rotation.y = face;
+        for (const side of [1, -1]) {
+          const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex(p, built) }));
+          board.position.set(x + nx * .032 * side, gy + 1.15, z + nz * .032 * side); board.rotation.y = face + (side < 0 ? Math.PI : 0); world.add(board);
+        }
       } };
     if (id === 'store') PROJ_MODELS.store(K, { x: 0, z: 0 });
     else PROJ_MODELS[id](K, { x: 0, z: dock ? 0 : 0 }, built, { id });

@@ -823,17 +823,36 @@
             const ra=top.clone().addScaledVector(down,s).addScaledVector(along,-w/2).addScaledVector(up,lift+.012),rb=ra.clone().addScaledVector(along,w);
             taperTube(g,[ra,rb],.012,.011,thatchRib);   // (mostly hidden under the leaves)
             // the packed leaves: a solid layer the length of the row, so no daylight shows through
-            const mat=add(g,new THREE.PlaneGeometry(w,step*1.35),thatchMat[(r+seed)%thatchMat.length]);
-            mat.position.copy(top).addScaledVector(down,s+step*.62).addScaledVector(up,lift-.004);
-            mat.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(-Math.PI/2,0,0)));
-            mat.material.side=THREE.DoubleSide;
+            const mat=add(g,new THREE.BoxGeometry(w+.12,.06,step*1.4),thatchMat[(r+seed)%thatchMat.length]);
+            mat.position.copy(top).addScaledVector(down,s+step*.62).addScaledVector(up,lift-.03);
+            mat.quaternion.copy(_q);
             // and the leaf tips on top, overlapping, hanging a little over the row below
             for(let x=-w/2+.03,i=0;x<=w/2;x+=.065+((i*37+seed)%5)*.005,i++){
               const k=(i*13+r*7+seed)%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+r)%palmGreen.length]);
               lf.position.copy(top).addScaledVector(down,s+((k%3)-1)*.02).addScaledVector(along,x).addScaledVector(up,lift+.008+(k%2)*.004);
               lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(.04+(k%3)*.015,((k%7)-3)*.035,0)));
               lf.scale.set(1,1,1+((k%5)-2)*.05+(r===0?.15:0));   // the bottom row a little longer: the eave's ragged fringe
+              // a second, looser layer over the first, half a leaf along and curling up a little: the roof's bulk
+              const k2=(k*7+5)%97,l2=add(g,leafGeos[k2%leafGeos.length],palmGreen[(k2+r+2)%palmGreen.length]);
+              l2.position.copy(top).addScaledVector(down,s-.05+((k2%3)-1)*.03).addScaledVector(along,x+.032).addScaledVector(up,lift+.045+(k2%3)*.012);
+              l2.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(-.06-(k2%3)*.04,((k2%7)-3)*.06,((k2%5)-2)*.05)));
+              l2.scale.set(1.1,1,1.12+((k2%4)-1.5)*.06);
             }
+            for(const side of[-1,1]){   // over the gable ends: leaves bent down over the edge
+              for(let j=0;j<3;j++){
+                const k=(r*5+j*3+seed+(side>0?11:0))%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+j)%palmGreen.length]);
+                lf.position.copy(top).addScaledVector(down,s+j*step*.33).addScaledVector(along,side*(w/2+.02)).addScaledVector(up,lift+.02);
+                lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(0,side*(1.25+((k%3)-1)*.15),0))).multiply(_q.clone().setFromEuler(_e.set(.75+(k%3)*.12,0,0)));
+                lf.scale.set(1,1,.8);
+              }
+            }
+          }
+          // the eave: a thick fringe of leaf ends hanging down off the bottom row
+          for(let x=-w/2+.04,i=0;x<=w/2;x+=.07,i++){
+            const k=(i*17+seed)%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+1)%palmGreen.length]);
+            lf.position.copy(top).addScaledVector(down,len-.06).addScaledVector(along,x).addScaledVector(up,.04);
+            lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(.85+(k%4)*.1,((k%7)-3)*.05,0)));
+            lf.scale.set(1,1,.62+(k%3)*.08);
           }
         }
         // rafters from the ridge beam out past the eaves on both sides
@@ -846,12 +865,12 @@
           const along=V(sx,0,sz).normalize(),W=5.3;
           for(const side of[-1,1]){
             const top=V(at.x,baseY+ridgeY,at.z),dn=V(fx*side*eaveB,eaveY-ridgeY,fz*side*eaveB),L=dn.length();
-            thatch(top,along,dn.normalize(),W,L,side>0?11:29,7);
+            thatch(top,along,dn.normalize(),W,L,side>0?11:29,9);
           }
           // the ridge cap: leaves folded over the top, both ways
           for(let x=-W/2+.05,i=0;x<=W/2;x+=.11,i++)for(const side of[-1,1]){
-            const q=local(x,0),lf=add(g,leafGeos[i%leafGeos.length],palmGreen[(i+(side>0?3:0))%palmGreen.length],[q.x,baseY+ridgeY+.11,q.z]);
-            lf.rotation.set(0,f+(side>0?0:Math.PI),0);lf.rotateX(.62);lf.scale.set(1,1,.7);
+            const q=local(x,0),lf=add(g,leafGeos[i%leafGeos.length],palmGreen[(i+(side>0?3:0))%palmGreen.length],[q.x,baseY+ridgeY+.2,q.z]);
+            lf.rotation.set(0,f+(side>0?0:Math.PI),0);lf.rotateX(.5);lf.scale.set(1.15,1,.9);
           }
         }
         // Timber ridge underneath, holding the roof up.
@@ -987,7 +1006,7 @@
         {   // the side canopy: the same coconut-leaf thatch, one face sloping away from the stall
           const inner=local(2.30,.48),outer=local(4.40,.48);
           const top=V(inner.x,baseY+2.22,inner.z),dn=V(outer.x-inner.x,(baseY+1.86)-(baseY+2.22),outer.z-inner.z),L=dn.length();
-          thatch(top,V(fx,0,fz),dn.normalize(),2.62,L,57,5);
+          thatch(top,V(fx,0,fz),dn.normalize(),2.62,L,57,6);
         }
         // Warm lanterns under the eaves.
         lantern(-1.75,-.96,2.02,.55);lantern(1.75,-.96,2.02,.55);
@@ -1161,25 +1180,13 @@
 
         // Extra stools tucked down the awning side for a busier social space.
         stool(2.62,1.70);stool(3.36,1.70);stool(4.02,1.42);
-        // Firewood pile and charcoal basket behind the kitchen.
-        for(let i=0;i<7;i++){
-          const q=local(-1.75+(i%3)*.22,1.38+Math.floor(i/3)*.13);
-          const log=add(g,new THREE.CylinderGeometry(.055,.065,.55,7),stallDark,[q.x,baseY+.10+Math.floor(i/3)*.10,q.z]);
-          log.rotation.z=Math.PI/2;log.rotation.y=f;
-        }
-        {
-          const q=local(-.92,1.42);
-          for(let j=0;j<4;j++){const rr=add(g,new THREE.TorusGeometry(.19-j*.012,.014,6,16),cookRopeDark,[q.x,baseY+.05+j*.05,q.z]);rr.rotation.x=Math.PI/2;}
-          for(let j=0;j<7;j++)add(g,new THREE.SphereGeometry(.035+(j%2)*.01,6,4),BK.M.black,[q.x+sx*((j%3)-1)*.07,baseY+.24+(j%2)*.03,q.z+sz*((j%3)-1)*.07]);
-        }
-
         K.block(at.x,at.z,1.45);
       }else{
         // Construction site remains readable as the future stall footprint.
         for(const c of corners)taperTube(g,[V(c.x,y(c.x,c.z),c.z),V(c.x,y(c.x,c.z)+.9,c.z)],.05,.04,M.wood2);
         for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];taperTube(g,[V(a.x,y(a.x,a.z)+.8,a.z),V(b.x,y(b.x,b.z)+.8,b.z)],.01,.01,M.bone);}
       }
-      const sg=local(-3,-.8);K.sign(p,sg.x,sg.z,f);
+      const sg=local(-3.3,-2.4);K.sign(p,sg.x,sg.z,f);   // (out in front of the stall's corner, clear of its crates)
     },
   };
   // ---- end project models ----
@@ -1191,11 +1198,15 @@
     const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
     const block = (x, z, r) => UI.blockers.push({ type: 'project', state: {}, x, z, r });
     const signs = [];
-    const sign = (p, x, z, face) => {   // a board on two legs, facing `face`
-      const gy = y(x, z), sx = Math.cos(face) * .55, sz = -Math.sin(face) * .55;
-      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.5, z + sz * s)], .05, .04, M.wood2);
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id), side: THREE.DoubleSide }));
-      board.position.set(x, gy + 1.15, z); board.rotation.y = face; g.add(board); signs.push(board); noInk.add(board);
+    const sign = (p, x, z, face) => {   // a plank board between two legs, facing `face`, readable from both sides
+      const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);
+      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.72, z + sz * s)], .055, .045, M.wood2);
+      add(g, new THREE.BoxGeometry(1.62, 1.04, .06), M.wood2, [x, gy + 1.15, z]).rotation.y = face;   // the board itself
+      for (const side of [1, -1]) {   // the painted face on each side, so neither reads backwards
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id) }));
+        board.position.set(x + nx * .032 * side, gy + 1.15, z + nz * .032 * side); board.rotation.y = face + (side < 0 ? Math.PI : 0);
+        g.add(board); signs.push(board); noInk.add(board);
+      }
       block(x, z, .5);
     };
     const K = { g, y, block, sign, fire: VSITE.fire, sea: VSITE.sea };
