@@ -68,7 +68,8 @@ test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp 
   await page.evaluate(() => { const c = window.__dbg; c.lookAt && c.lookAt(-187, -12); });
   await shot('wreck-day');
   assert.equal((await dormant()).near, true, 'close enough to touch');
-  const s0 = (await dormant()).sail; await page.waitForTimeout(700);
+  const s0 = (await dormant()).sail;   // (slowly, in gusts: give it a few seconds)
+  await page.waitForFunction(s => window.__dbg.dormant()[0].sail !== s, s0, { timeout: 4000 }).catch(() => {});
   assert.notEqual((await dormant()).sail, s0, 'her sail stirs in the wind');
   // she's solid: walking straight at her stops at her hull, still close enough to touch
   const hull = (await dormant()).hull;

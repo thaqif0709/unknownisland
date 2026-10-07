@@ -665,10 +665,12 @@ As built (`server/systems/rafts.js`, `public/js/394-rafts.js`, migration `0009-r
 - Browser: `UI.ride` (`{ step(dt, ix, iz) }`) takes over the walking keys in `390-loop.js` and
   holds your height in `380-jumping.js`; `UI.rafts.act()` is asked first by `act()` (230).
 
-## 21. The settlement (S lane, proposed, flag `settlement`)
+## 21. The settlement (S lane, flag `settlement`)
 
-Not built yet; this is what the S tasks plan to offer other lanes, so nobody reaches into
-another lane's files (DESIGN.md section 13).
+What the S tasks offer other lanes, so nobody reaches into another lane's files (DESIGN.md
+section 13). Built so far (S1): `WG.SETTLEMENT`, `island.settlement` (stage only), `island.atVillage`,
+`island.villageAt(stage)`, `island.settlementStep`, and the `village` message (`{ t: 'village', stage }`,
+and `village: { stage }` in the welcome); the rest is still proposed.
 
 ```js
 WG.SETTLEMENT                     // the site's spots, from S1's first PR: { x, z, fire, seats: [...], table, store, dock } (metres)

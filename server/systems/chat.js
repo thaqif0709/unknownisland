@@ -68,6 +68,14 @@ const methods = {
         const key = this.questReset();
         return sys(`The Landing's quest starts again from the first step${key ? ` (${key})` : ''}, and the Tidewife sleeps.`);
       }
+      // ...and set the village's stage by hand, to try each one (flag settlement, S1): /village camp
+      if (cmd === 'village' && isAdmin(p)) {
+        if (!WG.feature('settlement')) return sys('The village is switched off (the settlement flag).');
+        const stage = String(rest[0] || '').toLowerCase(), all = WG.RULES.SETTLEMENT.STAGES;
+        if (!all.includes(stage)) return sys(`The village is at ${this.settlement.stage}. Set it to: ${all.join(', ')}`);
+        this.settlementSet(stage, 'an admin');
+        return sys(`The village is now at ${stage}.`);
+      }
       // ...and play a minigame (P8): /minigame trivia hard
       if (cmd === 'minigame' && isAdmin(p)) {
         const type = String(rest[0] || '').toLowerCase(), types = this.minigames.constructor.types();

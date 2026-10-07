@@ -61,6 +61,7 @@
   function setSitting(on) {
     if (on && (state !== 'play' || hop.air || knockT > 0 || stats.down)) return;
     if (sitting === !!on) return;
+    if (on && UI.seatSnap) UI.seatSnap();   // by a village seat: onto it, facing the fire (399-settlement.js)
     sitting = !!on; if (hero) hero.sitting = sitting;
     if (net) net.send({ t: 'sit', on: sitting });
   }
@@ -87,6 +88,8 @@
       const zone = (o.type === 'tree' || o.type === 'palm') ? canopyRadius(o) : radius(o) * .85 + .15;
       if (top <= y + .08 && top > f && Math.hypot(o.x - x, o.z - z) < zone) f = top;
     });
+    const seat = !myCave && UI.floorAt ? UI.floorAt(x, z) : null;   // a village seat (399-settlement.js)
+    if (seat != null && seat <= y + .08 && seat > f) f = seat;
     const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
     if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
     return f;

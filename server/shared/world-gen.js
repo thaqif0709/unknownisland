@@ -359,6 +359,19 @@
       REACH: 1.1, KNOCK_COOLDOWN_MS: 20000,
       NEAR_DREAD: 3, NEAR_RADIUS: 15,   // dread per second while one is close
     },
+    // The village (flag settlement, S1; DESIGN.md section 13): one site everyone shares, east of
+    // the spring (WG.SETTLEMENT), growing through these stages as the Landing's quest line is
+    // solved (S0). STEPS: which solved quest step opens which stage; beating HOME_BOSS makes it Home.
+    SETTLEMENT: {
+      STAGES: ['campfire', 'camp', 'settlement', 'village', 'home'],
+      STEPS: { landing_watch: 'camp', landing_glass: 'settlement', landing_bell: 'village' },
+      HOME_BOSS: 'tidewife',
+      RING: 14,         // the village lantern ring's radius (m): inside it is the village
+      CLEAR: 17,        // nothing of the seed's grows within this of the middle (trees, rocks, bushes)
+      FIRE_ID: -1,      // the central fire's id among the island's fires (never saved: it never goes out)
+      SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
+      SEAT_R: 3.2, SEAT_TOP: .42,          // how far out the seats are, and how high you sit
+    },
   };
 
   // Things you can carry (inventory keys and their names).
@@ -1147,13 +1160,25 @@
     return out;
   }
 
+  // The village site (S1): a meadow east of the spring, inland from the spawn beach (Q1). Fixed, so
+  // every island has it in the same place; things the seed grows there are cleared (RULES.SETTLEMENT.CLEAR).
+  const SETTLEMENT = (() => {
+    const x = 39, z = 29, S = RULES.SETTLEMENT, at = (a, r) => ({ x: +(x + Math.sin(a) * r).toFixed(2), z: +(z + Math.cos(a) * r).toFixed(2) });
+    const toFire = p => +Math.atan2(x - p.x, z - p.z).toFixed(3);
+    const seats = [0, 1, 2, 3, 4, 5].map(i => { const p = at(Math.PI / 6 + i * Math.PI / 3, S.SEAT_R); return { ...p, face: toFire(p) }; });
+    const lanterns = [0, 1, 2, 3, 4, 5, 6, 7].map(i => at(Math.PI / 8 + i * Math.PI / 4, S.RING));
+    const lean = at(-2.4, 7.5), pile = at(-1.5, 6.2);
+    return { x, z, fire: { x, z }, seats, lanterns, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(1.1, 2.2),
+      table: at(2.6, 6.5), store: at(-.6, 7), dock: null };
+  })();
+
   const WorldGen = {
     RULES, ITEMS, ITEM_INFO, itemInfo, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
     cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
-    THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk,
+    THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk, SETTLEMENT,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;
   else root.WorldGen = WorldGen;

@@ -11,7 +11,8 @@ const methods = {
       .concat(this.lanterns.filter(l => this.clearRadius(l) > 0).map(l => ({ x: l.x, z: l.z, r: this.clearRadius(l) * k })))
       .concat([...this.players.values()].filter(p => !p.dead && this.has(p, 'firefly_jar')).map(p => ({ x: p.x, z: p.z, r: 3.5 })))
       .concat(this.torchLights ? this.torchLights() : [])   // torches, in hand and planted (torches.js)
-      .concat(this.lampLights ? this.lampLights() : []);    // crystal lamps in hand (teeth.js)
+      .concat(this.lampLights ? this.lampLights() : [])     // crystal lamps in hand (teeth.js)
+      .concat(this.villageLights ? this.villageLights() : []);   // the village's lantern ring (settlement.js)
   },
 
   // ================= Stone lanterns =================
@@ -61,7 +62,7 @@ const methods = {
       this.dirty.add(o.id); changed.push(o);
     }
     if (changed.length) this.sendObjs(changed);
-    for (const f of this.fires.filter(f => Math.hypot(f.x - l.x, f.z - l.z) < R)) {
+    for (const f of this.fires.filter(f => !f.eternal && Math.hypot(f.x - l.x, f.z - l.z) < R)) {
       this.fires = this.fires.filter(x => x !== f);
       if (f.pot) this.sackAt(f.x, f.z, { buckets: [this.potToBucket(f.pot)] });
       this.store.deleteFire(f.id).catch(e => console.error('[island] could not delete fire', e.message));

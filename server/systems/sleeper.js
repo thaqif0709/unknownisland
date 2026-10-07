@@ -195,7 +195,7 @@ const methods = {
         for (const p of this.players.values()) p.dread = Math.min(100, p.dread + (e.amount || 10));
         break;
       case 'douse': {
-        for (const f of this.fires) f.fuel = 0;
+        for (const f of this.fires) if (!f.eternal) f.fuel = 0;   // (not the village fire)
         if (this.fires.length && this.players.size) this.broadcast({ t: 'fires', list: this.fires.map(f => [f.id, 0, f.pot ? r2(f.pot.left) : null]) });
         const l = near(this.lanterns, l => l.lit);
         if (l) { l.fuel = 0; this.burnLantern(l, 0); }
@@ -225,7 +225,7 @@ const methods = {
   sleeperDawn(sunrises) {
     const S = this.sleeper, req = S.req, def = this.reqDef();
     if (req && def && req.status === 'active') {
-      if (def.conditions.type === 'fires_dawn') this.sleeperProgress(this.fires.filter(f => f.fuel > 0).length, true);
+      if (def.conditions.type === 'fires_dawn') this.sleeperProgress(this.fires.filter(f => f.fuel > 0 && !f.eternal).length, true);   // (fires you kept; the village's always burns)
       if (req.status === 'active' && this.day >= req.expiresDay) this.sleeperFail();
     }
     if (S.req && S.req.quest && questOn()) { this.sleeperChanged(S.req.stone, 'dawn'); return; }   // (the quest line keeps its own time)
@@ -273,6 +273,7 @@ const methods = {
     const S = this.sleeper;
     if (S.req && S.req.quest) this.questClear(S.req.key);
     this.chains.landing = { done: 0 };
+    if (this.settlementReset) this.settlementReset();   // (the village starts again with it: settlement.js)
     if (this.bossForget) this.bossForget('tidewife');   // (asleep on the shore again: bosses.js)
     S.req = null;
     this.sleeperPick();

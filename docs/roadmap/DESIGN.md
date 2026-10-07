@@ -334,7 +334,8 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 ### Decisions
 
 **The place and who sees it**
-- **Q1.** On the Landing, inland from the spawn beach, near the spring.
+- **Q1.** On the Landing, inland from the spawn beach, near the spring: picked (2026-10-07) as the
+  meadow **east of the spring** at (39, 29) (`WG.SETTLEMENT`), so a stone lantern stands on its ring.
 - **Q2.** One village everyone on the island shares. Day 1 still feels lonely because you wake up
   on the beach out of sight of it.
 - **Q3.** When the flag goes on, the live island starts at Campfire and builds up, so testers
@@ -348,7 +349,10 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 - **Q5.** The village grows with the **Landing's own carving-stone quests and puzzles**, which
   Thaqif will write properly (task S0), not with bosses. It is one quest line, each step carved
   after the one before is done, and **the last quest is fighting the Tidewife**. Each stage opens
-  at a step of that line, and beating her makes the village Home (draft:
+  at a step of that line, and beating her makes the village Home. Picked (2026-10-07): it starts as a
+  cold Campfire ring; step 1 (fires to dawn) makes it Camp (the fire lit for good, log seats); step 2
+  (the sea glass) Settlement (a lean-to, a driftwood pile); step 4 (the bell) Village (the lantern
+  ring); the Tidewife beaten, Home (draft:
   [LANDING-QUESTS.md](LANDING-QUESTS.md)).
 - **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
   that quest line counts for now (not the random daily requests); more villagers from elsewhere

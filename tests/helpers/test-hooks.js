@@ -98,6 +98,13 @@ const COMMANDS = {
   },
   carvings() { return { list: this.sleeperView() }; },
   questReset() { return { key: this.questReset() }; },
+  village(p, { stage, step, clearAt }) {
+    if (stage) this.settlementSet(stage, 'a test');
+    if (step) this.settlementStep(step);
+    const out = { stage: this.settlement && this.settlement.stage, fire: this.fires.filter(f => f.eternal).map(f => ({ id: f.id, fuel: f.fuel })) };
+    if (clearAt) out.clear = this.lights().some(l => Math.hypot(l.x - clearAt.x, l.z - clearAt.z) < l.r);   // (is that spot in light that clears the fog)
+    return out;
+  },
   bossForget(p, { boss }) { return { ok: this.bossForget(boss) }; },
   // Every bucket on a fire is done boiling.
   boil() {

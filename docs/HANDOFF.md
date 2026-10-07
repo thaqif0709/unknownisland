@@ -264,6 +264,27 @@ planned separately by Thaqif):
   step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
   the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
+- **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site east of
+  the spring at (39, 29): the fire in the middle, six seats, eight lantern posts on a 14 m ring, the
+  lean-to, the driftwood pile and the trophy post (and spots kept for S2/S5/S6: table, store, dock).
+  `server/systems/settlement.js` keeps `island.settlement = { stage }` (saved in `islands.settlement`,
+  migration 0012), starting at `campfire`; `settlementStep(key)` (called by sleeper.js when a quest
+  step is answered) opens the stage `RULES.SETTLEMENT.STEPS[key]` names (watch → camp, glass →
+  settlement, bell → village), the Tidewife beaten makes it `home` (onTick), and `/questreset` puts it
+  back to campfire. From camp the central fire is an entry in `island.fires` with id
+  `RULES.SETTLEMENT.FIRE_ID` (-1) and `eternal: true`, so warmth, fog, cooking, buckets and the map all
+  treat it as a fire; burning down (time.js), douse penalties (sleeper.js, overnight), the fog
+  swallowing a lantern (lanterns.js), fires_dawn counts and saving all skip it, and E with wood says it
+  needs none. From village `villageLights()` clears the fog over the whole ring (lights()) and
+  `inLight` is true inside it. The seed's trees, rocks, bushes, ore and dig spots within
+  `RULES.SETTLEMENT.CLEAR` are given `gone, cleared` state at load (never saved, and regrow ignores
+  them, so they're back if the flag goes off). Messages: welcome `village: { stage }`,
+  `{ t: 'village', stage, why }`. Browser: `public/js/399-settlement.js` draws each stage (rebuilt on
+  change; lamps kept out of the bake so they glow), puts its buildings in `UI.blockers`, offers the
+  seats through `UI.floorAt` and `UI.seatSnap` (380-jumping.js: V by a seat sits you on it facing
+  the fire), and marks the map once you've been within the ring (localStorage
+  `ui-village-seen-<island>`). Admins: `/village <stage>`. Tests: `tests/server/settlement.test.js`,
+  `tests/browser/settlement.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east
   sand (140, -40) when `Caves.tideLevel` is below -2.5 and leaves whole once it's rising past

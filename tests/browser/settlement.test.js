@@ -1,0 +1,77 @@
+// The village in the browser (flag settlement, S1): it's drawn for its stage and rebuilt as the
+// stage moves on; V by a seat sits you on it, facing the fire; its buildings are solid; the map
+// marks it once you've been there. Needs Chromium like smoke.test.js.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { readyAfterSignup } = require('../helpers/browser');
+const { startServer, INVITE } = require('../helpers/server');
+const WG = require('../../server/shared/world-gen');
+
+let server, browser, page;
+const errors = [];
+const NAME = 'hob' + Date.now().toString(36).slice(-6);
+const SITE = WG.SETTLEMENT, S = WG.RULES.SETTLEMENT;
+let tid = 9850;
+const test_ = (k, m) => page.evaluate(m => window.__dbg.send(m), { t: 'test', id: tid++, do: k, ...m });
+
+before(async () => {
+  server = await startServer({ env: { FEATURES: 'chains,settlement,bosses' } });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+  page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  await page.addInitScript(() => { try { localStorage.setItem('unknown-island-prefs', JSON.stringify({ quality: 'low' })); } catch (e) {} });
+  page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });
+  await page.goto(server.base + '/?debug', { waitUntil: 'load' });
+  await page.click('#tabSignup');
+  await page.fill('#inName', NAME);
+  await page.fill('#inPass', 'password123');
+  await page.fill('#inInvite', INVITE);
+  await page.click('#fAuth button[type=submit]');
+  await readyAfterSignup(page);
+  await page.click('#goIsland');
+  await page.click('#cutSkip', { timeout: 90000 });
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
+});
+after(async () => {
+  try { await test_('village', { stage: 'campfire' }); } catch (e) {}
+  if (browser) await browser.close();
+  if (server) await server.stop();
+});
+
+const v = () => page.evaluate(() => window.__dbg.village());
+async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay)
+  for (let i = 0; i < 5; i++) {
+    await test_('place', at); await page.waitForTimeout(700);
+    if (await page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at)) return;
+  }
+  assert.fail('could not get there');
+}
+
+test('drawn for its stage, rebuilt as it grows; the map marks it once you have been there', async () => {
+  await page.waitForFunction(() => window.__dbg.village && window.__dbg.village().built, null, { timeout: 10000 });
+  let s = await v();
+  assert.equal(s.stage, 'campfire'); assert.equal(s.seats, 0, 'a cold ring, no seats yet');
+  assert.equal(s.seen, false, 'not on the map before you go there');
+  await test_('set', { time: .3, weather: 'clear', health: 100, hunger: 100, thirst: 100, energy: 100 });
+  await goTo({ x: SITE.x, z: SITE.z + 9 });
+  await page.waitForFunction(() => window.__dbg.village().seen, null, { timeout: 5000 });
+  await test_('village', { stage: 'camp' });
+  await page.waitForFunction(n => window.__dbg.village().seats === n, S.SEATS.camp, { timeout: 5000 });
+  await test_('village', { stage: 'home' });
+  await page.waitForFunction(n => window.__dbg.village().seats === n && window.__dbg.village().blockers > 8, S.SEATS.settlement, { timeout: 5000 });
+});
+
+test('V by a seat sits you on it, facing the fire', async () => {
+  const seat = SITE.seats[0];
+  await goTo({ x: seat.x + .7, z: seat.z + .7 });
+  await page.waitForFunction(() => !window.__dbg.hop().air, null, { timeout: 5000 });   // (you can't sit in the air)
+  await page.waitForTimeout(300);
+  await page.keyboard.press('KeyV');
+  await page.waitForTimeout(400);
+  const p = await page.evaluate(() => ({ ...window.__dbg.pos(), y: window.__dbg.hop().y }));
+  assert.ok(Math.hypot(p.x - seat.x, p.z - seat.z) < .05, `on the seat (${JSON.stringify(p)} ${JSON.stringify(await page.evaluate(() => window.__dbg.why()))})`);
+  assert.ok(Math.abs(p.y - S.SEAT_TOP) < .02, 'up on the log');
+  await page.keyboard.press('KeyV');
+  assert.deepEqual(errors, []);
+});

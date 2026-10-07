@@ -18,8 +18,8 @@ const methods = {
     this.time = after - Math.floor(after);
     for (const f of this.fires) if (f.fuel > 0) {
       // a bucket on the fire boils only while the fire is actually burning (also during catch-up)
-      if (f.pot && f.pot.left > 0) f.pot.left = Math.max(0, f.pot.left - Math.min(sec, f.fuel / FIRES[f.kind].burn));
-      f.fuel = Math.max(0, f.fuel - sec * FIRES[f.kind].burn);
+      if (f.pot && f.pot.left > 0) f.pot.left = Math.max(0, f.pot.left - (f.eternal ? sec : Math.min(sec, f.fuel / FIRES[f.kind].burn)));
+      if (!f.eternal) f.fuel = Math.max(0, f.fuel - sec * FIRES[f.kind].burn);   // (the village fire never burns down: settlement.js)
     }
     for (const l of this.lanterns || []) this.burnLantern(l, sec);
     if (sunrises > 0) {
@@ -65,7 +65,7 @@ const methods = {
       this.lanterns.some(l => l.lit) && (() => {   // a lantern put out
         const l = this.lanterns.filter(l => l.lit)[0]; l.fuel = 0; this.burnLantern(l, 0); return `lantern ${l.id} put out`;
       }),
-      this.fires.some(f => f.fuel > 0) && (() => { for (const f of this.fires) f.fuel = 0; return 'fires put out'; }),
+      this.fires.some(f => f.fuel > 0 && !f.eternal) && (() => { for (const f of this.fires) if (!f.eternal) f.fuel = 0; return 'fires put out'; }),
       this.drops.length && (() => {
         const d = this.drops[Math.floor(Math.random() * this.drops.length)], a = Math.random() * Math.PI * 2;
         d.x = r2(d.x + Math.cos(a) * 6); d.z = r2(d.z + Math.sin(a) * 6);

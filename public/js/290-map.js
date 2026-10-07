@@ -87,6 +87,7 @@
     board: { name: 'Driftwood board', col: '#A07A4A' }, fire: { name: 'Fire, burning', col: '#E2742C' },
     fireOut: { name: 'Fire, gone out', col: '#6E6862' }, sack: { name: 'Dropped sack', col: '#FFF6DC' },
     checkpoint: { name: 'Where you wake (your hearth; friends\u2019 fainter)', col: '#C4574F', flag: 'checkpoints' },
+    village: { name: 'The village (once you\u2019ve been there)', col: '#C98F55', flag: 'settlement' },
   };
   // Each marker is a small pictogram (not just a coloured blob in a different
   // silhouette): a lantern has a bronze cage with a glowing dot, a fire has
@@ -121,6 +122,10 @@
     } else if (kind === 'checkpoint') {   // a flag on a pole
       stroke(() => { g.moveTo(-3, 6); g.lineTo(-3, -6); }, '#2B211F', 1.6);
       shape(() => { g.moveTo(-3, -6); g.lineTo(5, -3.5); g.lineTo(-3, -.5); g.closePath(); }, fill || MARK.checkpoint.col);
+    } else if (kind === 'village') {   // a hut with a pitched roof (399-settlement.js)
+      shape(() => g.rect(-4.5, -1, 9, 6), fill || MARK.village.col);
+      shape(() => { g.moveTo(-6, -.5); g.lineTo(0, -6.5); g.lineTo(6, -.5); g.closePath(); }, '#7A5A45');
+      shape(() => g.rect(-1.2, 1.5, 2.4, 3.5), '#2B211F', .8);
     } else shape(() => g.arc(0, 0, 4, 0, Math.PI * 2), fill || (MARK[kind] && MARK[kind].col) || '#8A8171');
     g.restore();
   }

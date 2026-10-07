@@ -3,7 +3,7 @@ id: S1
 title: The village site and its central fire
 lane: settlement
 owner: thaqif
-status: todo
+status: done
 depends: [F1, F2, F3]
 flag: settlement
 size: 1 session
@@ -26,16 +26,17 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 ## Files it touches
 
-new server/systems/settlement.js, new public/js/398-settlement.js, a migration, `RULES.SETTLEMENT` in world-gen.js, `SETTLEMENT` site in world-gen.js (kept clear in the object seed)
+new server/systems/settlement.js, new public/js/399-settlement.js (398 was taken by the dormant bosses), migration 0012, `RULES.SETTLEMENT` in world-gen.js, `SETTLEMENT` site in world-gen.js (kept clear in the object seed)
 
 ## Done when
 
-- [ ] The site, fire, seats and lanterns stand on the Landing behind the flag.
-- [ ] The stage is saved per island and moves on with the Landing's quest steps.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] The site, fire, seats and lanterns stand on the Landing behind the flag.
+- [x] The stage is saved per island and moves on with the Landing's quest steps.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-07 thaqif: built: the site east of the spring (picked from three on a map), its stages tied to the quest steps (watch, glass, bell; the Tidewife for Home), the fire that never goes out, seats you sit on, the lantern ring, the map mark.

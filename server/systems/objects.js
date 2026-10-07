@@ -107,6 +107,7 @@ const methods = {
         const o = byId.get(saved.id);
         if (o) o.state = Object.assign(WG.defaultState(o.type), saved.state);
       }
+      if (this.clearSite) this.clearSite(objects);   // nothing grows on the village site (settlement.js)
       // Asleep through a dawn (or more)? Catch up now: regrowth only depends on the day.
       const savedDay = await this.store.loadChunkDay(this.id, key);
       if (savedDay != null && savedDay < this.day) for (const o of objects) this.regrow(o);
