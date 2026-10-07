@@ -153,7 +153,7 @@
         const glass = vLampGlow.clone();   // (its own, so each lamp can be lit at its own moment)
         lamps.push(add(g, new THREE.BoxGeometry(.24, .3, .24), glass, [ax, ly, l.z]));
         halos.push([ax, ly, l.z]);
-        village.lights.push({ mats: [glass], cols: [vLampGlow.color], halo: halos.length - 1, pool: village.lampSpots.length, spot: true });
+        village.lights.push({ mats: [glass], cols: [vLampGlow.color], halo: halos.length - 1, pool: village.lampSpots.length, spotPos: { x: ax, z: l.z, y: ly } });
         add(g, new THREE.ConeGeometry(.26, .18, 4), M.wood2, [ax, ly + .27, l.z]).rotation.y = Math.PI / 4;
         village.lampSpots.push({ x: ax, z: l.z, y: ly });
         block(l.x, l.z, .25);
@@ -179,7 +179,7 @@
       const eye = M.glow.clone();
       lamps.push(add(g, def(.24, .24, .24, 7, 2), eye, [T.x, gy + 1.62, T.z]));
       halos.push([T.x, gy + 1.62, T.z]);
-      village.lights.push({ mats: [eye], cols: [M.glow.color], halo: halos.length - 1 });
+      village.lights.push({ mats: [eye], cols: [M.glow.color], emis: [M.glow.emissiveIntensity], halo: halos.length - 1 });
       for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; taperTube(g, [V(T.x + Math.sin(a) * .27, gy + 1.38, T.z + Math.cos(a) * .27), V(T.x + Math.sin(a) * .3, gy + 1.62, T.z + Math.cos(a) * .3), V(T.x, gy + 1.92, T.z)], .02, .015, M.black); }
       block(T.x, T.z, .3);
     }
@@ -197,7 +197,7 @@
     }
     if (villageHas('camp')) village.lights.push({ fire: true });   // the central fire flares up after dark too
     const dark = villageDark(), now = performance.now();
-    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
+    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
     village.dark = dark;
     scene.add(g); village.group = g;
     UI.blockers.push(...village.blockers);
@@ -206,7 +206,8 @@
   // Seats: you can stand on one, and V beside one sits you on it, facing the fire (380-jumping.js asks).
   const seatNear = (x, z, r) => village.seats.find(s => Math.hypot(s.x - x, s.z - z) < r);
   // the lamps lend themselves to the fires' light pool at night (390-loop.js: the nearest lit things get a real light)
-  UI.villageLamps = () => village.lights.filter(L => L.spot && L.k > .5).map(L => village.lampSpots[L.pool]);   // (only the lit ones)
+  const allLights = () => projs.lights.length ? village.lights.concat(projs.lights) : village.lights;   // (the village's, and the lanterns on its buildings)
+  UI.villageLamps = () => allLights().filter(L => L.spotPos && L.k > .5).map(L => L.spotPos);   // (only the lit ones)
   // How the central fire burns, 0.3 (low embers, by day) to 1 (after dark): 390-loop.js scales it.
   UI.villageFireLevel = () => { const L = village.lights.find(q => q.fire); return L ? .3 + .7 * L.k : 1; };
   UI.floorAt = (x, z) => (seatNear(x, z, .55) ? villageRules().SEAT_TOP : null);
@@ -229,25 +230,26 @@
   const LIGHT_SPREAD = 10, LIGHT_FADE = .7, LAMP_OFF = new THREE.Color(0x4A3B2C);
   function villageDark() { return WG.nightFactor(t) > .35 || !!(inGame() && (env.rain || env.fogStorm)); }
   UI.onFrame(dt => {
-    if (!village.lights.length) return;
+    if (!village.lights.length && !projs.lights.length) return;
     const now = performance.now(), dark = villageDark();
-    if (dark !== village.dark) {   // it's turned: each light gets its own moment to follow
-      village.dark = dark;
-      for (const L of village.lights) L.at = now + Math.random() * LIGHT_SPREAD * 1000;
-    }
+    village.dark = dark;
     const flick = 1 + Math.sin(now / 260) * .04, now2 = now / 1000;
-    for (const L of village.lights) {
-      if (L.on !== dark && now >= L.at) L.on = dark;
+    for (const L of allLights()) {
+      if (L.want !== dark) { L.want = dark; L.at = now + Math.random() * LIGHT_SPREAD * 1000; }   // it's turned: this light gets its own moment to follow
+      if (L.on !== L.want && now >= L.at) L.on = L.want;
       L.k = Math.max(0, Math.min(1, L.k + (L.on ? 1 : -1) * dt / LIGHT_FADE));
       // catching: a few quick flickers on the way up
       const k = L.on && L.k < 1 ? L.k * (.55 + .45 * Math.abs(Math.sin(now2 * 31 + L.k * 9))) : L.k;
       if (L.fairy) vFairyMs.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(vFairyCols[i], k * (.82 + .18 * Math.sin(now2 * 2.3 + i * 2.1))));   // twinkling, a little out of step
       else L.mats.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(L.cols[i], k));
+      if (L.emis) L.mats.forEach((m, i) => { m.emissiveIntensity = L.emis[i] * k; });   // (a glowing glass stops glowing by day)
+      if (L.flame) L.flame.visible = k > .08;
+      if (L.haloMesh) L.haloMesh.material.opacity = .11 * k * flick;
       if (L.halo != null && village.halos[L.halo]) village.halos[L.halo].material.opacity = k * .95 * flick;
       if (L.pool != null && village.pools[L.pool]) village.pools[L.pool].material.opacity = k * .55 * flick;
     }
   });
-  if (window.__dbg) window.__dbg.villageLights = () => ({ dark: village.dark, list: village.lights.map(L => ({ k: +L.k.toFixed(2), on: L.on, fire: !!L.fire, fairy: !!L.fairy, spot: !!L.spot })) });
+  if (window.__dbg) window.__dbg.villageLights = () => ({ dark: village.dark, list: allLights().map(L => ({ k: +L.k.toFixed(2), on: L.on, fire: !!L.fire, fairy: !!L.fairy, spot: !!L.spotPos, flame: !!L.flame })) });
   UI.onFrame(() => {   // been there: the map shows it from now on
     if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().SIZE[village.stage][1] + 8) return;
     village.seen = true;
@@ -271,7 +273,7 @@
     dock: { name: 'The Fishing Dock', spot: 'dock' },
     cookhouse: { name: 'The Cooking Shelter', spot: 'table' },
   };
-  const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {} };
+  const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {}, lights: [] };
   const signTex = new Map();
   const itemName = k => (WG.ITEMS[k] || k);
   function signDraw(p) {   // the sign's face: the name, then each material, or who built it
@@ -806,29 +808,465 @@
           }
           dockTideLantern(lp.x+.025,deck+1.52,lp.z,.62,7.1);
         }
+      } else {
+        for (let d = 0; d <= 8; d += 4) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -.8, q.z + sz * s), V(q.x + sx * s, 1.1, q.z + sz * s)], .07, .05, M.wood2); }
+        const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
+        K.block(q.x + sx * .4, q.z + sz * .4, .8);
       }
       const s=along(-3.5);K.sign(p,s.x+sx*2.15,s.z+sz*2.15,f+Math.PI);
     },
-    // the Cooking Shelter: corner stakes and a string; built, four posts, a pitched roof, a long table and benches
+    // the Cooking Shelter (Thaqif's ramen-stall model, v6.8): corner stakes and a string; built, a cook's stall
+    // under a roof of coconut leaves laid in overlapping rows, plank-built stools and trestle tables beside it
     cookhouse(K, at, built, p) {
       const { M, V, add, taperTube, plank } = BK, { g, y } = K;
-      const f = Math.atan2(K.fire.x - at.x, K.fire.z - at.z), fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
-      const corner = (a, b) => ({ x: at.x + sx * a + fx * b, z: at.z + sz * a + fz * b });
-      const cs = [corner(-2, -1.4), corner(2, -1.4), corner(2, 1.4), corner(-2, 1.4)];
-      if (built) {
-        for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + 2.3, c.z)], .09, .08, M.wood2);
-        const ty = y(at.x, at.z) + 2.3;
-        for (const side of [-1, 1]) { const r = add(g, new THREE.BoxGeometry(4.6, .07, 1.9), vClothM, [at.x + fx * side * .8, ty + .45, at.z + fz * side * .8]); r.rotation.set(side * .5, f, 0, 'YXZ'); }
-        taperTube(g, [V(cs[0].x + (cs[3].x - cs[0].x) / 2, ty + .9, cs[0].z + (cs[3].z - cs[0].z) / 2), V(cs[1].x + (cs[2].x - cs[1].x) / 2, ty + .9, cs[1].z + (cs[2].z - cs[1].z) / 2)], .06, .06, M.wood2);
-        plank(g, [at.x, y(at.x, at.z) + .75, at.z], [3.2, .08, .8], [0, f, 0], M.wood);
-        for (const c of [corner(-1.2, 0), corner(1.2, 0)]) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .72, c.z)], .06, .06, M.wood2);
-        for (const b of [-.8, .8]) { const q = { x: at.x + fx * b, z: at.z + fz * b }; plank(g, [q.x, y(q.x, q.z) + .42, q.z], [3, .07, .32], [0, f, 0], vDriftM); }
-        K.block(at.x, at.z, 1.2);
-      } else {
-        for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .9, c.z)], .05, .04, M.wood2);
-        for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; taperTube(g, [V(a.x, y(a.x, a.z) + .8, a.z), V(b.x, y(b.x, b.z) + .8, b.z)], .01, .01, M.bone); }
+      const f=Math.atan2(K.fire.x-at.x,K.fire.z-at.z), fx=Math.sin(f),fz=Math.cos(f),sx=Math.cos(f),sz=-Math.sin(f);
+      const local=(a,b)=>({x:at.x+sx*a+fx*b,z:at.z+sz*a+fz*b});
+      const baseY=y(at.x,at.z);
+      const stallWood=softShared(0x6b442b), stallDark=softShared(0x3b281d), counterM=softShared(0x8a5b36), cookWoodLight=softShared(0xa97a4f), cookRope=softShared(0x6f5840), cookRopeDark=softShared(0x49392c);
+      const awningM=new THREE.MeshStandardMaterial({color:0xb85f3e,roughness:.92,side:THREE.DoubleSide});
+      const awningLight=new THREE.MeshStandardMaterial({color:0xd8b07b,roughness:.95,side:THREE.DoubleSide});
+      const metalM=softShared(0x343332), ceramicM=softShared(0xd5c9ad), brothM=softShared(0x8a4c27);
+
+      function post(a,b,h=2.25,r=.075,mat=stallWood){
+        const q=local(a,b),gy=y(q.x,q.z);taperTube(g,[V(q.x,gy,q.z),V(q.x,gy+h,q.z)],r,r*.78,mat);return q;
       }
-      const s = corner(-3, -.8); K.sign(p, s.x, s.z, f);
+      function boxLocal(a,b,yy,size,mat,ry=0){
+        const q=local(a,b),m=add(g,new THREE.BoxGeometry(...size),mat,[q.x,baseY+yy,q.z]);m.rotation.y=f+ry;return m;
+      }
+      // a stool knocked together from planks: three seat boards on two cleats, four square legs, a rail
+      function stool(a,b,rot=0){
+        const q=local(a,b),gy=y(q.x,q.z),S=new THREE.Group();S.position.set(q.x,gy,q.z);S.rotation.y=f+rot+((a*7+b*3)%1-.5)*.12;g.add(S);
+        for(let i=0;i<3;i++){const pl=add(S,new THREE.BoxGeometry(.44,.04,.13),i%2?cookWoodLight:counterM,[0,.49+(i%2)*.006,(i-1)*.14]);pl.rotation.y=(i-1)*.03;}
+        for(const z of[-.15,.15])add(S,new THREE.BoxGeometry(.40,.05,.05),stallDark,[0,.445,z]);
+        for(const x of[-.16,.16])for(const z of[-.13,.13]){const l=add(S,new THREE.BoxGeometry(.055,.44,.055),stallDark,[x,.22,z]);l.rotation.z=x>0?-.05:.05;}
+        for(const x of[-.16,.16])add(S,new THREE.BoxGeometry(.04,.04,.30),stallWood,[x,.14,0]);
+      }
+      // a trestle table: a top of boards with gaps between, crossed legs at each end, a stretcher and pegs
+      function trestle(a,b,w,d,h){
+        const q=local(a,b),gy=y(q.x,q.z),T=new THREE.Group();T.position.set(q.x,gy,q.z);T.rotation.y=f;g.add(T);
+        const n=Math.max(3,Math.round(d/.17));
+        for(let i=0;i<n;i++){const z=(i-(n-1)/2)*(d/n),pl=add(T,new THREE.BoxGeometry(w+(i%2?.04:-.02),.055,d/n-.018),i%3===1?cookWoodLight:counterM,[(i%2?.02:-.01),h,z]);pl.rotation.y=(i%2?.012:-.01);}
+        for(const x of[-w/2+.12,w/2-.12]){
+          add(T,new THREE.BoxGeometry(.07,.06,d-.02),stallDark,[x,h-.06,0]);   // the cleat under the boards
+          for(const s of[-1,1])taperTube(T,[V(x,.02,-s*d*.36),V(x,h-.08,s*d*.30)],.035,.032,stallDark);   // crossed legs
+          add(T,new THREE.TorusGeometry(.05,.012,5,10),cookRope,[x,h*.47,0]).rotation.y=Math.PI/2;   // lashed where they cross
+        }
+        taperTube(T,[V(-w/2+.12,h*.47,0),V(w/2-.12,h*.47,0)],.03,.03,stallWood);   // the stretcher
+      }
+      function bowl(a,b,yy=.96){
+        const q=local(a,b);
+        add(g,new THREE.CylinderGeometry(.13,.095,.075,12),ceramicM,[q.x,baseY+yy,q.z]);
+        add(g,new THREE.CylinderGeometry(.108,.108,.012,12),brothM,[q.x,baseY+yy+.041,q.z]);
+        // chopsticks resting across bowl
+        for(const o of[-.018,.018]){
+          const c=add(g,new THREE.CylinderGeometry(.006,.006,.34,6),stallDark,[q.x+sx*o,baseY+yy+.085,q.z+sz*o]);
+          c.rotation.z=Math.PI/2;c.rotation.y=f+.12;
+        }
+      }
+      function lantern(a,b,yy,scale=.7){
+        const q=local(a,b),L=new THREE.Group();L.position.set(q.x,baseY+yy,q.z);L.scale.setScalar(scale);g.add(L);
+        add(L,new THREE.CylinderGeometry(.16,.19,.09,8),BK.M.black,[0,.22,0]);
+        add(L,new THREE.CylinderGeometry(.18,.15,.09,8),BK.M.black,[0,-.22,0]);
+        add(L,new THREE.CylinderGeometry(.13,.13,.36,10),M.glow).name='cookLanternGlass';
+        for(let c=0;c<6;c++){const aa=c/6*Math.PI*2,xx=Math.cos(aa)*.145,zz=Math.sin(aa)*.145;taperTube(L,[V(xx,-.19,zz),V(xx,.19,zz)],.012,.012,BK.M.black);}
+      }
+
+      const corners=[local(-2.25,-1.28),local(2.25,-1.28),local(2.25,1.18),local(-2.25,1.18)];
+      if(built){
+        // Main ramen-bar frame: chunky, handmade timber posts and beams.
+        post(-2.25,-1.28,2.45,.09);post(2.25,-1.28,2.45,.09);post(-2.25,1.18,2.35,.09);post(2.25,1.18,2.35,.09);
+        for(const b of[-1.28,1.18]){
+          const a=local(-2.25,b),c=local(2.25,b);
+          taperTube(g,[V(a.x,baseY+2.28,a.z),V(c.x,baseY+2.28,c.z)],.085,.075,stallDark);
+        }
+
+        // Roof of coconut leaves, the way palm thatch is made: fronds split along the rib and laid in
+        // rows on the rafters from the eaves up, each row hanging over the one below, the ridge capped
+        // with leaves folded over it. A few browner, drier leaves among the green.
+        const palmGreen=[softShared(0x2f5a30),softShared(0x3b6835),softShared(0x47733d),softShared(0x3f6a37),softShared(0x587d45),softShared(0x6c8248),softShared(0x7d7740)];
+        const thatchMat=[softShared(0x2a4a2a),softShared(0x33542f),softShared(0x3a5a31)];   // the packed layer under each row's leaves
+        const thatchRib=softShared(0x5a5634);
+        const leafGeos=[];   // a few leaflet shapes, lying flat, pointing +z (down the slope)
+        for(const [len,wid] of[[.66,.15],[.58,.13],[.72,.16],[.52,.12]]){
+          const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(len*.22,wid*.75,len*.66,wid*.45,len,0);sh.bezierCurveTo(len*.64,-wid*.32,len*.2,-wid*.45,0,0);
+          const lg=new THREE.ShapeGeometry(sh,5);lg.rotateX(-Math.PI/2);lg.rotateY(-Math.PI/2);leafGeos.push(lg);
+        }
+        const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler();
+        // one roof face: `top` is the middle of its top edge (world), `along` the way the edge runs,
+        // `down` the way down the slope (both unit vectors); w wide, len long down the slope
+        function thatch(top,along,down,w,len,seed,rows){
+          const up=new THREE.Vector3().crossVectors(down,along).normalize();
+          if(up.y<0){along=along.clone().negate();up.negate();}   // (keeps the basis right-handed, facing up)
+          _m.makeBasis(along,up,down);_q.setFromRotationMatrix(_m);
+          const step=len/rows;
+          for(let r=rows-1;r>=0;r--){   // from the eaves up, so each row lies over the one below
+            const s=r*step, lift=.03+(rows-1-r)*.012;
+            // the split rib the leaflets hang from, tied across the rafters
+            const ra=top.clone().addScaledVector(down,s).addScaledVector(along,-w/2).addScaledVector(up,lift+.012),rb=ra.clone().addScaledVector(along,w);
+            taperTube(g,[ra,rb],.012,.011,thatchRib);   // (mostly hidden under the leaves)
+            // the packed leaves: a solid layer the length of the row, so no daylight shows through
+            const mat=add(g,new THREE.BoxGeometry(w+.12,.06,step*1.4),thatchMat[(r+seed)%thatchMat.length]);
+            mat.position.copy(top).addScaledVector(down,s+step*.62).addScaledVector(up,lift-.03);
+            mat.quaternion.copy(_q);
+            // and the leaf tips on top, overlapping, hanging a little over the row below
+            for(let x=-w/2+.03,i=0;x<=w/2;x+=.065+((i*37+seed)%5)*.005,i++){
+              const k=(i*13+r*7+seed)%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+r)%palmGreen.length]);
+              lf.position.copy(top).addScaledVector(down,s+((k%3)-1)*.02).addScaledVector(along,x).addScaledVector(up,lift+.008+(k%2)*.004);
+              lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(.04+(k%3)*.015,((k%7)-3)*.035,0)));
+              lf.scale.set(1,1,1+((k%5)-2)*.05+(r===0?.15:0));   // the bottom row a little longer: the eave's ragged fringe
+              // a second, looser layer over the first, half a leaf along and curling up a little: the roof's bulk
+              const k2=(k*7+5)%97,l2=add(g,leafGeos[k2%leafGeos.length],palmGreen[(k2+r+2)%palmGreen.length]);
+              l2.position.copy(top).addScaledVector(down,s-.05+((k2%3)-1)*.03).addScaledVector(along,x+.032).addScaledVector(up,lift+.045+(k2%3)*.012);
+              l2.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(-.06-(k2%3)*.04,((k2%7)-3)*.06,((k2%5)-2)*.05)));
+              l2.scale.set(1.1,1,1.12+((k2%4)-1.5)*.06);
+            }
+            for(const side of[-1,1]){   // over the gable ends: leaves bent down over the edge
+              for(let j=0;j<3;j++){
+                const k=(r*5+j*3+seed+(side>0?11:0))%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+j)%palmGreen.length]);
+                lf.position.copy(top).addScaledVector(down,s+j*step*.33).addScaledVector(along,side*(w/2+.02)).addScaledVector(up,lift+.02);
+                lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(0,side*(1.25+((k%3)-1)*.15),0))).multiply(_q.clone().setFromEuler(_e.set(.75+(k%3)*.12,0,0)));
+                lf.scale.set(1,1,.8);
+              }
+            }
+          }
+          // the eave: a thick fringe of leaf ends hanging down off the bottom row
+          for(let x=-w/2+.04,i=0;x<=w/2;x+=.07,i++){
+            const k=(i*17+seed)%97,lf=add(g,leafGeos[k%leafGeos.length],palmGreen[(k+1)%palmGreen.length]);
+            lf.position.copy(top).addScaledVector(down,len-.06).addScaledVector(along,x).addScaledVector(up,.04);
+            lf.quaternion.copy(_q).multiply(_q.clone().setFromEuler(_e.set(.85+(k%4)*.1,((k%7)-3)*.05,0)));
+            lf.scale.set(1,1,.62+(k%3)*.08);
+          }
+        }
+        // rafters from the ridge beam out past the eaves on both sides
+        const ridgeY=2.88, eaveY=2.18, eaveB=1.62;
+        for(const a of[-2.45,-1.45,-.48,.48,1.45,2.45])for(const side of[-1,1]){
+          const t0=local(a,0),t1=local(a,side*eaveB);
+          taperTube(g,[V(t0.x,baseY+ridgeY-.06,t0.z),V(t1.x,baseY+eaveY-.06,t1.z)],.045,.04,stallDark);
+        }
+        {
+          const along=V(sx,0,sz).normalize(),W=5.3;
+          for(const side of[-1,1]){
+            const top=V(at.x,baseY+ridgeY,at.z),dn=V(fx*side*eaveB,eaveY-ridgeY,fz*side*eaveB),L=dn.length();
+            thatch(top,along,dn.normalize(),W,L,side>0?11:29,9);
+          }
+          // the ridge cap: leaves folded over the top, both ways
+          for(let x=-W/2+.05,i=0;x<=W/2;x+=.11,i++)for(const side of[-1,1]){
+            const q=local(x,0),lf=add(g,leafGeos[i%leafGeos.length],palmGreen[(i+(side>0?3:0))%palmGreen.length],[q.x,baseY+ridgeY+.2,q.z]);
+            lf.rotation.set(0,f+(side>0?0:Math.PI),0);lf.rotateX(.5);lf.scale.set(1.15,1,.9);
+          }
+        }
+        // Timber ridge underneath, holding the roof up.
+        const ra=local(-2.6,0),rb=local(2.6,0);
+        taperTube(g,[V(ra.x,baseY+ridgeY-.06,ra.z),V(rb.x,baseY+ridgeY-.06,rb.z)],.075,.065,stallDark);
+
+        // Rear cooking wall / stall body.
+        boxLocal(0,1.08,1.18,[4.15,1.72,.12],stallWood);
+        // Small service shelves on back wall.
+        boxLocal(-1.25,.96,1.45,[1.15,.055,.28],counterM);
+        boxLocal(1.22,.96,1.45,[1.15,.055,.28],counterM);
+
+        // Long ramen counter facing customers.
+        boxLocal(0,-.82,.94,[4.15,.13,.50],counterM);
+        // Four sturdy counter legs.
+        for(const a of[-1.75,-.58,.58,1.75]){
+          const q=local(a,-.82);taperTube(g,[V(q.x,baseY+.03,q.z),V(q.x,baseY+.88,q.z)],.055,.048,stallDark);
+        }
+        // Front apron under counter.
+        boxLocal(0,-.68,.69,[3.85,.30,.07],stallDark);
+
+        // Cooking line behind counter: stove, stock pot, prep board and ingredient boxes.
+        boxLocal(-1.28,.54,.63,[.72,.76,.62],metalM);
+        const pot=local(-1.28,.54);
+        add(g,new THREE.CylinderGeometry(.27,.25,.32,12),metalM,[pot.x,baseY+1.14,pot.z]);
+        add(g,new THREE.TorusGeometry(.20,.018,6,18),BK.M.black,[pot.x,baseY+1.31,pot.z]).rotation.x=Math.PI/2;
+        boxLocal(-.35,.54,1.04,[.85,.07,.50],cookWoodLight);
+        for(const [a,b] of[[.62,.52],[1.12,.52],[1.62,.52]]) boxLocal(a,b,.88,[.38,.30,.42],stallDark);
+
+        // Hanging utensil rail and hooks.
+        const ua=local(-.72,.88),ub=local(.88,.88);
+        taperTube(g,[V(ua.x,baseY+1.82,ua.z),V(ub.x,baseY+1.82,ub.z)],.025,.022,BK.M.black);
+        for(const a of[-.55,-.20,.15,.50,.78]){
+          const q=local(a,.88);taperTube(g,[V(q.x,baseY+1.80,q.z),V(q.x,baseY+1.54,q.z)],.009,.007,BK.M.black);
+          add(g,new THREE.TorusGeometry(.045,.009,5,10),BK.M.black,[q.x,baseY+1.49,q.z]).rotation.x=Math.PI/2;
+        }
+
+        // Bowls and little condiment jars give the bar life.
+        for(const a of[-1.55,-.65,.28,1.18]) bowl(a,-.66,1.04);
+        for(const a of[-1.82,1.72]){
+          const q=local(a,-.58);
+          add(g,new THREE.CylinderGeometry(.055,.065,.13,8),softShared(0x9b4c32),[q.x,baseY+1.08,q.z]);
+          add(g,new THREE.CylinderGeometry(.045,.045,.025,8),stallDark,[q.x,baseY+1.16,q.z]);
+        }
+
+        // --- Hand-built tropical ramen-bar aesthetic ---
+        // Rope lashings around structural joints make the stall feel assembled by hand.
+        function lashing(a,b,yy,r=.085){
+          const q=local(a,b);
+          for(let j=0;j<4;j++){
+            const ring=add(g,new THREE.TorusGeometry(r+j*.004,.012,5,14),cookRope,
+              [q.x,baseY+yy+j*.032,q.z]);
+            ring.rotation.x=Math.PI/2; ring.rotation.z=f+j*.11;
+          }
+        }
+        for(const a of[-2.05,2.05]){
+          lashing(a,-.72,2.18,.082); lashing(a,.72,2.18,.082);
+        }
+
+        // Rough layered fascia under the palm roof.
+        for(let i=0;i<7;i++){
+          const a=-1.78+i*.59,q=local(a,-.78);
+          const fascia=add(g,new THREE.BoxGeometry(.54,.18,.10),
+            i%3===0?counterM:stallWood,[q.x,baseY+2.30+(i%2)*.025,q.z]);
+          fascia.rotation.y=f+(i%2?.025:-.018);
+        }
+
+        // Weathered cloth shop banner tucked safely inside the stall.
+        {
+          const q=local(-1.62,.82);
+          const cloth=new THREE.MeshStandardMaterial({color:0x8f3f2f,roughness:1,side:THREE.DoubleSide});
+          const banner=add(g,new THREE.PlaneGeometry(.58,.72),cloth,[q.x,baseY+1.82,q.z]);
+          banner.rotation.y=f;
+          // Simple pale circular emblem, intentionally abstract/no text.
+          const emblem=add(g,new THREE.CircleGeometry(.16,18),softShared(0xd6c6a0),
+            [q.x-fx*.008,baseY+1.82,q.z-fz*.008]);
+          emblem.rotation.y=f;
+        }
+
+        // Darker heat-stained cooking backsplash.
+        boxLocal(-.58,.91,1.10,[2.58,.78,.055],softShared(0x3a2c22));
+
+        // Chunky serving ledge with visibly uneven front blocks.
+        for(let i=0;i<8;i++){
+          const a=-1.78+i*.51,q=local(a,-.90);
+          const edge=add(g,new THREE.BoxGeometry(.47,.13,.16),
+            i%3===0?counterM:stallWood,[q.x,baseY+.98+(i%2)*.012,q.z]);
+          edge.rotation.y=f+(i%2?.012:-.014);
+        }
+
+        // Extra crockery cluster on the customer-facing counter.
+        for(const a of[-1.25,-.25,.88]){
+          bowl(a,-.84,1.11);
+        }
+
+        // Low under-counter storage shelf, kept away from the cook aisle.
+        boxLocal(0,-.62,.34,[3.45,.08,.42],stallDark);
+        for(const a of[-1.28,-.76,.88,1.34]){
+          const q=local(a,-.62);
+          add(g,new THREE.BoxGeometry(.34,.27,.31),iSafeMat(a),[q.x,baseY+.50,q.z]);
+        }
+        function iSafeMat(a){ return a<0?stallWood:counterM; }
+
+        // Clear cook workspace between the front counter and rear cooking line.
+        // This central aisle is intentionally kept free of props so an NPC cook can stand,
+        // turn, prep and move along the full length of the stall.
+        {
+          const q=local(0,-.02);
+          const mat=add(g,new THREE.BoxGeometry(2.75,.018,.62),cookRopeDark,[q.x,baseY+.025,q.z]);
+          mat.rotation.y=f;
+        }
+
+        // Four ramen-bar stools; center-front remains a little more open for serving.
+        for(const a of[-1.55,-.55,.55,1.55]) stool(a,-1.34);
+
+        // Side seating extension: two small communal tables.
+        // two trestle tables with the serving cart between them; a stool at each end of a table and
+        // two along its outer side, none of them sharing a spot
+        for(const [b,out] of[[-.22,-1],[1.26,1]]){
+          trestle(3.18,b,1.30,.70,.74);
+          stool(2.36,b,Math.PI/2);stool(4.0,b,Math.PI/2);
+          stool(2.86,b+out*.64);stool(3.52,b+out*.64);
+        }
+
+        // Side seating canopy: the same full coconut fronds laid over a simple timber lean-to.
+        const awningInnerA=local(2.30,-.72),awningInnerB=local(2.30,1.68);
+        const awningOuterA=local(4.28,-.72),awningOuterB=local(4.28,1.68);
+        taperTube(g,[V(awningInnerA.x,baseY+2.18,awningInnerA.z),V(awningInnerB.x,baseY+2.18,awningInnerB.z)],.055,.046,stallDark);
+        taperTube(g,[V(awningOuterA.x,baseY+1.90,awningOuterA.z),V(awningOuterB.x,baseY+1.90,awningOuterB.z)],.055,.046,stallDark);
+        post(4.28,-.72,1.90,.060,stallDark); post(4.28,1.68,1.90,.060,stallDark);
+        for(const bb of[-.66,-.18,.30,.78,1.26,1.66]){
+          const ri=local(2.30,bb),ro=local(4.28,bb);
+          taperTube(g,[V(ri.x,baseY+2.15,ri.z),V(ro.x,baseY+1.91,ro.z)],.030,.024,stallWood);
+        }
+
+        {   // the side canopy: the same coconut-leaf thatch, one face sloping away from the stall
+          const inner=local(2.30,.48),outer=local(4.40,.48);
+          const top=V(inner.x,baseY+2.22,inner.z),dn=V(outer.x-inner.x,(baseY+1.86)-(baseY+2.22),outer.z-inner.z),L=dn.length();
+          thatch(top,V(fx,0,fz),dn.normalize(),2.62,L,57,6);
+        }
+        // Warm lanterns under the eaves.
+        lantern(-1.75,-.96,2.02,.55);lantern(1.75,-.96,2.02,.55);
+
+        // --- HIGH-VISIBILITY DETAIL PASS ---
+        // Large back-bar shelving unit with clearly visible contents.
+        for(const yy of[1.18,1.52,1.86]){
+          boxLocal(0,.54,yy,[3.55,.075,.34],counterM);
+        }
+        for(const a of[-1.55,-1.05,-.55,-.05,.45,.95,1.45]){
+          const q=local(a,.48);
+          taperTube(g,[V(q.x,baseY+1.03,q.z),V(q.x,baseY+2.03,q.z)],.032,.028,stallDark);
+        }
+        // Big visible bowls, jars and bottles across the shelving.
+        for(let row=0;row<3;row++)for(let i=0;i<7;i++){
+          const a=-1.45+i*.48,q=local(a,.38);
+          if(row===0){
+            add(g,new THREE.CylinderGeometry(.115,.085,.09,10),i%2?ceramicM:softShared(0xa9b39a),
+                [q.x,baseY+1.27,q.z]);
+          }else{
+            const h=.16+(i%3)*.04;
+            add(g,new THREE.CylinderGeometry(.055,.065,h,8),softShared([0x8b4c32,0x66784c,0xb58442][i%3]),
+                [q.x,baseY+(row===1?1.61:1.94),q.z]);
+          }
+        }
+
+        // Large hanging pots/pans so the cooking area reads from outside.
+        for(let i=0;i<5;i++){
+          const q=local(-1.15+i*.58,.20);
+          taperTube(g,[V(q.x,baseY+2.18,q.z),V(q.x,baseY+1.72,q.z)],.012,.009,BK.M.black);
+          const pan=add(g,new THREE.CylinderGeometry(.15,.19,.055,10),metalM,[q.x,baseY+1.64,q.z]);
+          pan.rotation.x=Math.PI/2;
+        }
+
+        // Strong exterior lantern row under the front eave.
+        for(const a of[-1.35,-.68,0,.68,1.35]) lantern(a,-1.02,2.18,.42);
+
+        // Side service cart beneath awning.
+        boxLocal(3.22,.52,.67,[1.38,.10,.56],counterM);
+        for(const da of[-.52,.52])for(const db of[-.21,.21]){
+          const q=local(3.22+da,.52+db*.9);
+          taperTube(g,[V(q.x,baseY+.03,q.z),V(q.x,baseY+.62,q.z)],.045,.038,stallDark);
+        }
+        // Large baskets and bowls on cart.
+        for(const a of[2.85,3.22,3.58]){
+          const q=local(a,.52);
+          add(g,new THREE.CylinderGeometry(.14,.10,.10,10),ceramicM,[q.x,baseY+.78,q.z]);
+        }
+
+        // Large storage crates and rice sacks clustered beside the kitchen.
+        for(const [a,b,sc] of[[-2.55,.35,1],[-2.52,.88,.82],[2.48,.95,.88]]){
+          const q=local(a,b);
+          const cr=add(g,new THREE.BoxGeometry(.52*sc,.42*sc,.48*sc),stallDark,[q.x,baseY+.22*sc,q.z]);
+          cr.rotation.y=f+(a<0?.08:-.06);
+          for(const yy of[-.13,.13]){
+            const band=add(g,new THREE.BoxGeometry(.56*sc,.045,.52*sc),counterM,[q.x,baseY+.22*sc+yy*sc,q.z]);
+            band.rotation.y=cr.rotation.y;
+          }
+        }
+
+        // Awning-side string of small warm lamps.
+        {
+          const aa=local(2.42,1.60),bb=local(4.16,1.60);
+          taperTube(g,[V(aa.x,baseY+1.84,aa.z),V(bb.x,baseY+1.84,bb.z)],.009,.007,BK.M.black);
+          for(let i=0;i<5;i++){
+            const q=local(2.55+i*.36,1.60);
+            add(g,new THREE.SphereGeometry(.055,8,6),M.glow,[q.x,baseY+1.78,q.z]).name='cookBulbGlass';
+          }
+        }
+
+
+        // --- Dense lived-in ramen stall detail pass ---
+
+        // Stacked ramen bowls and cups on the rear shelves.
+        for(const [aa,bb] of[[-1.58,.49],[-1.25,.49],[1.05,.49],[1.38,.49]]){
+          const q=local(aa,bb);
+          for(let j=0;j<4;j++)add(g,new THREE.CylinderGeometry(.105-j*.006,.085,.045,12),ceramicM,[q.x,baseY+1.51+j*.042,q.z]);
+        }
+        for(const aa of[-.92,.78]){
+          const q=local(aa,.49);
+          for(let j=0;j<3;j++)add(g,new THREE.CylinderGeometry(.055,.050,.095,10),j%2?ceramicM:softShared(0xa7b3a1),[q.x+sx*j*.13,baseY+1.51,q.z+sz*j*.13]);
+        }
+
+        // Second stock pot, kettle and wok/pan on the cooking line.
+        {
+          const q=local(-1.78,.55);
+          add(g,new THREE.CylinderGeometry(.20,.18,.26,12),metalM,[q.x,baseY+1.08,q.z]);
+          add(g,new THREE.CylinderGeometry(.15,.15,.025,12),BK.M.black,[q.x,baseY+1.225,q.z]);
+        }
+        {
+          const q=local(-.84,.55);
+          add(g,new THREE.SphereGeometry(.16,10,7),metalM,[q.x,baseY+1.10,q.z],[1,.72,1]);
+          const sp=taperTube(g,[V(q.x+sx*.12,baseY+1.12,q.z+sz*.12),V(q.x+sx*.31,baseY+1.18,q.z+sz*.31)],.028,.014,metalM);
+        }
+        {
+          const q=local(.08,.55);
+          const wok=add(g,new THREE.SphereGeometry(.24,12,7,0,Math.PI*2,0,Math.PI/2),metalM,[q.x,baseY+1.05,q.z],[1,.34,1]);
+          taperTube(g,[V(q.x+sx*.18,baseY+1.08,q.z+sz*.18),V(q.x+sx*.55,baseY+1.12,q.z+sz*.55)],.025,.018,stallDark);
+        }
+
+        // Ingredient jars, sauce bottles and spice containers across the prep area.
+        const jarCols=[0x8e3e2b,0x4d6d43,0xb98543,0x6c4930,0xc2a56f];
+        for(let i=0;i<9;i++){
+          const q=local(.50+i*.17,.55);
+          const jm=softShared(jarCols[i%jarCols.length]);
+          add(g,new THREE.CylinderGeometry(.045,.050,.13+(i%3)*.025,8),jm,[q.x,baseY+1.07,q.z]);
+          add(g,new THREE.CylinderGeometry(.048,.048,.018,8),stallDark,[q.x,baseY+1.145+(i%3)*.012,q.z]);
+        }
+
+        // Hanging ladles, strainers and pans — silhouettes under the roof.
+        for(let i=0;i<6;i++){
+          const a=-1.12+i*.43,q=local(a,.86);
+          taperTube(g,[V(q.x,baseY+1.80,q.z),V(q.x,baseY+1.47-(i%2)*.06,q.z)],.010,.007,metalM);
+          if(i%2===0){
+            const pan=add(g,new THREE.TorusGeometry(.085,.012,6,14),metalM,[q.x,baseY+1.40,q.z]);pan.rotation.x=Math.PI/2;
+          }else add(g,new THREE.SphereGeometry(.065,8,5),metalM,[q.x,baseY+1.40,q.z],[1,.25,1]);
+        }
+
+        // Wooden serving trays and chopstick cups on counter.
+        for(const a of[-1.20,.48,1.32]){
+          const q=local(a,-.66);
+          const tray=add(g,new THREE.BoxGeometry(.42,.025,.25),stallDark,[q.x,baseY+1.035,q.z]);tray.rotation.y=f;
+        }
+        for(const a of[-1.92,1.92]){
+          const q=local(a,-.62);
+          add(g,new THREE.CylinderGeometry(.065,.075,.18,9),counterM,[q.x,baseY+1.10,q.z]);
+          for(let j=0;j<5;j++){
+            const dx=(j-2)*.012;
+            const stick=taperTube(g,[V(q.x+sx*dx,baseY+1.14,q.z+sz*dx),V(q.x+sx*(dx+.02),baseY+1.48,q.z+sz*(dx+.02))],.006,.004,stallDark);
+          }
+        }
+
+        // Towel, chopping board, knife and food-prep clutter.
+        {
+          const q=local(-.34,.55);
+          const chop=add(g,new THREE.BoxGeometry(.50,.035,.35),cookWoodLight,[q.x,baseY+1.095,q.z]);chop.rotation.y=f;
+          const kn=add(g,new THREE.BoxGeometry(.27,.015,.035),metalM,[q.x+sx*.10,baseY+1.125,q.z+sz*.10]);kn.rotation.y=f+.25;
+          const kh=add(g,new THREE.BoxGeometry(.12,.028,.045),stallDark,[q.x-sx*.10,baseY+1.13,q.z-sz*.10]);kh.rotation.y=f+.25;
+        }
+        {
+          const q=local(1.72,-.52);
+          const towel=add(g,new THREE.BoxGeometry(.34,.42,.018),awningLight,[q.x,baseY+.72,q.z]);towel.rotation.y=f;towel.rotation.z=.05;
+        }
+
+        // Produce baskets / sacks beside the stall.
+        for(const [a,b,sc] of[[-2.38,.58,.85],[-2.52,.10,.70],[2.45,.66,.76]]){
+          const q=local(a,b);
+          for(let j=0;j<4;j++){const rr=add(g,new THREE.TorusGeometry(.20*sc-j*.008,.014,6,16),cookRope,[q.x,baseY+.05+j*.045,q.z]);rr.rotation.x=Math.PI/2;}
+          for(let j=0;j<5;j++)add(g,new THREE.SphereGeometry(.045*sc,7,5),j%2?softShared(0x63844d):softShared(0xb36b38),
+            [q.x+sx*((j%3)-1)*.07,q.y||baseY+.22,q.z+sz*((j%3)-1)*.07]);
+        }
+        for(const [a,b] of[[-2.48,1.04],[2.52,1.08]]){
+          const q=local(a,b);
+          const sack=add(g,BK.def(.24,.35,.20,260+Math.round(a*10),2),softShared(0x9d8565),[q.x,baseY+.30,q.z]);
+          sack.rotation.y=f+.15;
+        }
+
+        // Small water bucket and wash basin near prep side.
+        {
+          const q=local(-2.42,-.38);
+          add(g,new THREE.CylinderGeometry(.20,.17,.30,10),metalM,[q.x,baseY+.17,q.z]);
+          add(g,new THREE.TorusGeometry(.20,.012,6,16),BK.M.black,[q.x,baseY+.32,q.z]).rotation.x=Math.PI/2;
+        }
+        {
+          const q=local(-2.05,.18);
+          const basin=add(g,new THREE.CylinderGeometry(.25,.18,.10,12),metalM,[q.x,baseY+.86,q.z]);
+        }
+
+        K.block(at.x,at.z,1.45);
+      }else{
+        // Construction site remains readable as the future stall footprint.
+        for(const c of corners)taperTube(g,[V(c.x,y(c.x,c.z),c.z),V(c.x,y(c.x,c.z)+.9,c.z)],.05,.04,M.wood2);
+        for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];taperTube(g,[V(a.x,y(a.x,a.z)+.8,a.z),V(b.x,y(b.x,b.z)+.8,b.z)],.01,.01,M.bone);}
+      }
+      const sg=local(-3.3,-2.4);K.sign(p,sg.x,sg.z,f);   // (out in front of the stall's corner, clear of its crates)
     },
   };
   // ---- end project models ----
@@ -840,11 +1278,15 @@
     const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
     const block = (x, z, r, top, base) => UI.blockers.push({ type: 'project', state: {}, x, z, r, top, base });
     const signs = [];
-    const sign = (p, x, z, face) => {   // a board on two legs, facing `face`
-      const gy = y(x, z), sx = Math.cos(face) * .55, sz = -Math.sin(face) * .55;
-      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.5, z + sz * s)], .05, .04, M.wood2);
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id), side: THREE.DoubleSide }));
-      board.position.set(x, gy + 1.15, z); board.rotation.y = face; g.add(board); signs.push(board); noInk.add(board);
+    const sign = (p, x, z, face) => {   // a plank board between two legs, facing `face`, readable from both sides
+      const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);
+      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.72, z + sz * s)], .055, .045, M.wood2);
+      add(g, new THREE.BoxGeometry(1.62, 1.04, .06), M.wood2, [x, gy + 1.15, z]).rotation.y = face;   // the board itself
+      for (const side of [1, -1]) {   // the painted face on each side, so neither reads backwards
+        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id) }));
+        board.position.set(x + nx * .032 * side, gy + 1.15, z + nz * .032 * side); board.rotation.y = face + (side < 0 ? Math.PI : 0);
+        g.add(board); signs.push(board); noInk.add(board);
+      }
       block(x, z, .5);
     };
     const K = { g, y, block, sign, fire: VSITE.fire, sea: VSITE.sea };
@@ -854,8 +1296,26 @@
       signDraw(p);
       PROJ_MODELS[p.id](K, at, p.built, p);
     }
-    g.traverse(o => { if (o.isMesh && !signs.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
-    bake(g, signs);
+    // A model's own Tidewife lanterns (the dock's): no lights of their own (each one costs every
+    // pixel; the game lights them from its pool, UI.villageLamps), kept out of the bake and lit after
+    // dark with the village's own lights.
+    const keep = [...signs], own = [];
+    g.updateMatrixWorld(true);
+    g.traverse(o => { if (o.isLight) own.push(o); });
+    own.forEach(o => o.parent.remove(o));
+    projs.lights = [];
+    g.traverse(o => {
+      if (!/(LanternGlass|BulbGlass)$/.test(o.name)) return;
+      const box = o.parent, flame = box.children.find(c => /LanternFlame$/.test(c.name)), halo = box.children.find(c => /LanternHalo$/.test(c.name));
+      o.material = o.material.clone();
+      const w = o.getWorldPosition(new THREE.Vector3());
+      projs.lights.push({ mats: [o.material], cols: [o.material.color.clone()], emis: [o.material.emissiveIntensity || 0], flame, haloMesh: halo, spotPos: /Lantern/.test(o.name) ? { x: w.x, z: w.z, y: w.y } : null });
+      for (const m of [o, flame, halo]) if (m) { keep.push(m); noInk.add(m); }
+    });
+    const dark = villageDark(), now = performance.now();
+    for (const L of projs.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; }
+    g.traverse(o => { if (o.isMesh && !keep.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
+    bake(g, keep);
     scene.add(g); projs.group = g;
   }
   function projUpdate(m) {
