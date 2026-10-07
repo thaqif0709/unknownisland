@@ -95,12 +95,12 @@ ${models}
     if (id === 'store') PROJ_MODELS.store(K, { x: 0, z: 0 });
     else PROJ_MODELS[id](K, { x: 0, z: dock ? 0 : 0 }, built, { id });
     world.traverse(o => { if (o.isMesh && o !== ground) { o.castShadow = true; o.receiveShadow = true; } });
-    const focus = dock ? new THREE.Vector3(0, .6, -2) : new THREE.Vector3(0, id === 'store' ? .4 : 1, 0);
+    const focus = dock ? new THREE.Vector3(0, .6, -2) : (id === 'store' ? new THREE.Vector3(1.3, 1.1, 0) : new THREE.Vector3(0, 1, 0));
     controls.target.copy(focus);
-    camera.position.copy(focus).add(dock ? new THREE.Vector3(10, 7, 11) : id === 'store' ? new THREE.Vector3(2.2, 1.6, 2.6) : new THREE.Vector3(6, 4.5, 6.5));
+    camera.position.copy(focus).add(dock ? new THREE.Vector3(10, 7, 11) : id === 'store' ? new THREE.Vector3(-4.8, 3.2, 5.2) : new THREE.Vector3(6, 4.5, 6.5));
     controls.update();
     const cost = Object.entries(p.cost || {});
-    document.getElementById('about').innerHTML = '<b>' + p.name + '</b>' + (built ? ' (built)' : id === 'store' ? '' : ' (the site)') + '<p class="muted">' + (p.desc || 'A chest by the fire for the whole village. Anyone can put things in and take them out.') + '</p>'
+    document.getElementById('about').innerHTML = '<b>' + p.name + '</b>' + (built ? ' (built)' : id === 'store' ? '' : ' (the site)') + '<p class="muted">' + (p.desc || 'A little storage hut by the fire for the whole village, its chest out in front. Anyone can put things in and take them out.') + '</p>'
       + (cost.length ? '<table>' + cost.map(([k, n]) => '<tr><td>' + ITEMS[k] + '</td><td>' + n + '</td></tr>').join('') + '</table>' : '');
   }
   const choices = [['dock', false, 'Fishing Dock: the site'], ['dock', true, 'Fishing Dock: built'], ['cookhouse', false, 'Cooking Shelter: the site'], ['cookhouse', true, 'Cooking Shelter: built'], ['store', false, 'The storehouse']];
