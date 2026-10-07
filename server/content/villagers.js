@@ -6,7 +6,7 @@
 // colour, Q18) and `work` (where they spend the working day: a spot of WG.SETTLEMENT, 'shore', or
 // 'wander' among the lantern posts).
 //
-// Lines: what they say when you press E. `who` is a villager's id (or 'any'); `when` narrows it, all
+// Lines (edited on the Villager lines page; 30 each, S4): what they say when you press E. `who` is a villager's id (or 'any'); `when` narrows it, all
 // of these at once: part ('morning' | 'day' | 'evening' | 'night'), weather ('clear' | 'rain' |
 // 'storm' | 'fogstorm'), stage (the village at least at this stage), did ('first': the first time
 // you talk to them; 'gave': you've given to a build project; 'built': something's been built;
@@ -20,7 +20,7 @@ const VILLAGERS = [
 ];
 
 const LINES = [
-  // ---- Hob, the Cook ----
+  // ---- Hob, the Cook (30) ----
   { who: 'hob', when: { did: 'first' }, text: 'Oh! Another one. I thought it was just me and the fire. I’m Hob. I cook, when there’s anything to cook.' },
   { who: 'hob', when: { part: 'morning' }, text: 'Morning. The fire kept itself in all night. I only talked to it a little.' },
   { who: 'hob', when: { part: 'day' }, text: 'If you find anything that can go in a pot, bring it by. I’ll make it go further.' },
@@ -28,12 +28,31 @@ const LINES = [
   { who: 'hob', when: { part: 'night' }, text: 'Mm? Is it morning? No. Go to sleep.' },
   { who: 'hob', when: { weather: 'rain' }, text: 'Rain off the sea. Smell that? Salt and wet wood.' },
   { who: 'hob', when: { weather: 'storm' }, text: 'Stay under the roof. The wind wants this fire and it can’t have it.' },
-  { who: 'hob', when: { weather: 'fogstorm' }, text: 'Stay close to the fire. Closer. The fog doesn’t come in here. It doesn’t.' },
+  { who: 'hob', when: { weather: 'fogstorm' }, text: 'Stay close to the fire. Closer. The fog doesn’t come in here.' },
   { who: 'hob', when: { did: 'gave' }, text: 'I saw you carrying wood to the site. Good. Hands that build get fed first.' },
   { who: 'hob', text: 'Back home we had a big table. Everyone round it. I’d like that again.' },
   { who: 'hob', text: 'Don’t tell the others, but I can’t swim. I don’t know how I got here.' },
+  { who: 'hob', when: { part: 'morning' }, text: 'Up already? Good. The fire likes company in the mornings.' },
+  { who: 'hob', when: { part: 'day' }, text: 'Coconut, berries, a fish if Wade ever catches one. That’s a meal. That’s nearly a feast.' },
+  { who: 'hob', when: { part: 'day' }, text: 'Boil your water before you drink it. I know. I know. Just do it.' },
+  { who: 'hob', when: { part: 'evening' }, text: 'Smell that? No? Me neither. One day there’ll be stew.' },
+  { who: 'hob', when: { part: 'evening', stage: 'village' }, text: 'All these lanterns. It’s almost a street.' },
+  { who: 'hob', when: { part: 'night' }, text: 'If you’re cold, sit closer. The fire doesn’t mind.' },
+  { who: 'hob', when: { weather: 'clear' }, text: 'Good drying weather. If I had anything to dry.' },
+  { who: 'hob', when: { did: 'built' }, text: 'A roof over the table. I could cry. I won’t. I might.' },
+  { who: 'hob', when: { did: 'tidewife' }, text: 'They say she’s beaten. I’ll cook something to mark it. When I have something.' },
+  { who: 'hob', when: { stage: 'settlement' }, text: 'A lean-to! We’re practically a town.' },
+  { who: 'hob', text: 'I tried cooking a crab once. It tried cooking me back.' },
+  { who: 'hob', text: 'Food tastes better with someone else at the fire. That’s not cooking, that’s just true.' },
+  { who: 'hob', text: 'Fish on a stick, turned slow. That’s the whole secret. Don’t tell anyone.' },
+  { who: 'hob', when: { part: 'morning' }, text: 'First thing I do every morning is check the fire. Second thing is check the fire again.' },
+  { who: 'hob', when: { part: 'day' }, text: 'Salt from the sea, herbs from the hill. One day I’ll have both at once.' },
+  { who: 'hob', when: { part: 'evening', stage: 'home' }, text: 'Look at us. A whole village round one fire. Who’d have thought.' },
+  { who: 'hob', when: { weather: 'rain' }, text: 'Keep the pot lid on in the rain. Learned that one the hard way.' },
+  { who: 'hob', when: { did: 'gave' }, text: 'Every plank you carry is a meal I owe you. I’m keeping count.' },
+  { who: 'hob', text: 'If anyone asks, the burnt bits are on purpose. Extra flavour.' },
 
-  // ---- Rivet, the Tinkerer ----
+  // ---- Rivet, the Tinkerer (30) ----
   { who: 'rivet', when: { did: 'first' }, text: 'Rivet. I fix things. Or I take them apart to see why they won’t be fixed.' },
   { who: 'rivet', when: { part: 'morning' }, text: 'The tide brought in a nail last night. A real nail. Somebody made that.' },
   { who: 'rivet', when: { part: 'day' }, text: 'Everything the sea brings up came from somewhere. I want to know where.' },
@@ -44,8 +63,28 @@ const LINES = [
   { who: 'rivet', when: { did: 'built' }, text: 'Did you see the joints on that? Not bad. Not bad at all.' },
   { who: 'rivet', text: 'Bring me anything strange the sea washes up. Anything. I mean it.' },
   { who: 'rivet', text: 'That bell on the west sand was cast, not carved. Who was casting bells here?' },
+  { who: 'rivet', when: { part: 'morning' }, text: 'Up early. The tide doesn’t wait and neither do I.' },
+  { who: 'rivet', when: { part: 'day' }, text: 'Hold this. No, the other end. Never mind, I’ve got it.' },
+  { who: 'rivet', when: { part: 'day' }, text: 'A copper nail is worth ten stones. Remember that.' },
+  { who: 'rivet', when: { part: 'evening' }, text: 'I took the storehouse lid apart and put it back. It’s better now. Probably.' },
+  { who: 'rivet', when: { part: 'night', stage: 'village' }, text: 'The lanterns hum if you listen close. Something in the oil.' },
+  { who: 'rivet', when: { weather: 'storm' }, text: 'Everything’s rattling. I’ll be fixing things for a week.' },
+  { who: 'rivet', when: { weather: 'clear' }, text: 'Clear sky. Good light for small work.' },
+  { who: 'rivet', when: { did: 'gave' }, text: 'You’ve been hauling stone to the site. Your back must hate you. Good work.' },
+  { who: 'rivet', when: { did: 'tidewife' }, text: 'Her shell. Planks grown together. I’d give anything for a proper look at how.' },
+  { who: 'rivet', when: { stage: 'settlement' }, text: 'That lean-to’s leaning. It’s in the name, I know, but still.' },
+  { who: 'rivet', text: 'Sea glass is just bottles that forgot what they were.' },
+  { who: 'rivet', text: 'Somebody lived here before. The bell, the stones, the lanterns. Somebody with tools.' },
+  { who: 'rivet', text: 'If it’s broken, bring it here. If it isn’t, bring it anyway. I’ll find something.' },
+  { who: 'rivet', text: 'Don’t touch that. It’s not finished. Nothing’s ever finished.' },
+  { who: 'rivet', when: { part: 'morning' }, text: 'Sleep well? I didn’t. I was thinking about hinges again.' },
+  { who: 'rivet', when: { part: 'day' }, text: 'You can make rope out of a coconut. Rope! Out of a coconut! This island.' },
+  { who: 'rivet', when: { part: 'evening' }, text: 'Too dark for small work now. Big work, maybe. Or a nap.' },
+  { who: 'rivet', when: { weather: 'fogstorm', stage: 'village' }, text: 'The fog leans on the lanterns like it’s testing them. They hold. I checked.' },
+  { who: 'rivet', when: { stage: 'home' }, text: 'Home. Funny word for a place with this many loose nails.' },
+  { who: 'rivet', text: 'A tool that breaks just wanted to be two tools. That’s what I tell myself.' },
 
-  // ---- Wade, the Fisher ----
+  // ---- Wade, the Fisher (30) ----
   { who: 'wade', when: { did: 'first' }, text: 'Wade. I fish. Mostly I watch the water and the water watches back.' },
   { who: 'wade', when: { part: 'morning' }, text: 'Best bites are early, before the light gets on the water.' },
   { who: 'wade', when: { part: 'day' }, text: 'Something big moves out past the cove. Not a fish. Too slow for a fish.' },
@@ -56,8 +95,28 @@ const LINES = [
   { who: 'wade', when: { did: 'tidewife' }, text: 'She’s quiet now, out there. The water feels lighter.' },
   { who: 'wade', text: 'A dock. If we had a dock I could get out past the weed.' },
   { who: 'wade', text: 'The old wreck on the west sand. I don’t like how it sits.' },
+  { who: 'wade', when: { part: 'morning' }, text: 'Mist on the water this morning. Fish like it. I don’t.' },
+  { who: 'wade', when: { part: 'day' }, text: 'Watch the birds. Where they dive, the fish are.' },
+  { who: 'wade', when: { part: 'day' }, text: 'Silverfin come into the shallows after a storm. Remember that.' },
+  { who: 'wade', when: { part: 'evening' }, text: 'Last light’s good for the big ones. They get brave.' },
+  { who: 'wade', when: { part: 'night' }, text: 'Water’s black at night. You can’t see what’s looking up.' },
+  { who: 'wade', when: { weather: 'rain' }, text: 'Rain’s fine. Fish don’t mind getting wet.' },
+  { who: 'wade', when: { weather: 'clear' }, text: 'Calm water. You can see right down to the weed.' },
+  { who: 'wade', when: { did: 'gave' }, text: 'You’re helping build? Good. I’ll catch you the first fish off the dock.' },
+  { who: 'wade', when: { did: 'built' }, text: 'Something got built. I heard the hammering from the shore.' },
+  { who: 'wade', when: { stage: 'village' }, text: 'The bell’s quiet now. The water’s been different since.' },
+  { who: 'wade', text: 'The tide comes in twice a day. You’d think I’d be used to it.' },
+  { who: 'wade', text: 'I caught something once with too many eyes. I threw it back. I’d throw it back again.' },
+  { who: 'wade', text: 'Patience. Most of fishing is standing still and pretending you meant to.' },
+  { who: 'wade', text: 'When the moon’s full, the lantern fish come up. Pretty things. Don’t follow them.' },
+  { who: 'wade', when: { part: 'morning' }, text: 'Saw a fin at dawn. Big one. It saw me too.' },
+  { who: 'wade', when: { part: 'day' }, text: 'Fish bite better if you don’t look like you want them to.' },
+  { who: 'wade', when: { part: 'evening', stage: 'home' }, text: 'The cove’s quiet in the evenings now. Good quiet.' },
+  { who: 'wade', when: { weather: 'fogstorm' }, text: 'The fish go deep when the fog comes. Smart fish.' },
+  { who: 'wade', when: { did: 'first' }, text: 'Careful on the rocks. They’re slippery and they don’t care about you.' },
+  { who: 'wade', text: 'The sea gives and the sea takes. Mostly it takes my bait.' },
 
-  // ---- Reed, the Musician ----
+  // ---- Reed, the Musician (30) ----
   { who: 'reed', when: { did: 'first' }, text: 'Hello! I’m Reed. I had a flute once. I’ll make another.' },
   { who: 'reed', when: { part: 'evening' }, text: 'This is the hour for songs. If only I could remember one all the way through.' },
   { who: 'reed', when: { part: 'night' }, text: 'Shh. Listen. The island hums at night.' },
@@ -65,19 +124,70 @@ const LINES = [
   { who: 'reed', when: { weather: 'fogstorm' }, text: 'If I hum, the fog sounds further away. So I’m humming.' },
   { who: 'reed', text: 'That bell. When it rang, something rang back. Did you hear it?' },
   { who: 'reed', text: 'A village needs a song. I’m working on ours.' },
+  { who: 'reed', when: { part: 'morning' }, text: 'Morning! I woke up with a tune and lost it by the time I sat up.' },
+  { who: 'reed', when: { part: 'day' }, text: 'Tap, tap, tap. That’s the waves. Everything’s a drum if you listen.' },
+  { who: 'reed', when: { weather: 'clear' }, text: 'Clear days are for whistling.' },
+  { who: 'reed', when: { weather: 'storm' }, text: 'Thunder’s just the sky trying to keep time. It’s bad at it.' },
+  { who: 'reed', when: { stage: 'village' }, text: 'Lanterns all round now. It’s like a stage. I’ll need a song worth it.' },
+  { who: 'reed', when: { did: 'built' }, text: 'A new building needs a song. I’ll make one up. It’ll be short.' },
+  { who: 'reed', when: { did: 'tidewife' }, text: 'We should sing about her. Something sad. She was lonely, I think.' },
+  { who: 'reed', text: 'Do you hum? Everyone should hum. It keeps the quiet away.' },
+  { who: 'reed', text: 'Hob says I hum while I eat. Hob’s right.' },
+  { who: 'reed', when: { part: 'morning' }, text: 'Did you sleep? I dreamt in three-four time.' },
+  { who: 'reed', when: { part: 'day' }, text: 'I found a hollow reed by the spring. It almost whistled. Almost.' },
+  { who: 'reed', when: { part: 'day' }, text: 'Clap twice. No, slower. There. That’s the start of a song.' },
+  { who: 'reed', when: { part: 'evening', stage: 'home' }, text: 'When the whole village sits round the fire, that’s the best music there is.' },
+  { who: 'reed', when: { part: 'night' }, text: 'Mmm hmm hmm. Sorry. Sleep-humming. Go on.' },
+  { who: 'reed', when: { weather: 'rain', stage: 'village' }, text: 'Rain on all these new roofs. Every one a different note.' },
+  { who: 'reed', when: { weather: 'fogstorm' }, text: 'Sing with me? Anything. Just so it’s not quiet.' },
+  { who: 'reed', when: { stage: 'camp' }, text: 'A fire and a few logs. That’s all a song really needs.' },
+  { who: 'reed', when: { did: 'gave' }, text: 'You built that? It should have a tune. Everything you build should.' },
+  { who: 'reed', when: { did: 'tidewife' }, text: 'I played her a little song before she woke. I don’t think she liked it.' },
+  { who: 'reed', text: 'Wade says the sea sings at night. Wade’s a poet and doesn’t know it.' },
+  { who: 'reed', text: 'Every place sounds different. This one sounds like it’s waiting.' },
+  { who: 'reed', text: 'Rivet promised to make me a flute. Rivet promises a lot of things.' },
+  { who: 'reed', text: 'I knew all the words once. Now I just know the shape of them.' },
 
-  // ---- Fen, the Wanderer ----
+  // ---- Fen, the Wanderer (30) ----
   { who: 'fen', when: { did: 'first' }, text: 'Fen. I walk. I was walking when the sea picked me up, and I kept on after it put me down.' },
   { who: 'fen', when: { part: 'morning' }, text: 'There are steps cut into the hills inland. Old ones. Have you been up?' },
   { who: 'fen', when: { part: 'night' }, text: 'I don’t sleep much. The stars here aren’t the ones I know.' },
   { who: 'fen', when: { weather: 'fogstorm' }, text: 'I walked in the fog once. I don’t walk in the fog any more.' },
   { who: 'fen', text: 'Every island has an edge. I haven’t found this one’s yet.' },
   { who: 'fen', text: 'You beat her, the thing in the wreck. Everyone’s sleeping better for it.' },
+  { who: 'fen', when: { part: 'day' }, text: 'The Teeth are cold enough to freeze your thoughts. I went anyway. I’d go again.' },
+  { who: 'fen', when: { part: 'evening' }, text: 'The sky goes violet over the Wood at dusk. Have you seen it?' },
+  { who: 'fen', when: { weather: 'rain' }, text: 'Walking in the rain is still walking.' },
+  { who: 'fen', when: { weather: 'clear' }, text: 'Good walking weather. Most weather is.' },
+  { who: 'fen', when: { stage: 'home' }, text: 'I’ve stopped. For now. That’s new for me.' },
+  { who: 'fen', when: { did: 'gave' }, text: 'You’ve been building. I can tell from the splinters.' },
+  { who: 'fen', text: 'Don’t stare at the things in the fog. And don’t look away either. You know what I mean.' },
+  { who: 'fen', text: 'The carving stones talk to you too? I thought it was just me.' },
+  { who: 'fen', text: 'There’s a cave on the Landing that fills with the tide. Go at low water.' },
+  { who: 'fen', text: 'Follow the lanterns. Someone put them where they’d be needed.' },
+  { who: 'fen', when: { part: 'morning' }, text: 'Sunrise from the ridge is worth the climb. Go once, at least.' },
+  { who: 'fen', when: { part: 'day' }, text: 'The Stairs go up and up. I counted them once. Then I lost count.' },
+  { who: 'fen', when: { part: 'day' }, text: 'In the Weeping Wood the trees drip even when it isn’t raining. I didn’t ask why.' },
+  { who: 'fen', when: { part: 'evening' }, text: 'Every evening I mean to set off. Every evening the fire wins.' },
+  { who: 'fen', when: { part: 'night' }, text: 'The island sounds different at night. Bigger.' },
+  { who: 'fen', when: { weather: 'storm' }, text: 'Storms on the Teeth are worse. This is nothing. Still, stay under the roof.' },
+  { who: 'fen', when: { weather: 'fogstorm' }, text: 'There’s something in the fog that only moves when you’re not looking. Keep looking.' },
+  { who: 'fen', when: { stage: 'village' }, text: 'Lanterns all over the village now. I can find my way back in the dark.' },
+  { who: 'fen', when: { did: 'first' }, text: 'You look like someone who walks a lot. Good. So do I.' },
+  { who: 'fen', when: { did: 'built' }, text: 'Things get built while I’m away. I like coming back to find them.' },
+  { who: 'fen', when: { did: 'tidewife' }, text: 'The wreck on the west sand is just a wreck now. I walked right past it.' },
+  { who: 'fen', text: 'I carry nothing I can’t walk with. It makes choosing easy.' },
+  { who: 'fen', text: 'The map doesn’t show everything. The best bits are where it’s blank.' },
+  { who: 'fen', text: 'I’ll stay a while. That’s the most anyone’s ever got out of me.' },
 
-  // ---- anyone ----
+  // ---- anyone (7) ----
   { who: 'any', when: { weather: 'storm' }, text: 'Under the roof! Quick!' },
   { who: 'any', when: { stage: 'home' }, text: 'It feels like home now. I didn’t think it would.' },
   { who: 'any', text: 'Nice to see a face.' },
+  { who: 'any', when: { part: 'night' }, text: 'Shh. Everyone’s sleeping.' },
+  { who: 'any', when: { weather: 'fogstorm' }, text: 'Stay inside the lights.' },
+  { who: 'any', text: 'Mind the fire.' },
+  { who: 'any', when: { stage: 'camp' }, text: 'Glad you found us.' },
 ];
 
 module.exports = { VILLAGERS, LINES };
