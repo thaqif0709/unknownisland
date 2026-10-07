@@ -98,9 +98,9 @@
     const nx = -s.gx / s.g, nz = -s.gz / s.g;
     px += nx * T().SLIDE_SPEED * dt; pz += nz * T().SLIDE_SPEED * dt;
   }
-  // Gliding, from stepHop while in the air: hold Space high enough up, with energy left.
+  // Gliding, from stepHop while in the air: hold Space high enough up (it costs no energy, so even worn out).
   function updateGlide(h) {
-    const want = travelOn() && h.air && h.v <= 0 && (keys[prefs.binds.jump] || jumpBtnHeld) && !nrg.exhausted && nrg.energy > 0
+    const want = travelOn() && h.air && h.v <= 0 && (keys[prefs.binds.jump] || jumpBtnHeld)
       && h.y - (h.floor || 0) >= (glide ? .25 : T().GLIDE_MIN_HEIGHT);
     glide = want;
     return glide;

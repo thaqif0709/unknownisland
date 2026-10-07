@@ -87,23 +87,30 @@
   // She's solid while she lies there (asleep, or her broken shell): a row of circles along her
   // hull, measured from her model, that you walk round like a rock (390-loop.js pushes you out of
   // UI.blockers). Too tall to jump onto. Gone while she's up and fighting.
+  // Her solid footprint follows her model: every point of her (not the sail) that stands out of the
+  // sand, up to head height, marks the 1 m cell it's over; each marked cell is a small circle you
+  // walk round. So the hull, the stern and the eyestalks block you where they are, and the open sand
+  // beside them doesn't.
   function hullBlockers(d) {
-    const m = d.mesh, ry = m.rotation.y, b = new THREE.Box3();
-    m.rotation.y = 0; m.position.set(0, 0, 0); m.updateMatrixWorld(true);
-    m.userData.body.traverse(o => { if (o.isMesh && o.visible && o !== m.userData.sail) b.expandByObject(o); });
-    m.rotation.y = ry; m.position.set(d.x, groundAt(d.x, d.z), d.z); m.updateMatrixWorld(true);
-    const lx = b.max.x - b.min.x, lz = b.max.z - b.min.z, along = lx > lz, len = Math.max(lx, lz), r = Math.min(lx, lz) * .42;
-    const cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, n = Math.max(1, Math.round(len / (r * 1.4)));
-    const out = [];
-    for (let i = 0; i < n; i++) {
-      const k = n === 1 ? 0 : (i / (n - 1) - .5) * (len - 2 * r), x = along ? cx + k : cx, z = along ? cz : cz + k;   // (her own frame)
-      out.push({ type: 'wreck', state: {}, r, x: d.x + x * Math.cos(ry) + z * Math.sin(ry), z: d.z - x * Math.sin(ry) + z * Math.cos(ry) });
-    }
-    return out;
+    const m = d.mesh, v = new THREE.Vector3(), cells = new Map(), C = 1;
+    m.updateMatrixWorld(true);
+    m.userData.body.traverse(o => {
+      if (!o.isMesh || !o.visible || o === m.userData.sail || !o.geometry || !o.geometry.attributes.position) return;
+      for (let q = o; q && q !== m; q = q.parent) if (!q.visible) return;
+      const pos = o.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i += 2) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        const gy = groundAt(v.x, v.z);
+        if (v.y < gy + .15 || v.y > gy + 2.2) continue;   // under the sand, or high overhead
+        const k = Math.floor(v.x / C) + ',' + Math.floor(v.z / C), c = cells.get(k) || { n: 0, x: 0, z: 0 };
+        c.n++; c.x += v.x; c.z += v.z; cells.set(k, c);
+      }
+    });
+    return [...cells.values()].filter(c => c.n >= 3).map(c => ({ type: 'wreck', state: {}, r: .7, x: c.x / c.n, z: c.z / c.n }));
   }
   function setSolid(d, on) {
-    if (on && !d.hull) d.hull = hullBlockers(d);
     UI.blockers = UI.blockers.filter(o => !(d.hull || []).includes(o));
+    if (on) d.hull = hullBlockers(d);   // (again each time: asleep and beaten she lies differently)
     if (on) UI.blockers.push(...d.hull);
   }
   function dormantShow(d) {

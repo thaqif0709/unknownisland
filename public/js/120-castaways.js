@@ -379,15 +379,18 @@
     // with the feet flat, arms resting toward the knees, head hanging a little.
     // av.sit eases 0..1 so sitting down and getting up are smooth.
     av.sit += ((av.sitting && !moving ? 1 : 0) - av.sit) * Math.min(1, dt * 7);
-    const k = av.sit, slouch = .38 * k;
+    // on a seat (a village log, anything raised: av.bench, set by the caller), the legs hang down
+    // over its front with the feet towards the ground, instead of knees up from the ground
+    av.benchK = (av.benchK || 0) + ((av.bench ? 1 : 0) - (av.benchK || 0)) * Math.min(1, dt * 7);
+    const k = av.sit, slouch = .38 * k * (1 - .6 * av.benchK), b = av.benchK;
     const kL = av.legL.userData.knee, kR = av.legR.userData.knee;
     av.legL.rotation.z = av.legR.rotation.z = 0; av.head.rotation.x = 0; av.body.rotation.x = 0; kL.rotation.x = kR.rotation.x = 0;
     av.legL.position.z = av.legR.position.z = .17 * k;   // hips forward a touch so the knees clear the robe
     if (k > .01) {
       av.body.position.y = -.3 * k;   // the robe's hem rests on the ground, not under it
       av.body.rotation.x = slouch;   // lean forward from the hips
-      av.legL.rotation.x = av.legR.rotation.x = -2.15 * k - slouch;   // thighs forward and up
-      kL.rotation.x = kR.rotation.x = 2.05 * k;                       // shins folded back down: knees up
+      av.legL.rotation.x = av.legR.rotation.x = (-2.15 * (1 - b) - 1.45 * b) * k - slouch;   // thighs forward and up (on a seat: forward, level)
+      kL.rotation.x = kR.rotation.x = (2.05 * (1 - b) + 1.5 * b) * k;                       // shins folded back down: knees up (on a seat: hanging down)
       av.legL.rotation.z = -.22 * k; av.legR.rotation.z = .22 * k;
       av.legL.rotation.z = -.12 * k; av.legR.rotation.z = .12 * k;
       if (!(av.swingT > 0)) { av.armL.rotation.x = -1.05 * k; if (!av.held) av.armR.rotation.x = -1.05 * k; }

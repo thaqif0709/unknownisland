@@ -9,18 +9,18 @@
   //   home       strings of bunting between some of them, and the Tidewife's lantern eye on a post by the fire
   // Press V by a seat and you sit on it, facing the fire. The map marks the village once you've
   // been there.
-  const village = { stage: null, group: null, seats: [], blockers: [], halos: [], seenKey: null, seen: false };
+  const village = { stage: null, group: null, seats: [], blockers: [], halos: [], pools: [], lampSpots: [], seenKey: null, seen: false };
   const villageRules = () => RULES.SETTLEMENT, VSITE = WG.SETTLEMENT;
   const villageIx = s => villageRules().STAGES.indexOf(s);
   const villageHas = s => village.stage != null && villageIx(village.stage) >= villageIx(s);
   const vDriftM = softShared(0x77695C), vDriftDk = softShared(0x5A4E44), vAshM = softShared(0x3E3833), vClothM = softShared(0xB9A784);
   const vFlagMs = [0xC4574F, 0xE0A33A, 0x5F7FA8, 0x7C9A6B].map(c => softShared(c));
-  const vLampGlow = new THREE.MeshBasicMaterial({ color: 0xFFD27A });
+  const vLampGlow = new THREE.MeshBasicMaterial({ color: 0xFFC46B });
 
   function villageBuild() {
     if (village.group) { scene.remove(village.group); village.group = null; }
     UI.blockers = UI.blockers.filter(o => !village.blockers.includes(o));
-    village.blockers = []; village.seats = []; village.halos = [];
+    village.blockers = []; village.seats = []; village.halos = []; village.pools = []; village.lampSpots = [];
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
     const { M, V, add, def, taperTube, plank, rock } = BK, g = new THREE.Group();
     const y = (x, z) => groundAt(x, z);
@@ -65,16 +65,20 @@
       block(D.x, D.z, .9);
     }
     if (villageHas('village')) {
-      // lantern posts about the place (not a ring), each with a lamp, lit for good
+      // lantern posts about the place (not a ring), each a tall post with a crooked arm and a warm
+      // lamp hanging from it, lit for good (and lending light to the ground round it at night)
       for (const l of posts) {
-        const gy = y(l.x, l.z);
-        taperTube(g, [V(l.x, gy, l.z), V(l.x, gy + 1.9, l.z)], .08, .06, M.wood2);
-        taperTube(g, [V(l.x, gy + 1.85, l.z), V(l.x + .35, gy + 1.85, l.z)], .04, .04, M.wood2);
-        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(g, new THREE.BoxGeometry(.03, .28, .03), M.wood, [l.x + .35 + dx * .11, gy + 1.62, l.z + dz * .11]);   // an open frame
-        add(g, new THREE.BoxGeometry(.26, .03, .26), M.wood, [l.x + .35, gy + 1.48, l.z]);
-        lamps.push(add(g, new THREE.BoxGeometry(.17, .2, .17), vLampGlow, [l.x + .35, gy + 1.62, l.z]));
-        halos.push([l.x + .35, gy + 1.62, l.z]);
-        add(g, new THREE.ConeGeometry(.2, .14, 4), M.wood2, [l.x + .35, gy + 1.83, l.z]).rotation.y = Math.PI / 4;
+        const gy = y(l.x, l.z), H = 2.8, ax = l.x + .5, top = gy + H;
+        taperTube(g, [V(l.x, gy, l.z), V(l.x, gy + H * .55, l.z), V(l.x - .02, top, l.z)], .1, .065, M.wood2);
+        taperTube(g, [V(l.x - .02, top - .1, l.z), V(l.x + .25, top + .08, l.z), V(ax, top - .04, l.z)], .045, .035, M.wood2);   // the crooked arm
+        taperTube(g, [V(ax, top - .04, l.z), V(ax, top - .22, l.z)], .012, .012, M.black);   // the hook
+        const ly = top - .5;
+        for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(g, new THREE.BoxGeometry(.035, .36, .035), M.black, [ax + dx * .14, ly, l.z + dz * .14]);   // an iron frame
+        add(g, new THREE.BoxGeometry(.33, .04, .33), M.black, [ax, ly - .19, l.z]);
+        lamps.push(add(g, new THREE.BoxGeometry(.24, .3, .24), vLampGlow, [ax, ly, l.z]));
+        halos.push([ax, ly, l.z]);
+        add(g, new THREE.ConeGeometry(.26, .18, 4), M.wood2, [ax, ly + .27, l.z]).rotation.y = Math.PI / 4;
+        village.lampSpots.push({ x: ax, z: l.z, y: ly });
         block(l.x, l.z, .25);
       }
     }
@@ -103,7 +107,12 @@
     lamps.forEach(q => { q.castShadow = false; noInk.add(q); });
     for (const [x, hy, z] of halos) {   // a soft glow round each lamp, stronger at night
       const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: carveGlowTex, color: 0xFFC66A, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .5 }));
-      h.position.set(x, hy, z); h.scale.set(1.6, 1.6, 1); noInk.add(h); g.add(h); village.halos.push(h);
+      h.position.set(x, hy, z); h.scale.set(2.6, 2.6, 1); noInk.add(h); g.add(h); village.halos.push(h);
+    }
+    for (const sp of village.lampSpots) {   // a warm pool of light on the ground under each lamp, at night
+      const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 24), new THREE.MeshBasicMaterial({ map: carveGlowTex, color: 0xFFB25A, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      pool.rotation.x = -Math.PI / 2; pool.position.set(sp.x, groundAt(sp.x, sp.z) + .06, sp.z); pool.renderOrder = 2;
+      noInk.add(pool); g.add(pool); village.pools.push(pool);
     }
     scene.add(g); village.group = g;
     UI.blockers.push(...village.blockers);
@@ -111,6 +120,8 @@
 
   // Seats: you can stand on one, and V beside one sits you on it, facing the fire (380-jumping.js asks).
   const seatNear = (x, z, r) => village.seats.find(s => Math.hypot(s.x - x, s.z - z) < r);
+  // the lamps lend themselves to the fires' light pool at night (390-loop.js: the nearest lit things get a real light)
+  UI.villageLamps = () => village.lampSpots;
   UI.floorAt = (x, z) => (seatNear(x, z, .55) ? villageRules().SEAT_TOP : null);
   UI.seatSnap = () => {
     const s = seatNear(px, pz, 1.4);
@@ -127,8 +138,9 @@
   UI.net.on('village', m => { village.stage = m.stage; villageBuild(); });
   UI.onFrame(() => {   // the lamps' halos: faint by day, full at night
     if (!village.halos.length) return;
-    const k = .25 + .75 * WG.nightFactor(t);
-    for (const h of village.halos) h.material.opacity = k * .75;
+    const n = WG.nightFactor(t), k = .3 + .7 * n, flick = 1 + Math.sin(performance.now() / 260) * .04;
+    for (const h of village.halos) h.material.opacity = k * .95 * flick;
+    for (const p of village.pools) p.material.opacity = n * .55 * flick;
   });
   UI.onFrame(() => {   // been there: the map shows it from now on
     if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().SIZE[village.stage][1] + 8) return;

@@ -343,7 +343,7 @@
       TRUNK_REACH: .75,        // how close to a climbable trunk you must be to grab it
       GLIDE_SPEED: 6,          // forward drift while gliding
       GLIDE_FALL: 1.5,         // how fast you sink while gliding
-      GLIDE_ENERGY: 7,
+      GLIDE_ENERGY: 0,         // (gliding is free: you can glide even worn out)
       GLIDE_MIN_HEIGHT: 2.2,   // above the ground: lower than this and the cloak can't catch the air
       MAX_HEIGHT: 95,          // highest anyone can be shown at (a giant of the Weeping Wood, a glide off a cliff)
     },
@@ -376,7 +376,7 @@
       STORE_REACH: 3,     // and to the storehouse
       FIRE_ID: -1,      // the central fire's id among the island's fires (never saved: it never goes out)
       SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
-      SEAT_R: 3.2, SEAT_TOP: .42,          // how far out the seats are, and how high you sit
+      SEAT_R: 3.2, SEAT_TOP: .36,          // how far out the seats are, and how high you sit (the log's top)
     },
   };
 

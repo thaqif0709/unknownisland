@@ -238,8 +238,8 @@ planned separately by Thaqif):
   `public/js/398-dormant-bosses.js` draws her own model there in a still pose (sunk in the sand,
   claws tucked, lanterns cold, a flicker now and then at night) whenever she isn't fighting, and
   lower and broken (no kelp or sail) once beaten. Asleep her sail still sways in the wind (`sailInWind`,
-  only within 160 m), and while she lies there her hull is solid: a row of circles measured from
-  her model goes in `UI.blockers`, which the walk in 390-loop.js pushes you out of like rocks. E beside her sends `{ t: 'boss-wake', id }`
+  only within 160 m), and while she lies there her hull is solid: her model's points that stand out of the sand mark 1 m
+  cells, each a small circle in `UI.blockers`, which the walk in 390-loop.js pushes you out of like rocks. E beside her sends `{ t: 'boss-wake', id }`
   (`island.bossWake`): before her time it only says so; while the Landing's last quest
   (`landing_wake`, condition `{ type: 'wake', boss }`) is carved, one `WAKE_ITEM` (lamp oil)
   answers it, the chain calls her (`bossWakeNext` makes her come woken) and she appears where
@@ -286,7 +286,10 @@ planned separately by Thaqif):
   change; lamps kept out of the bake so they glow), puts its buildings in `UI.blockers`, offers the
   seats through `UI.floorAt` and `UI.seatSnap` (380-jumping.js: V by a seat sits you on it facing
   the fire), and marks the map once you've been within the ring (localStorage
-  `ui-village-seen-<island>`). Admins: `/village <stage>`. Tests: `tests/server/settlement.test.js`,
+  `ui-village-seen-<island>`). The lamp posts join the fires' light pool (`UI.villageLamps`, 390-loop.js
+  gives the nearest lit things a real light) and lay a warm pool on the ground at night; sitting on a
+  seat (`hop.floor` above .2) poses the frog with its legs hanging (`av.bench`, 120-castaways.js).
+  Admins: `/village <stage>`. Tests: `tests/server/settlement.test.js`,
   `tests/browser/settlement.test.js`.
 - **Build projects and the storehouse (S2, flag `settlement`).** `server/content/projects.js` lists the
   projects (id, name, `spot` in `WG.SETTLEMENT`, `cost`, `unlocks`): the Fishing Dock (250 wood, 80

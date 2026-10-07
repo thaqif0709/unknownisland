@@ -91,7 +91,7 @@ test('gliding and climbing use energy', async () => {
   };
   const e0 = await hold(undefined, 400);
   const e1 = await hold('glide', 2000);
-  assert.ok(e1 < e0 - T.GLIDE_ENERGY, `gliding for 2 s: ${e0} -> ${e1}`);
+  assert.ok(e1 >= e0 - .5, `gliding is free: ${e0} -> ${e1}`);
   const e2 = await hold('climb', 1500);
   assert.ok(e2 < e1 - T.HANG_ENERGY, `climbing for 1.5 s: ${e1} -> ${e2}`);
 });

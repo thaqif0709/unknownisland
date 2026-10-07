@@ -147,14 +147,15 @@
       if (l.lit && inGame()) { l.fuel = Math.max(0, l.fuel - dt); }
       if (l.lit) lit.push({ f: l, s: 1, d: Math.hypot(l.x - px, l.z - pz), lantern: true });
     });
+    if (UI.villageLamps) for (const l of UI.villageLamps()) lit.push({ f: l, s: 1, d: Math.hypot(l.x - px, l.z - pz), lamp: true });   // the village's lamp posts (399-settlement.js)
     lit.sort((a, b) => a.d - b.d);
     fireLights.forEach((l, i) => {
       const e = lit[i];
       if (!e) { l.intensity = 0; return; }
-      const h = e.lantern ? (e.f.big ? 2.8 : 1.6) : 1.1;
+      const h = e.lamp ? e.f.y - groundAt(e.f.x, e.f.z) : e.lantern ? (e.f.big ? 2.8 : 1.6) : 1.1;
       l.position.set(e.f.x, groundAt(e.f.x, e.f.z) + h, e.f.z);
-      l.distance = e.lantern ? (e.f.big ? 30 : 18) : 14;
-      l.intensity = e.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * e.s;
+      l.distance = e.lamp ? 12 : e.lantern ? (e.f.big ? 30 : 18) : 14;
+      l.intensity = e.lamp ? 1.25 + Math.sin(elapsed * 4 + i) * .06 : e.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * e.s;
     });
 
     // Your own castaway: moved locally, reported to the server.
@@ -233,6 +234,7 @@
     }
     stepHop(hop, dt);
     if (hero) {
+      hero.bench = sitting && (hop.floor || 0) > .2;   // (sitting up on a seat: legs hang, 120-castaways.js)
       poseCastaway(hero, px, pz, face, moving ? (running ? 2 : 1) : 0, state === 'dead' || knockT > 0, dt, elapsed); applyHop(hero, hop.y, hop.air, hop.land, hop.charge >= 0 ? hop.charge / CHARGE_FULL : 0);
       if (travelPose()) poseTravel(hero, travelPose(), elapsed, moving);
       hero.leafGlide = travelPose() === 'glide' && UI.leafGlider && UI.leafGlider.on();
@@ -251,6 +253,7 @@
       const s = r.remote.sample();
       if (r.knockT > 0) r.knockT -= dt;
       if (r.bubble && (r.bubbleT -= dt) <= 0) { r.bubble = null; renderTag(r); }
+      r.av.bench = (r.stand || 0) > .2;   // (sitting up on something: legs hang, 120-castaways.js)
       poseCastaway(r.av, s.x, s.z, s.face, s.moving, !!s.dead || r.knockT > 0, dt, elapsed);
       r.standS = (r.standS || 0) + ((r.stand || 0) - (r.standS || 0)) * Math.min(1, dt * 8);   // standing on a rock
       r.av.root.position.y += r.standS;
