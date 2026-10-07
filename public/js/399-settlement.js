@@ -6,7 +6,7 @@
   //              140-fires.js), with log seats round it
   //   settlement more seats, a lean-to and a pile of driftwood
   //   village    lantern posts about the place, lit for good (the whole village is clear of fog)
-  //   home       strings of bunting between some of them, and the Tidewife's lantern eye on a post by the fire
+  //   home       a string of fairy lights between two of them, and the Tidewife's lantern eye on a post by the fire
   // Press V by a seat and you sit on it, facing the fire. The map marks the village once you've
   // been there.
   const village = { stage: null, group: null, seats: [], blockers: [], halos: [], pools: [], lampSpots: [], seenKey: null, seen: false };
@@ -14,7 +14,8 @@
   const villageIx = s => villageRules().STAGES.indexOf(s);
   const villageHas = s => village.stage != null && villageIx(village.stage) >= villageIx(s);
   const vDriftM = softShared(0x77695C), vDriftDk = softShared(0x5A4E44), vAshM = softShared(0x3E3833), vClothM = softShared(0xB9A784);
-  const vFlagMs = [0xC4574F, 0xE0A33A, 0x5F7FA8, 0x7C9A6B].map(c => softShared(c));
+  const vFairyCols = [0xFFD98A, 0xFFB86B, 0xFFE9B8].map(c => new THREE.Color(c));
+  const vFairyMs = vFairyCols.map(c => new THREE.MeshBasicMaterial({ color: c.clone() }));   // (their colour is set each frame: dim by day, bright at night)
   const vLampGlow = new THREE.MeshBasicMaterial({ color: 0xFFC46B });
 
   function villageBuild() {
@@ -83,16 +84,17 @@
       }
     }
     if (villageHas('home')) {
-      // bunting in a few loose strings between posts (VSITE.bunting): a gateway down to the sea, and one by the lean-to
+      // strings of fairy lights between posts (VSITE.bunting): small warm bulbs on a sagging wire,
+      // dim by day, glowing and twinkling at night (kept out of the bake, like the lamps)
       const Ls = posts;
       for (const [i, j] of VSITE.bunting) {
-        const a = Ls[i], b = Ls[j], ya = y(a.x, a.z) + 1.8, yb = y(b.x, b.z) + 1.8, span = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(4, Math.round(span / .9));
+        const a = Ls[i], b = Ls[j], ya = y(a.x, a.z) + 2.25, yb = y(b.x, b.z) + 2.25, span = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(6, Math.round(span / .42));
         for (let k = 1; k < n; k++) {
-          const t = k / n, sag = Math.sin(t * Math.PI) * span * .07, px2 = a.x + (b.x - a.x) * t, pz2 = a.z + (b.z - a.z) * t, py2 = ya + (yb - ya) * t - sag;
-          const flag = add(g, new THREE.ConeGeometry(.12, .3, 3), vFlagMs[(i + k) % 4], [px2, py2 - .14, pz2]);
-          flag.rotation.set(Math.PI, Math.atan2(b.x - a.x, b.z - a.z), 0);
+          const t = k / n, sag = Math.sin(t * Math.PI) * span * .08;
+          const bulb = add(g, new THREE.SphereGeometry(.055, 8, 6), vFairyMs[k % vFairyMs.length], [a.x + (b.x - a.x) * t, ya + (yb - ya) * t - sag - .06, a.z + (b.z - a.z) * t]);
+          lamps.push(bulb);
         }
-        taperTube(g, [V(a.x, ya, a.z), V((a.x + b.x) / 2, (ya + yb) / 2 - span * .07, (a.z + b.z) / 2), V(b.x, yb, b.z)], .012, .012, M.bone);
+        taperTube(g, [V(a.x, ya, a.z), V((a.x + b.x) / 2, (ya + yb) / 2 - span * .08, (a.z + b.z) / 2), V(b.x, yb, b.z)], .01, .01, M.black);
       }
       // the Tidewife's lantern eye, on a post by the fire: the village's trophy
       const T = VSITE.trophy, gy = y(T.x, T.z);
@@ -141,6 +143,8 @@
     const n = WG.nightFactor(t), k = .3 + .7 * n, flick = 1 + Math.sin(performance.now() / 260) * .04;
     for (const h of village.halos) h.material.opacity = k * .95 * flick;
     for (const p of village.pools) p.material.opacity = n * .55 * flick;
+    const now2 = performance.now() / 1000;
+    vFairyMs.forEach((m, i) => m.color.copy(vFairyCols[i]).multiplyScalar(.45 + .55 * n * (.82 + .18 * Math.sin(now2 * 2.3 + i * 2.1))));   // twinkling, a little out of step
   });
   UI.onFrame(() => {   // been there: the map shows it from now on
     if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().SIZE[village.stage][1] + 8) return;

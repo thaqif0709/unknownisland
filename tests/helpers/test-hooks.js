@@ -122,7 +122,8 @@ const COMMANDS = {
   },
   // Set the clock (0 = midnight, .5 = noon; night is before .22 and from .8), the weather,
   // and/or the player's hunger (and the like; warmth: the Teeth's, C6).
-  set(p, { time, weather, hunger, thirst, health, energy, day, warmth }) {
+  set(p, { time, weather, hunger, thirst, health, energy, day, warmth, dread }) {
+    if (typeof dread === 'number') { p.dread = dread; this.sendMe(p); }
     if (typeof warmth === 'number') { p.warmth = warmth; p.warmthSent = null; }
     if (typeof day === 'number') this.day = day;   // (the moon follows the day: WG.moonPhase)
     if (typeof health === 'number') { p.health = health; this.sendMe(p); }
@@ -199,7 +200,7 @@ const COMMANDS = {
     return { fuel: f.fuel };
   },
   state(p) {
-    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null };
+    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null, dread: p ? p.dread : null };
   },
 };
 

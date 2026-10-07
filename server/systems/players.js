@@ -205,6 +205,7 @@ const methods = {
       if (nf < .5 && p.fog < .3 && !p.under) dd += D.DAY;
       if (this.mobs.of('stilled').some(s => Math.hypot(s.x - p.x, s.z - p.z) < RULES.STILLED.NEAR_RADIUS)) dd += RULES.STILLED.NEAR_DREAD;
       if (dd > 0 && this.has(p, 'moon_wing')) dd *= 1.3;
+      if (!p.under && this.atVillage && this.atVillage(p.x, p.z)) dd = Math.min(dd, D.LIGHT);   // in the village (S1): no dread, only calm, as by a fire
       p.dread = Math.max(0, Math.min(100, p.dread + dd * dt));
       const T = RULES.TRAVEL, drain = p.pose === 'glide' ? T.GLIDE_ENERGY : p.pose === 'climb' ? (p.moving ? T.CLIMB_ENERGY : T.HANG_ENERGY) : 0;
       p.running = WG.stepEnergy(p, dt, p.wantSprint && p.moving, drain);

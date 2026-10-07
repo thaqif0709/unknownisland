@@ -1181,7 +1181,7 @@
     // lantern posts where a village would put them (not a ring: the village's edge is felt, not drawn):
     // two framing the path down to the dock, one by the lean-to, one by the pile, one at each side
     const lanterns = [[-.38, 10.5], [.38, 10.5], [Math.PI - 1.15, 9.5], [Math.PI + .75, 8.8], [-Math.PI / 2 + .62, 9.6], [Math.PI / 2 - .5, 8.6]].map(([a, r]) => at(sea + a, r));
-    const bunting = [[0, 1], [2, 5]];   // strings of flags between posts (lantern indexes), from Home: a gateway down to the sea, and one by the lean-to
+    const bunting = [[2, 5]];   // strings of fairy lights between posts (lantern indexes), from Home: one on the lean-to side, away from the dock
     const lean = at(sea + Math.PI - .75, 7.5), pile = at(sea + Math.PI + .9, 6.2);
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
       table: at(sea - Math.PI / 2, 9.5),   // (the Cooking Shelter's site, S2: east, clear of the lean-to and the posts)

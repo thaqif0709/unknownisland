@@ -85,3 +85,16 @@ test('it grows with its stage: the fog-free village and the cleared ground widen
     assert.equal((await a.test('village', { clearAt: at(3) })).clear, false, 'a cold ring keeps no fog away');
   } finally { a.close(); }
 });
+
+test('in the village, dread only goes down, even alone at night', async () => {
+  const a = await server.join('calm');
+  try {
+    await a.test('village', { stage: 'camp' });
+    await a.test('place', { x: SITE.x + 7, z: SITE.z + 2 });   // inside, away from the fire's own warmth
+    await a.test('set', { time: .9, weather: 'clear', health: 100, hunger: 100, thirst: 100, dread: 40 });
+    await new Promise(r => setTimeout(r, 1500));
+    const s = await a.test('state');
+    assert.ok(s.dread < 40, `dread went down (${s.dread})`);
+    await a.test('village', { stage: 'campfire' });
+  } finally { a.close(); }
+});
