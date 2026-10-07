@@ -28,6 +28,39 @@
     return fx + fz <= 1 ? ha + (hd - ha) * fx + (hb - ha) * fz : hc + (hb - hc) * (1 - fx) + (hd - hc) * (1 - fz);
   }
   const terrainMat = soft(0xffffff, { vertexColors: true });
+  // Rock on the cliffs (flag cliffrock): wherever the ground is steep, the colour it would have
+  // (grass, sand) gives way to stone, worked out per pixel from where it is and which way it faces:
+  // layers of rock (strata, gently wavy, each its own shade in the toon's few steps), a dark seam
+  // at the foot of each layer, and cracks that run up through some layers and stop at others.
+  // Gentle slopes keep their colour, so the grass lip stays on top of a cliff.
+  const CLIFF = { STEEP: [.8, .56], LAYER: .6, CRACKS: .2 };   // steep: from this slope (the normal's y) to fully rock; layers about 1.7 m; cracks every ~5 m
+  const cliffU = { cliffOn: { value: 1 } };
+  terrainMat.onBeforeCompile = sh => {
+    sh.uniforms.cliffOn = cliffU.cliffOn;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWPos; varying vec3 vWNrm;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz; vWNrm = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vWPos; varying vec3 vWNrm; uniform float cliffOn;
+      float cH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float cN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(cH(i), cH(i + vec2(1., 0.)), f.x), mix(cH(i + vec2(0., 1.)), cH(i + vec2(1., 1.)), f.x), f.y); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      float steep = cliffOn * smoothstep(${CLIFF.STEEP[0].toFixed(2)}, ${CLIFF.STEEP[1].toFixed(2)}, normalize(vWNrm).y);
+      if (steep > .001) {
+        vec2 hd = normalize(vec2(-vWNrm.z, vWNrm.x) + 1e-4);   // along the face
+        float u = dot(vWPos.xz, hd), wob = cN(vec2(u * .12, vWPos.y * .08)) * 1.4;
+        float ly = vWPos.y * ${CLIFF.LAYER.toFixed(2)} + wob, layer = floor(ly), band = fract(ly);
+        float tone = floor(cN(vec2(u * .07, layer * 3.7)) * 3.) / 2.;   // each layer its own shade (three steps)
+        vec3 rock = mix(vec3(.70, .65, .56), vec3(.55, .52, .46), tone);
+        rock = mix(rock, vec3(.60, .63, .52), step(.82, cH(vec2(layer, 7.))) * .6);   // a mossy layer now and then
+        rock *= 1. - .32 * (1. - smoothstep(.0, .09, band));   // the seam at each layer's foot
+        float cu = u * ${CLIFF.CRACKS.toFixed(2)} + cN(vec2(vWPos.y * .3, u * .05)) * .9;
+        float crack = (1. - smoothstep(.012, .03, .5 - abs(fract(cu) - .5))) * step(.45, cH(vec2(floor(cu + .5), layer)));   // (a thin line where cu crosses a whole number)
+        rock = mix(rock, vec3(.30, .26, .24), crack * .75);
+        diffuseColor.rgb = mix(diffuseColor.rgb, rock, steep);
+      }`);
+  };
+  UI.onFrame(() => { cliffU.cliffOn.value = WG.feature('cliffrock') ? 1 : 0; });
   let caveList = [];   // the caves (W9, 135-caves.js): the ground is cut away where a cave's mouth comes up through it
   function buildTerrain(cx, cz) {
     const x0 = cx * CH, z0 = cz * CH, N = CH + 1;
