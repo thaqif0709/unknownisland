@@ -987,9 +987,12 @@
         for(const a of[-1.55,-.55,.55,1.55]) stool(a,-1.34);
 
         // Side seating extension: two small communal tables.
-        for(const b of[-.10,1.10]){
+        // two trestle tables with the serving cart between them; a stool at each end of a table and
+        // two along its outer side, none of them sharing a spot
+        for(const [b,out] of[[-.22,-1],[1.26,1]]){
           trestle(3.18,b,1.30,.70,.74);
-          stool(2.42,b);stool(3.94,b);
+          stool(2.36,b,Math.PI/2);stool(4.0,b,Math.PI/2);
+          stool(2.86,b+out*.64);stool(3.52,b+out*.64);
         }
 
         // Side seating canopy: the same full coconut fronds laid over a simple timber lean-to.
@@ -1045,14 +1048,14 @@
         for(const a of[-1.35,-.68,0,.68,1.35]) lantern(a,-1.02,2.18,.42);
 
         // Side service cart beneath awning.
-        boxLocal(3.22,.58,.67,[1.38,.10,.62],counterM);
+        boxLocal(3.22,.52,.67,[1.38,.10,.56],counterM);
         for(const da of[-.52,.52])for(const db of[-.21,.21]){
-          const q=local(3.22+da,.58+db);
+          const q=local(3.22+da,.52+db*.9);
           taperTube(g,[V(q.x,baseY+.03,q.z),V(q.x,baseY+.62,q.z)],.045,.038,stallDark);
         }
         // Large baskets and bowls on cart.
         for(const a of[2.85,3.22,3.58]){
-          const q=local(a,.58);
+          const q=local(a,.52);
           add(g,new THREE.CylinderGeometry(.14,.10,.10,10),ceramicM,[q.x,baseY+.78,q.z]);
         }
 
@@ -1077,9 +1080,6 @@
           }
         }
 
-        // Extra side stools — intentionally obvious seating density.
-        stool(2.62,-.18); stool(3.88,-.18);
-        stool(2.62,1.28); stool(3.88,1.28);
 
         // --- Dense lived-in ramen stall detail pass ---
 
@@ -1178,8 +1178,6 @@
           const basin=add(g,new THREE.CylinderGeometry(.25,.18,.10,12),metalM,[q.x,baseY+.86,q.z]);
         }
 
-        // Extra stools tucked down the awning side for a busier social space.
-        stool(2.62,1.70);stool(3.36,1.70);stool(4.02,1.42);
         K.block(at.x,at.z,1.45);
       }else{
         // Construction site remains readable as the future stall footprint.
