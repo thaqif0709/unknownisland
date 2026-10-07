@@ -57,6 +57,7 @@ ${models}
   sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16 }); scene.add(sun);
   const camera = new THREE.PerspectiveCamera(42, 1, .1, 400);
   const controls = new THREE.OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * .49;
+  window.__view = { camera, controls };   // (for screenshots from a script)
   // the shore for the dock: sand rising out of the water on one side (the sea is "north", -z)
   const shoreY = (x, z) => z > 0 ? Math.min(1.2, .25 + z * .09) : -1.6;
   const flatY = () => 0;
