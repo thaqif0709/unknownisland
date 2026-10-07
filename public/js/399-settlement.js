@@ -810,10 +810,14 @@
     // drawn 1.35 times its modelled size, so a frog fits at the counter and under the roof: built in a
     // group of its own at the spot, scaled, the ground still followed and the sign left at its own size
     cookhouse(K, at, built, p) {
-      const S = 1.35, gy = K.y(at.x, at.z), G = new THREE.Group();
-      G.position.set(at.x, gy, at.z); G.scale.setScalar(S); K.g.add(G);
-      const w = (x, z) => [at.x + x * S, at.z + z * S];
-      PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: (K.fire.x - at.x) / S, z: (K.fire.z - at.z) / S },
+      // It faces the camp fire, and sits SHIFT (model units) along its length from the spot, so its side
+      // seating stays clear of the lantern post on that side.
+      const S = 1.35, SHIFT = -.9, away = Math.atan2(at.x - K.fire.x, at.z - K.fire.z);
+      const ox = at.x + Math.cos(away) * SHIFT * S, oz = at.z - Math.sin(away) * SHIFT * S, gy = K.y(ox, oz), G = new THREE.Group();
+      G.position.set(ox, gy, oz); G.scale.setScalar(S); K.g.add(G);
+      const w = (x, z) => [ox + x * S, oz + z * S];
+      // (the model builds its back wall toward `fire`: point that away, so its counter and seats face the camp fire)
+      PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: -(K.fire.x - ox) / S, z: -(K.fire.z - oz) / S },
         y: (x, z) => (K.y(...w(x, z)) - gy) / S,
         block: (x, z, r) => K.block(...w(x, z), r * S),
         sign: (pp, x, z, face) => K.sign(pp, ...w(x, z), face) }, { x: 0, z: 0 }, built, p);
@@ -1267,7 +1271,7 @@
         for(const c of corners)taperTube(g,[V(c.x,y(c.x,c.z),c.z),V(c.x,y(c.x,c.z)+.9,c.z)],.05,.04,M.wood2);
         for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];taperTube(g,[V(a.x,y(a.x,a.z)+.8,a.z),V(b.x,y(b.x,b.z)+.8,b.z)],.01,.01,M.bone);}
       }
-      const sg=local(-3.3,-2.4);K.sign(p,sg.x,sg.z,f);   // (out in front of the stall's corner, clear of its crates)
+      const sg=local(-2.2,-2.3);K.sign(p,sg.x,sg.z,f+Math.PI);   // (out in front of the stall's corner, clear of its crates, facing the way the counter does)
     },
   };
   // ---- end project models ----
