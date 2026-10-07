@@ -807,7 +807,18 @@
     },
     // the Cooking Shelter (Thaqif's ramen-stall model, v6.8): corner stakes and a string; built, a cook's stall
     // under a roof of coconut leaves laid in overlapping rows, plank-built stools and trestle tables beside it
+    // drawn 1.35 times its modelled size, so a frog fits at the counter and under the roof: built in a
+    // group of its own at the spot, scaled, the ground still followed and the sign left at its own size
     cookhouse(K, at, built, p) {
+      const S = 1.35, gy = K.y(at.x, at.z), G = new THREE.Group();
+      G.position.set(at.x, gy, at.z); G.scale.setScalar(S); K.g.add(G);
+      const w = (x, z) => [at.x + x * S, at.z + z * S];
+      PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: (K.fire.x - at.x) / S, z: (K.fire.z - at.z) / S },
+        y: (x, z) => (K.y(...w(x, z)) - gy) / S,
+        block: (x, z, r) => K.block(...w(x, z), r * S),
+        sign: (pp, x, z, face) => K.sign(pp, ...w(x, z), face) }, { x: 0, z: 0 }, built, p);
+    },
+    cookhouseAt(K, at, built, p) {
       const { M, V, add, taperTube, plank } = BK, { g, y } = K;
       const f=Math.atan2(K.fire.x-at.x,K.fire.z-at.z), fx=Math.sin(f),fz=Math.cos(f),sx=Math.cos(f),sz=-Math.sin(f);
       const local=(a,b)=>({x:at.x+sx*a+fx*b,z:at.z+sz*a+fz*b});
