@@ -192,7 +192,9 @@
           const under = cs.k === 'in';   // in a cave, the things up on the ground aren't in your way
           const push = o => {
             if (o.state.gone || o.type === 'dig' || (UI.things[o.type] && UI.things[o.type].solid === false)) return;
-            if (hop.y > 0 && hop.y >= topOf(o) - .05) return;   // high enough (or standing on top): pass over it
+            const top = o.top != null ? o.top - Math.max(groundAt(nx, nz), -.75) : topOf(o);   // (a blocker with its own top: a height over the sea, e.g. a crate on the dock)
+            if (hop.y > 0 && hop.y >= top - .05) return;   // high enough (or standing on top): pass over it
+            if (o.base != null && hop.y + FROG_H < o.base - Math.max(groundAt(nx, nz), -.75)) return;   // (and wading under the dock, the things on it are over your head)
             // off the ground (jumping, or standing on something) and up among the leaves: they're solid.
             // On foot you walk under and around trees as before, so palms and their coconuts stay reachable.
             if ((o.type === 'tree' || o.type === 'palm') && o.mesh && hop.y > .05 && hop.y + FROG_H > o._leafBottom && hop.y < o._top) {
