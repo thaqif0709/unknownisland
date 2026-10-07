@@ -11,6 +11,8 @@
   // been there.
   const village = { stage: null, group: null, seats: [], blockers: [], halos: [], pools: [], lampSpots: [], seenKey: null, seen: false };
   const villageRules = () => RULES.SETTLEMENT, VSITE = WG.SETTLEMENT;
+  // inside the village (as the server's atVillage): warm, and no dread, from Camp on
+  UI.inVillage = (x, z) => { if (!WG.feature('settlement') || !village.stage) return false; const r = (villageRules().SIZE[village.stage] || [0])[0]; return r > 0 && Math.hypot(x - VSITE.x, z - VSITE.z) < r; };
   const villageIx = s => villageRules().STAGES.indexOf(s);
   const villageHas = s => village.stage != null && villageIx(village.stage) >= villageIx(s);
   const vDriftM = softShared(0x77695C), vDriftDk = softShared(0x5A4E44), vAshM = softShared(0x3E3833), vClothM = softShared(0xB9A784);

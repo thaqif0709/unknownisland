@@ -208,7 +208,7 @@ const COMMANDS = {
     return { fuel: f.fuel };
   },
   state(p) {
-    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null, dread: p ? p.dread : null };
+    return { day: this.day, time: this.time, weather: this.weather, env: this.env, stilled: this.mobs.of('stilled').length, inv: p ? { ...p.inv } : null, dread: p ? p.dread : null, warm: p ? p.warm : null };
   },
 };
 

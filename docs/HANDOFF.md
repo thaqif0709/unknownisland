@@ -280,7 +280,8 @@ planned separately by Thaqif):
   swallowing a lantern (lanterns.js), fires_dawn counts and saving all skip it, and E with wood says it
   needs none. The village grows with its stage: `RULES.SETTLEMENT.SIZE[stage] = [safe, cleared]`
   (Camp 10/14 m up to Home 26/30 m). Inside `safe` (`atVillage`) `villageLights()` keeps the fog off
-  (lights()) and `inLight` is true; within `cleared` the seed's trees, rocks, bushes, ore and dig spots
+  (lights()), `inLight` is true, dread only falls and you're warm (players.js; the HUD says "Warm in the village",
+  `UI.inVillage` in 399); within `cleared` the seed's trees, rocks, bushes, ore and dig spots
   get `gone, cleared` state (`clearSite`, at load, on chunk loads and on every stage change, sent as
   `objs`), their own state kept in `o.wasState` and saved instead, and given back when the village
   shrinks (a reset) or the flag goes off. The lantern posts spread out with it (`LANTERN_SPREAD`). Messages: welcome `village: { stage }`,

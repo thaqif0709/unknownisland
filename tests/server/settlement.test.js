@@ -86,7 +86,7 @@ test('it grows with its stage: the fog-free village and the cleared ground widen
   } finally { a.close(); }
 });
 
-test('in the village, dread only goes down, even alone at night', async () => {
+test('in the village, dread only goes down and you keep warm, even alone at night', async () => {
   const a = await server.join('calm');
   try {
     await a.test('village', { stage: 'camp' });
@@ -95,6 +95,10 @@ test('in the village, dread only goes down, even alone at night', async () => {
     await new Promise(r => setTimeout(r, 1500));
     const s = await a.test('state');
     assert.ok(s.dread < 40, `dread went down (${s.dread})`);
+    assert.equal(s.warm, true, 'warm, away from the fire');
+    await a.test('place', { x: SITE.x + S.SIZE.camp[0] + 6, z: SITE.z });   // (outside it: cold)
+    await new Promise(r => setTimeout(r, 400));
+    assert.equal((await a.test('state')).warm, false, 'cold outside it');
     await a.test('village', { stage: 'campfire' });
   } finally { a.close(); }
 });

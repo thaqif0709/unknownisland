@@ -306,7 +306,7 @@
       if (knockT > 0 || stats.down) { temp.textContent = 'Knocked down\u2026'; temp.className = 'temp cold'; }
       else if (nrg.exhausted) { temp.textContent = 'Exhausted. Catch your breath.'; temp.className = 'temp cold'; }
       else if (stats.fog > .5) { temp.textContent = 'The fog is thick here.'; temp.className = 'temp cold'; }
-      else if (night) { temp.textContent = stats.warm ? (WG.feature('torchlight') && torchOf(hero) && ![...fires.values()].some(f => f.fuel > 0 && Math.hypot(f.x - px, f.z - pz) < WG.FIRES[f.kind].warm) ? 'Warm by your torch' : 'Warm by the fire') : 'Cold'; temp.className = 'temp ' + (stats.warm ? 'warm' : 'cold'); }
+      else if (night) { temp.textContent = stats.warm ? (UI.inVillage && UI.inVillage(px, pz) && ![...fires.values()].some(f => f.fuel > 0 && Math.hypot(f.x - px, f.z - pz) < WG.FIRES[f.kind].warm) ? 'Warm in the village' : WG.feature('torchlight') && torchOf(hero) && ![...fires.values()].some(f => f.fuel > 0 && Math.hypot(f.x - px, f.z - pz) < WG.FIRES[f.kind].warm) ? 'Warm by your torch' : 'Warm by the fire') : 'Cold'; temp.className = 'temp ' + (stats.warm ? 'warm' : 'cold'); }
       else { temp.textContent = ''; temp.className = 'temp'; }
       renderInventory();
     }
