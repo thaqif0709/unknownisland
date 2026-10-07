@@ -207,21 +207,497 @@
       for (const o of [-.38, .38]) { const band = add(g, new THREE.BoxGeometry(.06, .64, .74), M.black, [S2.x + Math.cos(f) * o, gy + .31, S2.z - Math.sin(f) * o]); band.rotation.y = f; }
       K.block(S2.x, S2.z, .6);
     },
-    // the Fishing Dock: stakes in the water and planks on the shore; built, a jetty out into the cove
+    // the Fishing Dock: V5.0 — fishing boat rebuilt with Tidewife sail rig and exact lantern-eye parts
     dock(K, at, built, p) {
-      const { M, V, taperTube, plank } = BK, { g, y } = K;
+      const { M, V, add, taperTube, plank } = BK, { g, y } = K;
       const f = K.sea, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
-      const along = d => ({ x: at.x + fx * d, z: at.z + fz * d });   // d < 0 is on the shore, > 0 out over the water
-      if (built) {   // (S6 makes it something to stand and fish on)
-        const deck = .55;
-        for (let d = -3; d <= 10; d += .55) { const q = along(d); plank(g, [q.x, Math.max(deck, y(q.x, q.z) + .2), q.z], [2.3, .09, .48], [0, f, 0], (Math.round(d / .55) % 3) ? M.wood : M.wood2); }
-        for (let d = -1; d <= 10; d += 2.75) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -1.5, q.z + sz * s), V(q.x + sx * s, deck + .5, q.z + sz * s)], .1, .09, M.wood2); }
-      } else {
-        for (let d = 0; d <= 8; d += 4) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -.8, q.z + sz * s), V(q.x + sx * s, 1.1, q.z + sz * s)], .07, .05, M.wood2); }
-        const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
-        K.block(q.x + sx * .4, q.z + sz * .4, .8);
+      const along = d => ({ x: at.x + fx * d, z: at.z + fz * d });
+      const local = (side, d) => ({ x: at.x + sx * side + fx * d, z: at.z + sz * side + fz * d });
+      const deck = .58;
+      const tideWreckWood=softShared(BK.C.wood), tideWreckWood2=softShared(BK.C.wood2),
+        tideWreckWet=softShared(0x2b2722), tideKelp=softShared(BK.C.kelp), tideBarnacle=softShared(BK.C.bone);
+      const woodLight=softShared(0x806346), woodDark=softShared(0x4f3929), wetWood=softShared(0x40352d),
+        fishM=softShared(0x6f8990), fishDark=softShared(0x455d62), fishBelly=softShared(0xb7b6a4),
+        ropeM=softShared(0x9b815d), ropeDark=softShared(0x5e503c), baitM=softShared(0x8a5944),
+        rustM=softShared(0x6b3c2c), algaeM=softShared(0x40533a), barnacleM=softShared(0xc0b69b);
+      const boardMarkM=softShared(0x3c2c23);
+      const seaweedM=softShared(0x304b35), seaweedLightM=softShared(0x526545), seaweedWetM=softShared(0x263d31);
+      function seaweedClump(pos,scale=1,rot=0){
+        const q=new THREE.Group(); q.position.set(pos.x,deck+.008,pos.z); q.rotation.y=f+rot; q.scale.setScalar(scale); g.add(q);
+        const mats=[seaweedM,seaweedLightM,seaweedWetM];
+        for(let i=0;i<7;i++){ const x=(i-3)*.045,h=.22+(i%4)*.07; const blade=add(q,new THREE.BoxGeometry(.045,.012,h),mats[i%3],[x,.010,0]); blade.rotation.x=Math.PI/2; blade.rotation.y=(i-3)*.10; blade.rotation.z=.10*Math.sin(i*1.7); }
+        add(q,BK.def(.15,.025,.11,170+Math.round(scale*10),1),seaweedWetM,[0,-.005,0]); return q;
       }
-      const s = along(-3.5); K.sign(p, s.x + sx * 1.9, s.z + sz * 1.9, f + Math.PI);
+      function boxAt(pos, size, mat, yy=deck){ const q=add(g,new THREE.BoxGeometry(...size),mat,[pos.x,yy,pos.z]); q.rotation.y=f; return q; }
+      function ropeTube(points,r=.018,mat=ropeM){ taperTube(g,points,r,r*.86,mat); }
+      function fish(pos,rot=0,scale=1){
+        const q=new THREE.Group(); q.position.set(pos.x,deck+.060,pos.z); q.rotation.y=f+rot; q.scale.setScalar(scale); g.add(q);
+        const body=add(q,BK.def(.27,.075,.105,41+Math.round(scale*10),2),fishM);
+        add(q,new THREE.SphereGeometry(.018,7,5),M.black,[.225,.028,.072]);
+        const belly=add(q,new THREE.SphereGeometry(.19,8,5),fishBelly,[.015,-.045,0],[1.05,.23,.58]);
+        const tail=add(q,new THREE.ConeGeometry(.115,.23,3),fishDark,[-.33,0,0]); tail.rotation.z=Math.PI/2;
+        const fin=add(q,new THREE.ConeGeometry(.055,.15,3),fishDark,[-.01,.07,0]); fin.rotation.z=Math.PI;
+        const sideFin=add(q,new THREE.ConeGeometry(.045,.12,3),fishDark,[.04,-.005,.09]); sideFin.rotation.x=Math.PI/2;
+        return q;
+      }
+      function crate(pos,w=.72,d=.55,h=.38){
+        const q=new THREE.Group(); q.position.set(pos.x,deck+h/2+.02,pos.z); q.rotation.y=f; g.add(q);
+        add(q,new THREE.BoxGeometry(w,h,d),woodDark);
+        for(const yy of[-h*.38,h*.38]) add(q,new THREE.BoxGeometry(w+.04,.045,d+.04),woodLight,[0,yy,0]);
+        for(const xx of[-w*.43,w*.43]) add(q,new THREE.BoxGeometry(.045,h+.04,d+.04),woodLight,[xx,0,0]);
+        return q;
+      }
+      function fishBucket(pos,scale=1){
+        const q=new THREE.Group(); q.position.set(pos.x,deck,pos.z); q.rotation.y=f; q.scale.setScalar(scale); g.add(q);
+        add(q,new THREE.CylinderGeometry(.28,.24,.38,10),wetWood,[0,.19,0]);
+        for(let j=0;j<3;j++){const band=add(q,new THREE.TorusGeometry(.255,.018,5,12),rustM,[0,.08+j*.13,0]);band.rotation.x=Math.PI/2;}
+        add(q,new THREE.CylinderGeometry(.235,.235,.018,10),fishDark,[0,.385,0]);
+        for(let i=0;i<5;i++){
+          const fq=new THREE.Group(); fq.position.set((i%3-1)*.10,.42+Math.floor(i/3)*.035,(i%2-.5)*.10); fq.rotation.y=i*.72; q.add(fq);
+          add(fq,BK.def(.16,.045,.065,80+i,1),fishM);
+          const tail=add(fq,new THREE.ConeGeometry(.065,.13,3),fishDark,[-.19,0,0]);tail.rotation.z=Math.PI/2;
+        }
+        const handle=add(q,new THREE.TorusGeometry(.30,.014,5,16,Math.PI),M.black,[0,.36,0]);handle.rotation.z=Math.PI/2;
+        return q;
+      }
+      function groundRod(pos,rot=0,scale=1){
+        const q=new THREE.Group(); q.position.set(pos.x,deck+.018,pos.z); q.rotation.y=f+rot; q.scale.setScalar(scale); g.add(q);
+        const rod=add(q,new THREE.CylinderGeometry(.012,.022,1.65,7),woodDark,[0,0,0]); rod.rotation.z=Math.PI/2;
+        add(q,new THREE.CylinderGeometry(.028,.035,.30,7),ropeDark,[-.68,0,0]).rotation.z=Math.PI/2;
+        const reel=add(q,new THREE.TorusGeometry(.075,.015,5,12),rustM,[-.43,.055,0]); reel.rotation.y=Math.PI/2;
+        return q;
+      }
+      function netPatch(pos,scale=1){
+        // Net is built directly in world space. taperTube() does not return a mesh,
+        // so do not try to reposition its return value.
+        const ca=Math.cos(f+.12), sa=Math.sin(f+.12);
+        const wp=(lx,lz)=>V(
+          pos.x + ca*lx + sa*lz,
+          deck+.025,
+          pos.z - sa*lx + ca*lz
+        );
+        for(let i=-3;i<=3;i++){
+          const x=i*.10*scale;
+          ropeTube([wp(x,-.34*scale),wp(x,.34*scale)],.009,ropeM);
+        }
+        for(let i=-3;i<=3;i++){
+          const z=i*.10*scale;
+          ropeTube([wp(-.34*scale,z),wp(.34*scale,z)],.009,ropeM);
+        }
+        // visible rope coils sell the net even at game camera distance
+        for(let i=0;i<3;i++){
+          const ring=add(g,new THREE.TorusGeometry((.18+i*.035)*scale,.014,5,18),ropeM,[pos.x,deck+.032+i*.006,pos.z]);
+          ring.rotation.x=Math.PI/2; ring.rotation.z=f+i*.22;
+        }
+      }
+      if (built) {
+        // Wider 3.5 m working deck, deliberately uneven and individually weathered.
+        for (let d=-3; d<=10; d+=.48) {
+          const idx=Math.round((d+3)/.48), mat=idx%5===0?woodDark:idx%3===0?woodLight:M.wood;
+          // Hand-built dock: every board sits a little differently instead of forming a perfect grid.
+          const sideShift=.055*Math.sin(idx*1.73)+.025*Math.sin(idx*.61);
+          const depthShift=.025*Math.sin(idx*2.41);
+          const lift=.018*Math.sin(idx*1.19)+.010*Math.cos(idx*2.7);
+          const yaw=.018*Math.sin(idx*2.13)+.010*Math.cos(idx*.83);
+          const roll=.020*Math.sin(idx*1.37);
+          const length=3.55-(idx%6===0?.12:0)+(idx%9===0?.08:0);
+          const c=local(sideShift,d+depthShift);
+
+          // Some boards are split, shortened or missing completely.
+          if([8,19].includes(idx)){
+            for(const side of[-1,1]){
+              const cc=local(side*.92+sideShift,d+depthShift);
+              plank(g,[cc.x,deck-.025+lift,cc.z],[1.40+(idx%2)*.10,.09,.42],
+                [roll*side,f+side*.035+yaw,side*.045],mat);
+            }
+          } else if([4,13,24].includes(idx)){
+            const off=idx%2?-.28:.32, cc=local(off+sideShift,d+depthShift);
+            plank(g,[cc.x,deck-.015+lift,cc.z],[2.58+(idx%3)*.08,.09,.42],
+              [roll,f+(idx%2?.035:-.04)+yaw,(idx%2?.055:-.045)],mat);
+            // crooked broken fragment left near the snapped end
+            const spl=local(off+(idx%2?1.28:-1.28)+sideShift,d+depthShift+.03);
+            plank(g,[spl.x,deck-.045+lift,spl.z],[.34+(idx%2)*.08,.065,.26],
+              [roll*.6,f+(idx%2?.18:-.14),(idx%2?.18:-.15)],woodDark);
+          } else {
+            plank(g,[c.x,deck+lift,c.z],[length,.095,.42],
+              [roll,f+yaw,(idx%3-1)*.012+.012*Math.sin(idx*.9)],mat);
+          }
+
+          // Grain marks follow the same imperfect placement.
+          if(idx%2===0){
+            const m=local(sideShift+(idx%3-1)*.52,d+depthShift);
+            plank(g,[m.x,deck+.052+lift,m.z],[.55+(idx%4)*.05,.008,.025],
+              [roll,f+yaw+.01,0],boardMarkM);
+          }
+          if(idx%7===0){
+            const m=local(sideShift-.9,d+depthShift);
+            plank(g,[m.x,deck+.054+lift,m.z],[.24+(idx%3)*.04,.009,.018],
+              [roll,f+yaw+.16,0],boardMarkM);
+          }
+        }
+        // Heavy edge beams and posts.
+        for(const side of[-1.68,1.68]){
+          for(let d=-1;d<=10;d+=2.35){const c=local(side,d);taperTube(g,[V(c.x,-1.55,c.z),V(c.x,deck+.48,c.z)],.115,.09,woodDark);}
+        }
+        // Boss-grade dock weathering: split grain, nail heads, wet staining and chipped edges.
+        for(let d=-2.7, n=0; d<=9.8; d+=.72,n++){
+          const c=along(d);
+          for(const side of[-1.32,-.55,.32,1.18]){
+            if((n+Math.round(side*10))%3===0) continue;
+            const p=local(side,d+.05*Math.sin(n*2.1+side));
+            const grain=plank(g,[p.x,deck+.055,p.z],[.018,.006,.20+(n%3)*.08],[0,f+.03*Math.sin(n),0],boardMarkM);
+          }
+          for(const side of[-1.48,1.48]){
+            const p=local(side,d);
+            add(g,new THREE.CylinderGeometry(.022,.026,.012,7),M.black,[p.x,deck+.059,p.z]).rotation.x=Math.PI/2;
+          }
+        }
+        // Barnacles attached directly to the actual dock pilings.
+        // No separate green cylinders in the water.
+        for(const side of[-1.68,1.68]) for(let d=-1,pi=0;d<=10;d+=2.35,pi++){
+          const c=local(side,d);
+          for(let j=0;j<4;j++){
+            const ang=j*2.399+pi, rr=.112;
+            const bn=add(g,new THREE.ConeGeometry(.022+(j%2)*.010,.050,6),barnacleM,
+              [c.x+Math.cos(ang)*rr,.02+(j%3)*.085,c.z+Math.sin(ang)*rr]);
+            bn.rotation.z=.35*Math.cos(ang);
+          }
+        }
+        // Seaweed washed onto the planks and caught around damp dock edges.
+        seaweedClump(local(-1.40,.55),.95,.18); seaweedClump(local(1.32,3.35),.72,-.30); seaweedClump(local(-1.18,6.72),.82,.42); seaweedClump(local(.92,9.10),.62,-.12);
+        // Flat damp stains visually anchor washed-up seaweed to the timber.
+        for(const [side,d,sc] of[[-1.40,.55,.95],[1.32,3.35,.72],[-1.18,6.72,.82],[.92,9.10,.62]]){
+          const c=local(side,d);
+          const stain=add(g,new THREE.CircleGeometry(.19*sc,10),seaweedWetM,[c.x,deck+.052,c.z]);
+          stain.rotation.x=-Math.PI/2;
+        }
+
+        // Edge rope lashings around selected posts.
+        for(const side of[-1.68,1.68]) for(const d of[1.35,6.05,8.4]){
+          const c=local(side,d);
+          for(let j=0;j<4;j++){
+            const ring=add(g,new THREE.TorusGeometry(.125+j*.004,.012,5,14),ropeDark,[c.x,deck+.20+j*.035,c.z]);
+            ring.rotation.x=Math.PI/2; ring.rotation.z=f+j*.16;
+          }
+        }
+        // Fish crates: one open-ish display crate and stacked working crates.
+        crate(local(-1.15,1.0),.78,.58,.38); crate(local(-1.12,1.65),.66,.52,.34); crate(local(1.15,5.8),.78,.58,.38);
+        for(let i=0;i<3;i++){const c=local(-1.15+(i%2)*.23,1.0+(i%2)*.10); fish(c,(i%2?.2:-.15),.75);}
+        // Loose catch concentrated around the working areas — active, but not overloaded.
+        const looseFish=[
+          [.30,3.15,.35,1.0],[.65,3.45,-.25,.82],[.05,3.62,.08,.72],
+          [-.72,4.65,.48,.88],
+          [.62,7.25,-.35,.90],[-.45,8.65,-.28,.82]
+        ];
+        looseFish.forEach(v=>fish(local(v[0],v[1]),v[2],v[3]));
+        // Two overflowing fish buckets anchor the catch without overcrowding the dock.
+        fishBucket(local(-1.02,2.55),1.0);
+        fishBucket(local(.82,8.75),.92);
+        // Extra stacked crates and tackle boxes.
+        crate(local(-1.05,5.65),.72,.56,.36); crate(local(-.92,6.15),.62,.48,.31);
+        crate(local(1.03,7.75),.82,.60,.40); crate(local(.92,8.30),.58,.45,.30);
+        // Rods actually lying across the planks.
+        groundRod(local(.15,2.25),.18,1.0);
+        groundRod(local(-.25,5.65),-.28,.95);
+        groundRod(local(.10,8.05),.42,1.05);
+        // Bait bucket + bait chunks.
+        const bp=local(1.18,2.15); add(g,new THREE.CylinderGeometry(.24,.20,.34,10),M.black,[bp.x,deck+.17,bp.z]);
+        add(g,new THREE.CylinderGeometry(.20,.20,.02,10),baitM,[bp.x,deck+.35,bp.z]);
+        for(let i=0;i<6;i++){const b=local(.90+(i%3)*.12,2.38+Math.floor(i/3)*.12);add(g,new THREE.SphereGeometry(.035+(i%2)*.012,6,4),baitM,[b.x,deck+.038,b.z]);}
+        // Nets, rope and floats scattered along one edge.
+        const np=local(1.08,4.1); netPatch(np,.9);
+        for(let i=0;i<5;i++){const c=local(1.45,3.55+i*.23);add(g,new THREE.SphereGeometry(.055,7,5),i%2?M.bone:softShared(0xb75b42),[c.x,deck+.060,c.z]);}
+        // Fishing rods leaning against the rail.
+        for(let i=0;i<2;i++){const a=local(-1.48,4.3+i*.48),b=local(-1.32,4.3+i*.48);ropeTube([V(a.x,deck-.005,a.z),V(b.x,deck+1.48,b.z)],.018,woodDark);}
+        // Proper traditional wooden working fishing boat.
+        // Long plank-built hull, pointed/raked ends, internal ribs, gunwales and an open working deck.
+        const boat=local(3.45,6.15),boatG=new THREE.Group();
+        boatG.position.set(boat.x,.08,boat.z);boatG.rotation.y=f;boatG.scale.set(1.48,1.28,1.55);g.add(boatG);
+
+        const hullStations=[
+          {z:-1.78,w:.10,y:.42},{z:-1.52,w:.40,y:.22},{z:-1.08,w:.61,y:.09},
+          {z:-.45,w:.72,y:0},{z:.35,w:.70,y:0},{z:1.05,w:.55,y:.11},
+          {z:1.52,w:.29,y:.30},{z:1.78,w:.08,y:.50}
+        ];
+        function hullStrake(side,level,mat){
+          const fullness=level===0?.94:level===1?1:.91;
+          const pts=hullStations.map(st=>V(side*st.w*fullness,st.y+(level-.72)*.25,st.z));
+          taperTube(boatG,pts,level===1?.115:.095,level===1?.082:.064,mat);
+        }
+        // Visible longitudinal hull planking.
+        hullStrake(-1,0,tideWreckWet); hullStrake(1,0,tideWreckWet);
+        hullStrake(-1,1,tideWreckWood); hullStrake(1,1,tideWreckWood);
+        hullStrake(-1,2,tideWreckWood2); hullStrake(1,2,tideWreckWood2);
+
+        // Keel and strongly raked bow/stern posts.
+        taperTube(boatG,[V(0,-.25,-1.57),V(0,-.32,-.72),V(0,-.34,.38),V(0,-.20,1.52)],.105,.070,tideWreckWet);
+        taperTube(boatG,[V(0,-.18,-1.56),V(0,.22,-1.76),V(0,.73,-1.90)],.105,.068,tideWreckWood2);
+        taperTube(boatG,[V(0,-.14,1.50),V(0,.30,1.72),V(0,.66,1.84)],.095,.060,tideWreckWood2);
+
+        // Upper gunwales following the sheer of the hull.
+        for(const side of[-1,1]){
+          const rail=hullStations.slice(1,-1).map(st=>V(side*st.w,st.y+.34,st.z));
+          taperTube(boatG,rail,.070,.052,tideWreckWood2);
+        }
+
+        // Curved transverse frames/ribs visibly tie both sides together.
+        [-1.18,-.78,-.36,.08,.50,.90,1.26].forEach((zz,i)=>{
+          const ww=.70-Math.abs(zz)*.22;
+          taperTube(boatG,[V(-ww,.06,zz),V(-ww*.82,-.15,zz),V(0,-.29,zz),V(ww*.82,-.15,zz),V(ww,.06,zz)],
+            .045,.032,i%2?tideWreckWood:tideWreckWood2);
+        });
+
+        // Open working floorboards.
+        for(let zz=-1.15;zz<=1.10;zz+=.26){
+          const ww=.47-Math.abs(zz)*.075;
+          plank(boatG,[0,-.015,zz],[ww*2,.052,.19],[0,0,0],Math.round((zz+1.2)*10)%2?tideWreckWood:tideWreckWood2);
+        }
+
+        // Proper cross-thwarts / fisherman benches.
+        [-.92,-.38,.48,1.02].forEach((zz,i)=>{
+          const ww=.57-Math.abs(zz)*.08;
+          plank(boatG,[0,.25+(i%2)*.012,zz],[ww*2,.075,.21],[0,(i%2?-.012:.012),0],i%2?tideWreckWood:tideWreckWood2);
+        });
+
+        // Small raised foredeck and stern platform, still leaving the center open for fishing.
+        for(const [zz,ww] of[[-1.48,.30],[-1.31,.45],[1.27,.41],[1.43,.29]])
+          plank(boatG,[0,.34,zz],[ww*2,.07,.18],[0,0,0],tideWreckWood2);
+
+        // Crossing oars/oarlocks removed to keep the water gap and working deck clean.
+
+        // Tidewife wreckage language applied to the real hull surfaces.
+        for(const [xx,yy,zz,rr] of[
+          [-.57,.03,-.92,.030],[.60,.05,-.35,.027],[-.53,.08,.72,.028],[.43,.14,1.22,.024]
+        ]) for(let j=0;j<3;j++)
+          add(boatG,new THREE.ConeGeometry(rr,.075+j*.012,6),j%2?tideBarnacle:BK.M.bone,[xx,yy+j*.055,zz+j*.035]);
+
+        for(const [side,zz,ang] of[[-1,-.62,.12],[1,.42,-.10],[-1,1.00,.18]]){
+          const ww=.62-Math.abs(zz)*.13;
+          const kelp=add(boatG,new THREE.BoxGeometry(.045,.012,.42),tideKelp,[side*ww,.04,zz]);
+          kelp.rotation.y=ang;kelp.rotation.x=.14;
+        }
+
+        // Practical gear sits inside the open hull.
+        function boatCrate(px,py,pz,w=.36,d=.29,h=.23){
+          const q=new THREE.Group();q.position.set(px,py,pz);boatG.add(q);
+          add(q,new THREE.BoxGeometry(w,h,d),tideWreckWood);
+          for(const yy of[-h*.38,h*.38])add(q,new THREE.BoxGeometry(w+.025,.035,d+.025),tideWreckWood2,[0,yy,0]);
+          for(const xx of[-w*.42,w*.42])add(q,new THREE.BoxGeometry(.035,h+.025,d+.025),tideWreckWood2,[xx,0,0]);
+          return q;
+        }
+        function boatRopeCoil(px,py,pz,scale=.18){
+          const q=new THREE.Group();q.position.set(px,py,pz);boatG.add(q);
+          for(let j=0;j<5;j++){
+            const rr=scale*(.55+j*.13);
+            const ring=add(q,new THREE.TorusGeometry(rr,.010,5,18),ropeDark,[0,j*.006,0]);
+            ring.rotation.x=Math.PI/2;
+          }
+          return q;
+        }
+        boatCrate(-.25,.33,.67,.37,.29,.23);
+        boatCrate(.27,.32,.88,.31,.26,.20);
+        boatRopeCoil(.27,.35,-.58,.18);
+        const netBundle=new THREE.Group();netBundle.position.set(-.28,.33,.30);boatG.add(netBundle);
+        for(let j=0;j<5;j++){
+          const rr=.15+j*.018;
+          taperTube(netBundle,[V(-rr,0,0),V(0,.025,rr*.45),V(rr,0,0)],.008,.005,j%2?ropeDark:ropeM);
+        }
+
+        // Tidewife surviving sail rig, scaled for the fishing boat.
+        // Same construction language: mast + yard + snapped tip + bone/rope rigging + torn procedural sail.
+        const mastBase=V(.05,.30,.28), mastTop=V(.12,2.55,.25);
+        taperTube(boatG,[mastBase,mastTop],.070,.042,tideWreckWood2);
+        const yardL=V(-.72,2.16,.25), yardR=V(.92,2.16,.25);
+        taperTube(boatG,[yardL,yardR],.052,.034,tideWreckWood2);
+        taperTube(boatG,[mastTop,V(.15,2.72,.24),V(.09,2.88,.23)],.038,.008,tideWreckWood2);
+
+        const sailGeo=new THREE.BufferGeometry(), sailCols=15,sailRows=11,sailPos=[],sailUV=[],sailIdx=[];
+        for(let yy=0;yy<sailRows;yy++)for(let xx=0;xx<sailCols;xx++){
+          const u=xx/(sailCols-1),v=yy/(sailRows-1);
+          const topX=yardL.x+(yardR.x-yardL.x)*u;
+          const lowerCenter=.10, lowerHalf=.50;
+          const bottomX=lowerCenter+(u-.5)*lowerHalf*2;
+          const px=THREE.MathUtils.lerp(topX,bottomX,v);
+          const py=2.145-v*1.36;
+          const pz=.25+Math.sin(u*Math.PI*2+v*2.4)*.018;
+          sailPos.push(px,py,pz); sailUV.push(u,v);
+        }
+        for(let yy=0;yy<sailRows-1;yy++)for(let xx=0;xx<sailCols-1;xx++){
+          // Same Tidewife ragged-hole logic, reduced to boat scale.
+          if(((xx*7+yy*11)%23)<3 || (yy>7 && ((xx+yy)%4===0 || xx<2 || xx>sailCols-4)))continue;
+          const q=yy*sailCols+xx,r=q+1,c=q+sailCols,d=c+1;
+          sailIdx.push(q,c,r,r,c,d);
+        }
+        sailGeo.setAttribute('position',new THREE.Float32BufferAttribute(sailPos,3));
+        sailGeo.setAttribute('uv',new THREE.Float32BufferAttribute(sailUV,2));
+        sailGeo.setIndex(sailIdx); sailGeo.computeVertexNormals();
+        const tideSailMat=new THREE.MeshStandardMaterial({color:0x817967,roughness:1,metalness:0,side:THREE.DoubleSide,transparent:true,opacity:.9});
+        const tideSail=new THREE.Mesh(sailGeo,tideSailMat); tideSail.name='boatTidewifeTornSail'; boatG.add(tideSail);
+
+        // Rigging ropes removed for a cleaner fishing-boat silhouette.
+        // low weathered work cabin / storage box gives the enlarged boat more believable mass
+        add(boatG,new THREE.BoxGeometry(.88,.55,.82),tideWreckWood,[.05,.53,-.50]);
+        add(boatG,new THREE.BoxGeometry(.98,.08,.92),tideWreckWood2,[.05,.84,-.50]);
+        // Exact Tidewife lantern-eye construction, scaled down and mounted to the cabin.
+        function boatTideLantern(px,py,pz,scale=1,seed=1){
+          const L=new THREE.Group(); L.position.set(px,py,pz); L.scale.setScalar(scale); boatG.add(L);
+          add(L,new THREE.CylinderGeometry(.22,.27,.13,8),BK.M.black,[0,.32,0]);
+          add(L,new THREE.CylinderGeometry(.25,.20,.13,8),BK.M.black,[0,-.31,0]);
+          const glass=add(L,new THREE.CylinderGeometry(.18,.18,.52,10),M.glow,[0,0,0]);
+          glass.name='boatTideLanternGlass'; glass.userData.flickerSeed=seed+1.7;
+          const flame=add(L,new THREE.SphereGeometry(.075,10,7),new THREE.MeshBasicMaterial({color:0xffc35a}),[0,-.055,0],[1,1.45,1]);
+          flame.name='boatTideLanternFlame'; flame.userData.flickerSeed=seed+2.2;
+          const lampLight=new THREE.PointLight(0xffad45,2.8,7.5,2);
+          lampLight.position.set(0,0,0); lampLight.name='boatTideLanternLight'; lampLight.userData.flickerSeed=seed+1.3; L.add(lampLight);
+          const halo=add(L,new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffa63d,transparent:true,opacity:.11,blending:THREE.AdditiveBlending,depthWrite:false}),[0,0,0],[1,1.15,1]);
+          halo.name='boatTideLanternHalo'; halo.userData.flickerSeed=seed+3.1;
+          for(let c=0;c<6;c++){
+            const aa=c/6*Math.PI*2,xx=Math.cos(aa)*.205,zz=Math.sin(aa)*.205;
+            taperTube(L,[V(xx,-.27,zz),V(xx,.27,zz)],.018,.018,BK.M.black);
+          }
+          const ring=add(L,new THREE.TorusGeometry(.16,.025,6,14),BK.M.black,[0,.50,0]); ring.rotation.x=Math.PI/2;
+          return L;
+        }
+        // Same single Tidewife lamp, now mounted to a proper stern lantern bracket.
+        taperTube(boatG,[V(-.34,.35,1.26),V(-.34,1.05,1.26)],.040,.028,tideWreckWood2);
+        taperTube(boatG,[V(-.34,1.03,1.26),V(-.12,1.03,1.26)],.032,.022,tideWreckWood2);
+        boatTideLantern(-.12,.89,1.26,.48,1.2);
+
+        add(boatG,new THREE.BoxGeometry(.55,.28,.45),tideWreckWood,[.12,.36,.62]);
+        const coil=add(boatG,new THREE.TorusGeometry(.25,.022,6,20),ropeDark,[-.10,.42,.70]);coil.rotation.x=Math.PI/2;
+        // mooring ropes from boat to dock posts
+        const tie1=local(1.65,5.15),tie2=local(1.65,7.0);
+                // Tidewife wreckage language: kelp strips, barnacles and mismatched repair planks.
+        for(const [xx,zz,rr] of[[-.63,-.82,.035],[.63,-.28,.030],[-.62,.62,.032],[.62,1.02,.028]]){
+          for(let j=0;j<3;j++) add(boatG,new THREE.ConeGeometry(rr,.09+j*.015,6),j%2?tideBarnacle:BK.M.bone,[xx,.02+j*.07,zz+j*.05]);
+        }
+        for(const [xx,zz,ang] of[[-.64,-.55,.12],[.64,.30,-.10],[-.62,.92,.18]]){
+          const kelp=add(boatG,new THREE.BoxGeometry(.045,.012,.52),tideKelp,[xx,.08,zz]);
+          kelp.rotation.y=ang; kelp.rotation.x=.12;
+        }
+        // Legacy pre-rebuild boat ribs/keel/oars removed.
+        // The V5 hull above now owns all structural geometry.
+        // A second bundled net and cork floats inside the boat.
+        for(let j=0;j<4;j++){
+          const rr=add(boatG,new THREE.TorusGeometry(.17+j*.025,.012,5,15),ropeDark,[.12,.43,.66]);
+          rr.rotation.x=Math.PI/2; rr.rotation.z=j*.25;
+        }
+        for(let j=0;j<5;j++) add(boatG,new THREE.SphereGeometry(.04+(j%2)*.01,6,4),j%2?M.bone:softShared(0xa84f38),[-.28+j*.13,.47,.52+(j%2)*.08]);
+
+        // Working clutter: knife, chopping board, fish scales/blood stains, baskets and hooks.
+        const cb=local(.82,-1.48);
+        const board=boxAt(cb,[.72,.035,.42],woodLight,deck+.79);
+        const knifeP=local(.78,-1.47);
+        // Proper fishing/fillet knife: thin tapered metal blade with pointed tip and wooden handle.
+        const knifeG=new THREE.Group();knifeG.position.set(knifeP.x,deck+.826,knifeP.z);knifeG.rotation.y=f+.22;g.add(knifeG);
+        const bladeGeo=new THREE.BufferGeometry();
+        bladeGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+          -.20,0,-.035,  .13,0,-.030,  .25,0,0,
+          -.20,0,.035,   .13,0,.030,   .25,0,0
+        ],3));
+        bladeGeo.setIndex([0,1,3, 1,4,3, 1,2,4, 2,5,4]);
+        bladeGeo.computeVertexNormals();
+        const bladeMat=new THREE.MeshStandardMaterial({color:0x777873,roughness:.42,metalness:.38,side:THREE.DoubleSide});
+        const blade=new THREE.Mesh(bladeGeo,bladeMat);blade.rotation.x=-Math.PI/2;knifeG.add(blade);
+        // short dark tang/guard and worn wooden grip
+        add(knifeG,new THREE.BoxGeometry(.035,.028,.080),BK.M.black,[-.215,.010,0]);
+        const handle=add(knifeG,new THREE.BoxGeometry(.20,.045,.072),woodDark,[-.315,.012,0]);
+        handle.rotation.z=.015;
+        // two small handle pins
+        for(const xx of[-.35,-.28])add(knifeG,new THREE.CylinderGeometry(.009,.009,.048,6),rustM,[xx,.034,0]).rotation.x=Math.PI/2;
+        for(let i=0;i<10;i++){
+          const sc=local(.55+(i%5)*.12,-1.18+Math.floor(i/5)*.10);
+          add(g,new THREE.SphereGeometry(.012+(i%3)*.004,5,3),fishBelly,[sc.x,deck+.065,sc.z]);
+        }
+        // Wicker baskets suggested by layered rope rings.
+        for(const [side,d] of[[-1.12,7.9],[1.10,.25]]){
+          const c=local(side,d);
+          for(let j=0;j<5;j++){
+            const ring=add(g,new THREE.TorusGeometry(.22-j*.012,.014,6,18),ropeM,[c.x,deck+.020+j*.055,c.z]);
+            ring.rotation.x=Math.PI/2;
+          }
+        }
+        // More wharf storytelling: barrels, hanging catch and spare rope.
+        for(const [side,d,sc] of[[-1.15,-.15,.85],[1.10,6.65,.78],[-1.12,9.15,.72]]){
+          const c=local(side,d);
+          add(g,new THREE.CylinderGeometry(.28*sc,.31*sc,.58*sc,9),woodDark,[c.x,deck+.29*sc,c.z]);
+          for(const yy of[deck+.08*sc,deck+.48*sc]){const ring=add(g,new THREE.TorusGeometry(.30*sc,.016,5,12),rustM,[c.x,yy,c.z]);ring.rotation.x=Math.PI/2;}
+        }
+        // Supported fish drying/display rack.
+        {
+          const rd=3.48;
+          const left=local(-1.34,rd-.62), right=local(-1.34,rd+.62);
+          const postTop=deck+1.72;
+
+          // Two posts planted into/through the dock.
+          taperTube(g,[V(left.x,deck-.12,left.z),V(left.x,postTop,left.z)],.060,.045,woodDark);
+          taperTube(g,[V(right.x,deck-.12,right.z),V(right.x,postTop,right.z)],.060,.045,woodDark);
+
+          // Crossbeam physically supported by both posts.
+          taperTube(g,[V(left.x,postTop,left.z),V(right.x,postTop,right.z)],.052,.045,woodDark);
+
+          // Small diagonal braces so the rack reads as constructed, not floating.
+          const lb=local(-1.34,rd-.43), rb=local(-1.34,rd+.43);
+          taperTube(g,[V(left.x,deck+.42,left.z),V(lb.x,deck+.82,lb.z)],.030,.024,woodDark);
+          taperTube(g,[V(right.x,deck+.42,right.z),V(rb.x,deck+.82,rb.z)],.030,.024,woodDark);
+
+          // Three fish hanging from the beam.
+          [-.36,0,.36].forEach((off,i)=>{
+            const hp=local(-1.34,rd+off);
+            ropeTube([V(hp.x,postTop-.02,hp.z),V(hp.x,deck+1.12,hp.z)],.008,ropeDark);
+            const fq=new THREE.Group();
+            fq.position.set(hp.x,deck+.96,hp.z);
+            fq.rotation.z=Math.PI/2;
+            fq.rotation.y=f;
+            g.add(fq);
+            add(fq,BK.def(.18,.05,.07,120+i,1),i===1?fishM:fishDark);
+            const ft=add(fq,new THREE.ConeGeometry(.07,.14,3),fishDark,[-.21,0,0]);
+            ft.rotation.z=Math.PI/2;
+          });
+        }
+        // Lantern and gutting/work table near shore end.
+        const wt=local(.85,-1.5);boxAt(wt,[1.28,.11,.68],woodLight,deck+.72);
+        // scarred cutting-table grain
+        for(let j=-3;j<=3;j++){const gp=local(.85+j*.15,-1.5);const scar=add(g,new THREE.BoxGeometry(.012,.006,.40),boardMarkM,[gp.x,deck+.781,gp.z]);scar.rotation.y=f;}
+        // Four proper table legs, inset beneath all four corners.
+        for(const side of[-.47,.47])for(const depth of[-.22,.22]){
+          const c=local(.85+side,-1.5+depth);
+          taperTube(g,[V(c.x,deck,c.z),V(c.x,deck+.68,c.z)],.050,.043,woodDark);
+        }
+        // Lower side stretchers make the gutting table structurally believable.
+        for(const depth of[-.22,.22]){
+          const a=local(.85-.47,-1.5+depth),b=local(.85+.47,-1.5+depth);
+          taperTube(g,[V(a.x,deck+.23,a.z),V(b.x,deck+.23,b.z)],.032,.028,woodDark);
+        }
+        // Dock entrance lamp — exact same Tidewife lantern component used on the boat.
+        {
+          const lp=local(-1.45,-1.25);
+          taperTube(g,[V(lp.x,deck-.06,lp.z),V(lp.x+.025,deck+1.72,lp.z)],.060,.043,tideWreckWood);
+
+          function dockTideLantern(px,py,pz,scale=1,seed=1){
+            const L=new THREE.Group(); L.position.set(px,py,pz); L.scale.setScalar(scale); g.add(L);
+            add(L,new THREE.CylinderGeometry(.22,.27,.13,8),BK.M.black,[0,.32,0]);
+            add(L,new THREE.CylinderGeometry(.25,.20,.13,8),BK.M.black,[0,-.31,0]);
+            const glass=add(L,new THREE.CylinderGeometry(.18,.18,.52,10),M.glow,[0,0,0]);
+            glass.name='dockTideLanternGlass'; glass.userData.flickerSeed=seed+1.7;
+            const flame=add(L,new THREE.SphereGeometry(.075,10,7),new THREE.MeshBasicMaterial({color:0xffc35a}),[0,-.055,0],[1,1.45,1]);
+            flame.name='dockTideLanternFlame'; flame.userData.flickerSeed=seed+2.2;
+            const lampLight=new THREE.PointLight(0xffad45,2.8,7.5,2);
+            lampLight.position.set(0,0,0); lampLight.name='dockTideLanternLight'; lampLight.userData.flickerSeed=seed+1.3; L.add(lampLight);
+            const halo=add(L,new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffa63d,transparent:true,opacity:.11,blending:THREE.AdditiveBlending,depthWrite:false}),[0,0,0],[1,1.15,1]);
+            halo.name='dockTideLanternHalo'; halo.userData.flickerSeed=seed+3.1;
+            for(let c=0;c<6;c++){
+              const aa=c/6*Math.PI*2,xx=Math.cos(aa)*.205,zz=Math.sin(aa)*.205;
+              taperTube(L,[V(xx,-.27,zz),V(xx,.27,zz)],.018,.018,BK.M.black);
+            }
+            const ring=add(L,new THREE.TorusGeometry(.16,.025,6,14),BK.M.black,[0,.50,0]);
+            ring.rotation.x=Math.PI/2;
+            return L;
+          }
+          dockTideLantern(lp.x+.025,deck+1.52,lp.z,.62,7.1);
+        }
+      }
+      const s=along(-3.5);K.sign(p,s.x+sx*2.15,s.z+sz*2.15,f+Math.PI);
     },
     // the Cooking Shelter: corner stakes and a string; built, four posts, a pitched roof, a long table and benches
     cookhouse(K, at, built, p) {
