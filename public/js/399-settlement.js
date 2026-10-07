@@ -193,6 +193,57 @@
     }
     t.needsUpdate = true;
   }
+  // ---- project models (the viewer page loads this part on its own: keep it to BK, THREE and K) ----
+  // Each builds into K.g at `at`: K.y(x, z) is the ground's height, K.block(x, z, r) marks it solid,
+  // K.sign(p, x, z, face) puts up a sign, K.fire is the village fire and K.sea the way to the water.
+  const PROJ_MODELS = {
+    // the storehouse: a chest with iron bands, facing the fire
+    store(K, S2) {
+      const { M, add } = BK, { g, y } = K, gy = y(S2.x, S2.z), f = Math.atan2(K.fire.x - S2.x, K.fire.z - S2.z);
+      const box = add(g, new THREE.BoxGeometry(1.1, .6, .7), M.wood, [S2.x, gy + .3, S2.z]); box.rotation.y = f;
+      const lid = add(g, new THREE.CylinderGeometry(.35, .35, 1.1, 10, 1, false, 0, Math.PI), M.wood2, [S2.x, gy + .6, S2.z]); lid.rotation.set(0, f, Math.PI / 2, 'YXZ');
+      for (const o of [-.38, .38]) { const band = add(g, new THREE.BoxGeometry(.06, .64, .74), M.black, [S2.x + Math.cos(f) * o, gy + .31, S2.z - Math.sin(f) * o]); band.rotation.y = f; }
+      K.block(S2.x, S2.z, .6);
+    },
+    // the Fishing Dock: stakes in the water and planks on the shore; built, a jetty out into the cove
+    dock(K, at, built, p) {
+      const { M, V, taperTube, plank } = BK, { g, y } = K;
+      const f = K.sea, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
+      const along = d => ({ x: at.x + fx * d, z: at.z + fz * d });   // d < 0 is on the shore, > 0 out over the water
+      if (built) {   // (S6 makes it something to stand and fish on)
+        const deck = .55;
+        for (let d = -3; d <= 10; d += .55) { const q = along(d); plank(g, [q.x, Math.max(deck, y(q.x, q.z) + .2), q.z], [2.3, .09, .48], [0, f, 0], (Math.round(d / .55) % 3) ? M.wood : M.wood2); }
+        for (let d = -1; d <= 10; d += 2.75) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -1.5, q.z + sz * s), V(q.x + sx * s, deck + .5, q.z + sz * s)], .1, .09, M.wood2); }
+      } else {
+        for (let d = 0; d <= 8; d += 4) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -.8, q.z + sz * s), V(q.x + sx * s, 1.1, q.z + sz * s)], .07, .05, M.wood2); }
+        const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
+        K.block(q.x + sx * .4, q.z + sz * .4, .8);
+      }
+      const s = along(-3.5); K.sign(p, s.x + sx * 1.9, s.z + sz * 1.9, f + Math.PI);
+    },
+    // the Cooking Shelter: corner stakes and a string; built, four posts, a pitched roof, a long table and benches
+    cookhouse(K, at, built, p) {
+      const { M, V, add, taperTube, plank } = BK, { g, y } = K;
+      const f = Math.atan2(K.fire.x - at.x, K.fire.z - at.z), fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
+      const corner = (a, b) => ({ x: at.x + sx * a + fx * b, z: at.z + sz * a + fz * b });
+      const cs = [corner(-2, -1.4), corner(2, -1.4), corner(2, 1.4), corner(-2, 1.4)];
+      if (built) {
+        for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + 2.3, c.z)], .09, .08, M.wood2);
+        const ty = y(at.x, at.z) + 2.3;
+        for (const side of [-1, 1]) { const r = add(g, new THREE.BoxGeometry(4.6, .07, 1.9), vClothM, [at.x + fx * side * .8, ty + .45, at.z + fz * side * .8]); r.rotation.set(side * .5, f, 0, 'YXZ'); }
+        taperTube(g, [V(cs[0].x + (cs[3].x - cs[0].x) / 2, ty + .9, cs[0].z + (cs[3].z - cs[0].z) / 2), V(cs[1].x + (cs[2].x - cs[1].x) / 2, ty + .9, cs[1].z + (cs[2].z - cs[1].z) / 2)], .06, .06, M.wood2);
+        plank(g, [at.x, y(at.x, at.z) + .75, at.z], [3.2, .08, .8], [0, f, 0], M.wood);
+        for (const c of [corner(-1.2, 0), corner(1.2, 0)]) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .72, c.z)], .06, .06, M.wood2);
+        for (const b of [-.8, .8]) { const q = { x: at.x + fx * b, z: at.z + fz * b }; plank(g, [q.x, y(q.x, q.z) + .42, q.z], [3, .07, .32], [0, f, 0], vDriftM); }
+        K.block(at.x, at.z, 1.2);
+      } else {
+        for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .9, c.z)], .05, .04, M.wood2);
+        for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; taperTube(g, [V(a.x, y(a.x, a.z) + .8, a.z), V(b.x, y(b.x, b.z) + .8, b.z)], .01, .01, M.bone); }
+      }
+      const s = corner(-3, -.8); K.sign(p, s.x, s.z, f);
+    },
+  };
+  // ---- end project models ----
   function projBuild() {
     if (projs.group) { scene.remove(projs.group); projs.group = null; }
     UI.blockers = UI.blockers.filter(o => o.type !== 'project');
@@ -208,47 +259,12 @@
       board.position.set(x, gy + 1.15, z); board.rotation.y = face; g.add(board); signs.push(board); noInk.add(board);
       block(x, z, .5);
     };
-    // the storehouse: a chest with iron bands, from the start
-    { const S2 = VSITE.store, gy = y(S2.x, S2.z), f = Math.atan2(VSITE.x - S2.x, VSITE.z - S2.z);
-      const box = add(g, new THREE.BoxGeometry(1.1, .6, .7), M.wood, [S2.x, gy + .3, S2.z]); box.rotation.y = f;
-      const lid = add(g, new THREE.CylinderGeometry(.35, .35, 1.1, 10, 1, false, 0, Math.PI), M.wood2, [S2.x, gy + .6, S2.z]); lid.rotation.set(0, f, Math.PI / 2, 'YXZ');
-      for (const o of [-.38, .38]) { const band = add(g, new THREE.BoxGeometry(.06, .64, .74), M.black, [S2.x + Math.cos(f) * o, gy + .31, S2.z - Math.sin(f) * o]); band.rotation.y = f; }
-      block(S2.x, S2.z, .6); }
+    const K = { g, y, block, sign, fire: VSITE.fire, sea: VSITE.sea };
+    PROJ_MODELS.store(K, VSITE.store);   // the storehouse, from the start
     for (const p of projs.list) {
-      const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at) continue;
+      const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at || !PROJ_MODELS[p.id]) continue;
       signDraw(p);
-      if (p.id === 'dock') {
-        const f = VSITE.sea, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
-        const along = d => ({ x: at.x + fx * d, z: at.z + fz * d });   // d < 0 is on the shore, > 0 out over the water
-        if (p.built) {   // a jetty out into the cove (S6 makes it something to stand and fish on)
-          const deck = .55;
-          for (let d = -3; d <= 10; d += .55) { const q = along(d); plank(g, [q.x, Math.max(deck, y(q.x, q.z) + .2), q.z], [2.3, .09, .48], [0, f, 0], (Math.round(d / .55) % 3) ? M.wood : M.wood2); }
-          for (let d = -1; d <= 10; d += 2.75) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -1.5, q.z + sz * s), V(q.x + sx * s, deck + .5, q.z + sz * s)], .1, .09, M.wood2); }
-        } else {   // stakes out into the water where it will go, and a pile of planks on the shore
-          for (let d = 0; d <= 8; d += 4) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -.8, q.z + sz * s), V(q.x + sx * s, 1.1, q.z + sz * s)], .07, .05, M.wood2); }
-          const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
-          block(q.x + sx * .4, q.z + sz * .4, .8);
-        }
-        const s = along(-3.5); sign(p, s.x + sx * 1.9, s.z + sz * 1.9, f + Math.PI);
-      } else if (p.id === 'cookhouse') {
-        const f = Math.atan2(VSITE.x - at.x, VSITE.z - at.z), fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
-        const corner = (a, b) => ({ x: at.x + sx * a + fx * b, z: at.z + sz * a + fz * b });
-        const cs = [corner(-2, -1.4), corner(2, -1.4), corner(2, 1.4), corner(-2, 1.4)];
-        if (p.built) {   // four posts, a pitched roof, a long table and benches
-          for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + 2.3, c.z)], .09, .08, M.wood2);
-          const ty = y(at.x, at.z) + 2.3;
-          for (const side of [-1, 1]) { const r = add(g, new THREE.BoxGeometry(4.6, .07, 1.9), vClothM, [at.x + fx * side * .8, ty + .45, at.z + fz * side * .8]); r.rotation.set(side * .5, f, 0, 'YXZ'); }
-          taperTube(g, [V(cs[0].x + (cs[3].x - cs[0].x) / 2, ty + .9, cs[0].z + (cs[3].z - cs[0].z) / 2), V(cs[1].x + (cs[2].x - cs[1].x) / 2, ty + .9, cs[1].z + (cs[2].z - cs[1].z) / 2)], .06, .06, M.wood2);
-          plank(g, [at.x, y(at.x, at.z) + .75, at.z], [3.2, .08, .8], [0, f, 0], M.wood);
-          for (const c of [corner(-1.2, 0), corner(1.2, 0)]) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .72, c.z)], .06, .06, M.wood2);
-          for (const b of [-.8, .8]) { const q = { x: at.x + fx * b, z: at.z + fz * b }; plank(g, [q.x, y(q.x, q.z) + .42, q.z], [3, .07, .32], [0, f, 0], vDriftM); }
-          block(at.x, at.z, 1.2);
-        } else {   // stakes at its corners, a string between them
-          for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .9, c.z)], .05, .04, M.wood2);
-          for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; taperTube(g, [V(a.x, y(a.x, a.z) + .8, a.z), V(b.x, y(b.x, b.z) + .8, b.z)], .01, .01, M.bone); }
-        }
-        const s = corner(-3, -.8); sign(p, s.x, s.z, f);
-      }
+      PROJ_MODELS[p.id](K, at, p.built, p);
     }
     g.traverse(o => { if (o.isMesh && !signs.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
     bake(g, signs);

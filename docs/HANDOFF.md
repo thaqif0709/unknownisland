@@ -309,6 +309,9 @@ planned separately by Thaqif):
   each before anything else). The Hidden Pages read the costs from `/api/hiddenpages` (`projects`).
   Admins: `/build <project|all>` finishes projects at once (the admin as giver), `/unbuild <project|all>`
   puts them back to empty sites (`projectForce`).
+  Each project's model is a function in `PROJ_MODELS` (between the `// ---- project models` markers in
+  399), so `node scripts/village-models.js [out.html]` can cut them out, with the 030 materials and the
+  boss kit, into a standalone page to orbit them outside the game. Keep new models inside the markers.
   Tests: `tests/server/projects.test.js` and the S2 test in `tests/browser/settlement.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east
