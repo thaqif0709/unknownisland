@@ -121,7 +121,7 @@ const methods = {
     const w = v.def.work, stand = (p, look) => ({ x: p.x, z: p.z, face: faceTo(p, look), pose: 'work' });
     if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
     if (w === 'store') { const S = SITE.store, p = { x: S.x + 1.1, z: S.z + .4 }; return stand(p, S); }   // fiddling with tide junk by the storehouse
-    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? SITE.dock : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water
+    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water (from out along the dock, once there is one)
     if (w === 'seat') { const s = SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
     // the Wanderer: ambles from one place to another round the village (a lantern post, the trophy,
     // the path to the sea, the edge), stops a while to look about, and moves on

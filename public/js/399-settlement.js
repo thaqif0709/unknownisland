@@ -53,15 +53,87 @@
       village.seats.push(s);
     }
     if (villageHas('settlement')) {
-      // a lean-to: two crossed poles at each end, a ridge, and a sloped roof of sail and planks
+      // the lean-to: big enough for the whole village to sleep under. Crossed poles at each end,
+      // lashed with rope, carry a ridge; rafters run from it down to the ground behind, with two
+      // purlins across, under a patched sailcloth weighed down with driftwood planks and a few palm
+      // fronds; stones hold its foot. A woven wattle wall closes the windward end, guy ropes run to
+      // stakes, and inside are a reed mat, rolled blankets, a lantern and a pot hung from the ridge,
+      // a water gourd on a pole; firewood stacked against the other end, a crate and a barrel by the door.
       const L = VSITE.leanto, f = L.face, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f), gy = y(L.x, L.z);
-      const P = (side, fwd, h) => V(L.x + sx * side + fx * fwd, gy + h, L.z + sz * side + fz * fwd);
-      for (const side of [-1.3, 1.3]) { taperTube(g, [P(side, -1, 0), P(side, .1, 1.7)], .07, .05, M.wood2); taperTube(g, [P(side, .9, 0), P(side, .1, 1.7)], .07, .05, M.wood2); }
-      taperTube(g, [P(-1.5, .1, 1.72), P(1.5, .1, 1.72)], .06, .06, M.wood2);
-      const roof = add(g, new THREE.BoxGeometry(2.9, .05, 2.2), vClothM, [L.x + fx * -.42, gy + 1.05, L.z + fz * -.42]);
-      roof.rotation.set(-.9, f, 0, 'YXZ');
-      for (let i = 0; i < 4; i++) plank(g, [L.x + sx * (i - 1.5) * .7 + fx * -.5, gy + .9, L.z + sz * (i - 1.5) * .7 + fz * -.5], [.24, .06, 1.9], [-.9, f, 0], i % 2 ? vDriftDk : vDriftM);
-      block(L.x - fx * .3, L.z - fz * .3, 1.2);
+      const xz = (side, fwd) => [L.x + sx * side + fx * fwd, L.z + sz * side + fz * fwd];
+      const P = (side, fwd, h) => { const [x, z] = xz(side, fwd); return V(x, gy + h, z); };   // (from the middle's ground)
+      const Pg = (side, fwd, h) => { const [x, z] = xz(side, fwd); return V(x, y(x, z) + h, z); };   // (from the ground right there)
+      const W = 2.15, R = .15, H = 2.6, B = -1.95;   // half its width; the ridge (forward, up); where the roof meets the ground behind
+      const slope = Math.atan2(H, R - B), roofLen = Math.hypot(H, R - B), nF = -Math.sin(slope), nH = Math.cos(slope);
+      const onRoof = (side, t, lift = 0) => P(side, R + (B - R) * t + nF * lift, H * (1 - t) + .04 + nH * lift);   // t: 0 at the ridge, 1 at the ground
+      const roofH = fwd => H * (fwd - B) / (R - B);   // how high the roof is over a spot inside
+      const ropeM = softShared(0x9B815D), patchM = softShared(0x8E7A5C), seamM = softShared(0x6E5E48), frondM = softShared(0x6E8A4A), frondDk = softShared(0x55703A);
+      const matM = softShared(0xA48A5E), matDk = softShared(0x7D6646), potM = softShared(0x3B3532), gourdM = softShared(0xC2A15A);
+      const lash = (p, r = .1) => { for (let k = 0; k < 3; k++) { const t = add(g, new THREE.TorusGeometry(r + k * .006, .016, 5, 12), ropeM, [p.x, p.y - .05 + k * .05, p.z]); t.rotation.set(Math.PI / 2 + (k - 1) * .5, f + k * .7, 0, 'YXZ'); } };
+      // the end frames: two poles crossed over the ridge, lashed where they cross
+      for (const side of [-W, W]) {
+        const top = P(side, R, H), back = Pg(side, B - .1, 0), front = Pg(side, 1.35, 0);
+        taperTube(g, [back, top, top.clone().lerp(back, -.14)], .085, .06, M.wood2);
+        taperTube(g, [front, top, top.clone().lerp(front, -.14)], .085, .06, M.wood2);
+        lash(top, .11);
+      }
+      // the ridge, the rafters down to the ground behind, and two purlins across them
+      taperTube(g, [P(-W - .45, R, H + .03), P(W + .45, R, H + .03)], .08, .07, M.wood2);
+      for (const side of [-1.05, 0, 1.05]) { taperTube(g, [P(side, R, H), Pg(side, B, 0)], .06, .055, M.wood2); lash(P(side, R, H + .02), .09); }
+      for (const t of [.36, .7]) taperTube(g, [onRoof(-W - .2, t, .07), onRoof(W + .2, t, .07)], .045, .045, vDriftDk);
+      // the sailcloth, its patches and seams, and the planks and fronds weighing it down
+      const sheet = (side, t, w, len, m, lift) => { const c = onRoof(side, t, lift), q = add(g, new THREE.BoxGeometry(w, .035, len), m, [c.x, c.y, c.z]); q.rotation.set(-slope, f, 0, 'YXZ'); return q; };
+      sheet(0, .5, 2 * W + .5, roofLen + .15, vClothM, .13);
+      for (const [side, t, w, len] of [[-1.3, .3, .8, .6], [.85, .62, 1.0, .7], [1.75, .2, .55, .45], [-.3, .82, .7, .4]]) sheet(side, t, w, len, patchM, .155);
+      for (const side of [-.75, .8]) sheet(side, .5, .025, roofLen + .1, seamM, .152);
+      for (let i = 0; i < 6; i++) {
+        const side = -W + .35 + i * (2 * W - .7) / 5 + .08 * Math.sin(i * 2.3), c = onRoof(side, .48 + .04 * Math.sin(i * 1.7), .2);
+        const q = add(g, new THREE.BoxGeometry(.24 + (i % 3) * .03, .055, roofLen * (.82 + .06 * Math.sin(i)), 2, 1, 3), i % 2 ? vDriftDk : vDriftM, [c.x, c.y, c.z]);
+        q.rotation.set(-slope, f + .05 * Math.sin(i * 3.1), .04 * Math.sin(i * 1.3), 'YXZ');
+      }
+      for (const [side, t, turn] of [[-1.55, .42, .3], [.3, .34, -.25], [1.4, .5, .15]]) {   // palm fronds thrown over the top
+        const c = onRoof(side, t, .26), q = add(g, def(.3, .03, .95, 11 + Math.round(side * 10), 1), frondM, [c.x, c.y, c.z]); q.rotation.set(-slope, f + turn, 0, 'YXZ');
+        for (const k of [-1, 1]) { const e = add(g, new THREE.BoxGeometry(.5, .012, .07), frondDk, [c.x, c.y + .02, c.z]); e.rotation.set(-slope, f + turn + k * .5, 0, 'YXZ'); }
+      }
+      // a flap of cloth hanging off the ridge at the front, tied at each end
+      const flap = add(g, new THREE.BoxGeometry(2 * W + .3, .32, .03), vClothM, [P(0, R + .1, H - .12).x, gy + H - .12, P(0, R + .1, H - .12).z]); flap.rotation.set(.12, f, 0, 'YXZ');
+      for (const side of [-W + .2, 0, W - .2]) { const c = P(side, R + .12, H - .27); add(g, new THREE.SphereGeometry(.04, 6, 4), ropeM, [c.x, c.y, c.z]); }
+      // stones along its foot behind, holding the cloth down
+      for (let i = 0; i < 7; i++) { const side = -W + i * (2 * W) / 6, c = Pg(side, B - .05, .08); rock(g, c, .38 + (i % 3) * .07, i % 2 ? M.stone2 : M.stone, 60 + i); }
+      // guy ropes from the ridge's ends to stakes
+      for (const k of [-1, 1]) {
+        const stake = Pg(k * (W + 1.05), R + .5, 0);
+        taperTube(g, [stake.clone().setY(stake.y - .05), stake.clone().setY(stake.y + .32)], .035, .025, M.wood2);
+        taperTube(g, [P(k * (W + .4), R, H + .03), stake.clone().setY(stake.y + .28)], .013, .013, ropeM);
+      }
+      // the woven wattle wall at the windward end: upright sticks and withies through them
+      for (let fwd = B + .3; fwd <= R - .05; fwd += .26) { const h = roofH(fwd) - .1; if (h > .15) taperTube(g, [Pg(-W + .06, fwd, 0), P(-W + .06, fwd, h)], .026, .02, vDriftDk); }
+      for (const h of [.3, .75, 1.2, 1.65]) { const from = B + h * (R - B) / H + .12; if (from < R - .1) taperTube(g, [P(-W + .03, from, h), P(-W + .1, (from + R) / 2, h + .03), P(-W + .03, R - .05, h)], .022, .022, M.wood2); }
+      // inside: a reed mat with a border, and rolled blankets along the back
+      const mat = add(g, new THREE.BoxGeometry(2 * W - .3, .03, 1.65), matM, [P(0, -.35, .02).x, gy + .02, P(0, -.35, .02).z]); mat.rotation.y = f;
+      for (const fwd of [-1.15, .45]) { const c = P(0, fwd, .04); plank(g, [c.x, c.y, c.z], [2 * W - .3, .015, .07], [0, f, 0], matDk); }
+      for (let i = -6; i <= 6; i++) { const c = P(i * .3, -.35, .04); plank(g, [c.x, c.y, c.z], [.02, .012, 1.55], [0, f, 0], matDk); }   // (the weave)
+      [[-1.3, 0x8A4B3C], [0, 0x5C6E7A], [1.3, 0xB08A3E]].forEach(([side, col]) => {
+        const c = P(side, -1.0, .15), roll = add(g, new THREE.CylinderGeometry(.14, .14, .85, 10), softShared(col), [c.x, c.y, c.z]); roll.rotation.set(0, f, Math.PI / 2, 'YXZ');
+        for (const k of [-.25, .25]) { const b = P(side + k, -1.0, .15), t = add(g, new THREE.TorusGeometry(.145, .014, 5, 12), ropeM, [b.x, b.y, b.z]); t.rotation.set(0, f + Math.PI / 2, 0, 'YXZ'); }
+      });
+      // a lantern and a pot hung from the ridge, a gourd on the front pole
+      const hang = (side, drop) => { const a = P(side, R, H - .05), b = P(side, R, H - drop); taperTube(g, [a, b], .01, .01, ropeM); return b; };
+      { const c = hang(.95, .55); add(g, new THREE.BoxGeometry(.18, .24, .18), M.black, [c.x, c.y - .12, c.z]); add(g, new THREE.BoxGeometry(.13, .18, .13), softShared(0xD9B26A), [c.x, c.y - .12, c.z]); add(g, new THREE.ConeGeometry(.15, .1, 4), M.black, [c.x, c.y + .02, c.z]).rotation.y = f + Math.PI / 4; }
+      { const c = hang(-.95, .7); add(g, new THREE.CylinderGeometry(.16, .12, .22, 10), potM, [c.x, c.y - .14, c.z]); add(g, new THREE.TorusGeometry(.16, .015, 5, 12), potM, [c.x, c.y - .03, c.z]).rotation.x = Math.PI / 2; }
+      { const c = Pg(W, 1.1, .95); add(g, def(.11, .15, .11, 5, 1), gourdM, [c.x + sx * .1, c.y, c.z + sz * .1]); add(g, new THREE.SphereGeometry(.08, 7, 5), gourdM, [c.x + sx * .1, c.y + .17, c.z + sz * .1]); }
+      // firewood stacked against the far end, and a crate and a barrel by the door
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 4 - row; i++) {
+        const c = Pg(W + .45 + (i - (3 - row) / 2) * .19, -.55, .1 + row * .17), q = add(g, new THREE.CylinderGeometry(.09, .1, 1.15 - row * .1, 7), (i + row) % 2 ? vDriftDk : vDriftM, [c.x, c.y, c.z]);
+        q.rotation.set(Math.PI / 2, f, 0, 'YXZ');
+      }
+      { const c = Pg(-1.55, 1.05, .2); add(g, new THREE.BoxGeometry(.55, .4, .45), M.wood, [c.x, c.y, c.z]).rotation.y = f + .2; plank(g, [c.x, c.y + .21, c.z], [.6, .04, .5], [0, f + .2, 0], M.wood2); }
+      { const c = Pg(1.55, 1.0, .3); add(g, new THREE.CylinderGeometry(.24, .22, .6, 12), vDriftM, [c.x, c.y, c.z]); for (const h of [-.18, .18]) add(g, new THREE.TorusGeometry(.24, .02, 5, 14), M.black, [c.x, c.y + h, c.z]).rotation.x = Math.PI / 2; }
+      // solid where it meets the ground (the inside under the ridge stays open to walk into)
+      for (const side of [-1.65, -.55, .55, 1.65]) { const [x, z] = xz(side, B + .25); block(x, z, .6); }
+      for (const fwd of [-1.2, -.3]) { const [x, z] = xz(-W, fwd); block(x, z, .4); }
+      for (const side of [-W, W]) { const [x, z] = xz(side, 1.3); block(x, z, .15); }
+      { const [x, z] = xz(W + .45, -.55); block(x, z, .55); }
       // a pile of driftwood, ready to burn
       const D = VSITE.pile;
       for (let i = 0; i < 6; i++) log(D.x + (i % 3 - 1) * .3, D.z + (i % 2) * .15, .4 + (i % 3) * .2, 1.3 + (i % 2) * .3, .13, i % 2 ? vDriftDk : vDriftM, Math.floor(i / 3) * .22);
@@ -1244,6 +1316,9 @@
     else for (const p of m.projects) signDraw(p);
     if (UI.panels.isOpen('storehouse')) storeRender();
   }
+  // The Fishing Dock's deck, once it's built: the height of its top over (x, z) (WG.dockDeckAt),
+  // or null. You can walk out along it over the sea (380-jumping.js, 390-loop.js; the server agrees).
+  UI.dockAt = (x, z) => (WG.feature('settlement') && village.stage != null && projs.list.some(p => p.id === 'dock' && p.built) ? WG.dockDeckAt(x, z) : null);
   UI.net.on('welcome', m => { projs.builtKey = ''; projUpdate(m.village); });
   UI.net.on('village', projUpdate);
 

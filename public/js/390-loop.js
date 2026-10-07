@@ -177,7 +177,7 @@
         const dx = rx * ix + fx * iz, dz = rz * ix + fz * iz;
         // a bit slower through the air, so you can land on the rock you jumped at instead of sailing past it
         // (and none while gliding: the glide's drift carries you, steered by the keys)
-        const spd = glide ? 0 : ((myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1) && !myPatches.includes('tide_shell') ? RULES.WADE_SPEED : RULES.WALK_SPEED) * WG.speedMult(running, nrg.exhausted) * Math.min(1, l) * (hop.air ? .6 : 1);
+        const spd = glide ? 0 : ((myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1 && !onDeck()) && !myPatches.includes('tide_shell') ? RULES.WADE_SPEED : RULES.WALK_SPEED) * WG.speedMult(running, nrg.exhausted) * Math.min(1, l) * (hop.air ? .6 : 1);
         let nx = px + dx * spd * dt, nz = pz + dz * spd * dt;
         if (l > .08 && !leaping && tryGrab(dx / l, dz / l)) { nx = px; nz = pz; }   // walked into a climbable trunk or cliff: grab it
         else if (cliffBlocks(nx, nz)) { nx = px; nz = pz; }   // too steep to walk up
@@ -188,7 +188,7 @@
         // the Veil: you can't walk into land that isn't open yet; it turns you around
         const veiled = cs.k === 'surface' && veilBlocks(nx, nz) && !veilBlocks(px, pz);
         if (veiled) veilTurn();
-        if (cs.k !== 'block' && (cs.k === 'in' || heightAt(nx, nz) > -1) && !veiled) {
+        if (cs.k !== 'block' && (cs.k === 'in' || heightAt(nx, nz) > -1 || (dockTop(nx, nz) != null && hop.y >= dockTop(nx, nz) - RULES.SETTLEMENT.DOCK_DECK.STEP)) && !veiled) {
           const under = cs.k === 'in';   // in a cave, the things up on the ground aren't in your way
           const push = o => {
             if (o.state.gone || o.type === 'dig' || (UI.things[o.type] && UI.things[o.type].solid === false)) return;

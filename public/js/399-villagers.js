@@ -53,6 +53,8 @@
       v.av.bench = v.av.sitting = v.pose === 'sit' || v.pose === 'play'; v.av.sleeping = v.pose === 'sleep';
       poseCastaway(v.av, v.x, v.z, v.face, moving ? 1 : 0, false, dt, elapsed);
       if (v.pose === 'sit') v.av.root.position.y += seatY;
+      const deck = UI.dockAt ? UI.dockAt(v.x, v.z) : null;   // out on the Fishing Dock: on its planks, not in the sea
+      if (deck != null) v.av.root.position.y = Math.max(v.av.root.position.y, deck);
       if (v.pose === 'dance' && !moving) {   // a little hop, arms up
         const k = Math.abs(Math.sin(elapsed * 6 + v.x));
         v.av.root.position.y += k * .22; v.av.armL.rotation.z = -1.1 - k * .4; v.av.armR.rotation.z = 1.1 + k * .4;

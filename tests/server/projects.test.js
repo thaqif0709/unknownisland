@@ -8,9 +8,9 @@ const { startServer } = require('../helpers/server');
 const { WG } = require('../helpers/world');
 const PROJECTS = require('../../server/content/projects');
 
-const ADMIN = 'builder' + require('crypto').randomBytes(3).toString('hex');
+const ADMIN = 'builder' + require('crypto').randomBytes(3).toString('hex'), WALKER = 'walker' + require('crypto').randomBytes(3).toString('hex');
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'settlement', ADMINS: ADMIN } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'settlement', ADMINS: `${ADMIN},${WALKER}` } }); });
 after(async () => {
   if (!server) return;
   try { const c = await server.join('tidy2'); for (const pr of PROJECTS) await c.test('projectFill', { project: pr.id, reset: true }); c.close(); } catch (e) {}
@@ -110,4 +110,27 @@ test('/build and /unbuild (an admin): every project finished at once, and back t
     await new Promise(r => setTimeout(r, 400));
     assert.equal(view(await b.test('villageReload', {}), 'dock').built, false, 'only admins');
   } finally { b.close(); }
+});
+
+test('once the dock is built you can walk out along it over the sea (and not before, nor off its side)', async () => {
+  const a = await server.join(WALKER, { username: WALKER });
+  const D = SITE.dock, out = (along, side = 0) => ({ x: D.x + Math.sin(D.face) * along + Math.cos(D.face) * side, z: D.z + Math.cos(D.face) * along - Math.sin(D.face) * side });
+  const corrected = async (to) => {   // step there from just short of it: is the step refused?
+    const from = { x: to.x - Math.sin(D.face) * .3, z: to.z - Math.cos(D.face) * .3 };
+    await a.test('place', from); await new Promise(r => setTimeout(r, 120));
+    const c = a.next(m => m.t === 'correct', { timeout: 500 }).then(() => true, () => false);
+    a.send({ t: 'pos', ...to, face: D.face, moving: true, sprint: false, cam: 0, stand: 1.3 });
+    return c;
+  };
+  try {
+    assert.ok(WG.heightAt(out(7).x, out(7).z) <= -1, 'the dock’s far end is over deep water');
+    await a.request({ t: 'chat', text: '/unbuild all' }, m => m.t === 'chat' && m.kind === 'system');
+    assert.equal(await corrected(out(7)), true, 'no dock yet: open sea');
+    await a.request({ t: 'chat', text: '/build dock' }, m => m.t === 'chat' && m.kind === 'system');
+    assert.equal(WG.dockDeckAt(out(7).x, out(7).z), WG.RULES.SETTLEMENT.DOCK_DECK.TOP);
+    assert.equal(await corrected(out(7)), false, 'on the deck');
+    assert.equal(await corrected(out(9.5, 1.2)), false, 'near its end, by the edge');
+    assert.equal(await corrected(out(7, 3.5)), true, 'off its side: the sea again');
+    await a.request({ t: 'chat', text: '/unbuild all' }, m => m.t === 'chat' && m.kind === 'system');
+  } finally { a.close(); }
 });
