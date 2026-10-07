@@ -86,6 +86,14 @@ const methods = {
         if (!done.length) return sys(cmd === 'build' ? 'Already built.' : 'Nothing built to take down.');
         return sys(cmd === 'build' ? `Built: ${done.join(', ')}.` : `Back to an empty site: ${done.join(', ')}.`);
       }
+      // /villager hob, /villager all, /villager none (S3)
+      if (cmd === 'villager' && isAdmin(p)) {
+        if (!WG.feature('settlement')) return sys('The village is switched off (the settlement flag).');
+        const ids = require('./villagers').VILLAGERS.map(v => v.id), want = String(rest[0] || '').toLowerCase();
+        if (want !== 'all' && want !== 'none' && !ids.includes(want)) return sys(`Who? ${ids.join(', ')}, all, or none`);
+        if (!this.villagerForce(want)) return sys('Already here.');
+        return sys(want === 'none' ? 'The villagers are gone (until the quest brings them back).' : `Coming up from the shore: ${want === 'all' ? 'everyone' : want}.`);
+      }
       // ...and play a minigame (P8): /minigame trivia hard
       if (cmd === 'minigame' && isAdmin(p)) {
         const type = String(rest[0] || '').toLowerCase(), types = this.minigames.constructor.types();

@@ -114,6 +114,14 @@ const COMMANDS = {
     if (clearAt) out.clear = this.lights().some(l => Math.hypot(l.x - clearAt.x, l.z - clearAt.z) < l.r);   // (is that spot in light that clears the fog)
     return out;
   },
+  // the villagers (S3): bring some (`come`: an id, 'all' or 'none'), step them `steps` times of `dt` s
+  // as if someone were watching, and say where everyone is
+  villagers(p, { come, steps = 0, dt = .25, celebrate }) {
+    if (come) this.villagerForce(come);
+    if (celebrate === false) this.celebrateUntil = 0; else if (celebrate) this.villagersCelebrate();
+    for (let i = 0; i < steps; i++) this.villagersStep(dt, true);
+    return { arrived: [...this.settlement.arrived], list: [...this.villagers.values()].map(v => ({ id: v.id, x: v.x, z: v.z, pose: v.pose, goal: this.villagerGoal(v) })) };
+  },
   bossForget(p, { boss }) { return { ok: this.bossForget(boss) }; },
   // Every bucket on a fire is done boiling.
   boil() {

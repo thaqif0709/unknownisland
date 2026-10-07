@@ -30,12 +30,13 @@ const methods = {
       projects[pr.id] = { have: { ...(was.have || {}) }, givers: { ...(was.givers || {}) }, built: !!was.built, builtDay: was.builtDay ?? null };
     }
     this.settlement = { stage, projects, store: { ...((saved && saved.store) || {}) } };
+    if (this.villagersLoad) this.villagersLoad(saved);   // (who lives here: villagers.js, S3)
     this.villageFireSync(false);
     this.clearSite(this.objects);
   },
   // how far the village reaches now: [safe, cleared] (m from the fire)
   villageSize() { return S().SIZE[this.settlement ? this.settlement.stage : 'campfire'] || [0, 0]; },
-  settlementSave() { const s = this.settlement; return s ? { stage: s.stage, projects: s.projects, store: s.store } : null; },
+  settlementSave() { const s = this.settlement; return s ? { stage: s.stage, projects: s.projects, store: s.store, arrived: s.arrived || [] } : null; },
   // the village has reached `stage` (or more)
   villageAt(stage) { return on() && !!this.settlement && stageIx(this.settlement.stage) >= stageIx(stage); },
   // inside the village (CONTRACTS section 21), for dread, light and safety
@@ -77,6 +78,7 @@ const methods = {
     console.log(`[island ${this.id}] ${pr.name} is built (${Object.values(st.givers).map(g => g.name).join(', ')})`);
     this.villageChanged();
     if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Carved on it: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
+    if (this.villagersCelebrate) this.villagersCelebrate();
   },
   // An admin's /build and /unbuild (to try things without gathering it all): a project finished
   // now, everything it needs in, with `who` as its giver; or back to an empty site.
@@ -129,9 +131,10 @@ const methods = {
     if (!on()) return;
     const stage = S().STEPS[key];
     if (stage && stageIx(stage) > stageIx(this.settlement ? this.settlement.stage : 'campfire')) this.settlementSet(stage, key);
+    if (this.villagersArrive) this.villagersArrive(key);   // (whoever the step brings walks up from the shore: S3)
   },
   // The quest line starting again (an admin's /questreset): the village with it.
-  settlementReset() { if (on()) this.settlementSet('campfire', 'reset'); },
+  settlementReset() { if (on()) { this.settlementSet('campfire', 'reset'); if (this.villagersReset) this.villagersReset(); } },
 
   // The central fire: present (and full) from Camp on, gone before.
   villageFireSync(tell) {
@@ -169,7 +172,7 @@ function onTick() {
   // the Tidewife beaten: the village is Home
   if (this.settlement.stage !== 'home' && this.bossState) {
     const b = this.bossState.get(S().HOME_BOSS);
-    if (b && b.state === 'beaten') this.settlementSet('home', 'the Tidewife beaten');
+    if (b && b.state === 'beaten') { this.settlementSet('home', 'the Tidewife beaten'); if (this.villagersArrive) { this.villagersArrive('home'); this.villagersCelebrate(); } }
   }
 }
 

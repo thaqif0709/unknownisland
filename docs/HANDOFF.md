@@ -315,6 +315,27 @@ planned separately by Thaqif):
   399), so `node scripts/village-models.js [out.html]` can cut them out, with the 030 materials and the
   boss kit, into a standalone page to orbit them outside the game. Keep new models inside the markers.
   Tests: `tests/server/projects.test.js` and the S2 test in `tests/browser/settlement.test.js`.
+- **Villagers (S3, flag `settlement`).** `server/content/villagers.js` lists them (Hob the Cook,
+  Rivet the Tinkerer, Wade the Fisher, Reed the Musician, Fen the Wanderer: id, look as indexes into
+  `RULES.LOOKS`, name-tag colour, the quest step that brings them, and where they work) and their lines
+  (`who`, `when: { part, weather, stage, did }`, `text`; the most specific match wins, never the same
+  line twice running). `server/systems/villagers.js`: `settlementStep(key)` calls `villagersArrive(key)`
+  (and the Tidewife beaten, `'home'`), who walks up from the shore; who has arrived is saved with the
+  village (`island.settlement.arrived`; an old save works it out from the stage). Their day is
+  `RULES.VILLAGERS.DAY` (`villagerGoal`): asleep in the lean-to (by the fire before it's built), up,
+  work, a meal on the seats, work, the evening at the fire; rain and storms send them under the
+  Cooking Shelter or the lean-to, a fog storm to the seats, and `villagersCelebrate()` (a project
+  built, the Tidewife beaten) round the fire for `CELEBRATE` s. They're stepped about four times a
+  second (walking round the fire, not through it) and sent as `{ t: 'villagers', list: [[id, x, z,
+  face, pose]] }` only to players within `RANGE` of the village; with nobody near they just appear
+  where they should be. Who they are comes in the welcome (`villagers`) and `villager-roster`.
+  `{ t: 'villager-talk', id }` picks a line and sends `villager-say` to everyone within 40 m; talking
+  stops them and turns them to you for `TALK` s. They're not mobs: nothing can hit them (Q19).
+  Admins: `/villager <id|all|none>`. Browser (399-villagers.js): `makeCastaway(look)`, a name tag in
+  their colour (no map dot), walk/sit (`av.bench`)/sleep (`av.sleeping`)/dance poses, chasing the
+  sent positions at a little over walking speed, and E through `UI.acts` (ahead of the village's own E
+  when they're nearer than the storehouse or a project's site). Tests: `tests/server/villagers.test.js`
+  and the S3 test in `tests/browser/settlement.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east
   sand (140, -40) when `Caves.tideLevel` is below -2.5 and leaves whole once it's rising past

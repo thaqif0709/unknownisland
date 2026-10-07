@@ -21,9 +21,10 @@
     });
     if (chatOpen()) closeChat();
   }
-  document.querySelectorAll('.panel').forEach(p => p.addEventListener('click', e => {
-    if (e.target === p || e.target.closest('[data-close]')) closePanels();
-  }));
+  document.addEventListener('click', e => {   // (on the document, so panels other parts add later close too: the storehouse, 399)
+    const p = e.target.closest && e.target.closest('.panel');
+    if (p && (e.target === p || e.target.closest('[data-close]'))) closePanels();
+  });
 
   // ---- Crafting (B): a fixed-size page. On the left, the recipes as icons by kind (tabs), a
   // page at a time; hover or click one and the right shows what it is, what it needs (with how

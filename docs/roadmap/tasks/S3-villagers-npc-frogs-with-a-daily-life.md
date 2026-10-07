@@ -3,7 +3,7 @@ id: S3
 title: Villagers: NPC frogs with a daily life
 lane: settlement
 owner: thaqif
-status: todo
+status: done
 depends: [S1]
 flag: settlement
 size: 1–2 sessions
@@ -28,12 +28,13 @@ new server/systems/villagers.js, new server/content/villagers.js, new public/js/
 
 ## Done when
 
-- [ ] A villager follows the day and the weather, and talks when you press E.
-- [ ] Villagers aren't sent to players far away, and cost little on the server.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] A villager follows the day and the weather, and talks when you press E.
+- [x] Villagers aren't sent to players far away, and cost little on the server.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-07 thaqif: built: the five villagers arrive with the quest steps, keep a day, shelter, celebrate and talk (draft lines for Thaqif to edit); sent only near the village.

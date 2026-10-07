@@ -95,6 +95,25 @@ test('E at a project site gives to it; E at the storehouse opens it, to put thin
   await page.waitForFunction(() => window.__dbg.projects().store.stone === 1, null, { timeout: 5000 });
   await page.waitForSelector('#storeIn [data-k="stone"]', { timeout: 3000 });
   await page.click('#storehouse .x');
+  await page.waitForSelector('#storehouse.gone', { state: 'attached', timeout: 3000 });   // (the × closes it)
   await test_('projectFill', { project: 'cookhouse', reset: true });
+  assert.deepEqual(errors, []);
+});
+
+test('villagers (S3): drawn with their name tag, and E beside one makes them talk', async () => {
+  await test_('set', { time: .35, weather: 'clear' });
+  await test_('village', { stage: 'settlement' });
+  await test_('villagers', { come: 'hob', steps: 120 });
+  await goTo({ x: SITE.x, z: SITE.z + 9 });   // (they're only sent near the village)
+  await page.waitForFunction(() => { const h = window.__dbg.villagers().find(v => v.id === 'hob'); return h && h.shown; }, null, { timeout: 8000 });
+  const h = (await page.evaluate(() => window.__dbg.villagers())).find(v => v.id === 'hob');
+  await goTo({ x: h.x + 1.2, z: h.z });
+  await page.waitForFunction(() => window.__dbg.villagers().find(v => v.id === 'hob').near, null, { timeout: 5000 });
+  assert.match(await page.textContent('.revivetag:not(.hidden)'), /talk to Hob/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__dbg.villagers().find(v => v.id === 'hob').bubble, null, { timeout: 5000 });
+  assert.match(await page.textContent('.villtag'), /Hob/);
+  await test_('villagers', { come: 'none' });
+  await page.waitForFunction(() => !window.__dbg.villagers().length, null, { timeout: 5000 });
   assert.deepEqual(errors, []);
 });

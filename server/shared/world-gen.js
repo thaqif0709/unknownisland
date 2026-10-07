@@ -378,6 +378,19 @@
       SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
       SEAT_R: 3.2, SEAT_TOP: .36,          // how far out the seats are, and how high you sit (the log's top)
     },
+    // The villagers (flag settlement, S3): frogs who live at the village (server/content/villagers.js).
+    // Their day, by time of day (0-1, sunrise .25): asleep in the lean-to, up and about, at work, a
+    // meal on the seats, work again, and the evening at the fire. Rain and storms send them under a
+    // roof, a fog storm round the fire; something to celebrate gathers them round it for CELEBRATE s.
+    VILLAGERS: {
+      DAY: [[.25, 'wake'], [.3, 'work'], [.5, 'eat'], [.56, 'work'], [.72, 'fire'], [.82, 'sleep']],
+      SPEED: 1.4,          // walking, m/s
+      REACH: 3,            // how close you press E to talk
+      TALK: 5,             // seconds they stop and face you after talking
+      RANGE: 140,          // only players this close to the village are sent them
+      CELEBRATE: 90,       // seconds of celebrating (a project built, the Tidewife beaten)
+      WANDER: 25,          // the Wanderer picks a new spot this often (s)
+    },
   };
 
   // Things you can carry (inventory keys and their names).

@@ -670,7 +670,7 @@ As built (`server/systems/rafts.js`, `public/js/394-rafts.js`, migration `0009-r
 What the S tasks offer other lanes, so nobody reaches into another lane's files (DESIGN.md
 section 13). Built so far (S1, S2): `WG.SETTLEMENT`, `island.settlement` (`{ stage, projects, store }`: the storehouse
 is `island.settlement.store`), `island.atVillage`, `island.villageAt(stage)`, `island.settlementStep`,
-`island.projectBuiltOn(id)`, and the `village` message (`{ t: 'village', stage, projects, store }`, the
+`island.projectBuiltOn(id)`, the villagers (S3: `island.villagers`, a Map of id -> { x, z, face, pose }; `island.villagersArrive(key)`, `island.villagersCelebrate()`; messages `villagers` near the village only, `villager-roster`, `villager-say`, and `villager-talk` from the client), and the `village` message (`{ t: 'village', stage, projects, store }`, the
 same in the welcome); in the browser, `UI.acts` (extra things E can do). The rest is still proposed.
 
 ```js
