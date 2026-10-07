@@ -78,6 +78,15 @@ const methods = {
     this.villageChanged();
     if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Carved on it: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
   },
+  // An admin's /build and /unbuild (to try things without gathering it all): a project finished
+  // now, everything it needs in, with `who` as its giver; or back to an empty site.
+  projectForce(id, built, who) {
+    const pr = PROJECTS.find(x => x.id === id), st = pr && this.settlement && this.settlement.projects[id];
+    if (!st || st.built === built) return false;
+    if (built) { st.have = { ...pr.cost }; if (who) st.givers[who.id] = { name: who.name, n: (st.givers[who.id] || { n: 0 }).n + 1 }; this.projectBuilt(pr, st); }
+    else { st.have = {}; st.givers = {}; st.built = false; st.builtDay = null; this.villageChanged(); }
+    return true;
+  },
   // a project is built (S5/S6 read this)
   projectBuiltOn(id) { return on() && !!(this.settlement && this.settlement.projects[id] && this.settlement.projects[id].built); },
 

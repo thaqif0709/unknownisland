@@ -304,6 +304,8 @@ planned separately by Thaqif):
   something to stand and fish on), the storehouse chest from the start, and the storehouse panel
   (`UI.panels` 'storehouse'). E reaches them through a new client hook, `UI.acts` (230-actions.js asks
   each before anything else). The Hidden Pages read the costs from `/api/hiddenpages` (`projects`).
+  Admins: `/build <project|all>` finishes projects at once (the admin as giver), `/unbuild <project|all>`
+  puts them back to empty sites (`projectForce`).
   Tests: `tests/server/projects.test.js` and the S2 test in `tests/browser/settlement.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east

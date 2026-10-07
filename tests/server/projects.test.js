@@ -8,8 +8,9 @@ const { startServer } = require('../helpers/server');
 const { WG } = require('../helpers/world');
 const PROJECTS = require('../../server/content/projects');
 
+const ADMIN = 'builder' + require('crypto').randomBytes(3).toString('hex');
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'settlement' } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'settlement', ADMINS: ADMIN } }); });
 after(async () => {
   if (!server) return;
   try { const c = await server.join('tidy2'); for (const pr of PROJECTS) await c.test('projectFill', { project: pr.id, reset: true }); c.close(); } catch (e) {}
@@ -87,4 +88,26 @@ test('coir rope: a coconut makes two', async () => {
     const inv = (await a.test('state')).inv;
     assert.equal(inv.rope, 2); assert.equal(inv.coconut || 0, 0);
   } finally { a.close(); }
+});
+
+test('/build and /unbuild (an admin): every project finished at once, and back to empty sites', async () => {
+  const a = await server.join(ADMIN, { username: ADMIN });
+  try {
+    await a.request({ t: 'chat', text: '/unbuild all' }, m => m.t === 'chat' && m.kind === 'system');   // (the first test left the dock built)
+    let said = await a.request({ t: 'chat', text: '/build all' }, m => m.t === 'chat' && m.kind === 'system');
+    assert.match(said.text, /Built: dock, cookhouse/);
+    const v = await a.test('villageReload', {});
+    for (const pr of PROJECTS) assert.equal(view(v, pr.id).built, true, `${pr.id} built`);
+    said = await a.request({ t: 'chat', text: '/build dock' }, m => m.t === 'chat' && m.kind === 'system');
+    assert.match(said.text, /Already built/);
+    said = await a.request({ t: 'chat', text: '/unbuild all' }, m => m.t === 'chat' && m.kind === 'system');
+    assert.match(said.text, /empty site/);
+    for (const pr of PROJECTS) assert.equal(view(await a.test('villageReload', {}), pr.id).built, false);
+  } finally { a.close(); }
+  const b = await server.join('notadmin');
+  try {
+    b.send({ t: 'chat', text: '/build all' });
+    await new Promise(r => setTimeout(r, 400));
+    assert.equal(view(await b.test('villageReload', {}), 'dock').built, false, 'only admins');
+  } finally { b.close(); }
 });

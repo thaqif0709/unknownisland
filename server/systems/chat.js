@@ -76,6 +76,16 @@ const methods = {
         this.settlementSet(stage, 'an admin');
         return sys(`The village is now at ${stage}.`);
       }
+      // ...and finish the village's build projects at once, or put them back (flag settlement, S2):
+      // /build dock, /build all, /unbuild cookhouse, /unbuild all
+      if ((cmd === 'build' || cmd === 'unbuild') && isAdmin(p)) {
+        if (!WG.feature('settlement')) return sys('The village is switched off (the settlement flag).');
+        const ids = require('./settlement').PROJECTS.map(x => x.id), want = String(rest[0] || '').toLowerCase();
+        if (want !== 'all' && !ids.includes(want)) return sys(`Which one? ${ids.join(', ')}, or all`);
+        const done = (want === 'all' ? ids : [want]).filter(id => this.projectForce(id, cmd === 'build', p));
+        if (!done.length) return sys(cmd === 'build' ? 'Already built.' : 'Nothing built to take down.');
+        return sys(cmd === 'build' ? `Built: ${done.join(', ')}.` : `Back to an empty site: ${done.join(', ')}.`);
+      }
       // ...and play a minigame (P8): /minigame trivia hard
       if (cmd === 'minigame' && isAdmin(p)) {
         const type = String(rest[0] || '').toLowerCase(), types = this.minigames.constructor.types();
