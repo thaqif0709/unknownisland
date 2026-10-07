@@ -46,7 +46,7 @@ const SLEEPER = [
     doneText: 'I heard it. I have not heard it in so long.', failText: 'Quiet.' },
 
   // ---- The Landing's chain (W8). Something is coming up out of the sea: the Tidewife. ----
-  { key: 'landing_watch', pool: false, text: 'Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it.', stone: 'shore', days: 3,
+  { key: 'landing_watch', pool: false, text: 'Something is coming up out of the water. Keep two fires awake until the sun.', stone: 'shore', days: 3,
     conditions: { type: 'fires_dawn', count: 2 }, reward: [{ type: 'gift' }], penalty: [{ type: 'press', days: 1 }],
     doneText: 'It stayed in the water. It did not like the light.', failText: 'It came up while you slept. Look at the sand.' },
   { key: 'landing_weight', pool: false, text: 'It digs at my shore. Bring twelve stones to the spring, so I can hold the sand down.', stone: 'spring', days: 3,
@@ -63,7 +63,7 @@ const SLEEPER = [
     doneText: 'It is coming. At the lowest tide, on the east sand.', failText: 'It lost its way. Light them again.' },
 
   // The Landing's quest line with the settlement flag (S0, docs/roadmap/LANDING-QUESTS.md): its own steps.
-  { key: 'landing_glass', pool: false, text: 'Wave. Leaf. Sun. A closed eye. The sea has left four colours near me. Pick them up in the order I showed you.', stone: 'shore', days: 1,
+  { key: 'landing_glass', pool: false, text: 'Wave. Leaf. Sun. Lavender. The sea has left four colours near me. Pick them up in the order I showed you.', stone: 'shore', days: 1,
     conditions: { type: 'collect_order', items: ['glass_blue', 'glass_green', 'glass_amber', 'glass_violet'] }, reward: [{ type: 'calm', nights: 1 }], penalty: [{ type: 'press', days: 1 }],
     doneText: 'Yes. That is the order they came in.', failText: 'Out of order. The sea took them back.' },
   { key: 'landing_bell', pool: false, text: 'A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out.', stone: 'spring', days: 1,

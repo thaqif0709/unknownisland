@@ -48,8 +48,8 @@ read it. The ridge stone moved to the west shore, 48 m up the beach from the sle
 
 | # | Stone | What it says | What you do | Kind |
 |---|---|---|---|---|
-| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun, so I can watch it. | Keep 2 fires burning to dawn; teaches fire and night | fires_dawn |
-| 2 | shore | Wave. Leaf. Sun. A closed eye. The sea has left four colours near me. Pick them up in the order I showed you. | Four pieces of sea glass wash up near the stone: pick them up blue, green, amber, violet. A wrong one and the sea takes them all back and washes them up elsewhere | **collect_order** (new) |
+| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun. | Keep 2 fires burning to dawn; teaches fire and night | fires_dawn |
+| 2 | shore | Wave. Leaf. Sun. Lavender. The sea has left four colours near me. Pick them up in the order I showed you. | Four pieces of sea glass wash up near the stone: pick them up blue, green, amber, violet. A wrong one and the sea takes them all back and washes them up elsewhere | **collect_order** (new) |
 | 3 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather |
 | 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck: ring it at the lowest tide; the wreck's lantern flares in answer | **ring_at** (new) |
 | 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** (new) |
