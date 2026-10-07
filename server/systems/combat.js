@@ -37,7 +37,7 @@ const methods = {
     if (h && h.key === 'torch' && this.count(p, 'torch') > 0) return true;
     if (this.lampInHand && this.lampInHand(p)) return true;
     if (p.under) return false;
-    if (this.villageAt && this.villageAt('village') && this.atVillage(p.x, p.z)) return true;   // the village's lantern ring (S1)
+    if (this.atVillage && this.atVillage(p.x, p.z)) return true;   // inside the village (S1)
     return this.fires.some(f => f.fuel > 0 && Math.hypot(f.x - p.x, f.z - p.z) < L)
       || this.lanterns.some(l => l.lit && Math.hypot(l.x - p.x, l.z - p.z) < L);
   },

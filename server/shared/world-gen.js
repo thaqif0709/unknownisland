@@ -366,8 +366,12 @@
       STAGES: ['campfire', 'camp', 'settlement', 'village', 'home'],
       STEPS: { landing_watch: 'camp', landing_glass: 'settlement', landing_bell: 'village' },
       HOME_BOSS: 'tidewife',
-      RING: 14,         // the village lantern ring's radius (m): inside it is the village
-      CLEAR: 17,        // nothing of the seed's grows within this of the middle (trees, rocks, bushes)
+      // How big the village is at each stage (m from the fire): [safe, cleared]. Inside `safe` is the
+      // village (no fog, so no Stilled; your blows carry light); within `cleared` nothing the seed
+      // grows stands (trees, rocks, bushes). It grows with the stage, and the lantern posts spread
+      // out with it (LANTERN_SPREAD, from Village).
+      SIZE: { campfire: [0, 12], camp: [10, 14], settlement: [14, 18], village: [20, 24], home: [26, 30] },
+      LANTERN_SPREAD: { village: 1, home: 1.3 },
       FIRE_ID: -1,      // the central fire's id among the island's fires (never saved: it never goes out)
       SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
       SEAT_R: 3.2, SEAT_TOP: .42,          // how far out the seats are, and how high you sit
@@ -1162,7 +1166,7 @@
 
   // The village site (S1): a clearing on the north-east cove of the Landing, looking north across
   // the strait to the mainland, with the sea 21 m off for the Fishing Dock (S6). Fixed, so every
-  // island has it in the same place; things the seed grows there are cleared (RULES.SETTLEMENT.CLEAR).
+  // island has it in the same place; things the seed grows there are cleared (RULES.SETTLEMENT.SIZE).
   // `sea` is the way to the water (radians, as at(): 0 = south/+z, π = north); the lean-to and the
   // pile stand on the landward side, the trophy between the fire and the sea.
   const SETTLEMENT = (() => {

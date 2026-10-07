@@ -26,6 +26,9 @@
     const y = (x, z) => groundAt(x, z);
     const block = (x, z, r) => village.blockers.push({ type: 'village', state: {}, x, z, r });
     const lamps = [], halos = [];   // (kept out of the bake, so they glow)
+    // the lantern posts spread out as the village grows (RULES.SETTLEMENT.LANTERN_SPREAD)
+    const spread = villageRules().LANTERN_SPREAD[village.stage] || 1;
+    const posts = VSITE.lanterns.map(l => ({ x: VSITE.x + (l.x - VSITE.x) * spread, z: VSITE.z + (l.z - VSITE.z) * spread }));
     const log = (x, z, rotY, len, r, m, lift = 0) => {   // a log lying on the ground
       const q = add(g, new THREE.CylinderGeometry(r, r * 1.08, len, 9), m, [x, y(x, z) + r * .85 + lift, z]);
       q.rotation.set(0, rotY, Math.PI / 2, 'YXZ'); return q;
@@ -63,7 +66,7 @@
     }
     if (villageHas('village')) {
       // lantern posts about the place (not a ring), each with a lamp, lit for good
-      for (const l of VSITE.lanterns) {
+      for (const l of posts) {
         const gy = y(l.x, l.z);
         taperTube(g, [V(l.x, gy, l.z), V(l.x, gy + 1.9, l.z)], .08, .06, M.wood2);
         taperTube(g, [V(l.x, gy + 1.85, l.z), V(l.x + .35, gy + 1.85, l.z)], .04, .04, M.wood2);
@@ -77,7 +80,7 @@
     }
     if (villageHas('home')) {
       // bunting in a few loose strings between posts (VSITE.bunting): a gateway down to the sea, and one by the lean-to
-      const Ls = VSITE.lanterns;
+      const Ls = posts;
       for (const [i, j] of VSITE.bunting) {
         const a = Ls[i], b = Ls[j], ya = y(a.x, a.z) + 1.8, yb = y(b.x, b.z) + 1.8, span = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(4, Math.round(span / .9));
         for (let k = 1; k < n; k++) {
@@ -128,7 +131,7 @@
     for (const h of village.halos) h.material.opacity = k * .75;
   });
   UI.onFrame(() => {   // been there: the map shows it from now on
-    if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().RING + 12) return;
+    if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().SIZE[village.stage][1] + 8) return;
     village.seen = true;
     try { localStorage.setItem(village.seenKey, '1'); } catch (e) {}
   });

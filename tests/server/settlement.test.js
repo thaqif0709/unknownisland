@@ -27,7 +27,7 @@ test('the site is on the Landing by the sea, and nothing the seed grows stands o
   try {
     const gone = new Map(a.welcome.states.map(([id, s]) => [id, s]));
     const layout = WG.generateObjects(11);   // (the test island's seed)
-    const inside = layout.filter(o => Math.hypot(o.x - SITE.x, o.z - SITE.z) < S.CLEAR && ['tree', 'palm', 'rock', 'bush', 'ore', 'dig'].includes(o.type));
+    const inside = layout.filter(o => Math.hypot(o.x - SITE.x, o.z - SITE.z) < S.SIZE.campfire[1] && ['tree', 'palm', 'rock', 'bush', 'ore', 'dig'].includes(o.type));
     for (const o of inside) assert.ok(gone.get(o.id) && gone.get(o.id).gone, `${o.type} ${o.id} cleared from the site`);
     assert.deepEqual(a.welcome.village, { stage: 'campfire' }, 'it starts at Campfire');
     assert.equal(fireIn(a.welcome.fires), undefined, 'no fire yet: a cold ring');
@@ -64,12 +64,24 @@ test('quest steps move it on; from Camp its fire never goes out; /questreset sta
   } finally { a.close(); }
 });
 
-test('from Village on, the lantern ring keeps the whole village clear of fog', async () => {
-  const a = await server.join('ring');
+test('it grows with its stage: the fog-free village and the cleared ground widen, and come back in on a reset', async () => {
+  const a = await server.join('grower');
   try {
+    const at = r => ({ x: SITE.x + r, z: SITE.z });
+    // the edge of the village at Village: not yet at Settlement, fog-free at Village
     await a.test('village', { stage: 'settlement' });
-    const edge = { x: SITE.x + S.RING - 1, z: SITE.z };
-    assert.equal((await a.test('village', { clearAt: edge })).clear, false, 'before: only the fire’s own circle');
-    assert.equal((await a.test('village', { stage: 'village', clearAt: edge })).clear, true, 'the lantern ring reaches the edge');
+    assert.equal((await a.test('village', { clearAt: at(S.SIZE.village[0] - 1) })).clear, false, 'outside the Settlement');
+    // something the seed grows between the two cleared edges: there at Settlement, cleared at Home, back on a reset
+    const layout = WG.generateObjects(11), d = o => Math.hypot(o.x - SITE.x, o.z - SITE.z);
+    const tree = layout.find(o => (o.type === 'tree' || o.type === 'rock' || o.type === 'bush') && d(o) > S.SIZE.settlement[1] + .5 && d(o) < S.SIZE.home[1] - .5);
+    assert.ok(tree, 'something grows there to clear');
+    const cleared = a.next(m => m.t === 'objs' && m.list.some(([id, s]) => id === tree.id && s.gone), { timeout: 3000 });
+    assert.equal((await a.test('village', { stage: 'village', clearAt: at(S.SIZE.village[0] - 1) })).clear, true, 'the Village is fog-free to its edge');
+    await a.test('village', { stage: 'home' });
+    await cleared;
+    const back = a.next(m => m.t === 'objs' && m.list.some(([id, s]) => id === tree.id && !s.gone), { timeout: 3000 });
+    await a.test('village', { stage: 'campfire' });
+    await back;
+    assert.equal((await a.test('village', { clearAt: at(3) })).clear, false, 'a cold ring keeps no fog away');
   } finally { a.close(); }
 });

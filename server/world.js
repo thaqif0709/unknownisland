@@ -197,8 +197,8 @@ class Island {
       };
     });
     const objects = [...this.dirty].map(id => {
-      const o = this.obj(id);
-      return { id, chunk: this.objectChunk(o), state: WG.isDefaultState(o.type, o.state) ? null : { ...o.state } };
+      const o = this.obj(id), st = o.state && o.state.cleared ? o.wasState || WG.defaultState(o.type) : o.state;   // (cleared by the village: its own state is saved, settlement.js)
+      return { id, chunk: this.objectChunk(o), state: WG.isDefaultState(o.type, st) ? null : { ...st } };
     });
     this.dirty.clear();
     const lanterns = [...this.lanternsDirty].map(id => { const l = this.lanterns[id]; return { id, lit: l.lit, fuel: r2(l.fuel), offerings: [...l.offerings], litBy: l.litBy, clearedSince: l.clearedSince, reclaim: r2(l.reclaim) }; });

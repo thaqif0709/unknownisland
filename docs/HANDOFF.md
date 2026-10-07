@@ -266,7 +266,7 @@ planned separately by Thaqif):
   `tests/browser/tidewife-dormant.test.js`.
 - **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site on the
   Landing's north-east cove at (92, -76), the sea 21 m north (`sea`, the way to the water): the fire in the middle, six seats, six lantern posts placed about it (not a ring: the
-  village's 14 m `RING` is only felt, as the fog-free area) with `bunting` strings between two pairs, the
+  village's edge is only felt, as the fog-free area) with `bunting` strings between two pairs, the
   lean-to, the driftwood pile and the trophy post (and spots kept for S2/S5/S6: table, store, and the dock at the waterline 20 m north).
   `server/systems/settlement.js` keeps `island.settlement = { stage }` (saved in `islands.settlement`,
   migration 0012), starting at `campfire`; `settlementStep(key)` (called by sleeper.js when a quest
@@ -276,10 +276,12 @@ planned separately by Thaqif):
   `RULES.SETTLEMENT.FIRE_ID` (-1) and `eternal: true`, so warmth, fog, cooking, buckets and the map all
   treat it as a fire; burning down (time.js), douse penalties (sleeper.js, overnight), the fog
   swallowing a lantern (lanterns.js), fires_dawn counts and saving all skip it, and E with wood says it
-  needs none. From village `villageLights()` clears the fog over the whole ring (lights()) and
-  `inLight` is true inside it. The seed's trees, rocks, bushes, ore and dig spots within
-  `RULES.SETTLEMENT.CLEAR` are given `gone, cleared` state at load (never saved, and regrow ignores
-  them, so they're back if the flag goes off). Messages: welcome `village: { stage }`,
+  needs none. The village grows with its stage: `RULES.SETTLEMENT.SIZE[stage] = [safe, cleared]`
+  (Camp 10/14 m up to Home 26/30 m). Inside `safe` (`atVillage`) `villageLights()` keeps the fog off
+  (lights()) and `inLight` is true; within `cleared` the seed's trees, rocks, bushes, ore and dig spots
+  get `gone, cleared` state (`clearSite`, at load, on chunk loads and on every stage change, sent as
+  `objs`), their own state kept in `o.wasState` and saved instead, and given back when the village
+  shrinks (a reset) or the flag goes off. The lantern posts spread out with it (`LANTERN_SPREAD`). Messages: welcome `village: { stage }`,
   `{ t: 'village', stage, why }`. Browser: `public/js/399-settlement.js` draws each stage (rebuilt on
   change; lamps kept out of the bake so they glow), puts its buildings in `UI.blockers`, offers the
   seats through `UI.floorAt` and `UI.seatSnap` (380-jumping.js: V by a seat sits you on it facing
