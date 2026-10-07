@@ -9,7 +9,7 @@
   //   home       a string of fairy lights between two of them, and the Tidewife's lantern eye on a post by the fire
   // Press V by a seat and you sit on it, facing the fire. The map marks the village once you've
   // been there.
-  const village = { stage: null, group: null, seats: [], blockers: [], halos: [], pools: [], lampSpots: [], seenKey: null, seen: false };
+  const village = { stage: null, group: null, seats: [], blockers: [], halos: [], pools: [], lampSpots: [], lights: [], seenKey: null, seen: false };
   const villageRules = () => RULES.SETTLEMENT, VSITE = WG.SETTLEMENT;
   // inside the village (as the server's atVillage): warm, and no dread, from Camp on
   UI.inVillage = (x, z) => { if (!WG.feature('settlement') || !village.stage) return false; const r = (villageRules().SIZE[village.stage] || [0])[0]; return r > 0 && Math.hypot(x - VSITE.x, z - VSITE.z) < r; };
@@ -23,7 +23,7 @@
   function villageBuild() {
     if (village.group) { scene.remove(village.group); village.group = null; }
     UI.blockers = UI.blockers.filter(o => !village.blockers.includes(o));
-    village.blockers = []; village.seats = []; village.halos = []; village.pools = []; village.lampSpots = [];
+    village.blockers = []; village.seats = []; village.halos = []; village.pools = []; village.lampSpots = []; village.lights = [];
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
     const { M, V, add, def, taperTube, plank, rock } = BK, g = new THREE.Group();
     const y = (x, z) => groundAt(x, z);
@@ -78,8 +78,10 @@
         const ly = top - .5;
         for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(g, new THREE.BoxGeometry(.035, .36, .035), M.black, [ax + dx * .14, ly, l.z + dz * .14]);   // an iron frame
         add(g, new THREE.BoxGeometry(.33, .04, .33), M.black, [ax, ly - .19, l.z]);
-        lamps.push(add(g, new THREE.BoxGeometry(.24, .3, .24), vLampGlow, [ax, ly, l.z]));
+        const glass = vLampGlow.clone();   // (its own, so each lamp can be lit at its own moment)
+        lamps.push(add(g, new THREE.BoxGeometry(.24, .3, .24), glass, [ax, ly, l.z]));
         halos.push([ax, ly, l.z]);
+        village.lights.push({ mats: [glass], cols: [vLampGlow.color], halo: halos.length - 1, pool: village.lampSpots.length, spot: true });
         add(g, new THREE.ConeGeometry(.26, .18, 4), M.wood2, [ax, ly + .27, l.z]).rotation.y = Math.PI / 4;
         village.lampSpots.push({ x: ax, z: l.z, y: ly });
         block(l.x, l.z, .25);
@@ -89,6 +91,7 @@
       // strings of fairy lights between posts (VSITE.bunting): small warm bulbs on a sagging wire,
       // dim by day, glowing and twinkling at night (kept out of the bake, like the lamps)
       const Ls = posts;
+      village.lights.push({ mats: vFairyMs, fairy: true });
       for (const [i, j] of VSITE.bunting) {
         const a = Ls[i], b = Ls[j], ya = y(a.x, a.z) + 2.25, yb = y(b.x, b.z) + 2.25, span = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(6, Math.round(span / .42));
         for (let k = 1; k < n; k++) {
@@ -101,8 +104,10 @@
       // the Tidewife's lantern eye, on a post by the fire: the village's trophy
       const T = VSITE.trophy, gy = y(T.x, T.z);
       taperTube(g, [V(T.x, gy, T.z), V(T.x, gy + 1.4, T.z)], .09, .07, M.wood2);
-      lamps.push(add(g, def(.24, .24, .24, 7, 2), M.glow, [T.x, gy + 1.62, T.z]));
+      const eye = M.glow.clone();
+      lamps.push(add(g, def(.24, .24, .24, 7, 2), eye, [T.x, gy + 1.62, T.z]));
       halos.push([T.x, gy + 1.62, T.z]);
+      village.lights.push({ mats: [eye], cols: [M.glow.color], halo: halos.length - 1 });
       for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; taperTube(g, [V(T.x + Math.sin(a) * .27, gy + 1.38, T.z + Math.cos(a) * .27), V(T.x + Math.sin(a) * .3, gy + 1.62, T.z + Math.cos(a) * .3), V(T.x, gy + 1.92, T.z)], .02, .015, M.black); }
       block(T.x, T.z, .3);
     }
@@ -118,6 +123,10 @@
       pool.rotation.x = -Math.PI / 2; pool.position.set(sp.x, groundAt(sp.x, sp.z) + .06, sp.z); pool.renderOrder = 2;
       noInk.add(pool); g.add(pool); village.pools.push(pool);
     }
+    if (villageHas('camp')) village.lights.push({ fire: true });   // the central fire flares up after dark too
+    const dark = villageDark(), now = performance.now();
+    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
+    village.dark = dark;
     scene.add(g); village.group = g;
     UI.blockers.push(...village.blockers);
   }
@@ -125,7 +134,9 @@
   // Seats: you can stand on one, and V beside one sits you on it, facing the fire (380-jumping.js asks).
   const seatNear = (x, z, r) => village.seats.find(s => Math.hypot(s.x - x, s.z - z) < r);
   // the lamps lend themselves to the fires' light pool at night (390-loop.js: the nearest lit things get a real light)
-  UI.villageLamps = () => village.lampSpots;
+  UI.villageLamps = () => village.lights.filter(L => L.spot && L.k > .5).map(L => village.lampSpots[L.pool]);   // (only the lit ones)
+  // How the central fire burns, 0.3 (low embers, by day) to 1 (after dark): 390-loop.js scales it.
+  UI.villageFireLevel = () => { const L = village.lights.find(q => q.fire); return L ? .3 + .7 * L.k : 1; };
   UI.floorAt = (x, z) => (seatNear(x, z, .55) ? villageRules().SEAT_TOP : null);
   UI.seatSnap = () => {
     const s = seatNear(px, pz, 1.4);
@@ -140,14 +151,31 @@
     layoutReady.then(villageBuild);
   });
   UI.net.on('village', m => { village.stage = m.stage; villageBuild(); });
-  UI.onFrame(() => {   // the lamps' halos: faint by day, full at night
-    if (!village.halos.length) return;
-    const n = WG.nightFactor(t), k = .3 + .7 * n, flick = 1 + Math.sin(performance.now() / 260) * .04;
-    for (const h of village.halos) h.material.opacity = k * .95 * flick;
-    for (const p of village.pools) p.material.opacity = n * .55 * flick;
-    const now2 = performance.now() / 1000;
-    vFairyMs.forEach((m, i) => m.color.copy(vFairyCols[i]).multiplyScalar(.45 + .55 * n * (.82 + .18 * Math.sin(now2 * 2.3 + i * 2.1))));   // twinkling, a little out of step
+  // The village's lights (the lamp posts, the fairy lights, the trophy's eye and the fire) come on
+  // when it's dark (night, rain, a fog storm) and go out by day, each at its own moment within
+  // LIGHT_SPREAD s, catching with a little flicker, so the place lights up bit by bit.
+  const LIGHT_SPREAD = 10, LIGHT_FADE = .7, LAMP_OFF = new THREE.Color(0x4A3B2C);
+  function villageDark() { return WG.nightFactor(t) > .35 || !!(inGame() && (env.rain || env.fogStorm)); }
+  UI.onFrame(dt => {
+    if (!village.lights.length) return;
+    const now = performance.now(), dark = villageDark();
+    if (dark !== village.dark) {   // it's turned: each light gets its own moment to follow
+      village.dark = dark;
+      for (const L of village.lights) L.at = now + Math.random() * LIGHT_SPREAD * 1000;
+    }
+    const flick = 1 + Math.sin(now / 260) * .04, now2 = now / 1000;
+    for (const L of village.lights) {
+      if (L.on !== dark && now >= L.at) L.on = dark;
+      L.k = Math.max(0, Math.min(1, L.k + (L.on ? 1 : -1) * dt / LIGHT_FADE));
+      // catching: a few quick flickers on the way up
+      const k = L.on && L.k < 1 ? L.k * (.55 + .45 * Math.abs(Math.sin(now2 * 31 + L.k * 9))) : L.k;
+      if (L.fairy) vFairyMs.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(vFairyCols[i], k * (.82 + .18 * Math.sin(now2 * 2.3 + i * 2.1))));   // twinkling, a little out of step
+      else L.mats.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(L.cols[i], k));
+      if (L.halo != null && village.halos[L.halo]) village.halos[L.halo].material.opacity = k * .95 * flick;
+      if (L.pool != null && village.pools[L.pool]) village.pools[L.pool].material.opacity = k * .55 * flick;
+    }
   });
+  if (window.__dbg) window.__dbg.villageLights = () => ({ dark: village.dark, list: village.lights.map(L => ({ k: +L.k.toFixed(2), on: L.on, fire: !!L.fire, fairy: !!L.fairy, spot: !!L.spot })) });
   UI.onFrame(() => {   // been there: the map shows it from now on
     if (village.seen || village.stage == null || state !== 'play' || Math.hypot(px - VSITE.x, pz - VSITE.z) > villageRules().SIZE[village.stage][1] + 8) return;
     village.seen = true;

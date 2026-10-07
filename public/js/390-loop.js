@@ -127,7 +127,7 @@
     const lit = [];
     fires.forEach(f => {
       if (inGame()) f.fuel = Math.max(0, f.fuel - dt * WG.FIRES[f.kind].burn);
-      const on = f.fuel > 0, s = on ? clamp(f.fuel / 40, .35, 1) * (f.kind === 'hearth' ? 1.3 : 1) : 0;
+      const on = f.fuel > 0, s = on ? clamp(f.fuel / 40, .35, 1) * (f.kind === 'hearth' ? 1.3 : 1) * (f.id === RULES.SETTLEMENT.FIRE_ID && UI.villageFireLevel ? UI.villageFireLevel() : 1) : 0;   // (the village's fire burns low by day: 399)
       f.flameGroup.scale.setScalar(s || 1);
       f.flames.forEach(fl => {
         if (fl.ember) { fl.m.visible = true; fl.m.material = on && Math.sin(elapsed * 2 + fl.ph) > -.6 ? emberM : charM; return; }

@@ -326,7 +326,13 @@ planned separately by Thaqif):
   `RULES.VILLAGERS.DAY` (`villagerGoal`): asleep in the lean-to (by the fire before it's built), up,
   work, a meal on the seats, work, the evening at the fire; rain and storms send them under the
   Cooking Shelter or the lean-to, a fog storm to the seats, and `villagersCelebrate()` (a project
-  built, the Tidewife beaten) round the fire for `CELEBRATE` s. They're stepped about four times a
+  built, the Tidewife beaten) round the fire for `CELEBRATE` s. So they never move as one, each keeps
+  the day up to `LAG` behind, walks at their own pace, and on a new goal waits `NOTICE` s before
+  setting off (`v.wait`, `v.goalKey`). The village's lights (399: `village.lights`, the lamp posts each
+  with their own glass material, the fairy lights, the trophy's eye and the fire through
+  `UI.villageFireLevel`, read by 390) come on when it's dark (`villageDark`: night, rain, a fog storm)
+  and go out by day, each at a random moment within `LIGHT_SPREAD` s; `UI.villageLamps` gives only the
+  lit ones to the light pool. They're stepped about four times a
   second (walking round the fire, not through it) and sent as `{ t: 'villagers', list: [[id, x, z,
   face, pose]] }` only to players within `RANGE` of the village; with nobody near they just appear
   where they should be. Who they are comes in the welcome (`villagers`) and `villager-roster`.
