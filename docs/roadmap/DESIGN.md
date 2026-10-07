@@ -367,7 +367,11 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 **The villagers**
 - **Q13.** The first three: the Fisher, the Cook and the Tinkerer. The Musician and the Wanderer
   later.
-- **Q14.** Claude suggests names; Thaqif picks.
+- **Q14.** Names (picked 2026-10-07), one per step of the Landing's quest line, in the order they
+  wash ashore: **Hob** the Cook (step 1, fires to dawn), **Rivet** the Tinkerer (step 2, sea
+  glass), **Wade** the Fisher (step 3, together at night), **Reed** the Musician (step 4, the
+  bell) and **Fen** the Wanderer (step 5, after the Tidewife). Reed and Fen arrive as plain
+  villagers until their parts are built (S9, S11).
 - **Q15.** They talk in a bubble when you press E; a panel only if one needs to ask you something.
 - **Q16.** Claude drafts their lines in `server/content/villagers.js`; Thaqif edits them.
 - **Q17.** The Tinkerer makes things from tide junk (recipes only the Tinkerer can do) and mends
@@ -451,7 +455,7 @@ Goal: find out whether frogs gather at and come back to the village.
 
 ### Still open
 
-- **Q14:** the villagers' names (Claude suggests, Thaqif picks).
+- **Q14:** the villagers' names: decided (Hob, Rivet, Wade, Reed, Fen).
 - **S0:** the Landing's quest steps and puzzles (draft 2 in LANDING-QUESTS.md; Thaqif rewrites them).
 - **S13:** the design round for player building.
 
@@ -459,4 +463,4 @@ Goal: find out whether frogs gather at and come back to the village.
 
 - The Hollow and the ending need Thaqif's story plan.
 - Crawler scream sounds: Thaqif is finding them.
-- The settlement: still open in section 13 (Q14, Q28, Q29, the Landing's quests, player building).
+- The settlement: still open in section 13 (Q28, Q29, the Landing's quests, player building).

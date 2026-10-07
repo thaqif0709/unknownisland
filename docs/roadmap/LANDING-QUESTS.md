@@ -54,7 +54,9 @@ read it. The ridge stone moved to the west shore, 48 m up the beach from the sle
 | 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck: ring it at the lowest tide; the wreck's lantern flares in answer | **ring_at** (new) |
 | 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** (new) |
 
-Each step solved washes a named villager ashore (S4, Edvin; names to pick). The live island
+Each step solved washes a named villager ashore (S3, S4; DESIGN.md Q14): step 1 **Hob** the Cook,
+step 2 **Rivet** the Tinkerer, step 3 **Wade** the Fisher, step 4 **Reed** the Musician, and after
+the Tidewife **Fen** the Wanderer. The live island
 restarts the quest from step 1 when it's finished changing (not yet).
 
 ## Decided (2026-10-06)

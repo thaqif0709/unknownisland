@@ -17,9 +17,10 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 ## Scope
 
 - Each washes ashore when `island.settlementStep(key)` says a step of the Landing's quest line was solved (S0 calls it; until then an admin command can call it).
-- The Fisher: comes first, fishes from the shore (from the dock once S6 is built), talks about strange things in the water and hints at the Tidewife, and tells you where fish are biting.
-- The Cook: keeps the central fire, takes food you give for meals (S5), talks about home.
-- The Tinkerer: picks through tide finds, makes things from tide junk (recipes only they can do) and mends tools for less (Q17); the "Where did you find this?" lines.
+- **Hob** the Cook washes ashore at step 1, **Rivet** the Tinkerer at step 2 and **Wade** the Fisher at step 3 (Q14). Reed the Musician (step 4) and Fen the Wanderer (after the Tidewife) arrive too, as plain villagers for now.
+- Wade the Fisher: fishes from the shore (from the dock once S6 is built), talks about strange things in the water and hints at the Tidewife, and tells you where fish are biting.
+- Hob the Cook: keeps the central fire, takes food you give for meals (S5), talks about home.
+- Rivet the Tinkerer: picks through tide finds, makes things from tide junk (recipes only they can do) and mends tools for less (Q17); the "Where did you find this?" lines.
 - Each has 20–30 lines to start (Q16).
 
 ## Files it touches
