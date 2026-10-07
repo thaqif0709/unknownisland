@@ -34,7 +34,7 @@ before(async () => {
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
 });
 after(async () => {
-  try { await test_('village', { stage: 'campfire' }); } catch (e) {}
+  try { await test_('village', { stage: 'campfire' }); await test_('projectFill', { project: 'cookhouse', reset: true }); } catch (e) {}
   if (browser) await browser.close();
   if (server) await server.stop();
 });
@@ -73,5 +73,28 @@ test('V by a seat sits you on it, facing the fire', async () => {
   assert.ok(Math.hypot(p.x - seat.x, p.z - seat.z) < .05, `on the seat (${JSON.stringify(p)} ${JSON.stringify(await page.evaluate(() => window.__dbg.why()))})`);
   assert.ok(Math.abs(p.y - S.SEAT_TOP) < .02, 'up on the log');
   await page.keyboard.press('KeyV');
+  assert.deepEqual(errors, []);
+});
+
+test('E at a project site gives to it; E at the storehouse opens it, to put things in (S2)', async () => {
+  await page.waitForFunction(() => window.__dbg.projects && window.__dbg.projects().built, null, { timeout: 5000 });
+  // the Cooking Shelter's site: E gives what you carry that it needs, and the sign's totals change
+  await test_('give', { inv: { wood: 7, clay: 2 } });
+  await goTo({ x: SITE.table.x + 1.5, z: SITE.table.z + 1.5 });
+  await page.waitForFunction(() => window.__dbg.projects().near === 'cookhouse', null, { timeout: 5000 });
+  assert.match(await page.textContent('.revivetag:not(.hidden)'), /give to The Cooking Shelter/);
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => { const c = window.__dbg.projects().list.find(p => p.id === 'cookhouse'); return c.have.wood === 7 && c.have.clay === 2; }, null, { timeout: 5000 });
+  // the storehouse: E opens it, Put 1 puts one stone in
+  await test_('give', { inv: { stone: 3 } });
+  await goTo({ x: SITE.store.x + 1.2, z: SITE.store.z });
+  await page.waitForFunction(() => window.__dbg.projects().store_near, null, { timeout: 5000 });
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#storehouse:not(.gone)', { timeout: 3000 });
+  await page.click('#storeMine [data-k="stone"][data-n="1"]');
+  await page.waitForFunction(() => window.__dbg.projects().store.stone === 1, null, { timeout: 5000 });
+  await page.waitForSelector('#storeIn [data-k="stone"]', { timeout: 3000 });
+  await page.click('#storehouse .x');
+  await test_('projectFill', { project: 'cookhouse', reset: true });
   assert.deepEqual(errors, []);
 });

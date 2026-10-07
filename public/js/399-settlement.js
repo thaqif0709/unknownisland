@@ -143,3 +143,159 @@
     },
   });
   if (window.__dbg) __dbg.village = () => ({ stage: village.stage, seats: village.seats.length, built: !!village.group, blockers: village.blockers.length, seen: village.seen });
+
+  // ================= Build projects and the storehouse (flag settlement, S2) =================
+  // Each project (village.projects, from the welcome and every `village` message) stands at its spot
+  // (WG.SETTLEMENT[spot]) as a site: stakes, a frame and a sign with its totals, live. E there gives
+  // what you carry that it still needs. Built, it's the building, its sign carved with its givers.
+  // The storehouse is a chest by the fire, there from the start: E opens it, to put in and take out.
+  const PROJ = {   // what each project is called and where it stands (the server's content/projects.js has the rest)
+    dock: { name: 'The Fishing Dock', spot: 'dock' },
+    cookhouse: { name: 'The Cooking Shelter', spot: 'table' },
+  };
+  const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {} };
+  const signTex = new Map();
+  const itemName = k => (WG.ITEMS[k] || k);
+  function signDraw(p) {   // the sign's face: the name, then each material, or who built it
+    let t = signTex.get(p.id);
+    if (!t) { const c = document.createElement('canvas'); c.width = 512; c.height = 320; t = new THREE.CanvasTexture(c); signTex.set(p.id, t); }
+    const c = t.image, g = c.getContext('2d');
+    g.fillStyle = '#C9A77A'; g.fillRect(0, 0, 512, 320);
+    g.strokeStyle = '#5A4632'; g.lineWidth = 10; g.strokeRect(5, 5, 502, 310);
+    g.fillStyle = '#2B211F'; g.textAlign = 'center'; g.font = 'bold 44px Fredoka, sans-serif';
+    g.fillText(PROJ[p.id] ? PROJ[p.id].name : p.id, 256, 62);
+    g.font = '600 36px Fredoka, sans-serif';
+    if (p.built) {
+      g.fillText('Built by', 256, 124);
+      const names = p.givers.join(', '); g.font = '600 28px Fredoka, sans-serif';
+      const words = names.split(' '); let line = '', y = 170;
+      for (const w of words) { if (g.measureText(line + w).width > 460) { g.fillText(line, 256, y); line = ''; y += 36; } line += w + ' '; }
+      g.fillText(line, 256, y);
+    } else {
+      let y = 124;
+      for (const [k, n] of Object.entries(p.need)) { g.fillText(`${itemName(k)}  ${p.have[k] || 0} / ${n}`, 256, y); y += 52; }
+    }
+    t.needsUpdate = true;
+  }
+  function projBuild() {
+    if (projs.group) { scene.remove(projs.group); projs.group = null; }
+    UI.blockers = UI.blockers.filter(o => o.type !== 'project');
+    projs.signs.clear();
+    if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
+    const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
+    const block = (x, z, r) => UI.blockers.push({ type: 'project', state: {}, x, z, r });
+    const signs = [];
+    const sign = (p, x, z, face) => {   // a board on two legs, facing `face`
+      const gy = y(x, z), sx = Math.cos(face) * .55, sz = -Math.sin(face) * .55;
+      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.5, z + sz * s)], .05, .04, M.wood2);
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id), side: THREE.DoubleSide }));
+      board.position.set(x, gy + 1.15, z); board.rotation.y = face; g.add(board); signs.push(board); noInk.add(board);
+      block(x, z, .5);
+    };
+    // the storehouse: a chest with iron bands, from the start
+    { const S2 = VSITE.store, gy = y(S2.x, S2.z), f = Math.atan2(VSITE.x - S2.x, VSITE.z - S2.z);
+      const box = add(g, new THREE.BoxGeometry(1.1, .6, .7), M.wood, [S2.x, gy + .3, S2.z]); box.rotation.y = f;
+      const lid = add(g, new THREE.CylinderGeometry(.35, .35, 1.1, 10, 1, false, 0, Math.PI), M.wood2, [S2.x, gy + .6, S2.z]); lid.rotation.set(0, f, Math.PI / 2, 'YXZ');
+      for (const o of [-.38, .38]) { const band = add(g, new THREE.BoxGeometry(.06, .64, .74), M.black, [S2.x + Math.cos(f) * o, gy + .31, S2.z - Math.sin(f) * o]); band.rotation.y = f; }
+      block(S2.x, S2.z, .6); }
+    for (const p of projs.list) {
+      const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at) continue;
+      signDraw(p);
+      if (p.id === 'dock') {
+        const f = VSITE.sea, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
+        const along = d => ({ x: at.x + fx * d, z: at.z + fz * d });   // d < 0 is on the shore, > 0 out over the water
+        if (p.built) {   // a jetty out into the cove (S6 makes it something to stand and fish on)
+          const deck = .55;
+          for (let d = -3; d <= 10; d += .55) { const q = along(d); plank(g, [q.x, Math.max(deck, y(q.x, q.z) + .2), q.z], [2.3, .09, .48], [0, f, 0], (Math.round(d / .55) % 3) ? M.wood : M.wood2); }
+          for (let d = -1; d <= 10; d += 2.75) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -1.5, q.z + sz * s), V(q.x + sx * s, deck + .5, q.z + sz * s)], .1, .09, M.wood2); }
+        } else {   // stakes out into the water where it will go, and a pile of planks on the shore
+          for (let d = 0; d <= 8; d += 4) for (const s of [-1.05, 1.05]) { const q = along(d); taperTube(g, [V(q.x + sx * s, -.8, q.z + sz * s), V(q.x + sx * s, 1.1, q.z + sz * s)], .07, .05, M.wood2); }
+          const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
+          block(q.x + sx * .4, q.z + sz * .4, .8);
+        }
+        const s = along(-3.5); sign(p, s.x + sx * 1.9, s.z + sz * 1.9, f + Math.PI);
+      } else if (p.id === 'cookhouse') {
+        const f = Math.atan2(VSITE.x - at.x, VSITE.z - at.z), fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f);
+        const corner = (a, b) => ({ x: at.x + sx * a + fx * b, z: at.z + sz * a + fz * b });
+        const cs = [corner(-2, -1.4), corner(2, -1.4), corner(2, 1.4), corner(-2, 1.4)];
+        if (p.built) {   // four posts, a pitched roof, a long table and benches
+          for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + 2.3, c.z)], .09, .08, M.wood2);
+          const ty = y(at.x, at.z) + 2.3;
+          for (const side of [-1, 1]) { const r = add(g, new THREE.BoxGeometry(4.6, .07, 1.9), vClothM, [at.x + fx * side * .8, ty + .45, at.z + fz * side * .8]); r.rotation.set(side * .5, f, 0, 'YXZ'); }
+          taperTube(g, [V(cs[0].x + (cs[3].x - cs[0].x) / 2, ty + .9, cs[0].z + (cs[3].z - cs[0].z) / 2), V(cs[1].x + (cs[2].x - cs[1].x) / 2, ty + .9, cs[1].z + (cs[2].z - cs[1].z) / 2)], .06, .06, M.wood2);
+          plank(g, [at.x, y(at.x, at.z) + .75, at.z], [3.2, .08, .8], [0, f, 0], M.wood);
+          for (const c of [corner(-1.2, 0), corner(1.2, 0)]) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .72, c.z)], .06, .06, M.wood2);
+          for (const b of [-.8, .8]) { const q = { x: at.x + fx * b, z: at.z + fz * b }; plank(g, [q.x, y(q.x, q.z) + .42, q.z], [3, .07, .32], [0, f, 0], vDriftM); }
+          block(at.x, at.z, 1.2);
+        } else {   // stakes at its corners, a string between them
+          for (const c of cs) taperTube(g, [V(c.x, y(c.x, c.z), c.z), V(c.x, y(c.x, c.z) + .9, c.z)], .05, .04, M.wood2);
+          for (let i = 0; i < 4; i++) { const a = cs[i], b = cs[(i + 1) % 4]; taperTube(g, [V(a.x, y(a.x, a.z) + .8, a.z), V(b.x, y(b.x, b.z) + .8, b.z)], .01, .01, M.bone); }
+        }
+        const s = corner(-3, -.8); sign(p, s.x, s.z, f);
+      }
+    }
+    g.traverse(o => { if (o.isMesh && !signs.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
+    bake(g, signs);
+    scene.add(g); projs.group = g;
+  }
+  function projUpdate(m) {
+    if (!m || !m.projects) return;
+    projs.list = m.projects; projs.store = m.store || {};
+    const key = village.stage + '|' + m.projects.map(p => p.id + (p.built ? 1 : 0)).join(',');
+    if (key !== projs.builtKey || !projs.group) { projs.builtKey = key; layoutReady.then(projBuild); }
+    else for (const p of m.projects) signDraw(p);
+    if (UI.panels.isOpen('storehouse')) storeRender();
+  }
+  UI.net.on('welcome', m => { projs.builtKey = ''; projUpdate(m.village); });
+  UI.net.on('village', projUpdate);
+
+  // E: at a project's site, give to it; at the storehouse, open it.
+  const projNear = () => {
+    if (!WG.feature('settlement') || village.stage == null) return null;
+    let best = null, bd = RULES.SETTLEMENT.PROJECT_REACH;
+    for (const p of projs.list) { const at = PROJ[p.id] && VSITE[PROJ[p.id].spot]; if (!at || p.built) continue; const d = Math.hypot(at.x - px, at.z - pz); if (d < bd) { bd = d; best = p; } }
+    return best;
+  };
+  const storeNear = () => WG.feature('settlement') && village.stage != null && Math.hypot(VSITE.store.x - px, VSITE.store.z - pz) < RULES.SETTLEMENT.STORE_REACH;
+  UI.acts.push(() => {
+    if (storeNear()) { UI.panels.open('storehouse'); return true; }
+    const p = projNear(); if (!p) return false;
+    net.send({ t: 'project-give', id: p.id }); return true;
+  });
+  const projTag = document.createElement('div');
+  projTag.className = 'revivetag hidden'; projTag.style.whiteSpace = 'pre-line'; projTag.style.textAlign = 'center';
+  document.body.appendChild(projTag);
+  UI.onFrame(() => {
+    const p = state === 'play' && !panelOpen() ? projNear() : null, st = !p && state === 'play' && !panelOpen() && storeNear();
+    projTag.classList.toggle('hidden', !p && !st);
+    if (p) projTag.textContent = `Press ${keyLabel(prefs.binds.act)} to give to ${PROJ[p.id].name}\n` + Object.entries(p.need).map(([k, n]) => `${itemName(k)} ${p.have[k] || 0}/${n}`).join(' · ');
+    else if (st) projTag.textContent = `Press ${keyLabel(prefs.binds.act)} to open the storehouse`;
+  });
+
+  // The storehouse panel: what's in it (take one, or all), and what's in your bag (put one, or all).
+  const storeEl = document.createElement('div');
+  storeEl.className = 'panel gone'; storeEl.id = 'storehouse';
+  storeEl.setAttribute('role', 'dialog'); storeEl.setAttribute('aria-modal', 'true'); storeEl.setAttribute('aria-labelledby', 'storeTitle');
+  storeEl.innerHTML = `<div class="sheet storex"><header><h2 id="storeTitle">The storehouse</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header>
+    <p class="note">One chest for the whole village. Anyone can put things in, and anyone can take them out.</p>
+    <h3>In the storehouse</h3><div class="storeList" id="storeIn"></div>
+    <h3>In your bag</h3><div class="storeList" id="storeMine"></div></div>`;
+  document.body.appendChild(storeEl);
+  const storeRow = (k, n, put) => `<div class="storeRow"><img src="${itemIcon(k)}" alt=""><span>${esc(itemName(k))}</span><b>${n}</b>`
+    + `<button type="button" data-k="${k}" data-n="1" data-put="${put ? 1 : ''}">${put ? 'Put 1' : 'Take 1'}</button>`
+    + (n > 1 ? `<button type="button" data-k="${k}" data-n="${n}" data-put="${put ? 1 : ''}">${put ? 'Put all' : 'Take all'}</button>` : '') + '</div>';
+  const storeHtml = { in: null, mine: null };
+  function storeRender() {
+    const inStore = Object.entries(projs.store).filter(([, n]) => n > 0), mine = Object.entries(stats.inv || {}).filter(([k, n]) => n > 0 && WG.ITEMS[k]);
+    const a = inStore.length ? inStore.map(([k, n]) => storeRow(k, n, false)).join('') : '<p class="note">Empty.</p>';
+    const b = mine.length ? mine.map(([k, n]) => storeRow(k, n, true)).join('') : '<p class="note">Nothing to put in.</p>';
+    if (a !== storeHtml.in) $('storeIn').innerHTML = storeHtml.in = a;   // (only when it changed: `me` comes several times a second)
+    if (b !== storeHtml.mine) $('storeMine').innerHTML = storeHtml.mine = b;
+  }
+  storeEl.addEventListener('click', e => {
+    const b = e.target.closest('[data-k]'); if (!b || !net) return;
+    net.send({ t: 'store', item: b.dataset.k, n: +b.dataset.n, put: !!b.dataset.put });
+  });
+  UI.panels.register('storehouse', { el: storeEl, onOpen() { storeHtml.in = storeHtml.mine = null; storeRender(); } });
+  UI.net.on('me', () => { if (UI.panels.isOpen('storehouse')) storeRender(); });
+  if (window.__dbg) __dbg.projects = () => ({ list: projs.list.map(p => ({ id: p.id, built: p.built, have: p.have })), store: { ...projs.store }, built: !!projs.group, near: (projNear() || {}).id || null, store_near: storeNear() });

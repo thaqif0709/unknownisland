@@ -144,7 +144,9 @@ left in a sack where you fell, until someone picks it up.
   things. Answer and it gives something back; ignore it and the fog gets worse.
 - **The village** (with the settlement flag): one clearing on the Landing's north-east cove that everyone shares.
   It grows as the Landing's quest goes on, from a cold fire ring to a lit village; its fire never
-  goes out, and you can sit on its logs (V).
+  goes out, and you can sit on its logs (V). Everyone builds it up together: staked-out project
+  sites (the Fishing Dock, the Cooking Shelter) take what you give with E, and a shared storehouse chest
+  sits by the fire.
 - **The intro** plays the first time you arrive (Settings → Rewatch the intro).
 
 Journal entries, tide items, the carving stones' requests and the fishing trivia questions

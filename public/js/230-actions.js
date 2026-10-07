@@ -111,6 +111,7 @@
     return null;
   }
   function act() {
+    if (state === 'play' && net && knockT <= 0 && UI.acts.some(f => f())) return;   // a part's own thing to do with E (UI.acts)
     if (UI.bosses && UI.bosses.act()) return;   // at a beaten boss's echo (C0)
     if (UI.rafts && UI.rafts.act()) return;   // a raft or a zip line: aboard, off, set down, tie, ride (P10)
     if (UI.fishing && UI.fishing.act()) return;   // a rod in hand, or a friend's line to help with (P7)

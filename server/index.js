@@ -170,6 +170,7 @@ async function sendHiddenPages(res) {
       chains: Object.fromEntries(WG.REGIONS.map(r => [r.id, (require(`./regions/${r.id}`).requests || []).length]).filter(([, n]) => n)),
       features: WG.features(),
       day: island.day,
+      projects: Object.fromEntries(require('./content/projects').map(p => [p.id, Object.entries(p.cost).map(([k, n]) => `${n} ${(WG.ITEMS[k] || k).toLowerCase()}`).join(', ')])),   // (S2: what each village project needs)
     });
   } catch (e) { sendJson(res, 500, { error: 'The island is not answering.' }); }
 }

@@ -29,7 +29,7 @@ test('the site is on the Landing by the sea, and nothing the seed grows stands o
     const layout = WG.generateObjects(11);   // (the test island's seed)
     const inside = layout.filter(o => Math.hypot(o.x - SITE.x, o.z - SITE.z) < S.SIZE.campfire[1] && ['tree', 'palm', 'rock', 'bush', 'ore', 'dig'].includes(o.type));
     for (const o of inside) assert.ok(gone.get(o.id) && gone.get(o.id).gone, `${o.type} ${o.id} cleared from the site`);
-    assert.deepEqual(a.welcome.village, { stage: 'campfire' }, 'it starts at Campfire');
+    assert.equal(a.welcome.village.stage, 'campfire', 'it starts at Campfire');
     assert.equal(fireIn(a.welcome.fires), undefined, 'no fire yet: a cold ring');
   } finally { a.close(); }
 });

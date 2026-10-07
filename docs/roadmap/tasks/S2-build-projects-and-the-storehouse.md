@@ -3,7 +3,7 @@ id: S2
 title: Build projects and the storehouse
 lane: settlement
 owner: thaqif
-status: todo
+status: done
 depends: [S1]
 flag: settlement
 size: 1 session
@@ -27,16 +27,17 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 
 ## Files it touches
 
-server/systems/settlement.js (projects), new server/content/projects.js, public/js/398-settlement.js (site, sign, panel), the migration from S1 (or its own)
+server/systems/settlement.js (projects), new server/content/projects.js, public/js/399-settlement.js (site, sign, panel), the migration from S1 (the projects and storehouse are saved with the village's stage)
 
 ## Done when
 
-- [ ] Two frogs can give to one project and both see the totals change.
-- [ ] Finishing a project builds it for everyone, survives a restart, and records the givers.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] Two frogs can give to one project and both see the totals change.
+- [x] Finishing a project builds it for everyone, survives a restart, and records the givers.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-07 thaqif: built: the Fishing Dock and the Cooking Shelter as projects (sites, live signs, built for everyone with the givers' names), the storehouse chest and panel, coir rope from a coconut. The journal line for givers (Q10) waits for S10's trophies.

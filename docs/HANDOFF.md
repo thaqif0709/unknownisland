@@ -288,6 +288,23 @@ planned separately by Thaqif):
   the fire), and marks the map once you've been within the ring (localStorage
   `ui-village-seen-<island>`). Admins: `/village <stage>`. Tests: `tests/server/settlement.test.js`,
   `tests/browser/settlement.test.js`.
+- **Build projects and the storehouse (S2, flag `settlement`).** `server/content/projects.js` lists the
+  projects (id, name, `spot` in `WG.SETTLEMENT`, `cost`, `unlocks`): the Fishing Dock (250 wood, 80
+  stone, 40 coir rope; `spot: 'dock'`, at the waterline) and the Cooking Shelter (120 wood, 40 stone, 20
+  clay; `spot: 'table'`, east of the fire). `island.settlement` also keeps `projects[id] = { have,
+  givers: { playerId: { name, n } }, built, builtDay }` and the storehouse `store: { item: n }`, all
+  saved in `islands.settlement`. Messages: `{ t: 'project-give', id }` gives everything you carry that
+  it still needs (within `RULES.SETTLEMENT.PROJECT_REACH`), and the last of it builds it
+  (`projectBuilt`: a toast naming the givers); `{ t: 'store', item, n, put }` moves items in or out of
+  the storehouse (within `STORE_REACH`); every change broadcasts `{ t: 'village', stage, projects:
+  [{ id, have, need, built, givers }], store }` (the welcome's `village` is the same). Other lanes ask
+  `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
+  1 coconut makes 2. Browser (399-settlement.js): each site as stakes and a sign drawn on a canvas
+  with live totals, the building once built (the dock's jetty and the shelter; S6 makes the dock
+  something to stand and fish on), the storehouse chest from the start, and the storehouse panel
+  (`UI.panels` 'storehouse'). E reaches them through a new client hook, `UI.acts` (230-actions.js asks
+  each before anything else). The Hidden Pages read the costs from `/api/hiddenpages` (`projects`).
+  Tests: `tests/server/projects.test.js` and the S2 test in `tests/browser/settlement.test.js`.
 - **The Tidewife (C1, flag `bosses`, on; the Landing's boss).** `server/bosses/tidewife.js`:
   called by the Landing's chain (`region: 'landing'`, `next: 'stair'`), she appears on the east
   sand (140, -40) when `Caves.tideLevel` is below -2.5 and leaves whole once it's rising past

@@ -8,8 +8,14 @@
 // with its stage (RULES.SETTLEMENT.SIZE): from Camp on the fog never comes inside it, so the
 // village is always safe (Q22), and the seed's trees, rocks and bushes are cleared from a little
 // wider (not saved, so they're back if the flag goes off, or the village starts over).
+// Build projects and the storehouse (S2): each project (server/content/projects.js) is a site at the
+// village anyone can give materials to with E, from the start (Q7); its totals and givers are kept
+// with the village, and when it has everything it's built for everyone, with its givers' names
+// carved on its sign (Q10). The storehouse is one shared chest anyone can put into and take from (Q11).
 const WG = require('../shared/world-gen');
 const { RULES, FIRES, SETTLEMENT: SITE } = WG;
+const PROJECTS = require('../content/projects');
+const { REACH_SLACK } = require('./util');
 
 const on = () => WG.feature('settlement');
 const S = () => RULES.SETTLEMENT;
@@ -18,18 +24,82 @@ const stageIx = s => S().STAGES.indexOf(s);
 const methods = {
   settlementLoad(saved) {
     const stage = saved && S().STAGES.includes(saved.stage) ? saved.stage : 'campfire';   // (when the flag goes on, it starts at Campfire: Q3)
-    this.settlement = { stage };
+    const projects = {};
+    for (const pr of PROJECTS) {
+      const was = (saved && saved.projects && saved.projects[pr.id]) || {};
+      projects[pr.id] = { have: { ...(was.have || {}) }, givers: { ...(was.givers || {}) }, built: !!was.built, builtDay: was.builtDay ?? null };
+    }
+    this.settlement = { stage, projects, store: { ...((saved && saved.store) || {}) } };
     this.villageFireSync(false);
     this.clearSite(this.objects);
   },
   // how far the village reaches now: [safe, cleared] (m from the fire)
   villageSize() { return S().SIZE[this.settlement ? this.settlement.stage : 'campfire'] || [0, 0]; },
-  settlementSave() { return this.settlement ? { stage: this.settlement.stage } : null; },
+  settlementSave() { const s = this.settlement; return s ? { stage: s.stage, projects: s.projects, store: s.store } : null; },
   // the village has reached `stage` (or more)
   villageAt(stage) { return on() && !!this.settlement && stageIx(this.settlement.stage) >= stageIx(stage); },
   // inside the village (CONTRACTS section 21), for dread, light and safety
   atVillage(x, z) { const r = on() ? this.villageSize()[0] : 0; return r > 0 && Math.hypot(x - SITE.x, z - SITE.z) < r; },
-  villageView() { return { stage: this.settlement ? this.settlement.stage : 'campfire' }; },
+  villageView() {
+    const s = this.settlement;
+    if (!s) return { stage: 'campfire', projects: [], store: {} };
+    return {
+      stage: s.stage, store: { ...s.store },
+      projects: PROJECTS.map(pr => { const st = s.projects[pr.id]; return { id: pr.id, have: { ...st.have }, need: { ...pr.cost }, built: st.built, givers: Object.values(st.givers).map(g => g.name) }; }),
+    };
+  },
+  villageChanged() { if (this.players && this.players.size) this.broadcast({ t: 'village', ...this.villageView() }); },
+
+  // ---- build projects (S2) ----
+  // E at a project's site: give everything you carry that it still needs.
+  projectGive(p, id) {
+    const pr = PROJECTS.find(x => x.id === id), st = pr && this.settlement && this.settlement.projects[id], say = msg => this.send(p, { t: 'toast', msg });
+    if (!on() || !st || p.dead) return;
+    const at = SITE[pr.spot];
+    if (!at || Math.hypot(at.x - p.x, at.z - p.z) > RULES.SETTLEMENT.PROJECT_REACH + REACH_SLACK) return;
+    if (st.built) return say(`${pr.name} is built.`);
+    const gave = [];
+    for (const [item, need] of Object.entries(pr.cost)) {
+      const n = Math.min(this.count(p, item), need - (st.have[item] || 0));
+      if (n > 0 && this.take(p, item, n)) { st.have[item] = (st.have[item] || 0) + n; gave.push(`${n} ${(WG.ITEMS[item] || item).toLowerCase()}`); }
+    }
+    const left = Object.entries(pr.cost).map(([k, n]) => `${WG.ITEMS[k] || k} ${st.have[k] || 0} / ${n}`).join(', ');
+    if (!gave.length) return say(`${pr.name} needs ${left}. You have none of that with you.`);
+    const g = st.givers[p.id] || { name: p.name, n: 0 };
+    g.name = p.name; g.n += 1; st.givers[p.id] = g;
+    this.sendMe(p);
+    if (Object.entries(pr.cost).every(([k, n]) => (st.have[k] || 0) >= n)) return this.projectBuilt(pr, st);
+    say(`You give ${gave.join(', ')} to ${pr.name}. (${left})`);
+    this.villageChanged();
+  },
+  projectBuilt(pr, st) {
+    st.built = true; st.builtDay = this.day;
+    console.log(`[island ${this.id}] ${pr.name} is built (${Object.values(st.givers).map(g => g.name).join(', ')})`);
+    this.villageChanged();
+    if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Carved on it: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
+  },
+  // a project is built (S5/S6 read this)
+  projectBuiltOn(id) { return on() && !!(this.settlement && this.settlement.projects[id] && this.settlement.projects[id].built); },
+
+  // ---- the storehouse (S2): a shared chest at the village ----
+  storeMove(p, { item, n, put }) {
+    const s = this.settlement, say = msg => this.send(p, { t: 'toast', msg });
+    if (!on() || !s || p.dead || !WG.ITEMS[item] || !(n >= 1)) return;
+    if (Math.hypot(SITE.store.x - p.x, SITE.store.z - p.z) > RULES.SETTLEMENT.STORE_REACH + REACH_SLACK) return;
+    n = Math.floor(n);
+    if (put) {
+      n = Math.min(n, this.count(p, item));
+      if (n <= 0 || !this.take(p, item, n)) return;
+      s.store[item] = (s.store[item] || 0) + n;
+    } else {
+      n = Math.min(n, s.store[item] || 0, this.roomFor(p, item));
+      if (n <= 0) return say((s.store[item] || 0) > 0 ? 'Your bag is full.' : 'There’s none of that in the storehouse.');
+      s.store[item] -= n; if (!s.store[item]) delete s.store[item];
+      this.give(p, item, n);
+    }
+    this.sendMe(p);
+    this.villageChanged();
+  },
 
   // Move the village on to `stage` (never back, except a reset), tell everyone and keep the fire right.
   settlementSet(stage, why) {
@@ -96,4 +166,9 @@ function onTick() {
 
 function onJoin() { return on() ? { village: this.villageView() } : {}; }
 
-module.exports = { methods, onTick, onJoin };
+const messages = {
+  'project-give'(p, m) { this.projectGive(p, String(m.id || '')); },
+  store(p, m) { this.storeMove(p, { item: String(m.item || ''), n: +m.n, put: !!m.put }); },
+};
+
+module.exports = { methods, messages, onTick, onJoin, PROJECTS };

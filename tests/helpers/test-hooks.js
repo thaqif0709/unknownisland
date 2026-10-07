@@ -98,6 +98,15 @@ const COMMANDS = {
   },
   carvings() { return { list: this.sleeperView() }; },
   questReset() { return { key: this.questReset() }; },
+  // the village as saved, then loaded back (a restart, as far as the village is concerned)
+  villageReload() { this.settlementLoad(JSON.parse(JSON.stringify(this.settlementSave()))); return this.villageView(); },
+  // fill a project up to `left` short of done (S2), or empty it
+  projectFill(p, { project: id, left = 0, reset }) {
+    const pr = require('../../server/content/projects').find(x => x.id === id), st = this.settlement.projects[id];
+    if (reset) { st.have = {}; st.givers = {}; st.built = false; st.builtDay = null; return this.villageView(); }
+    for (const [k, n] of Object.entries(pr.cost)) st.have[k] = Math.max(0, n - left);
+    return this.villageView();
+  },
   village(p, { stage, step, clearAt }) {
     if (stage) this.settlementSet(stage, 'a test');
     if (step) this.settlementStep(step);

@@ -364,8 +364,8 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 **Build projects**
 - **Q8.** The plan's fixed costs (the Fishing Dock: 250 wood, 80 stone, 40 rope), kept in one
   place (`server/content/projects.js`) so they're easy to change after the first test.
-- **Q9.** A new rope made from something on the Landing (to be designed in S2; vine rope stays
-  in the Weeping Wood).
+- **Q9.** A new rope made from something on the Landing (vine rope stays in the Weeping Wood):
+  **coir rope**, twisted from a coconut's husk, one coconut for two (built in S2).
 - **Q10.** A giver's name is carved on the finished building, plus a journal line; no items.
 - **Q11.** A shared **storehouse** anyone can put into and take from, from the start.
 - **Q12.** You give at the build site, with E.

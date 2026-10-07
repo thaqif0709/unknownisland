@@ -19,6 +19,7 @@
   //   UI.heldModels.rod = (g, add) => ...   builds an item's model in the hand (120-castaways.js)
   //   UI.bugLooks.wind_moth = { make(g, add), move(b, e, gy) -> [x, y, z]? }   how a bug looks and moves (170-bugs.js)
   const UI = window.UI = {
+    acts: [],       // extra things E can do, each () => true if it did something (230-actions.js asks first; 399-settlement.js)
     blockers: [],   // extra solid things to walk round, like rocks: { x, z, r, type, state } (398-dormant-bosses.js)
     net: {
       handlers: new Map(),

@@ -372,6 +372,8 @@
       // out with it (LANTERN_SPREAD, from Village).
       SIZE: { campfire: [0, 12], camp: [10, 14], settlement: [14, 18], village: [20, 24], home: [26, 30] },
       LANTERN_SPREAD: { village: 1, home: 1.3 },
+      PROJECT_REACH: 5,   // how close to a build project's site you give to it with E (S2)
+      STORE_REACH: 3,     // and to the storehouse
       FIRE_ID: -1,      // the central fire's id among the island's fires (never saved: it never goes out)
       SEATS: { camp: 4, settlement: 6 },   // log seats round the fire from each stage on
       SEAT_R: 3.2, SEAT_TOP: .42,          // how far out the seats are, and how high you sit
@@ -386,6 +388,7 @@
     spear: 'Spear', club: 'Club', sling: 'Sling',   // (weapons, P6)
     flint: 'Flint', herbs: 'Healing herbs', flax: 'Flax', bricks: 'Old bricks', tin: 'Tin ore',   // (the Stairs, C3)
     raft: 'Raft', zipline: 'Zip line kit',   // (P10)
+    rope: 'Coir rope',   // (the village's projects, S2: twisted from coconut husk)
     hardwood: 'Hardwood', resin: 'Resin', vine_rope: 'Vine rope', strange_fruit: 'Strange fruit', giant_leaf: 'Giant leaf', amber: 'Amber',
     bow: 'Bow', arrow: 'Arrow', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
     ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char', crystal_lamp: 'Crystal lamp',   // (the Teeth, C6)
@@ -475,6 +478,8 @@
       desc: 'Like the wooden one, but lasts 20 boils and heats faster (about 45 seconds).' },
     { id: 'oil', kind: 'item', name: 'Lamp oil', cost: { seeds: 3 }, gives: { oil: 1 },
       desc: 'Pressed from seeds. An offering for the old stone lanterns: one lights a lantern for about two days.' },
+    { id: 'rope', kind: 'item', name: 'Coir rope', cost: { coconut: 1 }, gives: { rope: 2 }, flag: 'settlement',
+      desc: 'The husk of a coconut, picked apart and twisted into two lengths of rough rope. The village needs it for building.' },
     { id: 'torch', kind: 'item', name: 'Torch', cost: { wood: 2, seeds: 1 }, gives: { torch: 1 }, flag: 'caves',
       desc: 'A stick wrapped in seed-oil rags. Hold it for light underground, where it burns for about five minutes.' },
     // weapons (P6, flag combat): made in your hands, held to fight (stats in RULES.COMBAT.WEAPONS)
@@ -1175,11 +1180,12 @@
     const seats = [0, 1, 2, 3, 4, 5].map(i => { const p = at(sea + Math.PI / 6 + i * Math.PI / 3, S.SEAT_R); return { ...p, face: toFire(p) }; });
     // lantern posts where a village would put them (not a ring: the village's edge is felt, not drawn):
     // two framing the path down to the dock, one by the lean-to, one by the pile, one at each side
-    const lanterns = [[-.38, 10.5], [.38, 10.5], [Math.PI - 1.15, 9.5], [Math.PI + 1.25, 8.2], [-Math.PI / 2 + .5, 9], [Math.PI / 2 - .5, 8.6]].map(([a, r]) => at(sea + a, r));
+    const lanterns = [[-.38, 10.5], [.38, 10.5], [Math.PI - 1.15, 9.5], [Math.PI + .75, 8.8], [-Math.PI / 2 + .62, 9.6], [Math.PI / 2 - .5, 8.6]].map(([a, r]) => at(sea + a, r));
     const bunting = [[0, 1], [2, 5]];   // strings of flags between posts (lantern indexes), from Home: a gateway down to the sea, and one by the lean-to
     const lean = at(sea + Math.PI - .75, 7.5), pile = at(sea + Math.PI + .9, 6.2);
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
-      table: at(sea + Math.PI / 2, 6.5), store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea } };
+      table: at(sea - Math.PI / 2, 9.5),   // (the Cooking Shelter's site, S2: east, clear of the lean-to and the posts)
+      store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea } };
   })();
 
   const WorldGen = {

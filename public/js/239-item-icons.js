@@ -135,6 +135,8 @@
       resin() { S(() => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(40, 22, 52, 32, 50, 44); g.bezierCurveTo(48, 56, 16, 56, 14, 44); g.bezierCurveTo(12, 32, 24, 22, 32, 6); g.closePath(); }, 0xf0a038, { light: '#FFE0A0' }); S(circ(26, 42, 3.5), '#FFF4D8', { line: 0, light: false }); },
       pine_resin() { S(poly([[6, 20], [50, 10], [56, 46], [12, 56]]), 0x8a5a3a); S(() => { g.beginPath(); g.moveTo(16, 30); g.bezierCurveTo(20, 18, 44, 16, 48, 28); g.bezierCurveTo(52, 42, 30, 50, 20, 44); g.bezierCurveTo(12, 40, 14, 34, 16, 30); g.closePath(); }, 0xe8dc6a); line([[20, 44], [46, 22]], 2.4, '#3E6A44'); },
       vine_rope() { for (const [r, y] of [[18, 40], [15, 36], [12, 32]]) { g.beginPath(); g.ellipse(30, y, r, r * .45, 0, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.lineWidth = 4; g.strokeStyle = hex(0x9aab55); g.stroke(); } line([[44, 32], [56, 24]], 7, INK); line([[44, 32], [56, 24]], 4, '#9AAB55'); S(circ(57, 23, 3.5), 0xb8d27a, { line: 2 }); },
+      rope() {   // coir rope (S2): the same coil, in coconut-husk brown
+        for (const [r, y] of [[18, 40], [15, 36], [12, 32]]) { g.beginPath(); g.ellipse(30, y, r, r * .45, 0, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.lineWidth = 4; g.strokeStyle = hex(0xa47b4f); g.stroke(); } line([[44, 32], [56, 24]], 7, INK); line([[44, 32], [56, 24]], 4, '#A47B4F'); S(circ(57, 23, 3.5), 0xc9a27a, { line: 2 }); },
       ice() { S(poly([[8, 36], [18, 16], [42, 12], [56, 26], [50, 48], [24, 54]]), 0xd8eef4, { light: '#FFFFFF' }); line([[18, 16], [30, 32], [56, 26]], 1.8, '#9ACCDA'); line([[30, 32], [24, 54]], 1.8, '#9ACCDA'); },
       crystal() {
         S(poly([[10, 56], [54, 56], [50, 48], [14, 48]]), C.stoneDk);

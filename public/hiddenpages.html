@@ -283,6 +283,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Copper / iron ore</td><td>Ore rocks, with a pickaxe (2 per swing with an iron pickaxe). Copper is on the hills, iron near the rocky top.</td><td><span data-r="ORE_REGROW_DAYS"></span> days</td></tr>
         <tr><td>Clay</td><td>Soft dirt patches, with a shovel (<span data-r="DIG_CLAY"></span> each). Sometimes seeds too.</td><td>Every sunrise</td></tr>
         <tr><td>Seeds</td><td>From coconuts, berries, digging and crates on the beach. Used for lamp oil.</td><td>&ndash;</td></tr>
+        <tr data-feature="settlement"><td>Coir rope</td><td>Made from a coconut in the recipe book: its husk picked apart and twisted into two lengths. The village needs it to build.</td><td>&ndash;</td></tr>
       </table>
       <p data-feature="tools">Axes, pickaxes and shovels only count while they're in your hand, and wear down as you use them (see <a href="#craft">Tools wear out</a>).</p>
       <p>You swing an axe sideways into trees and bare palms, and bring a pickaxe down onto rocks and ore. The tool shows in your hand while you swing even before you've made one, but you only get the bigger yield once you have it.</p>
@@ -544,6 +545,13 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Sit on a log</b> (<kbd>V</kbd> beside one) and you sit up on it, facing the fire.</li>
         <li>Once you've been there, the map marks it with a little hut.</li>
       </ul>
+      <h3>Building it together</h3>
+      <ul>
+        <li><b>Projects:</b> around the village are staked-out sites, each with a sign of what it still needs. <kbd>E</kbd> at a site gives everything you're carrying that it still needs (nothing more), and everyone sees the totals go up. Anyone can give to any of them, from the very start.</li>
+        <li>When the last of it comes in, it's <b>built for everyone</b> at once, and the names of everyone who gave are carved on its sign.</li>
+        <li><b>The Fishing Dock</b> needs <span data-project="dock"></span>; <b>the Cooking Shelter</b> needs <span data-project="cookhouse"></span>. What each one opens up comes later.</li>
+        <li><b>The storehouse:</b> a chest by the fire, for the whole village. <kbd>E</kbd> opens it: put things in, or take out what anyone left there.</li>
+      </ul>
       <details class="spoiler"><summary>How it grows (spoiler)</summary><ul>
         <li><b>Campfire:</b> the cold ring, as you find it.</li>
         <li><b>Camp</b>, when the first quest is answered (fires kept to the dawn): the fire is lit for good, with log seats round it.</li>
@@ -798,6 +806,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="settlement"><b>Building the village together:</b> staked-out sites for the Fishing Dock and the Cooking Shelter, each with a sign of what it needs; <kbd>E</kbd> gives what you carry, and once it has everything it's built for everyone with its givers' names on it. A shared storehouse chest by the fire, and coir rope, twisted from a coconut.</li>
         <li data-feature="settlement"><b>The village:</b> a clearing on the north-east cove with a cold fire ring, where everyone's village will grow, wider at each stage, as the carving stones' quest goes on. Its fire never goes out once lit; sit on its logs with <kbd>V</kbd>; the map marks it once you've been.</li>
         <li><b>Full screen:</b> a switch in Settings fills the whole screen with the island, with no browser bars or tabs (computers, Android and iPad). It's remembered: after a reload, your next tap brings it back. On an iPhone, use Share, then Add to Home Screen: the island opens from its own frog icon with no Safari bars.</li>
         <li><b>Calmer on a phone:</b> the buttons are see-through, the health and other bars are thin bars with a small icon each (dread only shows once there is some), and the buttons step aside while a dialog is open. The map, bag, journal, recipes and settings now fit on the screen held sideways: the map sits beside its key, and the journal's tabs scroll. Settings no longer lists keyboard keys on a phone.</li>
@@ -962,6 +971,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
   const cats = { bugs: 'Bugs', moon: 'Full moon', shells: 'Shells', glass: 'Sea glass', tide: 'From the tide', strange: 'Strange tides', relics: 'Left by the stones' };
   fetch('/api/hiddenpages').then(r => r.json()).then(d => {
     const names = Object.fromEntries(d.journal.map(e => [e.key, e.name]));
+    document.querySelectorAll('[data-project]').forEach(el => { if (d.projects && d.projects[el.dataset.project]) el.textContent = d.projects[el.dataset.project]; });
     document.querySelectorAll('[data-need]').forEach(td => { if (names[td.dataset.need]) td.textContent = 'a ' + names[td.dataset.need].toLowerCase(); });
     let last = '';
     $('jtable').insertAdjacentHTML('beforeend', d.journal.slice().sort((a, b) => Object.keys(cats).indexOf(a.category) - Object.keys(cats).indexOf(b.category)).map(e => {

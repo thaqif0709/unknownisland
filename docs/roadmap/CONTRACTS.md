@@ -668,9 +668,10 @@ As built (`server/systems/rafts.js`, `public/js/394-rafts.js`, migration `0009-r
 ## 21. The settlement (S lane, flag `settlement`)
 
 What the S tasks offer other lanes, so nobody reaches into another lane's files (DESIGN.md
-section 13). Built so far (S1): `WG.SETTLEMENT`, `island.settlement` (stage only), `island.atVillage`,
-`island.villageAt(stage)`, `island.settlementStep`, and the `village` message (`{ t: 'village', stage }`,
-and `village: { stage }` in the welcome); the rest is still proposed.
+section 13). Built so far (S1, S2): `WG.SETTLEMENT`, `island.settlement` (`{ stage, projects, store }`: the storehouse
+is `island.settlement.store`), `island.atVillage`, `island.villageAt(stage)`, `island.settlementStep`,
+`island.projectBuiltOn(id)`, and the `village` message (`{ t: 'village', stage, projects, store }`, the
+same in the welcome); in the browser, `UI.acts` (extra things E can do). The rest is still proposed.
 
 ```js
 WG.SETTLEMENT                     // the site's spots, from S1's first PR: { x, z, fire, seats: [...], table, store, dock } (metres)

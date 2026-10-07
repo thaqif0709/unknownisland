@@ -598,6 +598,13 @@ input{font-family:var(--hand);font-size:18px;padding:6px 10px;color:var(--card-i
 .bagGrid{display:grid;grid-template-columns:repeat(10,var(--bs));gap:6px;--bs:50px;justify-content:start;touch-action:none;user-select:none;-webkit-user-select:none}
 .bagGrid.hot{grid-template-columns:repeat(8,var(--bs))}
 .bagGrid .slot{--slot:var(--bs)}
+/* the village storehouse (399-settlement.js) */
+.storex{width:min(460px,100%)}
+.storeList{display:grid;gap:6px}
+.storeRow{display:grid;grid-template-columns:34px 1fr auto auto auto;align-items:center;gap:8px;font-size:15px}
+.storeRow img{width:34px;height:34px}
+.storeRow button{font-family:var(--hand);font-weight:600;font-size:14px;padding:3px 10px;border:2px solid var(--ink);border-radius:10px;background:#FBF4E3;color:var(--ink);cursor:pointer}
+.storeRow button:only-of-type{grid-column:4/6}
 .bagGrid .slot.sel{transform:none}
 .bagGrid .slot.picked{border-color:var(--ochre);box-shadow:0 0 0 3px var(--ochre)}
 .bagLabel{margin:14px 0 6px;font-size:15px}
