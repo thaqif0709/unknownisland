@@ -57,13 +57,13 @@
       // lashed with rope, carry a ridge; rafters run from it down to the ground behind, with two
       // purlins across, under a patched sailcloth weighed down with driftwood planks and a few palm
       // fronds; stones hold its foot. A woven wattle wall closes the windward end, guy ropes run to
-      // stakes, and inside are a reed mat, rolled blankets, a lantern and a pot hung from the ridge,
-      // a water gourd on a pole; firewood stacked against the other end, a crate and a barrel by the door.
+      // stakes, and inside are a reed mat with a bed for each villager, a lantern and a pot hung from the
+      // ridge, a water gourd on a pole; firewood stacked outside the wall, a crate and a barrel by the door.
       const L = VSITE.leanto, f = L.face, fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f), gy = y(L.x, L.z);
       const xz = (side, fwd) => [L.x + sx * side + fx * fwd, L.z + sz * side + fz * fwd];
       const P = (side, fwd, h) => { const [x, z] = xz(side, fwd); return V(x, gy + h, z); };   // (from the middle's ground)
       const Pg = (side, fwd, h) => { const [x, z] = xz(side, fwd); return V(x, y(x, z) + h, z); };   // (from the ground right there)
-      const W = 2.15, R = .15, H = 2.6, B = -1.95;   // half its width; the ridge (forward, up); where the roof meets the ground behind
+      const W = 2.75, R = .15, H = 2.8, B = -2.25;   // half its width (room for five asleep side by side: villagerLeanto); the ridge (forward, up); where the roof meets the ground behind
       const slope = Math.atan2(H, R - B), roofLen = Math.hypot(H, R - B), nF = -Math.sin(slope), nH = Math.cos(slope);
       const onRoof = (side, t, lift = 0) => P(side, R + (B - R) * t + nF * lift, H * (1 - t) + .04 + nH * lift);   // t: 0 at the ridge, 1 at the ground
       const roofH = fwd => H * (fwd - B) / (R - B);   // how high the roof is over a spot inside
@@ -109,31 +109,35 @@
       // the woven wattle wall at the windward end: upright sticks and withies through them
       for (let fwd = B + .3; fwd <= R - .05; fwd += .26) { const h = roofH(fwd) - .1; if (h > .15) taperTube(g, [Pg(-W + .06, fwd, 0), P(-W + .06, fwd, h)], .026, .02, vDriftDk); }
       for (const h of [.3, .75, 1.2, 1.65]) { const from = B + h * (R - B) / H + .12; if (from < R - .1) taperTube(g, [P(-W + .03, from, h), P(-W + .1, (from + R) / 2, h + .03), P(-W + .03, R - .05, h)], .022, .022, M.wood2); }
-      // inside: a reed mat with a border, and rolled blankets along the back
-      const mat = add(g, new THREE.BoxGeometry(2 * W - .3, .03, 1.65), matM, [P(0, -.35, .02).x, gy + .02, P(0, -.35, .02).z]); mat.rotation.y = f;
-      for (const fwd of [-1.15, .45]) { const c = P(0, fwd, .04); plank(g, [c.x, c.y, c.z], [2 * W - .3, .015, .07], [0, f, 0], matDk); }
-      for (let i = -6; i <= 6; i++) { const c = P(i * .3, -.35, .04); plank(g, [c.x, c.y, c.z], [.02, .012, 1.55], [0, f, 0], matDk); }   // (the weave)
-      [[-1.3, 0x8A4B3C], [0, 0x5C6E7A], [1.3, 0xB08A3E]].forEach(([side, col]) => {
-        const c = P(side, -1.0, .15), roll = add(g, new THREE.CylinderGeometry(.14, .14, .85, 10), softShared(col), [c.x, c.y, c.z]); roll.rotation.set(0, f, Math.PI / 2, 'YXZ');
-        for (const k of [-.25, .25]) { const b = P(side + k, -1.0, .15), t = add(g, new THREE.TorusGeometry(.145, .014, 5, 12), ropeM, [b.x, b.y, b.z]); t.rotation.set(0, f + Math.PI / 2, 0, 'YXZ'); }
+      // inside: a reed mat with a border, and a bed for each villager on it: a blanket laid out, its
+      // end turned back, and a rolled pillow at the back (they sleep side by side, heads to the back)
+      const mat = add(g, new THREE.BoxGeometry(2 * W - .3, .03, 2.1), matM, [P(0, -.6, .02).x, gy + .02, P(0, -.6, .02).z]); mat.rotation.y = f;
+      for (const fwd of [-1.62, .42]) { const c = P(0, fwd, .04); plank(g, [c.x, c.y, c.z], [2 * W - .3, .015, .07], [0, f, 0], matDk); }
+      for (let i = -8; i <= 8; i++) { const c = P(i * .3, -.6, .04); plank(g, [c.x, c.y, c.z], [.02, .012, 2.0], [0, f, 0], matDk); }   // (the weave)
+      [0x8A4B3C, 0x5C6E7A, 0xB08A3E, 0x6E7F4E, 0x7A5A78].forEach((col, i) => {
+        const side = (i - 2) * .9, m = softShared(col), c = P(side, -.75, .06);
+        plank(g, [c.x, c.y, c.z], [.74, .04, 1.3], [0, f, 0], m);
+        const fold = P(side, -.18, .09); plank(g, [fold.x, fold.y, fold.z], [.74, .05, .22], [0, f, 0], m);   // (turned back at the foot)
+        const pl = P(side, -1.45, .15), pillow = add(g, new THREE.CylinderGeometry(.12, .12, .62, 10), matDk, [pl.x, pl.y, pl.z]); pillow.rotation.set(0, f, Math.PI / 2, 'YXZ');
+        for (const k of [-.2, .2]) { const b = P(side + k, -1.45, .15), t = add(g, new THREE.TorusGeometry(.125, .013, 5, 12), ropeM, [b.x, b.y, b.z]); t.rotation.set(0, f + Math.PI / 2, 0, 'YXZ'); }
       });
       // a lantern and a pot hung from the ridge, a gourd on the front pole
       const hang = (side, drop) => { const a = P(side, R, H - .05), b = P(side, R, H - drop); taperTube(g, [a, b], .01, .01, ropeM); return b; };
       { const c = hang(.95, .55); add(g, new THREE.BoxGeometry(.18, .24, .18), M.black, [c.x, c.y - .12, c.z]); add(g, new THREE.BoxGeometry(.13, .18, .13), softShared(0xD9B26A), [c.x, c.y - .12, c.z]); add(g, new THREE.ConeGeometry(.15, .1, 4), M.black, [c.x, c.y + .02, c.z]).rotation.y = f + Math.PI / 4; }
       { const c = hang(-.95, .7); add(g, new THREE.CylinderGeometry(.16, .12, .22, 10), potM, [c.x, c.y - .14, c.z]); add(g, new THREE.TorusGeometry(.16, .015, 5, 12), potM, [c.x, c.y - .03, c.z]).rotation.x = Math.PI / 2; }
       { const c = Pg(W, 1.1, .95); add(g, def(.11, .15, .11, 5, 1), gourdM, [c.x + sx * .1, c.y, c.z + sz * .1]); add(g, new THREE.SphereGeometry(.08, 7, 5), gourdM, [c.x + sx * .1, c.y + .17, c.z + sz * .1]); }
-      // firewood stacked against the far end, and a crate and a barrel by the door
+      // firewood stacked outside the wattle wall, and a crate and a barrel by the door
       for (let row = 0; row < 3; row++) for (let i = 0; i < 4 - row; i++) {
-        const c = Pg(W + .45 + (i - (3 - row) / 2) * .19, -.55, .1 + row * .17), q = add(g, new THREE.CylinderGeometry(.09, .1, 1.15 - row * .1, 7), (i + row) % 2 ? vDriftDk : vDriftM, [c.x, c.y, c.z]);
+        const c = Pg(-W - .45 + (i - (3 - row) / 2) * .19, -1.0, .1 + row * .17), q = add(g, new THREE.CylinderGeometry(.09, .1, 1.15 - row * .1, 7), (i + row) % 2 ? vDriftDk : vDriftM, [c.x, c.y, c.z]);
         q.rotation.set(Math.PI / 2, f, 0, 'YXZ');
       }
-      { const c = Pg(-1.55, 1.05, .2); add(g, new THREE.BoxGeometry(.55, .4, .45), M.wood, [c.x, c.y, c.z]).rotation.y = f + .2; plank(g, [c.x, c.y + .21, c.z], [.6, .04, .5], [0, f + .2, 0], M.wood2); }
-      { const c = Pg(1.55, 1.0, .3); add(g, new THREE.CylinderGeometry(.24, .22, .6, 12), vDriftM, [c.x, c.y, c.z]); for (const h of [-.18, .18]) add(g, new THREE.TorusGeometry(.24, .02, 5, 14), M.black, [c.x, c.y + h, c.z]).rotation.x = Math.PI / 2; }
+      { const c = Pg(-W + .6, 1.05, .2); add(g, new THREE.BoxGeometry(.55, .4, .45), M.wood, [c.x, c.y, c.z]).rotation.y = f + .2; plank(g, [c.x, c.y + .21, c.z], [.6, .04, .5], [0, f + .2, 0], M.wood2); }
+      { const c = Pg(W - .6, 1.0, .3); add(g, new THREE.CylinderGeometry(.24, .22, .6, 12), vDriftM, [c.x, c.y, c.z]); for (const h of [-.18, .18]) add(g, new THREE.TorusGeometry(.24, .02, 5, 14), M.black, [c.x, c.y + h, c.z]).rotation.x = Math.PI / 2; }
       // solid where it meets the ground (the inside under the ridge stays open to walk into)
-      for (const side of [-1.65, -.55, .55, 1.65]) { const [x, z] = xz(side, B + .25); block(x, z, .6); }
-      for (const fwd of [-1.2, -.3]) { const [x, z] = xz(-W, fwd); block(x, z, .4); }
+      for (let i = 0; i < 5; i++) { const [x, z] = xz((i - 2) * (W - .5) / 2, B + .25); block(x, z, .6); }
+      for (const fwd of [-1.5, -.6]) { const [x, z] = xz(-W, fwd); block(x, z, .45); }
       for (const side of [-W, W]) { const [x, z] = xz(side, 1.3); block(x, z, .15); }
-      { const [x, z] = xz(W + .45, -.55); block(x, z, .55); }
+      { const [x, z] = xz(-W - .45, -1.0); block(x, z, .55); }
       // a pile of driftwood, ready to burn
       const D = VSITE.pile;
       for (let i = 0; i < 6; i++) log(D.x + (i % 3 - 1) * .3, D.z + (i % 2) * .15, .4 + (i % 3) * .2, 1.3 + (i % 2) * .3, .13, i % 2 ? vDriftDk : vDriftM, Math.floor(i / 3) * .22);
@@ -303,13 +307,110 @@
   // wade under it; or all the way up),
   // K.sign(p, x, z, face) puts up a sign, K.fire is the village fire and K.sea the way to the water.
   const PROJ_MODELS = {
-    // the storehouse: a chest with iron bands, facing the fire
+    // the storehouse: a little storage hut on stilts, open to the fire, under a thatched roof. Plank
+    // walls on three sides with battens, shelves along the back full of jars, pots, bowls, oil bottles,
+    // bundles of herbs, rope and folded cloth; sacks, a barrel, crates and a basket on its floor; tools
+    // against a wall, a net hung outside, a lantern under the eave and a sign on ropes. Out in front, up
+    // two steps from the ground, the village's chest (iron-bound, its lid domed): E there opens it.
     store(K, S2) {
-      const { M, add } = BK, { g, y } = K, gy = y(S2.x, S2.z), f = Math.atan2(K.fire.x - S2.x, K.fire.z - S2.z);
-      const box = add(g, new THREE.BoxGeometry(1.1, .6, .7), M.wood, [S2.x, gy + .3, S2.z]); box.rotation.y = f;
-      const lid = add(g, new THREE.CylinderGeometry(.35, .35, 1.1, 10, 1, false, 0, Math.PI), M.wood2, [S2.x, gy + .6, S2.z]); lid.rotation.set(0, f, Math.PI / 2, 'YXZ');
-      for (const o of [-.38, .38]) { const band = add(g, new THREE.BoxGeometry(.06, .64, .74), M.black, [S2.x + Math.cos(f) * o, gy + .31, S2.z - Math.sin(f) * o]); band.rotation.y = f; }
-      K.block(S2.x, S2.z, .6);
+      const { M, V, add, def, taperTube, plank, rock } = BK, { g, y } = K;
+      const f = Math.atan2(K.fire.x - S2.x, K.fire.z - S2.z), fx = Math.sin(f), fz = Math.cos(f), sx = Math.cos(f), sz = -Math.sin(f), gy = y(S2.x, S2.z);
+      const xz = (s, d) => [S2.x + sx * s + fx * d, S2.z + sz * s + fz * d];
+      const P = (s, d, h) => { const [x, z] = xz(s, d); return V(x, gy + h, z); };   // (from the ground at the chest)
+      const Pg = (s, d, h) => { const [x, z] = xz(s, d); return V(x, y(x, z) + h, z); };   // (from the ground right there)
+      const box = (s, d, h, size, m, yaw = 0, pitch = 0, roll = 0) => { const c = P(s, d, h), q = add(g, new THREE.BoxGeometry(...size), m, [c.x, c.y, c.z]); q.rotation.set(pitch, f + yaw, roll, 'YXZ'); return q; };
+      const lying = (s, d, h, r, len, m, yaw = 0) => { const c = P(s, d, h), q = add(g, new THREE.CylinderGeometry(r, r, len, 10), m, [c.x, c.y, c.z]); q.rotation.set(0, f + yaw, Math.PI / 2, 'YXZ'); return q; };
+      const up = (s, d, h, r0, r1, len, m) => { const c = P(s, d, h + len / 2); return add(g, new THREE.CylinderGeometry(r1, r0, len, 10), m, [c.x, c.y, c.z]); };
+      const sh = c => softShared(c);
+      const woodA = sh(0x8A6A4A), woodB = sh(0x6F543B), woodC = sh(0x9C7B55), straw = [sh(0xC9A55A), sh(0xB08F48), sh(0xD8B86A)];
+      const clay = sh(0xA8613C), clayDk = sh(0x7E4630), burlap = sh(0xA88B5E), ropeM = sh(0x9B815D), herb = sh(0x6E8A4A), glass = sh(0x5E7F6A), cloth = [sh(0x8A4B3C), sh(0x5C6E7A), sh(0xD9C9A0)];
+      const W2 = 1.6, D0 = -.5, D1 = -2.5, FH = .45, FRONT = 2.6, BACK = 2.1;   // half its width; its front and back; the floor; the walls' tops at the front and the back
+      const wallTop = d => BACK + (d - D1) / (D0 - D1) * (FRONT - BACK);
+      // stilts on flat stones, the joists, and the floor's planks
+      for (const st of [-1.5, 0, 1.5]) for (const d of [D0 + .1, D1 + .1]) {
+        rock(g, Pg(st, d, .04), .5, (st + d) % 2 ? M.stone2 : M.stone, 70 + Math.round(st * 3 + d));
+        taperTube(g, [Pg(st, d, 0), P(st, d, FH - .06)], .09, .08, woodB);
+      }
+      for (const d of [D0 + .1, D1 + .1]) lying(0, d, FH - .1, .07, 2 * W2 + .1, woodB);
+      for (let i = 0, st = -W2 + .13; st < W2; st += .26, i++) box(st, (D0 + D1) / 2, FH - .02, [.24, .05, D0 - D1 + .1], [woodA, woodC, woodB][i % 3], .01 * Math.sin(i * 2.1));
+      // the frame: corner posts, a lintel and a back plate, side rails sloping between them
+      for (const st of [-W2, W2]) {
+        taperTube(g, [P(st, D0 + .08, FH), P(st, D0 + .08, FRONT + .08)], .075, .065, M.wood2);
+        taperTube(g, [P(st, D1 + .08, FH), P(st, D1 + .08, BACK + .08)], .075, .065, M.wood2);
+        taperTube(g, [P(st, D0 + .08, FRONT + .02), P(st, D1 + .08, BACK + .02)], .055, .055, M.wood2);
+      }
+      taperTube(g, [P(0, D1 + .08, FH), P(0, D1 + .08, BACK + .08)], .07, .06, M.wood2);
+      taperTube(g, [P(-W2 - .15, D0 + .08, FRONT), P(W2 + .15, D0 + .08, FRONT)], .07, .07, M.wood2);
+      taperTube(g, [P(-W2 - .15, D1 + .08, BACK), P(W2 + .15, D1 + .08, BACK)], .06, .06, M.wood2);
+      // the walls: upright planks, each its own shade and height, and battens across them
+      for (let i = 0, st = -W2 + .12; st < W2 - .05; st += .2, i++) {
+        const h = BACK - FH + .02 * Math.sin(i * 1.7);
+        box(st, D1 + .03, FH + h / 2, [.19, h, .04], [woodA, woodB, woodC][i % 3], 0, 0, .01 * Math.sin(i * 2.9));
+      }
+      for (const side of [-1, 1]) for (let i = 0, d = D1 + .14; d < D0 + .02; d += .2, i++) {
+        const h = wallTop(d) - FH - .04;
+        box(side * (W2 + .02), d, FH + h / 2, [.04, h, .19], [woodC, woodA, woodB][(i + (side > 0)) % 3]);
+      }
+      for (const h of [1.0, 1.75]) {
+        box(0, D1 - .01, h, [2 * W2, .07, .03], woodB);
+        for (const side of [-1, 1]) box(side * (W2 + .05), (D0 + D1) / 2, h + .12, [.03, .07, D0 - D1], woodB);
+      }
+      // the roof: rafters out past the walls, rows of thatch bundles overlapping down them, a fascia board
+      const rFront = [D0 + .55, FRONT + .14], rBack = [D1 - .4, BACK - .02], rafter = t => [rBack[0] + (rFront[0] - rBack[0]) * t, rBack[1] + (rFront[1] - rBack[1]) * t];
+      for (const st of [-W2 - .1, -W2 / 2, 0, W2 / 2, W2 + .1]) taperTube(g, [P(st, rFront[0], rFront[1]), P(st, rBack[0], rBack[1])], .05, .045, woodB);
+      for (let r = 0; r < 8; r++) {
+        const [d, h] = rafter(r / 7);
+        lying(.03 * Math.sin(r * 1.9), d, h + .1, .17, 2 * W2 + .55 + .06 * Math.sin(r * 2.3), straw[r % 3], .015 * Math.sin(r * 3.1)).scale.set(.42, 1, 1.25);   // (flattened bundles, overlapping)
+      }
+      box(0, rFront[0] + .06, rFront[1] + .02, [2 * W2 + .6, .2, .04], woodB, 0, -.1);
+      for (let i = 0; i < 26; i++) { const st = -W2 - .25 + i * (2 * W2 + .5) / 25; box(st, rFront[0] + .1, rFront[1] - .12 - .03 * (i % 3), [.05, .18 + .05 * (i % 2), .03], straw[i % 3], 0, .2); }   // (the straw's ragged edge)
+      // shelves along the back wall, on brackets, full of the village's things
+      for (const [h, n] of [[1.2, 0], [1.72, 1]]) {
+        box(0, D1 + .26, h, [2 * W2 - .2, .045, .42], woodC);
+        for (const st of [-1.2, 0, 1.2]) box(st, D1 + .2, h - .14, [.05, .24, .05], woodB, 0, -.6);
+        for (let i = 0; i < 9; i++) {
+          const st = -1.3 + i * .325 + .04 * Math.sin(i * 3.3 + n), d = D1 + .26, k = (i * 7 + n * 3) % 6;
+          if (k === 0) { up(st, d, h + .02, .1, .08, .26, clay); up(st, d, h + .28, .06, .06, .04, clayDk); }   // a jar with a lid
+          else if (k === 1) { up(st, d, h + .02, .12, .09, .14, clayDk); up(st, d, h + .14, .09, .12, .06, clayDk); }   // a pot
+          else if (k === 2) { for (let j = 0; j < 3; j++) up(st, d, h + .02 + j * .04, .07, .11, .04, clay); }   // bowls, stacked
+          else if (k === 3) { up(st - .06, d, h + .02, .045, .045, .18, glass); up(st + .06, d, h + .02, .045, .045, .14, glass); }   // oil bottles
+          else if (k === 4) { const c = P(st, d, h + .1); add(g, def(.12, .08, .1, 30 + i, 1), herb, [c.x, c.y, c.z]); }   // a bundle of herbs
+          else { for (let j = 0; j < 3; j++) box(st, d, h + .04 + j * .05, [.26, .045, .3], cloth[(i + j) % 3], .1 * j); }   // folded cloth
+        }
+      }
+      { const c = P(1.35, D1 + .26, 2.0); for (let j = 0; j < 4; j++) add(g, new THREE.TorusGeometry(.13 - j * .008, .02, 5, 14), ropeM, [c.x, c.y - j * .02, c.z]).rotation.x = Math.PI / 2; }   // rope, coiled on top
+      // on the floor: sacks, a barrel, crates, a basket of shells; tools against the wall
+      for (const [st, d, sc] of [[-1.2, D0 - .45, 1], [-.85, D0 - .38, .85], [-1.15, D0 - .95, .9]]) {
+        const c = P(st, d, FH + .26 * sc); add(g, def(.24 * sc, .28 * sc, .21 * sc, 40 + Math.round(st * 10), 1), burlap, [c.x, c.y, c.z]);
+        const t = P(st, d, FH + .52 * sc); add(g, new THREE.CylinderGeometry(.05, .08, .1, 7), burlap, [t.x, t.y, t.z]);
+        add(g, new THREE.TorusGeometry(.06, .012, 4, 10), ropeM, [t.x, t.y - .02, t.z]).rotation.x = Math.PI / 2;
+      }
+      { up(1.05, D1 + .75, FH, .26, .26, .62, woodB); for (const h of [.1, .5]) { const c = P(1.05, D1 + .75, FH + h); add(g, new THREE.TorusGeometry(.265, .02, 5, 14), M.black, [c.x, c.y, c.z]).rotation.x = Math.PI / 2; } }
+      box(.2, D1 + .65, FH + .2, [.6, .4, .45], woodA, .1); box(.25, D1 + .62, FH + .58, [.48, .34, .38], woodC, -.15);
+      box(.2, D1 + .65, FH + .42, [.64, .05, .49], woodB, .1);   // (the bottom crate's lid)
+      { up(.95, D0 - .55, FH, .2, .24, .24, burlap); for (let i = 0; i < 6; i++) { const c = P(.95 + .07 * Math.sin(i * 2), D0 - .55 + .07 * Math.cos(i * 2), FH + .27); add(g, new THREE.ConeGeometry(.04, .07, 5), sh(0xE8DCC0), [c.x, c.y, c.z]); } }   // a basket of shells
+      { taperTube(g, [P(W2 - .1, D0 - .3, FH), P(W2 - .16, D0 - .5, FH + 1.3)], .025, .022, woodC); box(W2 - .1, D0 - .28, FH + .12, [.04, .26, .2], M.black, 0, -.15); }   // a spade
+      { taperTube(g, [P(W2 - .1, D0 - .75, FH), P(W2 - .16, D0 - .95, FH + 1.1)], .025, .022, woodC); box(W2 - .16, D0 - .93, FH + 1.05, [.05, .08, .32], M.black); }   // a pick
+      // a net hung on the outside of the left wall, the lantern under the eave, a sign on ropes
+      for (let i = 0; i < 6; i++) { const d = D1 + .4 + i * .25; taperTube(g, [P(-W2 - .07, d, 1.9), P(-W2 - .09, d + .05, 1.0 + .1 * Math.sin(i))], .008, .008, ropeM); }
+      for (let i = 0; i < 4; i++) taperTube(g, [P(-W2 - .08, D1 + .35, 1.75 - i * .22), P(-W2 - .08, D1 + 1.75, 1.7 - i * .22 - .06)], .008, .008, ropeM);
+      { const a = P(1.25, D0 + .35, FRONT + .05), b = P(1.25, D0 + .35, FRONT - .3); taperTube(g, [a, b], .01, .01, M.black); box(1.25, D0 + .35, FRONT - .45, [.17, .22, .17], M.black); box(1.25, D0 + .35, FRONT - .45, [.12, .16, .12], sh(0xD9B26A)); }
+      { for (const st of [-.75, -.15]) taperTube(g, [P(st, D0 + .1, FRONT - .02), P(st, D0 + .12, FRONT - .32)], .01, .01, ropeM);
+        box(-.45, D0 + .13, FRONT - .45, [.85, .3, .04], woodC); box(-.45, D0 + .155, FRONT - .45, [.34, .14, .01], M.wood); box(-.45, D0 + .155, FRONT - .37, [.34, .04, .01], M.black); }   // (a chest burnt into it)
+      // two steps up to the floor, and the chest out in front
+      box(1.0, D0 + .22, .3, [.8, .06, .3], woodA); box(1.0, D0 + .5, .15, [.8, .06, .3], woodC);
+      for (const st of [.65, 1.35]) taperTube(g, [Pg(st, D0 + .5, 0), P(st, D0 + .22, .3)], .03, .03, woodB);
+      const C = [0, .3], cy = y(...xz(C[0], C[1]));
+      { const [x, z] = xz(...C); const q = add(g, new THREE.BoxGeometry(1.1, .55, .7), M.wood, [x, cy + .3, z]); q.rotation.y = f;
+        const lid = add(g, new THREE.CylinderGeometry(.35, .35, 1.1, 12, 1, false, 0, Math.PI), M.wood2, [x, cy + .575, z]); lid.rotation.set(0, f, Math.PI / 2, 'YXZ');
+        for (const o of [-.38, .38]) { const b = add(g, new THREE.BoxGeometry(.07, .6, .74), M.black, [x + sx * o, cy + .3, z + sz * o]); b.rotation.y = f; const t = add(g, new THREE.CylinderGeometry(.365, .365, .07, 12, 1, false, 0, Math.PI), M.black, [x + sx * o, cy + .575, z + sz * o]); t.rotation.set(0, f, Math.PI / 2, 'YXZ'); }
+        for (const o of [-1, 1]) { const h = add(g, new THREE.TorusGeometry(.07, .015, 5, 10), M.black, [x + sx * o * .57, cy + .38, z + sz * o * .57]); h.rotation.y = f + Math.PI / 2; }   // handles
+        const lk = P(0, C[1] + .36, 0); add(g, new THREE.BoxGeometry(.14, .17, .03), M.black, [lk.x, cy + .52, lk.z]).rotation.y = f; add(g, new THREE.BoxGeometry(.03, .06, .02), M.bone, [lk.x + fx * .01, cy + .5, lk.z + fz * .01]).rotation.y = f;
+        for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const c = P(a * .53, C[1] + b * .33, 0); add(g, new THREE.BoxGeometry(.08, .08, .08), M.black, [c.x, cy + .04, c.z]).rotation.y = f; }   // iron feet
+      }
+      // solid: the hut, and the chest
+      for (const st of [-1, 0, 1]) { const [x, z] = xz(st, (D0 + D1) / 2); K.block(x, z, .95); }
+      { const [x, z] = xz(...C); K.block(x, z, .55); }
     },
     // the Fishing Dock: V5.0 — fishing boat rebuilt with Tidewife sail rig and exact lantern-eye parts
     dock(K, at, built, p) {

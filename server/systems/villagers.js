@@ -113,14 +113,14 @@ const methods = {
     return this.villagerWork(v);
   },
   villagerLeanto(v, fwd, pose) {
-    const L = SITE.leanto, fx = Math.sin(L.face), fz = Math.cos(L.face), sx = Math.cos(L.face), sz = -Math.sin(L.face), side = (v.ix - 2) * .62;
+    const L = SITE.leanto, fx = Math.sin(L.face), fz = Math.cos(L.face), sx = Math.cos(L.face), sz = -Math.sin(L.face), side = (v.ix - 2) * .9;   // (one to a bed: 399-settlement.js lays out five)
     return { x: L.x + sx * side + fx * fwd, z: L.z + sz * side + fz * fwd, face: pose === 'sleep' ? L.face + Math.PI / 2 : L.face, pose };
   },
   villagerWork(v) {
     // at their work: each has their own little action there in the browser (pose 'work', or 'play')
     const w = v.def.work, stand = (p, look) => ({ x: p.x, z: p.z, face: faceTo(p, look), pose: 'work' });
     if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
-    if (w === 'store') { const S = SITE.store, p = { x: S.x + 1.1, z: S.z + .4 }; return stand(p, S); }   // fiddling with tide junk by the storehouse
+    if (w === 'store') { const S = SITE.store, F = SITE.fire, d = Math.hypot(F.x - S.x, F.z - S.z), ux = (F.x - S.x) / d, uz = (F.z - S.z) / d, p = { x: S.x + ux * .9 + uz * 1.2, z: S.z + uz * .9 - ux * 1.2 }; return stand(p, S); }   // fiddling with tide junk in front of the storehouse (beside its chest)
     if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water (from out along the dock, once there is one)
     if (w === 'seat') { const s = SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
     // the Wanderer: ambles from one place to another round the village (a lantern post, the trophy,

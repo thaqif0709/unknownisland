@@ -316,7 +316,9 @@ planned separately by Thaqif):
   `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
   1 coconut makes 2. Browser (399-settlement.js): each site as stakes and a sign drawn on a canvas
   with live totals, the building once built (the dock's jetty and the shelter; S6 makes the dock
-  something to stand and fish on), the storehouse chest from the start, and the storehouse panel
+  something to stand and fish on), the storehouse from the start (`PROJ_MODELS.store`: a storage hut on
+  stilts set back from `WG.SETTLEMENT.store`, the chest you open with E out in front of it, at the spot
+  itself, so `STORE_REACH` is unchanged), and the storehouse panel
   (`UI.panels` 'storehouse'). E reaches them through a new client hook, `UI.acts` (230-actions.js asks
   each before anything else). The Hidden Pages read the costs from `/api/hiddenpages` (`projects`).
   Admins: `/build <project|all>` finishes projects at once (the admin as giver), `/unbuild <project|all>`
@@ -332,7 +334,8 @@ planned separately by Thaqif):
   line twice running). `server/systems/villagers.js`: `settlementStep(key)` calls `villagersArrive(key)`
   (and the Tidewife beaten, `'home'`), who walks up from the shore; who has arrived is saved with the
   village (`island.settlement.arrived`; an old save works it out from the stage). Their day is
-  `RULES.VILLAGERS.DAY` (`villagerGoal`): asleep in the lean-to (by the fire before it's built), up,
+  `RULES.VILLAGERS.DAY` (`villagerGoal`): asleep in the lean-to (side by side, one to each of its five beds, 0.9 m apart:
+  `villagerLeanto`; by the fire before it's built), up,
   work, a meal on the seats, work, the evening at the fire; rain and storms send them under the
   Cooking Shelter or the lean-to, a fog storm to the seats, and `villagersCelebrate()` (a project
   built, the Tidewife beaten) round the fire for `CELEBRATE` s. So they never move as one, each keeps
