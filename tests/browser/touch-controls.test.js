@@ -37,7 +37,7 @@ after(async () => {
   if (server) await server.stop();
 });
 
-const BUTTONS = ['btnAct', 'btnAttack', 'btnJump', 'btnDrop', 'btnBag', 'btnBook', 'btnJournal', 'btnMap', 'btnChat', 'btnCall', 'btnHood', 'btnSettings'];
+const BUTTONS = ['btnAct', 'btnAttack', 'btnJump', 'btnDrop', 'btnSit', 'btnBag', 'btnBook', 'btnJournal', 'btnMap', 'btnChat', 'btnCall', 'btnHood', 'btnSettings'];
 const boxes = () => page.evaluate(ids => ids.map(id => { const r = document.getElementById(id).getBoundingClientRect(); return { id, x: r.left, y: r.top, w: r.width, h: r.height }; }), BUTTONS);
 async function laidOut(label) {
   await page.waitForTimeout(600);
@@ -58,6 +58,16 @@ test('every button on the screen and apart, sideways and upright', async () => {
   await laidOut('upright');
   await page.setViewportSize({ width: 844, height: 390 });
   await page.waitForTimeout(400);
+});
+
+test('Sit: a tap sits you down, another stands you up', async () => {
+  await page.waitForFunction(() => !window.__dbg.hop().air, null, { timeout: 10000 });
+  await page.tap('#btnSit');
+  await page.waitForFunction(() => window.__dbg.hero().sitting, null, { timeout: 5000 });
+  assert.equal(await page.getAttribute('#btnSit', 'aria-pressed'), 'true');
+  await page.tap('#btnSit');
+  await page.waitForFunction(() => !window.__dbg.hero().sitting, null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
 });
 
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts });

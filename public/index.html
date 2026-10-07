@@ -408,6 +408,8 @@ kbd.k{font-family:var(--hand);font-weight:600;border:2px solid var(--ink);border
   #btnAttack{right:112px;bottom:6px;width:72px;height:72px;background:rgba(232,196,186,.92)}
   #btnJump{right:12px;bottom:112px;width:66px;height:66px}
   #btnDrop{right:92px;bottom:92px;width:50px;height:50px}
+  #btnSit{right:88px;bottom:152px;width:50px;height:50px}
+  #btnSit[aria-pressed="true"]{background:rgba(205,226,178,.9)}
   #btnAttack[hidden]+#btnJump+#btnDrop{right:104px;bottom:24px}
   .tPad [hidden]{display:none}
   .tMenu{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:calc(env(safe-area-inset-right,0px) + 150px);display:flex;gap:7px}
@@ -751,6 +753,7 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
     <button id="btnAttack" type="button" hidden aria-label="Attack"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l9.5-9.5M14.5 9.5L19 5l-1 4.5-3.5 0.5z"/><path d="M6.5 13.5l4 4M4 20l2.5-2.5"/></svg></button>
     <button id="btnJump" type="button" aria-label="Jump"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg></button>
     <button id="btnDrop" type="button" aria-label="Drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5"/><path d="M5 20h14"/></svg></button>
+    <button id="btnSit" type="button" aria-label="Sit" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v9h10v7M7 13v7M5.5 13h13"/></svg></button>
     <button id="btnRun" type="button" aria-pressed="false" hidden>Run</button>
   </div>
 </div>

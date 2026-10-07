@@ -53,7 +53,9 @@ test('/creative, then double-tap Space to fly: up, fast across, and back down to
   await page.keyboard.press('Enter');
   await page.waitForFunction(() => window.__dbg.creative().creative, null, { timeout: 10000 });
   await page.waitForSelector('.creativetag:not(.hidden)');
-  await page.keyboard.press('Space'); await page.waitForTimeout(80); await page.keyboard.press('Space');
+  // the double tap, sent together: two separate key presses from here can land further apart than
+  // the 320 ms a double tap allows when the machine is slow (that made this test flaky)
+  await page.evaluate(() => { for (const type of ['keydown', 'keyup', 'keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ' })); });
   await page.waitForFunction(() => window.__dbg.creative().flying, null, { timeout: 5000 });
   await page.keyboard.down('Space');
   await page.waitForFunction(() => window.__dbg.creative().y > 8, null, { timeout: 20000 });
