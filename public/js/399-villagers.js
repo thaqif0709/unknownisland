@@ -61,7 +61,7 @@
       finishPose(v.av, dt, elapsed, moving);
       if (v.bubble && now > v.bubbleUntil) { v.bubble = null; villTagRender(v); }
       _vv.set(v.x, v.av.root.position.y + (v.pose === 'sleep' ? 1.1 : 2.05), v.z).project(camera);
-      const far = Math.hypot(v.x - camera.position.x, v.z - camera.position.z) > 45;
+      const far = Math.hypot(v.x - camera.position.x, v.z - camera.position.z) > 45 || (v.pose === 'sleep' && !v.bubble && Math.hypot(v.x - px, v.z - pz) > 5);   // (asleep side by side: their names only up close)
       if (_vv.z > 1 || far) v.tag.style.display = 'none';
       else { v.tag.style.display = ''; v.tag.style.transform = `translate(${(_vv.x * .5 + .5) * innerWidth}px,${(-_vv.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
     });
