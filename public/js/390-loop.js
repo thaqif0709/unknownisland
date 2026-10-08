@@ -97,7 +97,7 @@
     if (window.__dbg && __dbg.forceDread != null) stats.dread = __dbg.forceDread;   // debug only
     dreadShown += ((inGame() ? stats.dread / 100 : 0) - dreadShown) * Math.min(1, dt * 1.5);
     inkMat.uniforms.dread.value = dreadShown;
-    inkMat.uniforms.seeFar.value = inGame() && myPatches.includes('moon_wing') ? .65 : 1;
+    inkMat.uniforms.seeFar.value = inGame() && (myPatches.includes('moon_wing') || (UI.fed && UI.fed() === 'sight')) ? .65 : 1;   // (a glowcap broth, flag forage: 393)
     inkMat.uniforms.night.value = WG.nightFactor(t);
     inkMat.uniforms.time.value = elapsed;
     if (knockT > 0) knockT -= dt;

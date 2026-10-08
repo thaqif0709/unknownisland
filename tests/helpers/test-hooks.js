@@ -188,6 +188,8 @@ const COMMANDS = {
   avalanche(p) { const av = this.startAvalanche(p, true); return { avalanche: av && { id: av.id, x: av.x, z: av.z, dx: av.dx, dz: av.dz, len: av.len, w: av.w } }; },
   solve(p) { return this.minigames.solution(p) || { error: 'no game' }; },
   mobs() { return { mobs: this.mobs.list.map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp })) }; },
+  // A sunrise's own changes now (the systems' onDawn hooks: crab pots filling, regions ...).
+  dawn() { this.dawnHooks(1); return { ok: true }; },
   // Set the time of day (0-1), e.g. for the tide in a sea cave.
   time(p, { at }) { this.time = at % 1; return { time: this.time }; },
   // Open a region right away (the Veil lifts now, not at the next dawn).

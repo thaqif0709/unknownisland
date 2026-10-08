@@ -284,6 +284,14 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Copper / iron ore</td><td>Ore rocks, with a pickaxe (2 per swing with an iron pickaxe). Copper is on the hills, iron near the rocky top.</td><td><span data-r="ORE_REGROW_DAYS"></span> days</td></tr>
         <tr><td>Clay</td><td>Soft dirt patches, with a shovel (<span data-r="DIG_CLAY"></span> each). Sometimes seeds too.</td><td>Every sunrise</td></tr>
         <tr><td>Seeds</td><td>From coconuts, berries, digging and crates on the beach. Used for lamp oil.</td><td>&ndash;</td></tr>
+        <tr data-feature="forage"><td>Mushrooms</td><td>Little clusters in the forest, red-capped or brown (<kbd>E</kbd> picks <span data-r="FORAGE.PICK"></span>). Eat them raw, or hold them and press <kbd>E</kbd> at a lit fire to roast them.</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Wild mint</td><td>Bright clumps with lilac flower spikes in the meadows and round the springs (<span data-r="FORAGE.PICK"></span> a picking).</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Wild garlic</td><td>Broad leaves and white star flowers in the forest and round the springs.</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Taro root</td><td>Huge heart-shaped leaves in the meadows. Dig the roots up with a shovel in hand; roast them at a fire.</td><td>2 days</td></tr>
+        <tr data-feature="forage"><td>Sea salt</td><td>White crust on rocks just above the tide line, scraped off by hand.</td><td>2 days</td></tr>
+        <tr data-feature="forage"><td>Bird eggs</td><td>A few nests in the dune grass at the top of the beaches, an egg in each of a morning. Bake them at a fire.</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Crabs and shrimp</td><td>Make a <b>crab pot</b>, hold it and press <kbd>E</kbd> facing shallow sea. After the next sunrise there are <span data-r="FORAGE.POT.CATCH.0"></span>&ndash;<span data-r="FORAGE.POT.CATCH.1"></span> crabs or shrimp in it: <kbd>E</kbd> beside it hauls them up, and the pot goes back down. <kbd>E</kbd> by your empty pot takes it back. Up to <span data-r="FORAGE.POT.MAX"></span> each.</td><td>Every sunrise</td></tr>
+        <tr data-feature="forage"><td>Seaweed</td><td>Dark ribbons washed up on the wet sand at the water's edge (<span data-r="FORAGE.PICK"></span> a gathering). Salty: eaten on its own it makes you a little thirsty.</td><td>The next sunrise</td></tr>
         <tr data-feature="settlement"><td>Coir rope</td><td>Made from a coconut in the recipe book: its husk picked apart and twisted into two lengths. The village needs it to build.</td><td>&ndash;</td></tr>
       </table>
       <p data-feature="tools">Axes, pickaxes and shovels only count while they're in your hand, and wear down as you use them (see <a href="#craft">Tools wear out</a>).</p>
@@ -292,8 +300,51 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="craft"><h2>Crafting</h2>
-      <p>Open the recipe book with <kbd>B</kbd>: everything you can make, as icons sorted by kind (Fire &amp; light, Tools, Weapons, Gear &amp; travel), a page at a time. A green dot means you can make it now; tick <i>Only what I can make now</i> to see just those. Point at one (or tap it) to see what it needs and how much of it you have, and the things it uses are ringed in what you're carrying below. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
+      <p>Open the recipe book with <kbd>B</kbd>: everything you can make, as icons sorted by kind (<span data-feature="forage">Food, </span>Fire &amp; light, Tools, Weapons, Gear &amp; travel), a page at a time. A green dot means you can make it now; tick <i>Only what I can make now</i> to see just those. Point at one (or tap it) to see what it needs and how much of it you have, and the things it uses are ringed in what you're carrying below. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
       <div class="scroll"><table id="recipes"><tr><th>Make</th><th>Costs</th><th>What it does</th></tr></table></div>
+      <details class="spoiler" data-feature="forage"><summary><span class="warn">Spoiler</span> More things to forage, and when <span class="muted">(click to show)</span></summary>
+        <ul>
+          <li><b>Wild honey:</b> hollow old snags in the forest have bees' nests in them. Take the honey and the bees sting you (<span data-r="FORAGE.STING"></span> health), unless you hold a lit torch: the smoke keeps them sleepy. Back in 2 days.</li>
+          <li><b>Mussels and limpets:</b> on the rocks right at the water's edge, but only at low tide. At high tide the sea covers them.</li>
+          <li><b>Glowcaps:</b> little pale-blue mushrooms that only come up in the forest at night. By day there's only a patch of moss.</li>
+        </ul>
+      </details>
+      <div data-feature="forage">
+        <h3>Cooking what you forage</h3>
+        <p>The <b>Food</b> page of the recipe book turns what you pick into proper meals. Hold one in your hand and hold <kbd>E</kbd> to eat it, like berries.</p>
+        <div class="scroll"><table>
+          <tr><th>Food</th><th>Made from</th><th>Food</th><th>Also</th></tr>
+          <tr><td>Roast mushrooms</td><td>Mushrooms in hand, <kbd>E</kbd> at a lit fire</td><td data-r="ITEM_INFO.roast_mushroom.food"></td><td>Three times as filling as raw ones</td></tr>
+          <tr><td>Forager's stew</td><td>2 roast mushrooms, 1 seaweed, 1 wild mint</td><td data-r="ITEM_INFO.forager_stew.food"></td><td>Water, warms you through (+<span data-r="ITEM_INFO.forager_stew.warm"></span> warmth) and calms you</td></tr>
+          <tr><td>Seaweed wrap</td><td>2 seaweed, 1 cooked fish</td><td data-r="ITEM_INFO.seaweed_wrap.food"></td><td>&ndash;</td></tr>
+          <tr><td>Minted coconut</td><td>1 coconut, 2 wild mint</td><td data-r="ITEM_INFO.mint_coconut.food"></td><td>Lots of water (+<span data-r="ITEM_INFO.mint_coconut.water"></span>), and it quietens dread (&minus;<span data-r="ITEM_INFO.mint_coconut.calm"></span> more than eating)</td></tr>
+          <tr><td>Berry seed cake</td><td>2 berries, 2 seeds</td><td data-r="ITEM_INFO.seed_cake.food"></td><td>&ndash;</td></tr>
+          <tr><td>Mushroom bait</td><td>1 mushroom</td><td>&ndash;</td><td>2 bait for fishing</td></tr>
+          <tr><td>Roasted at a fire</td><td>Taro, mussels and limpets, eggs, crabs, squid, pufferfish, eels, shrimp, trout and koi: hold them and press <kbd>E</kbd> at a lit fire</td><td>9&ndash;22</td><td>Cooked pufferfish is safe, and calming</td></tr>
+          <tr><td>Fish and taro</td><td>cooked fish, roast taro</td><td data-r="ITEM_INFO.fish_taro.food"></td><td>&ndash;</td></tr>
+          <tr><td>Salted fish</td><td>cooked fish, sea salt</td><td data-r="ITEM_INFO.salted_fish.food"></td><td>Well fed: hunger slower for 5 minutes</td></tr>
+          <tr><td>Garlic grilled fish</td><td>cooked fish, wild garlic, sea salt</td><td data-r="ITEM_INFO.garlic_fish.food"></td><td>Well fed: hunger slower for 4 minutes</td></tr>
+          <tr><td>Shellfish skewer</td><td>2 steamed shellfish, 1 wood</td><td data-r="ITEM_INFO.shell_skewer.food"></td><td>&ndash;</td></tr>
+          <tr><td>Honey cake</td><td>2 berries, 2 seeds, 1 wild honey</td><td data-r="ITEM_INFO.honey_cake.food"></td><td>Full of energy: energy filled, and running costs no food for 3 minutes</td></tr>
+          <tr><td>Taro chips</td><td>roast taro, sea salt, coconut (makes 3)</td><td data-r="ITEM_INFO.taro_chips.food"></td><td>A little water</td></tr>
+          <tr><td>Honey mint tea</td><td>mint, wild honey, and a drink of clean water from a bucket you carry</td><td data-r="ITEM_INFO.honey_tea.food"></td><td>Water, calms you, and dread rises slower for 4 minutes</td></tr>
+          <tr><td>Fisherman's breakfast</td><td>baked egg, cooked fish, roast taro</td><td data-r="ITEM_INFO.breakfast.food"></td><td>Full of energy for 4 minutes</td></tr>
+          <tr><td>Glowcap broth</td><td>2 glowcaps, steamed shellfish, and a drink of clean water</td><td data-r="ITEM_INFO.glow_broth.food"></td><td>Bright-eyed: you see further in the dark and the fog for 4 minutes</td></tr>
+        </table></div>
+        <p>Wild mint eaten as it is calms you a little too.</p>
+        <h3>The Cooking Shelter's dishes</h3>
+        <p>Four dishes need a proper kitchen: <span data-feature="settlement">make them standing at the village's <b>Cooking Shelter</b>, once it's built</span><span data-feature-off="settlement">make them standing by a lit fire</span>.</p>
+        <div class="scroll"><table>
+          <tr><th>Dish</th><th>Made from</th><th>Food</th><th>Also</th></tr>
+          <tr><td>Seafood stew</td><td>grilled crab, steamed shellfish, seaweed, wild garlic, and a drink of clean water</td><td data-r="ITEM_INFO.seafood_stew.food"></td><td>The best meal: water, warms you through, calms you, and the cold bites less for 6 minutes</td></tr>
+          <tr><td>Sushi roll</td><td>a raw silverfin, seaweed, roast taro</td><td data-r="ITEM_INFO.sushi_roll.food"></td><td>Well fed for 5 minutes</td></tr>
+          <tr><td>Squid with ink rice</td><td>grilled squid, squid ink, roast taro</td><td data-r="ITEM_INFO.ink_rice.food"></td><td>Full of energy for 5 minutes</td></tr>
+          <tr><td>Pufferfish sashimi</td><td>cooked pufferfish, sea salt</td><td data-r="ITEM_INFO.puffer_sashimi.food"></td><td>Takes a lot of dread away, and dread rises slower for 6 minutes</td></tr>
+        </table></div>
+        <h3>Being well fed</h3>
+        <p>Some dishes leave you <b>well fed</b> for a few minutes: a badge under your bars says how and for how long. Only one at a time; eating another such dish replaces it. Calm and warm halve how fast dread and the cold get to you; well fed halves hunger; full of energy fills your energy and makes running cost no extra food; bright-eyed lets you see further in the dark and fog.</p>
+        <p>The first time you make each dish, it goes in your journal, on the <b>Dishes</b> page.</p>
+      </div>
       <div data-feature="tools">
         <h3>Tools wear out</h3>
         <p>A tool is something you carry, one to a slot. <b>Hold it</b> (<kbd>1</kbd>&ndash;<kbd>8</kbd>) to use it: chopping with the axe in your hand gives 2 wood, mining with a pickaxe in hand gives 2 stone (and ore needs one), and digging needs the shovel in hand. Just having one in your bag isn't enough.</p>
@@ -610,6 +661,12 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Silverfin</td><td>The sea, day or night</td><td>Common: one easy game</td></tr>
         <tr><td>Pool minnow</td><td>The spring pools, any time; it bites twice as often with bait</td><td>Uncommon: one medium game</td></tr>
         <tr><td>Lantern fish</td><td>The sea, on full-moon nights only</td><td>Rare: two hard games in a row</td></tr>
+        <tr data-feature="forage"><td>Reef crab</td><td>The sea, only at low tide (or in a crab pot)</td><td>Common</td></tr>
+        <tr data-feature="forage"><td>Squid</td><td>The sea, at night; you get its ink too</td><td>Uncommon</td></tr>
+        <tr data-feature="forage"><td>Pufferfish</td><td>The sea, now and then. Raw, it sends your dread up; cook it first</td><td>Uncommon</td></tr>
+        <tr data-feature="forage"><td>Sea eel</td><td>Deep water only: off the end of the Fishing Dock, or cast far out</td><td>Rare</td></tr>
+        <tr data-feature="forage"><td>Rainbow trout</td><td>The spring pools around dawn</td><td>Uncommon</td></tr>
+        <tr data-feature="forage"><td>Golden koi</td><td>The spring pools, very seldom</td><td>Rare</td></tr>
       </table></details>
     </section>
 
@@ -828,6 +885,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <p class="muted">Newest first.</p>
       <ul class="log">
         <li data-feature="settlement"><b>The dock's boat is solid:</b> you can't wade or leap into the fishing boat tied up beside the Fishing Dock any more; you go round it.</li>
+        <li data-feature="forage"><b>More to forage, catch and cook:</b> wild garlic, taro (dig it with a shovel), sea salt, bird eggs, and a few things worth finding for yourself. Six new things bite on the line, crab pots catch crabs and shrimp overnight, and there are thirteen new dishes. Some need clean water from your bucket, and four can only be made at the village's Cooking Shelter. Big dishes leave you <b>well fed</b> for a few minutes, and every dish you make goes in the journal's new Dishes page.</li>
+        <li data-feature="forage"><b>Foraging and food:</b> the mushrooms in the forest can be picked now (<kbd>E</kbd>), and wild mint grows in the meadows and seaweed on the wet sand. Roast mushrooms at a fire, and the recipe book has a new <b>Food</b> page: forager's stew (warming and calming), seaweed wraps, minted coconut, berry seed cake and mushroom bait.</li>
         <li data-feature="settlement"><b>The dock's table is solid:</b> the gutting table at the shore end of the Fishing Dock, and the lamp post beside it, are in your way now instead of walked through. There's room between them to get onto the dock.</li>
         <li data-feature-off="cavetide"><b>The sea cave is always open:</b> the tide no longer floods it, so you can walk in and out at any time, and the sea never drags you out. (The rock still shows where the tide reaches.)</li>
         <li data-feature="pearls"><b>Pearls:</b> an oyster sits in each of the sea cave's rock pools. Press <kbd>E</kbd> beside one to open it for a pearl (now and then a black one); it grows another by the next day. Both go in the journal, with the shells.</li>

@@ -16,7 +16,7 @@ const { Minigames } = require('./minigames');
 // optional hooks onTick(dt), onDawn(sunrises) and onJoin(p) (extra welcome fields) run
 // alongside the core loop. See docs/roadmap/CONTRACTS.md section 2.
 const SYSTEMS = ['journal', 'tides', 'bugs', 'weather', 'time', 'chat', 'board', 'patches', 'players',
-  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls'];
+  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls', 'forage'];
 
 class Island {
   constructor(store, data) {
@@ -45,7 +45,8 @@ class Island {
     this.lanternsDirty = new Set();
     this.weather = data.weather || 'clear';
     this.chains = data.chains || {};   // Sleeper request chains: { region: { done, completeDay } }
-    this.ridesSaved = data.rides || {};   // rafts and zip lines (P10, systems/rafts.js), as saved
+    this.ridesSaved = data.rides || {};
+    this.pots = (data.pots || []).map(k => ({ ...k }));   // crab pots (forage.js)   // rafts and zip lines (P10, systems/rafts.js), as saved
     this.env = {};   // moon and weather flags, see updateEnv()
     const l0 = WG.generateLanterns(this.seed)[0];
     this.board = { x: r2(l0.x + 2.6), z: r2(l0.z + 1.4) };   // the driftwood board, by the beach lantern
@@ -206,7 +207,7 @@ class Island {
     // Every loaded chunk is saved as of today (see unloadChunk).
     const chunkDays = this.chunks ? [...this.chunks.values()].map(c => [c.key, this.day]) : [];
     const snap = {
-      id: this.id, day: this.day, time: this.time, lastTickAt: this.lastTickAt, moonDay: WG.moonPhase(this.day), weather: this.weather, chains: this.chains, rides: this.ridesSave(), settlement: this.settlementSave(),
+      id: this.id, day: this.day, time: this.time, lastTickAt: this.lastTickAt, moonDay: WG.moonPhase(this.day), weather: this.weather, chains: this.chains, rides: this.ridesSave(), settlement: this.settlementSave(), pots: this.potsSave ? this.potsSave() : [],
       objects, fires: this.fires.filter(f => !f.eternal).map(f => ({ id: f.id, fuel: r2(f.fuel), pot: f.pot ? { ...f.pot } : null })), members,
       lanterns, chunkDays,
       seen: this.seenDirty ? Buffer.from(this.seen) : null,

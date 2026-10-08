@@ -39,7 +39,7 @@ function onTick(dt) {
     if (this.watching(p)) continue;
     if (p.warmth == null) p.warmth = 100;
     const drain = this.warmthDrain(p);
-    if (drain > 0) p.warmth = Math.max(0, p.warmth - drain * dt);
+    if (drain > 0) p.warmth = Math.max(0, p.warmth - drain * (this.fedBy && this.fedBy(p, 'warm') ? RULES.FORAGE.FED.warm : 1) * dt);
     else p.warmth = Math.min(100, p.warmth + (p.warm ? W().FIRE : W().OUT) * dt);
     if (p.warmth < W().LOW && drain > 0) p.dread = Math.min(100, p.dread + .5 * dt);
     if (p.warmth <= 0 && drain > 0 && !p.creative) {

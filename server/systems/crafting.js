@@ -12,6 +12,8 @@ const methods = {
     if (r.kind === 'tool' && !WG.feature('tools') && this.hasTool(p, r.id)) return say(`You already have a ${r.name.toLowerCase()}.`);   // (with the tools flag they wear out, so you can make another)
     if (r.needs && !this.hasTool(p, r.needs)) return say(`You need a ${WG.recipeById(r.needs).name.toLowerCase()} first.`);
     if (!this.canAfford(p, r.cost)) return say(`A ${r.name.toLowerCase()} needs ${costText(r.cost)}.`);
+    if (r.water && !this.cleanBucket(p)) return say(`${r.name} needs a drink of clean water from a bucket you carry. Boil some first.`);   // (forage.js)
+    if (r.at === 'cookhouse') { const why = this.cookhouseCheck(p); if (why) return say(why); }
 
     if (r.kind === 'bucket') {
       if (p.buckets.length >= RULES.BUCKET.MAX) return say(`You can only carry ${RULES.BUCKET.MAX} buckets.`);
@@ -23,7 +25,9 @@ const methods = {
     }
     if (r.kind === 'item') {
       this.spend(p, r.cost);
+      if (r.water) this.useWater(p);
       this.gain(p, r.gives);
+      if (r.flag === 'forage') this.discover(p, r.id);   // (a dish's first time goes in the journal)
       this.fx(p, 'swing');
       this.sendMe(p);
       return say(`You made ${r.name.toLowerCase()}.`);

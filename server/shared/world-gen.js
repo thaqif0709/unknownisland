@@ -63,6 +63,18 @@
     EXHAUSTED_MULT: 0.75,    // walking speed while exhausted
     SPRINT_HUNGER: 0.9,      // extra hunger per second while sprinting
     JUMP_ENERGY: 6,          // energy per normal hop; a full-charge leap (three times as high) costs three times as much
+    // Foraging (flag forage): how many of each grow on the Landing, how many one picking gives.
+    FORAGE: { MUSHROOM: 150, MINT: 110, SEAWEED: 90, PICK: 2, BRIDGE: { mushroom: .9, mint: .7, seaweed: .4 },
+      // the second lot: how many grow on the Landing
+      GARLIC: 90, TARO: 70, HIVE: 14, SALT: 40, SHELLS: 60, NEST: 12, GLOWCAP: 40,
+      LOW_TIDE: -1.6,      // shellfish and reef crabs only show when the tide is below this (Caves.tideLevel, m)
+      STING: 8,            // health a hive takes when you rob it without a torch in hand
+      FED: { calm: .5, full: .5, warm: .5 },   // well fed: dread rises, hunger falls, the cold bites at these times the rate
+      POT: { MAX: 3, REACH: 2.2, DEPTH: [-1.4, .15], CATCH: [1, 3], CRAB: .45 },   // crab pots: per player, where they sit (ground height), what a dawn puts in, the share that's crabs (the rest shrimp)
+      DEEP: -1.6,          // sea eels only bite where the bobber's water is deeper than this (off the dock, or far out)
+      DAWN: [.2, .34],     // rainbow trout only bite in these hours of the day
+      COOK_REACH: 7,       // how close to the Cooking Shelter (its site) its recipes are made
+    },
     // Dread (0-100) changes what you perceive. Per-second rates:
     DREAD: {
       FOG: 2.4,          // times the fog density where you stand
@@ -156,6 +168,7 @@
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
       landbridge: true,  // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
+      forage: true,      // mushrooms, wild mint and seaweed to pick on the Landing (server/systems/forage.js, 111-forage.js), cooking them and the recipes that use them
       settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       cliffrock: true,   // cliffs drawn as layered rock (strata, seams, cracks) wherever the ground is steep (040-terrain.js), instead of the grass or sand colour stretched down them
       leafglider: true,  // every glide (jump, hold Space) opens a giant leaf over the frog's head on a bar it hangs from by two vine lines (386-leaf-glider.js); off: the cloak spread wide
@@ -424,6 +437,16 @@
     bow: 'Bow', arrow: 'Arrow', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
     ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char', crystal_lamp: 'Crystal lamp',   // (the Teeth, C6)
     rod: 'Fishing rod', bait: 'Bait', silverfin: 'Silverfin', pool_minnow: 'Pool minnow', lantern_fish: 'Lantern fish', cooked_fish: 'Cooked fish',   // (fishing, P7)
+    mushroom: 'Mushrooms', roast_mushroom: 'Roast mushrooms', mint: 'Wild mint', seaweed: 'Seaweed',   // (foraging)
+    forager_stew: 'Forager’s stew', seaweed_wrap: 'Seaweed wrap', mint_coconut: 'Minted coconut', seed_cake: 'Berry seed cake',
+    garlic: 'Wild garlic', taro: 'Taro root', honey: 'Wild honey', salt: 'Sea salt', mussels: 'Mussels', limpets: 'Limpets', egg: 'Bird egg', glowcap: 'Glowcap',
+    shrimp: 'Shrimp', squid_ink: 'Squid ink', crab_pot: 'Crab pot',
+    reef_crab: 'Reef crab', squid: 'Squid', pufferfish: 'Pufferfish', sea_eel: 'Sea eel', rainbow_trout: 'Rainbow trout', golden_koi: 'Golden koi',
+    roast_taro: 'Roast taro', steamed_shellfish: 'Steamed shellfish', baked_egg: 'Baked egg', grilled_crab: 'Grilled crab', grilled_squid: 'Grilled squid',
+    cooked_puffer: 'Cooked pufferfish', grilled_eel: 'Grilled eel', grilled_shrimp: 'Grilled shrimp',
+    fish_taro: 'Fish and taro', salted_fish: 'Salted fish', garlic_fish: 'Garlic grilled fish', shell_skewer: 'Shellfish skewer', honey_cake: 'Honey cake',
+    taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
+    honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
     pearl: 'Pearl', black_pearl: 'Black pearl' };   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
@@ -451,7 +474,31 @@
     rod: { kind: 'tool', tool: 'rod', returns: 'wood' },
     silverfin: { kind: 'food', food: 8, cooks: 'cooked_fish' }, pool_minnow: { kind: 'food', food: 5, cooks: 'cooked_fish' },
     lantern_fish: { kind: 'food', food: 6, cooks: 'cooked_fish' }, cooked_fish: { kind: 'food', food: RULES.FISHING.COOKED },
+    // foraging (flag forage): calm takes that much dread away as you eat, warm gives that much warmth back
+    mushroom: { kind: 'food', food: 3, cooks: 'roast_mushroom' }, roast_mushroom: { kind: 'food', food: 10 },
+    mint: { kind: 'food', food: 1, calm: 6 }, seaweed: { kind: 'food', food: 2, water: -3 },
+    forager_stew: { kind: 'food', food: 40, water: 10, calm: 10, warm: 30 }, seaweed_wrap: { kind: 'food', food: 30 },
+    mint_coconut: { kind: 'food', food: 6, water: 30, calm: 25 }, seed_cake: { kind: 'food', food: 18 },
+    // the second lot. fed: [kind, seconds] of being well fed (RULES.FORAGE.FED; 'energy' fills you
+    // with energy and sprinting costs no food, 'sight' sees further in the dark and fog)
+    garlic: { kind: 'food', food: 1 }, taro: { kind: 'food', food: 2, cooks: 'roast_taro' }, honey: { kind: 'food', food: 6, calm: 4 },
+    mussels: { kind: 'food', food: 3, cooks: 'steamed_shellfish' }, limpets: { kind: 'food', food: 2, cooks: 'steamed_shellfish' },
+    egg: { kind: 'food', food: 4, cooks: 'baked_egg' }, glowcap: { kind: 'food', food: 1, calm: 4 }, shrimp: { kind: 'food', food: 3, cooks: 'grilled_shrimp' },
+    crab_pot: { stack: 3 },
+    reef_crab: { kind: 'food', food: 4, cooks: 'grilled_crab' }, squid: { kind: 'food', food: 4, cooks: 'grilled_squid' },
+    pufferfish: { kind: 'food', food: 4, calm: -25, cooks: 'cooked_puffer' },   // (raw, its poison sets your heart racing)
+    sea_eel: { kind: 'food', food: 6, cooks: 'grilled_eel' }, rainbow_trout: { kind: 'food', food: 7, cooks: 'cooked_fish' }, golden_koi: { kind: 'food', food: 3, cooks: 'cooked_fish' },
+    roast_taro: { kind: 'food', food: 12 }, steamed_shellfish: { kind: 'food', food: 10 }, baked_egg: { kind: 'food', food: 12 },
+    grilled_crab: { kind: 'food', food: 16 }, grilled_squid: { kind: 'food', food: 15 }, cooked_puffer: { kind: 'food', food: 14, calm: 10 },
+    grilled_eel: { kind: 'food', food: 22 }, grilled_shrimp: { kind: 'food', food: 9 },
+    fish_taro: { kind: 'food', food: 34 }, salted_fish: { kind: 'food', food: 20, fed: ['full', 300] }, garlic_fish: { kind: 'food', food: 38, fed: ['full', 240] },
+    shell_skewer: { kind: 'food', food: 22 }, honey_cake: { kind: 'food', food: 24, fed: ['energy', 180] }, taro_chips: { kind: 'food', food: 10, water: 4 },
+    seafood_stew: { kind: 'food', food: 60, water: 25, calm: 15, warm: 40, fed: ['warm', 360] }, sushi_roll: { kind: 'food', food: 45, fed: ['full', 300] },
+    ink_rice: { kind: 'food', food: 48, fed: ['energy', 300] }, puffer_sashimi: { kind: 'food', food: 30, calm: 40, fed: ['calm', 360] },
+    honey_tea: { kind: 'food', food: 4, water: 30, calm: 20, fed: ['calm', 240] }, breakfast: { kind: 'food', food: 42, fed: ['energy', 240] },
+    glow_broth: { kind: 'food', food: 14, water: 20, fed: ['sight', 240] },
   };
+  ITEM_INFO.forager_stew.fed = ['warm', 180];
   const itemInfo = key => {
     const i = ITEM_INFO[key] || {};
     if (i.kind === 'tool') return { ...i, stack: 1, uses: RULES.TOOLS.USES[key] };
@@ -482,6 +529,17 @@
     pinesap: { state: { left: 2 }, regrow: 2, r: .5 },      // a split pine stump weeping resin
     hare: { state: { picked: false }, regrow: 1, r: .5 },   // a snow hare's form, with shed fur in it
     icehole: { state: {}, regrow: 0, r: .9 },               // a hole in a frozen pool (fish the ice char through it)
+    // foraging on the Landing (flag forage)
+    mushroom: { state: { picked: false }, regrow: 1, r: .3 },  // a little cluster of mushrooms in the forest
+    mint: { state: { picked: false }, regrow: 1, r: .3 },      // wild mint in the meadows and by the springs
+    seaweed: { state: { picked: false }, regrow: 1, r: .35 },  // seaweed washed up at the water's edge
+    garlic: { state: { picked: false }, regrow: 1, r: .3 },    // wild garlic: broad leaves and white star flowers, in the damp
+    taro: { state: { picked: false }, regrow: 2, r: .5 },      // taro: huge heart-shaped leaves; the root needs a shovel
+    hive: { state: { picked: false }, regrow: 2, r: .55 },     // a hollow old snag with a wild bees' nest in it
+    salt: { state: { left: 2 }, regrow: 2, r: .5 },            // a rock above the tide line, crusted white with salt
+    shells: { state: { picked: false }, regrow: 1, r: .5 },    // rocks at the water's edge, under the sea but at low tide: mussels or limpets
+    nest: { state: { picked: false }, regrow: 1, r: .35 },     // a bird's nest in the dune grass, with an egg in it of a morning
+    glowcap: { state: { picked: false }, regrow: 1, r: .25 },  // a little pale mushroom that glows blue, and only shows at night
   };
 
   // Things you can build. Add new entries here; the recipe book lists them all.
@@ -553,6 +611,47 @@
       desc: 'A springy pole, a line of twisted bark and a copper hook. Hold it, face the water and hold E to cast.' },
     { id: 'bait', kind: 'item', name: 'Bait', cost: { berries: 1, seeds: 1 }, gives: { bait: 3 }, flag: 'fishing',
       desc: 'Mashed berries and seeds. Carry some and fish bite sooner; each bite takes one.' },
+    // foraging (flag forage): food made from what you pick (mushrooms roast at a fire: hold them and press E)
+    { id: 'forager_stew', kind: 'item', name: 'Forager’s stew', cost: { roast_mushroom: 2, seaweed: 1, mint: 1 }, gives: { forager_stew: 1 }, flag: 'forage',
+      desc: 'Roast mushrooms, seaweed and a sprig of mint. The most filling thing on the island: it warms you through and settles the nerves.' },
+    { id: 'seaweed_wrap', kind: 'item', name: 'Seaweed wrap', cost: { seaweed: 2, cooked_fish: 1 }, gives: { seaweed_wrap: 1 }, flag: 'forage',
+      desc: 'Cooked fish rolled up in seaweed. Far more filling than the fish alone.' },
+    { id: 'mint_coconut', kind: 'item', name: 'Minted coconut', cost: { coconut: 1, mint: 2 }, gives: { mint_coconut: 1 }, flag: 'forage',
+      desc: 'Coconut water with crushed mint in it. Cool, and it quietens a frightened mind.' },
+    { id: 'seed_cake', kind: 'item', name: 'Berry seed cake', cost: { berries: 2, seeds: 2 }, gives: { seed_cake: 1 }, flag: 'forage',
+      desc: 'Berries pressed into a cake of seeds. Keeps you going for a good while.' },
+    { id: 'mush_bait', kind: 'item', name: 'Mushroom bait', cost: { mushroom: 1 }, gives: { bait: 2 }, flag: 'forage',
+      desc: 'A raw mushroom, chopped small. Two baits; fish like it as much as the berry kind.' },
+    // the second lot (flag forage). water: a drink from a bucket of clean water you carry goes in;
+    // at 'cookhouse': made at the village's Cooking Shelter (by a lit fire while there's no village)
+    { id: 'crab_pot', kind: 'item', name: 'Crab pot', cost: { wood: 5, stone: 1 }, gives: { crab_pot: 1 }, flag: 'forage',
+      desc: 'A cage of split sticks with a stone to sink it. Hold it and press E facing shallow sea to set it; after the next sunrise there are crabs or shrimp in it.' },
+    { id: 'fish_taro', kind: 'item', name: 'Fish and taro', cost: { cooked_fish: 1, roast_taro: 1 }, gives: { fish_taro: 1 }, flag: 'forage',
+      desc: 'Cooked fish with a roast taro root. Plain, hot and filling.' },
+    { id: 'salted_fish', kind: 'item', name: 'Salted fish', cost: { cooked_fish: 1, salt: 1 }, gives: { salted_fish: 1 }, flag: 'forage',
+      desc: 'Cooked fish rubbed with sea salt. It stays with you: for five minutes you get hungry half as fast.' },
+    { id: 'garlic_fish', kind: 'item', name: 'Garlic grilled fish', cost: { cooked_fish: 1, garlic: 1, salt: 1 }, gives: { garlic_fish: 1 }, flag: 'forage',
+      desc: 'Fish grilled with wild garlic and salt. Very filling, and you get hungry half as fast for four minutes.' },
+    { id: 'shell_skewer', kind: 'item', name: 'Shellfish skewer', cost: { steamed_shellfish: 2, wood: 1 }, gives: { shell_skewer: 1 }, flag: 'forage',
+      desc: 'Steamed mussels and limpets threaded on a stick.' },
+    { id: 'honey_cake', kind: 'item', name: 'Honey cake', cost: { berries: 2, seeds: 2, honey: 1 }, gives: { honey_cake: 1 }, flag: 'forage',
+      desc: 'A sticky cake of berries, seeds and wild honey. Fills your energy, and for three minutes running costs you no food.' },
+    { id: 'taro_chips', kind: 'item', name: 'Taro chips', cost: { roast_taro: 1, salt: 1, coconut: 1 }, gives: { taro_chips: 3 }, flag: 'forage',
+      desc: 'Roast taro sliced thin, crisped in coconut and salted. Three handfuls.' },
+    { id: 'honey_tea', kind: 'item', name: 'Honey mint tea', cost: { mint: 1, honey: 1 }, water: 1, gives: { honey_tea: 1 }, flag: 'forage',
+      desc: 'Mint and honey in hot clean water (one drink from your bucket). Calms you, and for four minutes dread rises half as fast.' },
+    { id: 'breakfast', kind: 'item', name: 'Fisherman’s breakfast', cost: { baked_egg: 1, cooked_fish: 1, roast_taro: 1 }, gives: { breakfast: 1 }, flag: 'forage',
+      desc: 'An egg, a fish and a taro root. Fills your energy, and for four minutes running costs you no food.' },
+    { id: 'glow_broth', kind: 'item', name: 'Glowcap broth', cost: { glowcap: 2, steamed_shellfish: 1 }, water: 1, gives: { glow_broth: 1 }, flag: 'forage',
+      desc: 'Glowcaps simmered with shellfish in clean water (one drink from your bucket). For four minutes you see further in the dark and the fog.' },
+    { id: 'seafood_stew', kind: 'item', name: 'Seafood stew', cost: { grilled_crab: 1, steamed_shellfish: 1, seaweed: 1, garlic: 1 }, water: 1, at: 'cookhouse', gives: { seafood_stew: 1 }, flag: 'forage',
+      desc: 'Crab, shellfish, seaweed and garlic in a pot of clean water. The best meal on the island: it fills you, warms you through, and keeps the cold off for six minutes. Made at the Cooking Shelter.' },
+    { id: 'sushi_roll', kind: 'item', name: 'Sushi roll', cost: { silverfin: 1, seaweed: 1, roast_taro: 1 }, at: 'cookhouse', gives: { sushi_roll: 1 }, flag: 'forage',
+      desc: 'Raw silverfin and mashed taro rolled in seaweed. Very filling, and you get hungry half as fast for five minutes. Made at the Cooking Shelter.' },
+    { id: 'ink_rice', kind: 'item', name: 'Squid with ink rice', cost: { grilled_squid: 1, squid_ink: 1, roast_taro: 1 }, at: 'cookhouse', gives: { ink_rice: 1 }, flag: 'forage',
+      desc: 'Grilled squid on taro "rice" stained black with its ink. Fills your energy, and running costs no food for five minutes. Made at the Cooking Shelter.' },
+    { id: 'puffer_sashimi', kind: 'item', name: 'Pufferfish sashimi', cost: { cooked_puffer: 1, salt: 1 }, at: 'cookhouse', gives: { puffer_sashimi: 1 }, flag: 'forage',
+      desc: 'Pufferfish cut thin by someone who knows how. A brave dish: it takes a lot of dread away, and for six minutes dread rises half as fast. Made at the Cooking Shelter.' },
   ];
 
   // Cloak patches: stitched from things you have found. Each helps, and costs.
@@ -903,7 +1002,8 @@
   // derives them from the object's id instead.
   const genCache = new Map();
   function generateObjects(seed) {
-    if (genCache.has(seed)) return genCache.get(seed).map(o => ({ ...o }));
+    const cacheKey = seed + (feature('forage') ? ':forage' : '');
+    if (genCache.has(cacheKey)) return genCache.get(cacheKey).map(o => ({ ...o }));
     const rng = mulberry32(seed);
     const objects = [];
     const CELL = 8, grid = new Map();                                 // spatial hash for spacing checks
@@ -942,6 +1042,24 @@
     place('ore', 70, (h, b) => b === 'highland' && h < 15, { ore: 'copper' });
     place('ore', 40, (h, b) => (b === 'highland' || b === 'peak') && h > 13, { ore: 'iron' });
     place('dig', 170, (h, b) => b === 'meadow' || b === 'beach' || b === 'spring');
+    // Things to forage (flag forage), last of all so everything above keeps its id and place.
+    if (feature('forage')) {
+      const F = RULES.FORAGE;
+      place('mushroom', F.MUSHROOM, (h, b) => b === 'forest', { r: THINGS.mushroom.r }, .3);
+      place('mint', F.MINT, (h, b) => b === 'meadow' || b === 'spring', { r: THINGS.mint.r }, .3);
+      place('seaweed', F.SEAWEED, (h, b) => b === 'beach' && h > .3 && h < .75, { r: THINGS.seaweed.r }, .3);
+    }
+    // the second lot (flag forage), after the first so it keeps its ids
+    if (feature('forage')) {
+      const F = RULES.FORAGE, T = t => ({ r: THINGS[t].r });
+      place('garlic', F.GARLIC, (h, b) => b === 'spring' || b === 'forest', T('garlic'), .3);
+      place('taro', F.TARO, (h, b) => b === 'meadow' && h < 4, T('taro'), .4);
+      place('hive', F.HIVE, (h, b) => b === 'forest', T('hive'), .6);
+      place('salt', F.SALT, (h, b) => b === 'beach' && h > .8 && h < 1.6, T('salt'), .4);
+      place('shells', F.SHELLS, (h, b) => h > -.2 && h < .4 && b !== 'spring', T('shells'), .4);
+      place('nest', F.NEST, (h, b) => b === 'beach' && h > .65, T('nest'), .5);
+      place('glowcap', F.GLOWCAP, (h, b) => b === 'forest', T('glowcap'), .3);
+    }
     // Full-grown sizes and species come from a hash of the id, not from `rng`.
     for (const o of objects) {
       if (RULES.FLORA[o.type]) o.maxScale = maxScaleFor(seed, o);
@@ -949,7 +1067,7 @@
       // the taller palms have trunks you can climb (task P9); only used with the travel flag on
       if (o.type === 'palm' && o.maxScale >= 1.2) o.climb = true;
     }
-    genCache.set(seed, objects);
+    genCache.set(cacheKey, objects);
     return objects.map(o => ({ ...o }));
   }
 

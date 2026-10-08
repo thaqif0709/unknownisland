@@ -79,6 +79,12 @@ Environment*). Existing players aren't affected.
   (E at the top, E at the bottom; a blueprint shows the reach, G pulls the post up) and anyone can ride it down with E by the top post.
   Fishing (the `fishing` flag, on): make a rod, hold the left mouse button (or E) facing the sea or a spring to cast, click again when
   it bites, and land it with a little game; cook fish at a fire.
+  Foraging (the `forage` flag, on): pick mushrooms in the forest, wild mint in the meadows and
+  seaweed on the wet sand with E; roast mushrooms at a fire, and make stew, wraps, minted coconut
+  and seed cake on the recipe book's Food page.
+  More to find (garlic, taro, salt, eggs, honey, shellfish at low tide, glowcaps at night), new
+  fish, crab pots set in the shallows overnight, dishes that leave you well fed for a while, and
+  four made only at the village's Cooking Shelter.
   Tools are items too (the `tools` flag, on): hold one (1-8) to use it. They wear out, break
   into one of their material, and can be mended at a lit hearth (hold it, press E).
 - **Calling out:** press **C** (phones: **Call**) and friends nearby hear you from your
