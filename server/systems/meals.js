@@ -51,6 +51,13 @@ const methods = {
     this.villageChanged();
     return true;
   },
+  // a celebration (S9): Hob sets out a feast, free, a bowl for everyone
+  mealFeast() {
+    const m = this.settlement && this.settlement.meal, hob = this.villagers && this.villagers.get('hob');
+    if (!on() || !m || !hob) return;
+    m.portions = Math.min(M().MAX, Math.max(m.portions, (this.players ? this.players.size : 0) + 2, M().PORTIONS)); m.n += 1; m.takers = [];
+    this.villageChanged();
+  },
   // E at the bowls: take one (one each per meal)
   mealTake(p) {
     const m = this.settlement && this.settlement.meal, s = this.mealSpot();

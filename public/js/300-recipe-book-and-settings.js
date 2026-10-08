@@ -31,7 +31,7 @@
   // much of it you have) and the Make button; under that, everything you're carrying, with the
   // things the chosen recipe uses ringed.
   const CRAFT_CATS = [['all', 'All'], ['food', 'Food'], ['fire', 'Fire & light'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['gear', 'Gear & travel']];
-  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools', rivet_rod: 'tools', rivet_shovel: 'tools', rivet_pots: 'tools' };
+  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools', rivet_rod: 'tools', rivet_shovel: 'tools', rivet_pots: 'tools', lute: 'gear', seed_shaker: 'gear', log_drum: 'gear' };
   const craftCat = r => CRAFT_OF[r.id] || (r.gives && Object.keys(r.gives).every(k => WG.itemInfo(k).kind === 'food') ? 'food' : r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
     : WG.itemInfo(r.id).kind === 'weapon' || (RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[r.id]) || r.id === 'arrow' ? 'weapons' : 'gear');
   const CRAFT_PAGE = 15;

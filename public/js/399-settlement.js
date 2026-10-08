@@ -216,7 +216,8 @@
   const seatTaken = s => {
     let taken = false;
     remotes.forEach(r => { if (r.av.sitting && Math.hypot(r.av.root.position.x - s.x, r.av.root.position.z - s.z) < .4) taken = true; });
-    if (!taken && UI.villagersSeated) for (const [x, z] of UI.villagersSeated()) if (Math.hypot(x - s.x, z - s.z) < .4) { taken = true; break; }
+    const bench = VSITE.piano && Math.hypot(VSITE.piano.bench.x - s.x, VSITE.piano.bench.z - s.z) < .1;   // (the piano's bench: Reed gets up for you, S9)
+    if (!taken && !bench && UI.villagersSeated) for (const [x, z] of UI.villagersSeated()) if (Math.hypot(x - s.x, z - s.z) < .4) { taken = true; break; }
     return taken;
   };
   UI.seatSnap = () => {
@@ -297,6 +298,7 @@
   const PROJ = {   // what each project is called and where it stands (the server's content/projects.js has the rest)
     dock: { name: 'The Fishing Dock', spot: 'dock' },
     cookhouse: { name: 'The Cooking Shelter', spot: 'table' },
+    piano: { name: 'The Village Piano', spot: 'piano' },   // (S9)
   };
   const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {}, lights: [] };
   const signTex = new Map();
@@ -958,6 +960,70 @@
         block: (x, z, r) => K.block(...w(x, z), r * S),
         seat: K.seat && ((x, z, face, top) => K.seat(...w(x, z), face, top * S)),
         sign: (pp, x, z, face) => K.sign(pp, ...w(x, z), face) }, { x: 0, z: 0 }, built, p);
+    },
+    // the Village Piano (S9): an upright piano knocked together from wreck wood and scrap wire, on a
+    // plank floor under a little roof of leaves, its keys toward the camp fire, a bench in front; a
+    // lantern on its top (lit after dark with the village's own). Unbuilt: stakes, a string, a crate.
+    piano(K, at, built, p) {
+      const { M, V, add, taperTube } = BK, { g, y } = K, f = at.face;
+      const G = new THREE.Group(), gy = y(at.x, at.z); G.position.set(at.x, gy, at.z); G.rotation.y = f; g.add(G);
+      const L = (x, z) => ({ x: at.x + Math.cos(f) * x + Math.sin(f) * z, z: at.z - Math.sin(f) * x + Math.cos(f) * z });   // local (x along the keys, z toward the fire) to the world
+      const ly = (x, z) => { const q = L(x, z); return y(q.x, q.z) - gy; };
+      const W1 = softShared(0x6b442b), W2 = softShared(0x8a5b36), W3 = softShared(0xa97a4f), dark = softShared(0x2e2420), ivory = softShared(0xf2ead8), ebony = softShared(0x1c1a19), brass = softShared(0xc9a24a), paper = softShared(0xefe6cf), rope = softShared(0x9b815d);
+      const box = (w, h, d, m, x, yy, z) => add(G, new THREE.BoxGeometry(w, h, d), m, [x, yy, z]);
+      if (!built) {
+        for (const [x, z] of [[-1.2, -.8], [1.2, -.8], [1.2, 1.6], [-1.2, 1.6]]) taperTube(G, [V(x, ly(x, z), z), V(x, ly(x, z) + .9, z)], .05, .04, M.wood2);
+        const c = [[-1.2, -.8], [1.2, -.8], [1.2, 1.6], [-1.2, 1.6]];
+        for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; taperTube(G, [V(ax, ly(ax, az) + .8, az), V(bx, ly(bx, bz) + .8, bz)], .01, .01, M.bone); }
+        box(.6, .45, .5, W1, -.3, .23, 0); box(.5, .03, .55, W2, -.3, .47, 0);   // a crate of salvaged boards to start it
+      } else {
+        // the plank floor, raised a little so it sits level on the slope
+        const top = Math.max(ly(-1.3, -.9), ly(1.3, -.9), ly(1.3, 1.7), ly(-1.3, 1.7)) + .06;
+        for (let i = 0; i < 9; i++) { const z = -.85 + i * .3; box(2.7, .06, .28, i % 2 ? W2 : W1, (i % 3 - 1) * .02, top, z); }
+        for (const [x, z] of [[-1.25, -.85], [1.25, -.85], [1.25, 1.55], [-1.25, 1.55]]) box(.12, top + .1, .12, dark, x, top / 2 - .04, z);
+        const y0 = top + .03;
+        // the piano: a tall case of planks, its sides, lid and the keyboard shelf
+        for (let i = 0; i < 6; i++) box(1.52, .22, .5, [W1, W2, W1, W3, W1, W2][i], 0, y0 + .11 + i * .22, -.32);
+        for (const sx of [-.8, .8]) { box(.08, 1.38, .58, W1, sx, y0 + .69, -.3); box(.1, .1, .62, dark, sx, y0 + .76, -.02); }
+        box(1.66, .06, .66, W3, 0, y0 + 1.4, -.3);   // the lid
+        box(1.52, .5, .06, dark, 0, y0 + .25, -.05);   // the kick board
+        const ky = y0 + .74;
+        box(1.52, .07, .34, W2, 0, ky - .02, .06);   // the key bed
+        for (let i = 0; i < 21; i++) box(.066, .03, .28, ivory, -.7 + i * .07, ky + .03, .08);   // three octaves of white keys
+        for (let i = 0; i < 21; i++) { if ([2, 6].includes(i % 7)) continue; box(.04, .035, .17, ebony, -.7 + i * .07 + .035, ky + .06, .02); }   // and the black ones between
+        box(1.52, .1, .04, dark, 0, ky + .1, -.1);   // the fallboard, folded back
+        { const st = box(.7, .4, .03, W3, 0, ky + .38, -.12); st.rotation.x = -.18; const sh = add(G, new THREE.PlaneGeometry(.3, .38), paper, [-.16, ky + .38, -.1]); sh.rotation.x = -.18; const sh2 = add(G, new THREE.PlaneGeometry(.3, .38), paper, [.16, ky + .38, -.1]); sh2.rotation.x = -.18; }   // the music stand and a song
+        for (const sx of [-.35, .35]) { const pd = box(.08, .02, .14, brass, sx * .3, y0 + .05, .03); pd.rotation.x = -.2; }   // the pedals
+        for (const sx of [-.62, .62]) box(.07, .07, .07, brass, sx, ky + .2, .05);   // candle sconces
+        // on its top: a lantern (lit after dark), a jar of wild flowers, a stack of songs
+        const lan = new THREE.Group(); lan.position.set(-.5, y0 + 1.43, -.3); G.add(lan);
+        add(lan, new THREE.CylinderGeometry(.09, .1, .03, 8), BK.M.black, [0, .015, 0]);
+        add(lan, new THREE.CylinderGeometry(.08, .08, .2, 8), M.glow, [0, .13, 0]).name = 'pianoLanternGlass';
+        add(lan, new THREE.ConeGeometry(.1, .09, 8), BK.M.black, [0, .27, 0]);
+        add(G, new THREE.CylinderGeometry(.06, .05, .16, 8), softShared(0x7fa6a0), [.45, y0 + 1.51, -.3]);
+        for (let i = 0; i < 5; i++) { const a = i * 1.3; add(G, new THREE.SphereGeometry(.035, 6, 4), softShared([0xd8456a, 0xf2c14e, 0xf4efe2, 0xb9a2d8, 0xe8894a][i]), [.45 + Math.cos(a) * .05, y0 + 1.63, -.3 + Math.sin(a) * .05]); }
+        for (let i = 0; i < 3; i++) box(.24, .02, .32, paper, .05, y0 + 1.44 + i * .022, -.32).rotation.y = i * .12;
+        // the bench
+        const bz = .95;
+        box(.9, .06, .32, W2, 0, y0 + .48, bz); box(.9, .04, .05, dark, 0, y0 + .44, bz - .12); box(.9, .04, .05, dark, 0, y0 + .44, bz + .12);
+        for (const x of [-.38, .38]) for (const z of [-.11, .11]) box(.06, .46, .06, dark, x, y0 + .23, bz + z);
+        // the roof: four posts, two slopes of leaves over the piano, a ridge pole
+        const posts = [[-1.25, -.85], [1.25, -.85], [1.25, 1.55], [-1.25, 1.55]], ph = [2.35, 2.35, 1.95, 1.95];
+        posts.forEach(([x, z], i) => taperTube(G, [V(x, y0, z), V(x, y0 + ph[i], z)], .06, .05, W1));
+        taperTube(G, [V(-1.45, y0 + 2.42, -.95), V(1.45, y0 + 2.42, -.95)], .05, .05, dark);
+        taperTube(G, [V(-1.45, y0 + 2.0, 1.65), V(1.45, y0 + 2.0, 1.65)], .05, .05, dark);
+        const leafA = softShared(0x3f6a3a), leafB = softShared(0x4e7a44), leafC = softShared(0x7a8a4a);
+        for (let r = 0; r < 5; r++) for (let i = 0; i < 9; i++) {   // rows of long leaves laid down the slope, each row over the last
+          const t = r / 4, z = -1.05 + t * 2.85, yy = y0 + 2.46 - t * .5 + .02 * (r % 2), x = -1.4 + i * .35 + (r % 2) * .17;
+          const lf = add(G, new THREE.SphereGeometry(1, 6, 4), [leafA, leafB, leafC][(r + i) % 3], [x, yy, z]); lf.scale.set(.2, .03, .42); lf.rotation.x = .17; lf.rotation.y = ((r * 7 + i * 3) % 5 - 2) * .06;
+        }
+        for (const [x, z] of [[-1.25, 1.55], [1.25, 1.55]]) add(G, new THREE.TorusGeometry(.07, .015, 5, 10), rope, [x, y0 + 1.85, z]).rotation.x = Math.PI / 2;
+        // solid: the piano and the posts; the bench is a seat (stand on it, or V to sit facing the keys)
+        for (const x of [-.45, .45]) { const q = L(x, -.3); K.block(q.x, q.z, .48); }
+        posts.forEach(([x, z]) => { const q = L(x, z); K.block(q.x, q.z, .1); });
+        if (K.seat) { const B = VSITE.piano.bench; K.seat(B.x, B.z, B.face, top + .51); }
+      }
+      const sg = L(1.7, 1.6); K.sign(p, sg.x, sg.z, f);
     },
     cookhouseAt(K, at, built, p) {
       const { M, V, add, taperTube, plank } = BK, { g, y } = K;

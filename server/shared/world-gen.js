@@ -408,6 +408,10 @@
       // MAX bowls out at once; eaten with a friend or a villager within TOGETHER m, it leaves you well fed
       // (hunger slower) for FED s
       MEAL: { COST: 5, PORTIONS: 4, REACH: 2.6, MAX: 8, TOGETHER: 6, FED: 300 },
+      // music (S9): played within RADIUS m (Reed at his lute or the piano, or anyone playing) calms
+      // you CALM a second more; notes are heard out to HEAR m; at most RATE notes a second from one
+      // player; the bench is within BENCH m of where you stand to sit at the piano
+      MUSIC: { RADIUS: 14, CALM: -2.5, HEAR: 45, RATE: 16, BENCH: 1.4, HEARD: 4 },
     },
     // Pearls (flag pearls, with caves): an oyster in each rock pool of the sea cave
     // (server/regions/landing.js `pools`). E within REACH m opens it: a pearl, or one time in
@@ -458,7 +462,7 @@
     taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
     honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
     pearl: 'Pearl', black_pearl: 'Black pearl',
-    scrap: 'Tide scrap', village_meal: 'Village meal',
+    scrap: 'Tide scrap', village_meal: 'Village meal', lute: 'Lute', seed_shaker: 'Seed shaker', log_drum: 'Log drum',   // (music, S9)
     red_snapper: 'Red snapper', sunfish: 'Ocean sunfish' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
@@ -513,6 +517,7 @@
   ITEM_INFO.forager_stew.fed = ['warm', 180];
   // Hob's shared meal (S5): together: the well-fed part only when eaten in company (meals.js)
   ITEM_INFO.red_snapper = { kind: 'food', food: 9, cooks: 'cooked_fish' }; ITEM_INFO.sunfish = { kind: 'food', food: 14, cooks: 'cooked_fish' };   // (the dock's fish, S6)
+  ITEM_INFO.lute = { stack: 1 }; ITEM_INFO.seed_shaker = { stack: 1 }; ITEM_INFO.log_drum = { stack: 1 };   // (instruments, S9: one to a slot)
   ITEM_INFO.village_meal = { kind: 'food', food: 30, water: 8, fed: ['full', RULES.SETTLEMENT.MEAL.FED], together: true };
   const itemInfo = key => {
     const i = ITEM_INFO[key] || {};
@@ -644,6 +649,13 @@
       desc: 'A shovel with a blade cut from an old tin plate. Lighter than the stone one.' },
     { id: 'rivet_pots', kind: 'item', name: 'Rivet’s crab pots', cost: { wood: 2, scrap: 2 }, gives: { crab_pot: 2 }, flag: 'settlement', at: 'rivet',
       desc: 'Two crab pots wired together from scrap. Set them in the shallows and come back after sunrise.' },
+    // music (S9, flag settlement): instruments. Reed lost his lute in the wreck: Rivet can make another
+    { id: 'lute', kind: 'item', name: 'Lute', cost: { coconut: 1, rope: 2, wood: 2, scrap: 1 }, gives: { lute: 1 }, flag: 'settlement', at: 'rivet',
+      desc: 'A coconut-shell lute with coir strings and scrap pegs, made by Rivet. Reed the Musician lost his in the wreck: give it to him. Or keep it, hold it and click to play.' },
+    { id: 'seed_shaker', kind: 'item', name: 'Seed shaker', cost: { coconut: 1, seeds: 3 }, gives: { seed_shaker: 1 }, flag: 'settlement',
+      desc: 'A hollow coconut with seeds rattling inside. Hold it and click to shake it along with the music.' },
+    { id: 'log_drum', kind: 'item', name: 'Log drum', cost: { wood: 4, rope: 1 }, gives: { log_drum: 1 }, flag: 'settlement',
+      desc: 'A hollowed log with a slit along the top. Hold it and click to drum, right-click for a higher note.' },
     { id: 'mush_bait', kind: 'item', name: 'Mushroom bait', cost: { mushroom: 1 }, gives: { bait: 2 }, flag: 'forage',
       desc: 'A raw mushroom, chopped small. Two baits; fish like it as much as the berry kind.' },
     // the second lot (flag forage). water: a drink from a bucket of clean water you carry goes in;
@@ -1372,7 +1384,8 @@
     const lean = at(sea + Math.PI - .75, 7.5), pile = at(sea + Math.PI + .9, 6.2);
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
       table: at(sea - Math.PI / 2, 9.5),   // (the Cooking Shelter's site, S2: east, clear of the lean-to and the posts)
-      store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea } };
+      store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea },
+      piano: (() => { const p = at(sea + 1.45, 6.5), f = toFire(p); return { ...p, face: f, bench: { x: +(p.x + Math.sin(f) * .95).toFixed(2), z: +(p.z + Math.cos(f) * .95).toFixed(2), face: +(f + Math.PI).toFixed(3) } }; })() };   // (the village piano's site, S9: west of the fire, its keys toward it; the bench between)
   })();
   // The Cooking Shelter's level ground (see landingHeightAt): its footprint as the browser draws it
   // (RULES.SETTLEMENT.COOK: scaled, facing the fire, slid along), at the ground's average height there.

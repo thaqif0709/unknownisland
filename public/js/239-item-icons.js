@@ -235,6 +235,14 @@
         S(poly([[14, 28], [50, 28], [46, 56], [18, 56]]), 0xa57a55); S(ell(32, 28, 18, 5), 0x6e4a36, { light: false });
         for (const [x, y, c] of [[24, 24, 0xb8504a], [34, 21, 0x8a5e3e], [40, 25, 0xefe3c8], [29, 18, 0xb8504a]]) S(rrect(x - 4, y - 3, 8, 6, 2), c, { line: 1.8, light: false });
       },
+      lute() {   // a coconut-shell lute (S9)
+        bar(30, 34, 56, 6, 5, 0x8a5b36); S(rrect(50, 2, 10, 9, 2), 0x6b442b, { line: 2 });
+        for (const [x, y] of [[52, 4], [57, 7]]) S(circ(x, y, 1.6), 0xc9a24a, { line: 1, light: false });
+        S(ell(24, 42, 18, 15, -.6), 0x7a5238, { light: '#B08060' }); S(circ(26, 40, 5), 0x3a2418, { line: 2, light: false });
+        for (const d of [-1.5, 0, 1.5]) line([[14 + d, 52 + d], [54 + d, 8 + d]], .9, '#E8D8B0');
+      },
+      seed_shaker() { S(circ(30, 36, 18), 0x7a5238, { light: '#B08060' }); for (const [x, y] of [[24, 28], [34, 26], [30, 34]]) S(circ(x, y, 2.4), 0x3a2418, { line: 1, light: false }); bar(42, 46, 58, 60, 7, 0x8a5b36); for (const [x, y] of [[10, 14], [50, 14], [8, 46]]) line([[x, y], [x + 4, y + 3]], 2, INK); },
+      log_drum() { S(rrect(6, 22, 52, 26, 11), 0x8a5b36); S(ell(10, 35, 5, 12), 0xd2ae7e, { line: 2.2 }); S(rrect(18, 24, 30, 5, 2), 0x3a2418, { line: 1.6, light: false }); bar(34, 6, 52, 18, 3, 0x6b442b); S(circ(33, 5, 3.5), 0xd2ae7e, { line: 1.6 }); },
       village_meal() {   // a bowl of Hob's meal (S5)
         S(() => { g.beginPath(); g.moveTo(8, 30); g.lineTo(56, 30); g.bezierCurveTo(54, 50, 44, 56, 32, 56); g.bezierCurveTo(20, 56, 10, 50, 8, 30); g.closePath(); }, 0xd5c9ad);
         S(ell(32, 30, 24, 6), 0x9a5a2e, { line: 2.4, light: false });

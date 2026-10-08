@@ -31,14 +31,14 @@ const methods = {
       const was = (saved && saved.projects && saved.projects[pr.id]) || {};
       projects[pr.id] = { have: { ...(was.have || {}) }, givers: { ...(was.givers || {}) }, built: !!was.built, builtDay: was.builtDay ?? null };
     }
-    this.settlement = { stage, projects, store: { ...((saved && saved.store) || {}) }, meal: { pot: 0, portions: 0, n: 0, takers: [], ...((saved && saved.meal) || {}) } };   // (the shared meal: meals.js, S5)
+    this.settlement = { stage, projects, store: { ...((saved && saved.store) || {}) }, meal: { pot: 0, portions: 0, n: 0, takers: [], ...((saved && saved.meal) || {}) }, lute: !!(saved && saved.lute) };   // (lute: Reed has his back, music.js, S9)   // (the shared meal: meals.js, S5)
     if (this.villagersLoad) this.villagersLoad(saved);   // (who lives here: villagers.js, S3)
     this.villageFireSync(false);
     this.clearSite(this.objects);
   },
   // how far the village reaches now: [safe, cleared] (m from the fire)
   villageSize() { return S().SIZE[this.settlement ? this.settlement.stage : 'campfire'] || [0, 0]; },
-  settlementSave() { const s = this.settlement; return s ? { stage: s.stage, projects: s.projects, store: s.store, arrived: s.arrived || [], meal: s.meal || null } : null; },
+  settlementSave() { const s = this.settlement; return s ? { stage: s.stage, projects: s.projects, store: s.store, arrived: s.arrived || [], meal: s.meal || null, lute: !!s.lute } : null; },
   // the village has reached `stage` (or more)
   villageAt(stage) { return on() && !!this.settlement && stageIx(this.settlement.stage) >= stageIx(stage); },
   // inside the village (CONTRACTS section 21), for dread, light and safety
@@ -47,7 +47,7 @@ const methods = {
     const s = this.settlement;
     if (!s) return { stage: 'campfire', projects: [], store: {} };
     return {
-      stage: s.stage, store: { ...s.store }, meal: this.mealView ? this.mealView() : null,
+      stage: s.stage, store: { ...s.store }, meal: this.mealView ? this.mealView() : null, music: this.musicView ? this.musicView() : null,
       projects: PROJECTS.map(pr => { const st = s.projects[pr.id]; return { id: pr.id, have: { ...st.have }, need: { ...pr.cost }, built: st.built, givers: Object.values(st.givers).map(g => g.name) }; }),
     };
   },

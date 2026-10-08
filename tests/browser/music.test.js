@@ -1,0 +1,85 @@
+// Music in the browser (flag settlement, S9): with the Village Piano built, E by its bench sits
+// you at it and opens the keyboard; the keys play notes (sent to the island, which passes them on)
+// and Esc gets you up again. An instrument in your hand plays with a click. Needs Chromium like
+// smoke.test.js.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright');
+const { readyAfterSignup } = require('../helpers/browser');
+const { startServer, INVITE } = require('../helpers/server');
+const WG = require('../../server/shared/world-gen');
+
+let server, browser, page;
+const errors = [];
+const NAME = 'reed' + Date.now().toString(36).slice(-6);
+const P = WG.SETTLEMENT.piano;
+let tid = 9950;
+const test_ = (k, m) => page.evaluate(m => window.__dbg.send(m), { t: 'test', id: tid++, do: k, ...m });
+const mu = () => page.evaluate(() => window.__dbg.music());
+
+before(async () => {
+  server = await startServer({ env: { FEATURES: 'slots,settlement' } });
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox', '--autoplay-policy=no-user-gesture-required'] });
+  page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  await page.addInitScript(() => { try { localStorage.setItem('unknown-island-prefs', JSON.stringify({ quality: 'low' })); } catch (e) {} });
+  page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });
+  await page.goto(server.base + '/?debug', { waitUntil: 'load' });
+  await page.click('#tabSignup');
+  await page.fill('#inName', NAME);
+  await page.fill('#inPass', 'password123');
+  await page.fill('#inInvite', INVITE);
+  await page.click('#fAuth button[type=submit]');
+  await readyAfterSignup(page);
+  await page.click('#goIsland');
+  await page.click('#cutSkip', { timeout: 90000 });
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
+});
+after(async () => {
+  if (browser) await browser.close();
+  if (server) await server.stop();
+});
+
+async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay)
+  for (let i = 0; i < 5; i++) {
+    await test_('place', at); await page.waitForTimeout(700);
+    if (await page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at)) return;
+  }
+  assert.fail('could not get there');
+}
+
+test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up', async () => {
+  await test_('village', { stage: 'village' });
+  await test_('projectFill', { project: 'piano', build: true });
+  await test_('set', { time: .3, weather: 'clear', health: 100, hunger: 100, thirst: 100, energy: 100 });
+  await page.waitForFunction(() => window.__dbg.music() && window.__dbg.music().view && window.__dbg.music().view.piano, null, { timeout: 10000 });
+  await goTo({ x: P.bench.x + Math.sin(P.bench.face) * .8, z: P.bench.z + Math.cos(P.bench.face) * .8 });
+  await page.waitForFunction(() => [...document.querySelectorAll('.revivetag')].some(t => !t.classList.contains('hidden') && /play the piano/.test(t.textContent)), null, { timeout: 5000 });
+  for (let i = 0; i < 3 && !(await mu()).piano; i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(400); }
+  assert.equal((await mu()).piano, true, 'the keyboard is open');
+  assert.ok(await page.isVisible('#pianoPanel .pkeys'));
+  await page.waitForFunction(() => { const m = window.__dbg.music(); return m.view.pianist === m.me; }, null, { timeout: 5000 });
+  const before = (await mu()).played;
+  for (const k of ['KeyA', 'KeyD', 'KeyG', 'KeyW']) { await page.keyboard.press(k); await page.waitForTimeout(60); }
+  await page.click('#pianoPanel .pw[data-n="12"]');
+  assert.equal((await mu()).played, before + 5, 'four keys and a click, five notes');
+  const pos = await page.evaluate(() => window.__dbg.pos());
+  assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !window.__dbg.music().piano && !window.__dbg.music().view.pianist, null, { timeout: 5000 });
+});
+
+test('an instrument in your hand plays with a click', async () => {
+  await goTo({ x: P.x + 4, z: P.z + 4 });
+  await test_('give', { inv: { log_drum: 1 } });
+  await page.waitForFunction(() => window.__dbg.stats.slots.some(s => s && s.k === 'log_drum'), null, { timeout: 5000 });
+  const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'log_drum'));
+  await page.keyboard.press('Digit' + (slot + 1));
+  await page.waitForFunction(() => window.__dbg.music().held === 'log_drum', null, { timeout: 5000 });
+  const before = (await mu()).played;
+  await page.mouse.click(500, 350);
+  await page.mouse.click(500, 350, { button: 'right' });
+  await page.waitForTimeout(200);
+  assert.equal((await mu()).played, before + 2);
+  assert.deepEqual(errors, []);
+});

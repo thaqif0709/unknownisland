@@ -59,7 +59,7 @@
     }
   });
   window.addEventListener('keyup', e => { if (e.code === prefs.binds.attack) attackRelease(); });
-  stage.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse' && pointerLocked() && !(UI.fishing && UI.fishing.rod())) attackStart(); });   // (a rod in hand: the click fishes, 393)
+  stage.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse' && pointerLocked() && !(UI.fishing && UI.fishing.rod()) && !(UI.music && UI.music.held())) attackStart(); });   // (an instrument in hand: the click plays it, 400-music.js)   // (a rod in hand: the click fishes, 393)
   window.addEventListener('pointerup', e => { if (e.button === 0 && e.pointerType === 'mouse') attackRelease(); });
   // phones: the Attack button (tap, or hold for heavy); swipe it to roll
   const btnAttack = $('btnAttack');

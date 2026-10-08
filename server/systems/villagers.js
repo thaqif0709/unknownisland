@@ -31,7 +31,13 @@ const SHORE = (() => {
   return { ...at(SITE.sea, r), face: SITE.sea };
 })();
 
-const cookAisle = () => WG.COOK_SEATS.aisle;   // behind the Cooking Shelter's counter (world-gen.js)
+const cookAisle = () => WG.COOK_SEATS.aisle;
+// what Reed says while he has no lute (S9): he lost it in the wreck; Rivet could make another
+const REED_LUTE = [
+  'I had a lute, you know. Before the wreck. Now I just hum. Hm-hm-hmm.',
+  'If someone could find me a coconut, some coir rope and a bit of wire... Rivet could make a lute. I could play again.',
+  'Rivet says a lute is mostly a coconut with ideas. I say it’s mostly the ideas. Ask Rivet!',
+];   // behind the Cooking Shelter's counter (world-gen.js)
 
 // what part of the day it is, for their schedule and their lines
 function dayPart(t) { const D = V().DAY; let cur = D[D.length - 1][1]; for (const [from, what] of D) if (t >= from) cur = what; return cur; }
@@ -87,7 +93,7 @@ const methods = {
       look: { skin: L.SKIN[def.look.skin][0], eyes: L.EYES[def.look.eyes][0], cloak: L.CLOAK[def.look.cloak][0] } })) : [];
   },
   villagersRoster() { if (this.players && this.players.size) this.broadcast({ t: 'villager-roster', list: this.villagerRosterView() }); },
-  villagersCelebrate() { if (this.villagers) this.celebrateUntil = Date.now() + V().CELEBRATE * 1000; },
+  villagersCelebrate() { if (this.villagers) this.celebrateUntil = Date.now() + V().CELEBRATE * 1000; if (this.mealFeast) this.mealFeast(); },   // (and Hob sets out a feast: meals.js, S9)
 
   // Where a villager wants to be now, and how they'll be when they get there.
   villagerGoal(v) {
@@ -109,6 +115,7 @@ const methods = {
       return seat();
     };
     if (Date.now() < (this.celebrateUntil || 0)) {
+      if (v.def.work === 'seat' && this.reedPlays && this.reedPlays()) { const g = this.villagerWork(v); return { ...g, pose: 'play' }; }   // Reed plays for the dancing (S9)
       const a = SITE.sea + v.ix * (Math.PI * 2 / 5) + Date.now() / 1000 * .12, p = at(a, 4.6);
       return { ...p, face: faceTo(p, SITE.fire), pose: 'dance', walkTo: true };
     }
@@ -117,6 +124,7 @@ const methods = {
     if (part === 'sleep') return has('settlement') ? this.villagerLeanto(v, -.25, 'sleep') : { ...at(SITE.sea + Math.PI + (v.ix - 1.5) * .6, 2.4), face: 0, pose: 'sleep' };
     if (env.storm || env.rain) return underRoof();
     if (env.fogStorm) return seat();
+    if (part === 'fire' && v.def.work === 'seat' && this.reedAtPiano && this.reedAtPiano()) return this.villagerWork(v);   // (an evening at the piano, S9)
     if (part === 'fire' && v.def.work === 'seat') { const g = seat(); return g.pose === 'sit' ? { ...g, pose: 'play' } : g; }   // (the Musician hums at the fire)
     if (part === 'eat' || part === 'fire') return seat();
     if (part === 'wake') { const p = at(SITE.sea + Math.PI + (v.ix - 2) * .5, 5.4); return { ...p, face: faceTo(p, SITE.fire), pose: 'stand' }; }
@@ -148,6 +156,7 @@ const methods = {
     if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
     if (w === 'store') { const S = SITE.store, F = SITE.fire, d = Math.hypot(F.x - S.x, F.z - S.z), ux = (F.x - S.x) / d, uz = (F.z - S.z) / d, p = { x: S.x + ux * .9 + uz * 1.2, z: S.z + uz * .9 - ux * 1.2 }; return stand(p, S); }   // fiddling with tide junk in front of the storehouse (beside its chest)
     if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: D === SHORE ? SITE.sea : SITE.dock.face - Math.PI / 2, pose: 'work' }; }   // fishing (on the dock: off its open side, away from the boat)
+    if (w === 'seat' && this.reedAtPiano && this.reedAtPiano()) { const B = this.reedAtPiano(); return { x: B.x, z: B.z, face: B.face, pose: 'play' }; }   // at the village piano, once there is one (music.js, S9)
     if (w === 'seat') { const s = this.villagerSeat(SITE.seats, Math.min(v.ix, SITE.seats.length - 1), 'log') || SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
     // the Wanderer: ambles from one place to another round the village (a lantern post, the trophy,
     // the path to the sea, the edge), stops a while to look about, and moves on
@@ -214,6 +223,7 @@ const methods = {
     const turn = () => { if (v.pose !== 'sleep' && v.pose !== 'sit' && v.pose !== 'play') { v.talkUntil = Date.now() + V().TALK * 1000; v.talkFace = faceTo(v, p); v.face = v.talkFace; } };
     const job = this.villagerJob(p, v);   // something in your hand they can do something with (S4)
     if (job) { turn(); return say(job); }
+    if (id === 'reed' && this.settlement && !this.settlement.lute && v.pose !== 'sleep' && (p.reedTalks = (p.reedTalks || 0) + 1) % 2 === 1) { turn(); return say(REED_LUTE[Math.floor(p.reedTalks / 2) % REED_LUTE.length]); }   // he lost his lute (S9)
     if (id === 'wade' && WG.feature('fishing') && v.pose !== 'sleep' && (p.wadeTalks = (p.wadeTalks || 0) + 1) % 2 === 0) { turn(); return say(this.wadeTip()); }   // every other time: what's biting
     const env = this.env || {}, weather = env.fogStorm ? 'fogstorm' : env.storm ? 'storm' : env.rain ? 'rain' : 'clear';
     const facts = {
@@ -263,6 +273,7 @@ const methods = {
       const name = ITEMS[h.key].toLowerCase(), done = ITEMS[cooks].toLowerCase();
       return [`Give that here. ...There. ${done[0].toUpperCase() + done.slice(1)}, hot. Mind your fingers.`, `${name[0].toUpperCase() + name.slice(1)}? I know just the thing. Here you are.`, `Into the pan, out of the pan. One ${done}. Next!`][Math.floor(Math.random() * 3)];
     }
+    if (v.id === 'reed' && h.key === 'lute' && this.reedTakeLute) { if (v.pose === 'sleep') return 'Mm... a lute? In the morning... a lute!'; const said = this.reedTakeLute(p); if (said) return said; }   // (S9)
     if (v.id === 'rivet' && WG.feature('tools') && s && !s.b && WG.itemInfo(s.k).uses && s.d < WG.itemInfo(s.k).uses) {
       if (v.pose === 'sleep') return 'Zzz. ...hinge... zzz.';
       const cost = Object.fromEntries(Object.entries(this.repairCost(s.k)).map(([k, n]) => [k, Math.max(1, Math.ceil(n * V().MEND))]));

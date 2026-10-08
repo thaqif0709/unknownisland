@@ -13,4 +13,6 @@ module.exports = [
     desc: 'A jetty out into the cove, to fish deeper water from and launch rafts.' },
   { id: 'cookhouse', name: 'The Cooking Shelter', spot: 'table', cost: { wood: 120, stone: 40, clay: 20 }, unlocks: 'meals',
     desc: 'A roof over a long table by the fire, for meals together.' },
+  { id: 'piano', name: 'The Village Piano', spot: 'piano', cost: { wood: 60, stone: 10, rope: 6, scrap: 8 }, unlocks: 'piano',
+    desc: 'An upright piano from wreck wood and scrap wire, under a little roof by the fire. Reed plays it of an evening; anyone can sit and play.' },
 ];

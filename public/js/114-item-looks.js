@@ -420,6 +420,15 @@
       P(g, cyl(.058, .058, .004, 18), M(0xe0bc78), 0, .019, 0);
       for (const [x, z] of [[-.02, .01], [.015, -.02], [.025, .02], [-.005, -.03]]) P(g, ball(.011, 8, 6), M(0xd8456a), x, .024, z);
     },
+    lute(g) {   // a coconut-shell lute (S9): the bowl at the bottom, the neck up through the fist
+      S(P(g, ball(.09, 14, 10), M(0x7a5238)), 1, 1.2, .55).position.set(0, -.12, 0);
+      R(P(g, new THREE.CircleGeometry(.03, 12), M(0x3a2418), 0, -.1, .05), 0, 0, 0);
+      P(g, new THREE.BoxGeometry(.035, .32, .02), M(0x8a5b36), 0, .1, .02);
+      P(g, new THREE.BoxGeometry(.05, .06, .025), M(0x6b442b), 0, .28, .02);
+      for (const x of [-.008, .008]) P(g, new THREE.BoxGeometry(.002, .42, .002), M(0xe8d8b0), x, .03, .055);
+    },
+    seed_shaker(g) { S(P(g, ball(.06, 12, 10), M(0x7a5238)), 1, 1, 1).position.y = .07; P(g, cyl(.012, .015, .1, 6), M(0x8a5b36), 0, -.02, 0); },
+    log_drum(g) { R(P(g, cyl(.07, .07, .22, 12), M(0x8a5b36)), 0, 0, PI / 2); P(g, new THREE.BoxGeometry(.14, .012, .02), M(0x3a2418), 0, .068, 0); },
     village_meal(g) { bowlOf(g, [0xa86a35, 0xe0bc78, 0x5fa84e, 0x9a5a2e]); },   // a bowl of Hob's meal (S5)
     scrap(g) {   // tide scrap (S4)
       stick(g, [[-.05, -.03, 0], [.02, .02, 0], [.05, .02, .01]], .005, .004, M(0x8a8f96), 6, 5);

@@ -3,7 +3,7 @@ id: S9
 title: The Musician, music and celebrations
 lane: settlement
 owner: thaqif
-status: on-hold
+status: doing
 depends: [S3]
 flag: settlement
 size: 1 session
