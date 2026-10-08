@@ -151,8 +151,9 @@ const uses = {
     use(p, o, { say, changed }) {
       if (!on()) return;
       const s = o.state;
+      if (s.left <= 0) return say('Scraped bare. The sea spray will crust it white again in a couple of days.');
       s.left--; this.give(p, 'salt', 1);
-      if (s.left <= 0) { s.gone = true; s.goneDay = this.day; }
+      if (s.left <= 0) { s.picked = true; s.pickedDay = this.day; }   // (the rock stays, bare: objects.js regrow brings the salt back)
       this.fx(p, 'swing', o.id);
       say('You scrape the white crust off the rock. +1 sea salt');
       changed();

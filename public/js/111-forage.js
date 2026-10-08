@@ -95,6 +95,22 @@
     saltRock: soft(0x9A948A), salt: soft(0xF4F2EC), wetRock: soft(0x5E5A56), mussel: soft(0x2A2C3A), limpet: soft(0xB8AE9A), twig: soft(0x8A6A4A), egg: soft(0xD8E4E6), eggDot: soft(0x6E7A6A),
     glowStem: new THREE.MeshBasicMaterial({ color: 0xBFE8F2 }), glowCap: new THREE.MeshBasicMaterial({ color: 0x7FE0F0 }), moss: soft(0x4F6A44),
   });
+  Object.assign(forM, { snag: soft(0x6A5A4C), rotWood: soft(0xA8957A), barkDk: soft(0x3E3128), fungus: soft(0xD8C49A), combOld: soft(0xB07A2A), honey: soft(0xE0A030), beeGold: soft(0xE0A83A), wing: new THREE.MeshBasicMaterial({ color: 0xE8F2F4, transparent: true, opacity: .55, side: THREE.DoubleSide }) });
+  forM.comb = soft(0xE8B84A, { map: (() => {   // a honeycomb: rows of little hexagonal cells, some capped
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#E8B84A'; x.fillRect(0, 0, 64, 64);
+    for (let r = 0; r < 9; r++) for (let q = 0; q < 9; q++) { const cx = q * 8 + (r % 2) * 4, cy = r * 7; x.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.28 + Math.PI / 6; x.lineTo(cx + Math.cos(a) * 3.6, cy + Math.sin(a) * 3.6); } x.closePath(); x.fillStyle = (q * 7 + r * 3) % 5 ? '#F2C860' : '#C98A2A'; x.fill(); x.strokeStyle = '#A8701E'; x.lineWidth = 1; x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); return t; })() });
+  // the bees round a hive drift in slow circles (only the hives near enough to be drawn are moved)
+  const hives = new Set();
+  UI.onFrame(() => {
+    const now = performance.now() / 1000;
+    for (const sw of hives) {
+      if (!sw.parent || !sw.parent.parent) { hives.delete(sw); continue; }
+      if (!sw.parent.visible) continue;
+      sw.rotation.y = now * .6;
+      for (const b of sw.children) b.position.y += Math.sin(now * 3 + b.userData.ph) * .002;
+    }
+  });
   // which of these show depends on the clock: shellfish at low tide, glowcaps at night (onFrame)
   const tideShown = new Set(), nightShown = new Set();
   const lowTideNow = () => Caves.tideLevel(t) < RULES.FORAGE.LOW_TIDE;
@@ -145,36 +161,119 @@
       },
       state(o, s) { o.parts.full.visible = !s.picked; o.parts.stub.visible = !!s.picked; },
     },
-    // a hollow old snag, broken off at the top, with a wild bees' nest bulging out of a hole in it
+    // a rotten old snag, broken off at the top: peeling bark, cracks, moss and shelf fungus, and in a
+    // ragged hollow in its side a wild bees' nest: wax combs hanging in rows, honey running down the
+    // bark, bees crawling over the comb and more flying round it (robbed: torn stumps of comb)
     hive: {
       solid: true, swing: null,
       label: o => (o.state.picked ? 'A beehive (robbed; honey again in a couple of days)' : `Take wild honey${(() => { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return s && s.k === 'torch' ? '' : ' (a torch in hand keeps the bees calm)'; })()}`),
       make(rng) {
-        const g = new THREE.Group(), full = new THREE.Group(), stub = new THREE.Group(), h = rr(rng, 1.7, 2.2);
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.24, .36, h, 9), forM.snag); trunk.position.y = h / 2; g.add(trunk);
-        for (let i = 0; i < 4; i++) { const sp = new THREE.Mesh(new THREE.ConeGeometry(.07, rr(rng, .2, .4), 4), forM.snag); const a = i * 1.6 + rng(); sp.position.set(Math.cos(a) * .17, h + .1, Math.sin(a) * .17); g.add(sp); }
-        for (let i = 0; i < 3; i++) { const root = new THREE.Mesh(new THREE.ConeGeometry(.12, .5, 5), forM.snag); const a = i * 2.1 + rng(); root.position.set(Math.cos(a) * .3, .1, Math.sin(a) * .3); root.rotation.set(Math.sin(a) * 1.1, 0, -Math.cos(a) * 1.1); g.add(root); }
-        const hole = new THREE.Mesh(new THREE.CircleGeometry(.13, 10), forM.snagIn); hole.position.set(0, h * .6, .3); hole.rotation.x = -.15; g.add(hole);
-        for (let k = 0; k < 4; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(.17 - k * .03, 10, 8), k % 2 ? forM.combDk : forM.comb); c.scale.set(1, .55, .8); c.position.set(0, h * .6 - .05 - k * .09, .33); full.add(c); }
-        for (let i = 0; i < 6; i++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.014, 5, 4), forM.bee); b.position.set(rr(rng, -.3, .3), h * .6 + rr(rng, -.3, .2), .4 + rng() * .25); full.add(b); }
-        const torn = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), forM.combDk); torn.scale.set(1, .6, .6); torn.position.set(0, h * .6 - .06, .3); stub.add(torn);
+        const g = new THREE.Group(), full = new THREE.Group(), stub = new THREE.Group(), swarm = new THREE.Group();
+        const h = rr(rng, 2, 2.5), R0 = .42, R1 = .27, lean = rr(rng, .04, .1), seed = rng() * 50;
+        const radAt = y => (R0 + (R1 - R0) * Math.min(1, y / h)) * (y < .35 ? 1 + (.35 - y) * .9 : 1);   // (flaring out at the foot)
+        const leanAt = y => lean * y * y / h;
+        const hy = h * .58, nearHole = (a, y) => Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < .75 && Math.abs(y - hy) < .55;
+        // the trunk: knobbly, leaning, open at the top
+        const tg = new THREE.CylinderGeometry(1, 1, h, 16, 10, true), tp = tg.attributes.position;
+        for (let i = 0; i < tp.count; i++) {
+          const x = tp.getX(i), y = tp.getY(i) + h / 2, z = tp.getZ(i), a = Math.atan2(z, x);
+          const k = radAt(y) * (1 + .1 * WG.vnoise(a * 2.2 + seed, y * 2.3) + .05 * Math.sin(a * 5 + y * 3));
+          tp.setXYZ(i, x * k + leanAt(y), y, z * k);
+        }
+        tg.computeVertexNormals();
+        g.add(new THREE.Mesh(tg, forM.snag));
+        // the broken top: a dark hollow, and splinters of pale rotten wood round the rim
+        const top = new THREE.Mesh(new THREE.CircleGeometry(R1 * .85, 12), forM.snagIn); top.rotation.x = -Math.PI / 2; top.position.set(leanAt(h), h - .12, 0); g.add(top);
+        for (let i = 0; i < 9; i++) {
+          const a = i / 9 * 6.28 + rng() * .3, sh = rr(rng, .12, i % 3 ? .35 : .7), sp = new THREE.Mesh(new THREE.ConeGeometry(rr(rng, .04, .08), sh, 4), i % 2 ? forM.rotWood : forM.snag);
+          sp.position.set(leanAt(h) + Math.cos(a) * R1 * .9, h + sh / 2 - .04, Math.sin(a) * R1 * .9); sp.rotation.set(rr(rng, -.25, .25), rng() * 3, rr(rng, -.25, .25)); g.add(sp);
+        }
+        // bark peeling off in slabs, the rotten wood showing pale under some
+        for (let i = 0; i < 7; i++) {
+          const y = rr(rng, .3, h - .3), a0 = rng() * 6.28, len = rr(rng, .25, .55), arc = rr(rng, .35, .8), r = radAt(y) * 1.06;
+          if (nearHole(Math.PI / 2 - (a0 + arc / 2) + Math.PI, y) || nearHole(a0 + arc / 2, y)) continue;   // (not over the hollow)
+          const slab = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 6, 1, true, a0, arc), i % 3 ? forM.rotWood : forM.barkDk);
+          slab.material.side = THREE.DoubleSide; slab.position.set(leanAt(y), y, 0); g.add(slab);
+        }
+        // cracks running up it
+        for (let i = 0; i < 6; i++) {
+          const y = rr(rng, .2, h - .4), a = rng() * 6.28, len = rr(rng, .3, .8), r = radAt(y) * 1.03;
+          if (nearHole(a, y)) continue;
+          const c = new THREE.Mesh(new THREE.BoxGeometry(.018, len, .02), forM.snagIn); c.position.set(leanAt(y) + Math.cos(a) * r, y, Math.sin(a) * r); c.rotation.y = -a; g.add(c);
+        }
+        // woodpecker holes and dark wet rot
+        for (let i = 0; i < 6; i++) {
+          const y = rr(rng, .5, h - .3), a = rng() * 6.28, r = radAt(y) * 1.01;
+          if (nearHole(a, y)) continue;
+          const d = new THREE.Mesh(new THREE.CircleGeometry(i < 3 ? rr(rng, .025, .04) : rr(rng, .07, .12), 8), forM.snagIn); d.scale.y = i < 3 ? 1 : 1.6;
+          d.position.set(leanAt(y) + Math.cos(a) * r, y, Math.sin(a) * r); d.lookAt(d.position.x + Math.cos(a), y, d.position.z + Math.sin(a)); g.add(d);
+        }
+        // moss round the foot and up the shady side
+        for (let i = 0; i < 9; i++) {
+          const y = i < 5 ? rr(rng, .02, .3) : rr(rng, .4, 1.4), a = i < 5 ? rng() * 6.28 : Math.PI + rr(rng, -.6, .6), r = radAt(y);
+          const m = new THREE.Mesh(new THREE.SphereGeometry(rr(rng, .1, .17), 8, 5), forM.moss); m.scale.set(1, .5, .35); m.position.set(leanAt(y) + Math.cos(a) * r, y, Math.sin(a) * r); m.rotation.y = -a + Math.PI / 2; g.add(m);
+        }
+        // shelf fungus stepping up one side
+        for (let i = 0; i < 4; i++) {
+          const y = .5 + i * .14 + rng() * .05, a = -.9 + i * .12 + rr(rng, -.1, .1), r = radAt(y) * .95, w = rr(rng, .1, .16);
+          const f = new THREE.Mesh(new THREE.CylinderGeometry(w, w * .9, .035, 10, 1, false, -Math.PI / 2, Math.PI), forM.fungus); f.scale.set(1, 1, .7);
+          f.position.set(leanAt(y) + Math.cos(a) * r, y, Math.sin(a) * r); f.rotation.y = -a + Math.PI / 2; g.add(f);
+        }
+        // roots, and a broken branch stub
+        for (let i = 0; i < 5; i++) { const a = i * 1.26 + rng() * .4, root = new THREE.Mesh(new THREE.ConeGeometry(.11, .6, 5), forM.snag); root.position.set(Math.cos(a) * .4, .08, Math.sin(a) * .4); root.rotation.set(Math.sin(a) * 1.25, 0, -Math.cos(a) * 1.25); g.add(root); }
+        { const y = h * .78, a = Math.PI * .85, br = new THREE.Mesh(new THREE.CylinderGeometry(.05, .08, .4, 6), forM.snag); br.position.set(leanAt(y) + Math.cos(a) * (radAt(y) + .12), y + .08, Math.sin(a) * (radAt(y) + .12)); br.rotation.set(0, 0, 1); br.rotation.y = -a; g.add(br);
+          const end = new THREE.Mesh(new THREE.CircleGeometry(.05, 7), forM.rotWood); end.position.copy(br.position); g.add(end); }
+        // the hollow: a ragged dark opening in the side facing +z
+        const hr = radAt(hy), hx = leanAt(hy);
+        const shape = new THREE.Shape(); for (let i = 0; i <= 16; i++) { const a = i / 16 * 6.28, k = 1 + (i % 2 ? .18 : -.05) * (rng() + .4); const x = Math.cos(a) * .2 * k, y = Math.sin(a) * .34 * k; if (!i) shape.moveTo(x, y); else shape.lineTo(x, y); }
+        const hole = new THREE.Mesh(new THREE.ShapeGeometry(shape), forM.snagIn); hole.position.set(hx, hy, hr * .98); g.add(hole);
+        const lip = new THREE.Mesh(new THREE.TorusGeometry(.22, .03, 5, 16), forM.rotWood); lip.scale.set(1, 1.6, .5); lip.position.set(hx, hy, hr * .93); g.add(lip);
+        // the combs: rows of wax slabs hanging from the top of the hollow, sticking out of it
+        const combShape = (w, l) => { const c = new THREE.Shape(); c.moveTo(-w / 2, 0); c.lineTo(w / 2, 0); c.bezierCurveTo(w / 2, -l * .6, w * .25, -l, 0, -l); c.bezierCurveTo(-w * .25, -l, -w / 2, -l * .6, -w / 2, 0); return c; };
+        for (let i = 0; i < 5; i++) {
+          const x = (i - 2) * .06, w = rr(rng, .1, .14), l = rr(rng, .3, .42) - Math.abs(i - 2) * .06;   // (the middle ones longest, as they're built)
+          const slab = new THREE.Mesh(new THREE.ExtrudeGeometry(combShape(w, l), { depth: .022, bevelEnabled: false }), i % 2 ? forM.combOld : forM.comb);
+          slab.rotation.y = Math.PI / 2; slab.position.set(hx + x - .011, hy + .26, hr - .04 + rr(rng, 0, .05)); full.add(slab);
+          const torn = new THREE.Mesh(new THREE.ExtrudeGeometry(combShape(w * .8, l * .3), { depth: .022, bevelEnabled: false }), forM.combOld);
+          torn.rotation.y = Math.PI / 2; torn.position.set(hx + x - .011, hy + .22, hr - .02); stub.add(torn);
+        }
+        // honey running down the bark under it
+        for (let i = 0; i < 4; i++) {
+          const x = hx + rr(rng, -.12, .12), len = rr(rng, .12, .35), y = hy - .28 - len / 2, r = radAt(y) * 1.02 + .008;
+          const d = new THREE.Mesh(new THREE.CylinderGeometry(.012, .016, len, 5), forM.honey); d.position.set(x, y, Math.sqrt(Math.max(0, r * r - (x - hx) ** 2))); full.add(d);
+          const drop = new THREE.Mesh(new THREE.SphereGeometry(.022, 7, 5), forM.honey); drop.scale.y = 1.3; drop.position.set(x, y - len / 2, d.position.z); full.add(drop);
+        }
+        // bees crawling over the comb, and more flying round the hollow
+        const bee = parent => { const b = new THREE.Group(), body = new THREE.Mesh(new THREE.SphereGeometry(.016, 6, 4), forM.beeGold); body.scale.set(.75, .7, 1.3); b.add(body);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(.0125, .0125, .008, 6), forM.bee); band.rotation.x = Math.PI / 2; band.position.z = -.004; b.add(band);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(.009, 5, 4), forM.bee); head.position.z = .02; b.add(head);
+          for (const sd of [-1, 1]) { const wing = new THREE.Mesh(new THREE.CircleGeometry(.013, 6), forM.wing); wing.position.set(sd * .012, .01, .002); wing.rotation.set(-Math.PI / 2, 0, sd * .5); b.add(wing); }
+          parent.add(b); return b; };
+        for (let i = 0; i < 22; i++) { const b = bee(full); b.position.set(hx + rr(rng, -.15, .15), hy + rr(rng, -.2, .22), hr + .04 + rng() * .05); b.rotation.set(rr(rng, -1, 1), rng() * 6.28, 0); }
+        for (let i = 0; i < 10; i++) { const b = bee(swarm), a = rng() * 6.28, d = rr(rng, .25, .6); b.position.set(Math.cos(a) * d, rr(rng, -.3, .4), Math.sin(a) * d); b.rotation.y = -a; b.userData.ph = rng() * 6.28; }
+        swarm.position.set(hx, hy, hr + .25); swarm.userData.animated = true; full.add(swarm);
+        hives.add(swarm);
         g.add(full, stub);
-        return { g, parts: { full, stub } };
+        return { g, parts: { full, stub, swarm } };
       },
       state(o, s) { o.parts.full.visible = !s.picked; o.parts.stub.visible = !!s.picked; },
     },
-    // a rock above the tide line, crusted white with salt (less of it once scraped)
+    // a rock above the tide line, crusted white with salt: half of it gone after one scrape, bare after two
     salt: {
       solid: false, swing: 'mine',
-      label: () => 'Scrape off sea salt',
+      label: o => ((o.state.left ?? 2) > 0 ? 'Scrape off sea salt' : 'A bare rock (the salt crusts again in a couple of days)'),
       make(rng) {
         const g = new THREE.Group(), r = rr(rng, .38, .5), rock = new THREE.Mesh(lumpy(r, rng, 1), forM.saltRock); rock.scale.set(1.2, .55, 1); rock.position.y = r * .2; g.add(rock);
-        const crust = new THREE.Group();
-        for (let i = 0; i < 7; i++) { const a = rng() * 6.28, d = rng() * r * .6, c = new THREE.Mesh(new THREE.SphereGeometry(rr(rng, .1, .17), 7, 5), forM.salt); c.scale.set(1, .3, 1); c.position.set(Math.cos(a) * d * 1.2, r * .2 + r * .5 - d * .5, Math.sin(a) * d); crust.add(c); }
-        const crust2 = crust.children.slice(4); g.add(crust);
-        return { g, parts: { crust2: crust2[0] ? (() => { const k = new THREE.Group(); crust2.forEach(m => k.add(m)); crust.add(k); return k; })() : crust } };
+        const crust1 = new THREE.Group(), crust2 = new THREE.Group();
+        for (let i = 0; i < 16; i++) { const a = rng() * 6.28, d = Math.sqrt(rng()) * r * .75, c = new THREE.Mesh(new THREE.SphereGeometry(rr(rng, .1, .16), 8, 5), forM.salt); c.scale.set(1.1, .32, 1); c.position.set(Math.cos(a) * d * 1.2, r * .2 + r * .52 * Math.sqrt(Math.max(0, 1 - (d / r) ** 2)) + .025, Math.sin(a) * d); (i % 2 ? crust2 : crust1).add(c); }
+        for (let i = 0; i < 6; i++) {   // white runs down its sides, and a few glinting crystals
+          const a = rng() * 6.28, run = new THREE.Mesh(new THREE.SphereGeometry(.06, 6, 4), forM.salt); run.scale.set(.6, 1.6, .25); run.position.set(Math.cos(a) * r * 1.05, r * .3, Math.sin(a) * r * .9); run.rotation.y = -a + Math.PI / 2; (i % 2 ? crust2 : crust1).add(run);
+          const cr = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, .035), forM.salt); cr.position.set(Math.cos(a + 1) * r * .4, r * .75, Math.sin(a + 1) * r * .4); cr.rotation.set(rng(), rng(), rng()); (i % 2 ? crust1 : crust2).add(cr);
+        }
+        g.add(crust1, crust2);
+        return { g, parts: { crust1, crust2 } };
       },
-      state(o, s) { if (o.parts.crust2) o.parts.crust2.visible = (s.left ?? 2) > 1; },
+      state(o, s) { const left = s.left ?? 2; o.parts.crust1.visible = left > 0; o.parts.crust2.visible = left > 1; },
     },
     // rocks at the water's edge: black mussels and pale limpets on them, but only above the water at low tide
     shells: {
