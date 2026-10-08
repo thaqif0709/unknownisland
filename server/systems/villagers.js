@@ -188,7 +188,7 @@ const methods = {
       const lx = SITE.x + (l.x - SITE.x) * k, lz = SITE.z + (l.z - SITE.z) * k, d = Math.hypot(lx - SITE.x, lz - SITE.z);
       out.push(outward({ x: lx - (lx - SITE.x) / d * 1.1, z: lz - (lz - SITE.z) / d * 1.1 }));
     }
-    const t = SITE.trophy; out.push({ x: t.x + 1, z: t.z, face: faceTo({ x: t.x + 1, z: t.z }, t), pose: 'work' });
+    const t = SITE.trophy; if (WG.feature('trophy')) out.push({ x: t.x + 1, z: t.z, face: faceTo({ x: t.x + 1, z: t.z }, t), pose: 'work' });
     out.push({ ...at(SITE.sea, Math.min(safe - 2, 11)), face: SITE.sea, pose: 'work' });
     for (const a of [.9, 2.2, 3.6, 4.9]) out.push(outward(at(SITE.sea + a, safe - 2.5)));
     return out;

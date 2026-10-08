@@ -138,6 +138,7 @@
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
     // See docs/roadmap/CONTRACTS.md section 1.
     FEATURES: {
+      trophy: false,     // the village's trophy at Home: one of the Tidewife's lantern eyes on a post by the fire (off until it's redrawn)
       chains: false,     // W8: Sleeper request chains per region (goes live with the first boss)
       streaming: false,  // W2: send and run only the chunks of new land near players
       bigworld: false,   // W4: the 5 km world around the Landing (needs streaming on too)

@@ -173,15 +173,16 @@
         }
         taperTube(g, [V(a.x, ya, a.z), V((a.x + b.x) / 2, (ya + yb) / 2 - span * .08, (a.z + b.z) / 2), V(b.x, yb, b.z)], .01, .01, M.black);
       }
-      // the Tidewife's lantern eye, on a post by the fire: the village's trophy
-      const T = VSITE.trophy, gy = y(T.x, T.z);
-      taperTube(g, [V(T.x, gy, T.z), V(T.x, gy + 1.4, T.z)], .09, .07, M.wood2);
-      const eye = M.glow.clone();
-      lamps.push(add(g, def(.24, .24, .24, 7, 2), eye, [T.x, gy + 1.62, T.z]));
-      halos.push([T.x, gy + 1.62, T.z]);
-      village.lights.push({ mats: [eye], cols: [M.glow.color], emis: [M.glow.emissiveIntensity], halo: halos.length - 1 });
-      for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; taperTube(g, [V(T.x + Math.sin(a) * .27, gy + 1.38, T.z + Math.cos(a) * .27), V(T.x + Math.sin(a) * .3, gy + 1.62, T.z + Math.cos(a) * .3), V(T.x, gy + 1.92, T.z)], .02, .015, M.black); }
-      block(T.x, T.z, .3);
+      if (WG.feature('trophy')) {   // the Tidewife's lantern eye, on a post by the fire: the village's trophy (flag trophy: off until it's redrawn)
+        const T = VSITE.trophy, gy = y(T.x, T.z);
+        taperTube(g, [V(T.x, gy, T.z), V(T.x, gy + 1.4, T.z)], .09, .07, M.wood2);
+        const eye = M.glow.clone();
+        lamps.push(add(g, def(.24, .24, .24, 7, 2), eye, [T.x, gy + 1.62, T.z]));
+        halos.push([T.x, gy + 1.62, T.z]);
+        village.lights.push({ mats: [eye], cols: [M.glow.color], emis: [M.glow.emissiveIntensity], halo: halos.length - 1 });
+        for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2; taperTube(g, [V(T.x + Math.sin(a) * .27, gy + 1.38, T.z + Math.cos(a) * .27), V(T.x + Math.sin(a) * .3, gy + 1.62, T.z + Math.cos(a) * .3), V(T.x, gy + 1.92, T.z)], .02, .015, M.black); }
+        block(T.x, T.z, .3);
+      }
     }
     g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     bake(g, lamps);
