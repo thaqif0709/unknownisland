@@ -39,6 +39,17 @@ after(async () => {
 });
 
 
+test('the caves are dressed (flag cavelooks): rock round every mouth, and the sea cave’s insides', async () => {
+  const looks = await page.evaluate(() => window.UI.caveLooks());
+  const caves = await page.evaluate(() => window.__dbg.cave().caves.filter(c => !c.deep).map(c => c.id));
+  assert.deepEqual(looks.map(l => l.id).sort(), caves.sort(), 'one look per cave, none for the Deep');
+  for (const l of looks) assert.ok(l.shell, `${l.id} has rock round its mouth`);
+  const sea = looks.find(l => l.id === 'seacave');
+  assert.ok(sea.inside > 0, 'the sea cave has its kelp, pools, stalactites and lair');
+  assert.ok(sea.glow > 300, 'glow-worms on its roof, fungus at its side passage');
+  assert.deepEqual(errors, []);
+});
+
 test('from the sea cave into the Deep', async () => {
   const deep = await page.evaluate(() => { const d = window.__dbg.cave().caves.find(c => c.deep); return d && { joins: d.joins, n: d.nodes.filter(q => q.k === 0).slice(0, 10).map(q => ({ x: q.x, z: q.z })) }; });
   assert.ok(deep, 'the Deep is in the welcome');
