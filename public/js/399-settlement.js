@@ -4,7 +4,7 @@
   //   campfire   a cold ring of stones and two driftwood logs: somebody was here once
   //   camp       its fire burns for good (that's the island's fire RULES.SETTLEMENT.FIRE_ID, drawn by
   //              140-fires.js), with log seats round it
-  //   settlement more seats, a lean-to and a pile of driftwood
+  //   settlement more seats and a lean-to
   //   village    lantern posts about the place, lit for good (the whole village is clear of fog)
   //   home       a string of fairy lights between two of them, and the Tidewife's lantern eye on a post by the fire
   // Press V by a seat and you sit on it, facing the fire. The map marks the village once you've
@@ -138,10 +138,6 @@
       for (const fwd of [-1.5, -.6]) { const [x, z] = xz(-W, fwd); block(x, z, .45); }
       for (const side of [-W, W]) { const [x, z] = xz(side, 1.3); block(x, z, .15); }
       { const [x, z] = xz(-W - .45, -1.0); block(x, z, .55); }
-      // a pile of driftwood, ready to burn
-      const D = VSITE.pile;
-      for (let i = 0; i < 6; i++) log(D.x + (i % 3 - 1) * .3, D.z + (i % 2) * .15, .4 + (i % 3) * .2, 1.3 + (i % 2) * .3, .13, i % 2 ? vDriftDk : vDriftM, Math.floor(i / 3) * .22);
-      block(D.x, D.z, .9);
     }
     if (villageHas('village')) {
       // lantern posts about the place (not a ring), each a tall post with a crooked arm and a warm
@@ -192,7 +188,7 @@
     lamps.forEach(q => { q.castShadow = false; noInk.add(q); });
     for (const [x, hy, z] of halos) {   // a soft glow round each lamp, stronger at night
       const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: carveGlowTex, color: 0xFFC66A, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .5 }));
-      h.position.set(x, hy, z); h.scale.set(2.6, 2.6, 1); noInk.add(h); g.add(h); village.halos.push(h);
+      h.position.set(x, hy, z); h.scale.set(2.6, 2.6, 1); h.userData.base = 2.6; noInk.add(h); g.add(h); village.halos.push(h);
     }
     for (const sp of village.lampSpots) {   // a warm pool of light on the ground under each lamp, at night
       const pool = new THREE.Mesh(new THREE.CircleGeometry(3.2, 24), new THREE.MeshBasicMaterial({ map: carveGlowTex, color: 0xFFB25A, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
@@ -249,9 +245,19 @@
       if (L.emis) L.mats.forEach((m, i) => { m.emissiveIntensity = L.emis[i] * k; });   // (a glowing glass stops glowing by day)
       if (L.flame) L.flame.visible = k > .08;
       if (L.haloMesh) L.haloMesh.material.opacity = .11 * k * flick;
+      if (L.glow) L.glow.material.opacity = k * .8 * flick;
       if (L.halo != null && village.halos[L.halo]) village.halos[L.halo].material.opacity = k * .95 * flick;
       if (L.pool != null && village.pools[L.pool]) village.pools[L.pool].material.opacity = k * .55 * flick;
     }
+  });
+  // A lit lamp's glow shrinks with distance like anything else, so far off it would vanish to a dot:
+  // past GLOW_NEAR m it grows back a little, so the village twinkles from across the island at night.
+  const GLOW_NEAR = 14, glowAt = new THREE.Vector3();
+  UI.onFrame(() => {
+    if (!village.dark && !allLights().some(L => L.k > 0)) return;
+    const size = h => { h.getWorldPosition(glowAt); const d = glowAt.distanceTo(camera.position), k = Math.min(3.2, Math.max(1, Math.pow(d / GLOW_NEAR, .75))); h.scale.setScalar(h.userData.base * k); };
+    for (const h of village.halos) size(h);
+    for (const L of projs.lights) if (L.glow) size(L.glow);
   });
   if (window.__dbg) window.__dbg.villageLights = () => ({ dark: village.dark, list: allLights().map(L => ({ k: +L.k.toFixed(2), on: L.on, fire: !!L.fire, fairy: !!L.fairy, spot: !!L.spotPos, flame: !!L.flame })) });
   UI.onFrame(() => {   // been there: the map shows it from now on
@@ -1427,9 +1433,13 @@
     g.traverse(o => {
       if (!/(LanternGlass|BulbGlass)$/.test(o.name)) return;
       const box = o.parent, flame = box.children.find(c => /LanternFlame$/.test(c.name)), halo = box.children.find(c => /LanternHalo$/.test(c.name));
-      o.material = o.material.clone();
+      // the glass shines by itself once lit, so a lantern reads as lit from across the village, not
+      // only when it's near enough to borrow one of the game's few real lights (390-loop.js)
+      o.material = new THREE.MeshBasicMaterial({ color: /Bulb/.test(o.name) ? 0xFFD98A : 0xFFC46B });
       const w = o.getWorldPosition(new THREE.Vector3());
-      projs.lights.push({ mats: [o.material], cols: [o.material.color.clone()], emis: [o.material.emissiveIntensity || 0], flame, haloMesh: halo, spotPos: /Lantern/.test(o.name) ? { x: w.x, z: w.z, y: w.y } : null });
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: carveGlowTex, color: 0xFFC66A, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+      glow.position.copy(w); glow.userData.base = /Bulb/.test(o.name) ? 1.1 : 1.8; glow.scale.setScalar(glow.userData.base); noInk.add(glow); g.add(glow); keep.push(glow);
+      projs.lights.push({ mats: [o.material], cols: [o.material.color.clone()], flame, haloMesh: halo, glow, spotPos: /Lantern/.test(o.name) ? { x: w.x, z: w.z, y: w.y } : null });
       for (const m of [o, flame, halo]) if (m) { keep.push(m); noInk.add(m); }
     });
     const dark = villageDark(), now = performance.now();

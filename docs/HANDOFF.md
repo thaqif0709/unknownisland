@@ -269,7 +269,7 @@ planned separately by Thaqif):
 - **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site on the
   Landing's north-east cove at (92, -76), the sea 21 m north (`sea`, the way to the water): the fire in the middle, six seats, six lantern posts placed about it (not a ring: the
   village's edge is only felt, as the fog-free area) with `bunting` (strings of fairy lights between posts, from Home: one, on the lean-to side), the
-  lean-to, the driftwood pile and the trophy post (and spots kept for S2/S5/S6: table, store, and the dock at the waterline 20 m north).
+  lean-to and the trophy post (the driftwood pile was taken out) (and spots kept for S2/S5/S6: table, store, and the dock at the waterline 20 m north).
   `server/systems/settlement.js` keeps `island.settlement = { stage }` (saved in `islands.settlement`,
   migration 0012), starting at `campfire`; `settlementStep(key)` (called by sleeper.js when a quest
   step is answered) opens the stage `RULES.SETTLEMENT.STEPS[key]` names (watch → camp, glass →
