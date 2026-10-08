@@ -47,7 +47,9 @@ const methods = {
     const night = WG.nightFactor(this.time) > .5, region = regionOfWater(x, z);
     return CONTENT.FISH.filter(f => f.water.includes(water) && f.region === region && (!f.flag || WG.feature(f.flag))
       && (f.when === 'any' || (f.when === 'night') === night)
-      && (!f.moon || (f.moon === 'full' && this.env.fullMoon)) && (!f.weather || (f.weather === 'rain' && this.env.rain)))
+      && (!f.moon || (f.moon === 'full' && this.env.fullMoon)) && (!f.weather || (f.weather === 'rain' && this.env.rain))
+      && (!f.tide || this.lowTide()) && (!f.deep || heightAt(x, z) < RULES.FORAGE.DEEP)   // (the second lot of foraging: forage.js)
+      && (!f.dawn || (this.time >= RULES.FORAGE.DAWN[0] && this.time <= RULES.FORAGE.DAWN[1])))
       .map(f => ({ f, w: f.weight * (bait && f.bait ? f.bait : 1) }));
   },
   // Seconds until the next bite, from what's in the bag and the island's weather and time.
@@ -113,6 +115,7 @@ const methods = {
     this.broadcast({ t: 'fishing', id: p.id, s: null });
     if (won) {
       this.give(p, f.fish.key, 1);
+      for (const [k, n] of Object.entries(f.fish.extra || {})) this.give(p, k, n);   // (a squid's ink)
       this.discover(p, f.fish.key);
       this.fx(p, 'catch');
       const worn = this.wearTool(p, 'rod');

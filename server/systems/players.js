@@ -120,7 +120,7 @@ const methods = {
   sendMe(p) {
     this.send(p, { t: 'me', health: r2(p.health), hunger: r2(p.hunger), thirst: r2(p.thirst), ...this.inventoryView(p),
       energy: r2(p.energy), exhausted: p.exhausted, warm: p.warm, dead: p.dead, dread: r2(p.dread), fog: r2(p.fog),
-      down: p.knockedUntil > Date.now(), bites: p.bites || 0 });
+      down: p.knockedUntil > Date.now(), bites: p.bites || 0, fed: this.fedView ? this.fedView(p) : null });
   },
 
   onPos(p, { x, z, face, moving, sprint, cam, stand, under, pose }) {
@@ -209,19 +209,21 @@ const methods = {
       if (nf < .5 && p.fog < .3 && !p.under) dd += D.DAY;
       if (this.mobs.of('stilled').some(s => Math.hypot(s.x - p.x, s.z - p.z) < RULES.STILLED.NEAR_RADIUS)) dd += RULES.STILLED.NEAR_DREAD;
       if (dd > 0 && this.has(p, 'moon_wing')) dd *= 1.3;
+      if (dd > 0 && this.fedBy && this.fedBy(p, 'calm')) dd *= RULES.FORAGE.FED.calm;   // well fed (forage.js)
       if (!p.under && this.atVillage && this.atVillage(p.x, p.z)) dd = Math.min(dd, D.LIGHT);   // in the village (S1): no dread, only calm, as by a fire
       p.dread = Math.max(0, Math.min(100, p.dread + dd * dt));
       const T = RULES.TRAVEL, drain = p.pose === 'glide' ? T.GLIDE_ENERGY : p.pose === 'climb' ? (p.moving ? T.CLIMB_ENERGY : T.HANG_ENERGY) : 0;
       p.running = WG.stepEnergy(p, dt, p.wantSprint && p.moving, drain);
       // Hunger and thirst only go down while you're moving; standing still costs nothing.
       if (p.moving && !p.creative) {
-        p.hunger = Math.max(0, p.hunger - (RULES.HUNGER_DRAIN * (this.has(p, 'conch_charm') ? 1.2 : 1) + (p.running ? RULES.SPRINT_HUNGER : 0)) * dt);
+        const fedFull = this.fedBy && this.fedBy(p, 'full'), fedRun = this.fedBy && this.fedBy(p, 'energy');   // well fed (forage.js)
+        p.hunger = Math.max(0, p.hunger - (RULES.HUNGER_DRAIN * (this.has(p, 'conch_charm') ? 1.2 : 1) * (fedFull ? RULES.FORAGE.FED.full : 1) + (p.running && !fedRun ? RULES.SPRINT_HUNGER : 0)) * dt);
         p.thirst = Math.max(0, p.thirst - RULES.THIRST_DRAIN * dt);
       }
       let hurt = 0;
       if (p.hunger <= 0) { hurt += RULES.STARVE_DMG; p.cause = 'hunger'; }
       if (p.thirst <= 0) { hurt += RULES.STARVE_DMG; p.cause = 'thirst'; }
-      if (night && !p.warm && !p.under) { hurt += RULES.COLD_DMG; if (p.hunger > 0 && p.thirst > 0) p.cause = 'cold'; }
+      if (night && !p.warm && !p.under) { hurt += RULES.COLD_DMG * (this.fedBy && this.fedBy(p, 'warm') ? RULES.FORAGE.FED.warm : 1); if (p.hunger > 0 && p.thirst > 0) p.cause = 'cold'; }
       if (p.creative) hurt = 0;
       if (hurt > 0) p.health -= hurt * dt;
       else if (p.hunger > RULES.REGEN_MIN && p.thirst > RULES.REGEN_MIN) p.health = Math.min(100, p.health + RULES.REGEN * dt);

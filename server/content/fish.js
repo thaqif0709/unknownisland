@@ -6,6 +6,8 @@
 //   weight: how often it bites, against the others that could; bait: times that with bait
 //   rarity: common, uncommon, rare or strange (RULES.FISHING.GAMES: which game decides it)
 //   hint: where and when it bites, for the journal's fish page
+//   tide: 'low' for low tide only; deep: only where the water is deeper than FORAGE.DEEP; dawn: only
+//   in the hours FORAGE.DAWN; extra: more you land with it ({ squid_ink: 1 })
 const FISH = [
   { key: 'silverfin', water: ['sea'], region: 'landing', when: 'any', weight: 10, rarity: 'common',
     hint: 'in the sea, day or night' },
@@ -13,6 +15,19 @@ const FISH = [
     hint: 'in the spring pools; it likes bait' },
   { key: 'lantern_fish', water: ['sea'], region: 'landing', when: 'night', moon: 'full', weight: 4, rarity: 'rare',
     hint: 'in the sea on full-moon nights' },
+  // the second lot of foraging (flag forage)
+  { key: 'reef_crab', water: ['sea'], region: 'landing', when: 'any', tide: 'low', weight: 9, bait: 1.5, rarity: 'common', flag: 'forage',
+    hint: 'in the sea at low tide; or in a crab pot' },
+  { key: 'squid', water: ['sea'], region: 'landing', when: 'night', weight: 6, rarity: 'uncommon', flag: 'forage', extra: { squid_ink: 1 },
+    hint: 'in the sea at night' },
+  { key: 'pufferfish', water: ['sea'], region: 'landing', when: 'any', weight: 3, rarity: 'uncommon', flag: 'forage',
+    hint: 'in the sea, now and then; cook it before you eat it' },
+  { key: 'sea_eel', water: ['sea'], region: 'landing', when: 'any', deep: true, weight: 4, bait: 1.5, rarity: 'rare', flag: 'forage',
+    hint: 'in deep water: off the end of the dock, or cast far out' },
+  { key: 'rainbow_trout', water: ['spring'], region: 'landing', when: 'any', dawn: true, weight: 12, bait: 1.5, rarity: 'uncommon', flag: 'forage',
+    hint: 'in the spring pools around dawn' },
+  { key: 'golden_koi', water: ['spring'], region: 'landing', when: 'any', weight: .6, rarity: 'rare', flag: 'forage',
+    hint: 'in the spring pools, very seldom' },
   // the Weeping Wood (C4, flag region-wood)
   { key: 'catfish', water: ['river'], region: 'wood', when: 'any', weight: 10, rarity: 'common', flag: 'region-wood',
     hint: 'in the Weeping Wood’s river, day or night' },

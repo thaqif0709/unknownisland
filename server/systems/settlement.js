@@ -21,7 +21,7 @@ const on = () => WG.feature('settlement');
 const S = () => RULES.SETTLEMENT;
 const stageIx = s => S().STAGES.indexOf(s);
 
-const CLEARED = new Set(['tree', 'palm', 'rock', 'bush', 'ore', 'dig', 'mushroom', 'mint', 'seaweed']);   // (the seed's growth, and what you forage: flag forage)
+const CLEARED = new Set(['tree', 'palm', 'rock', 'bush', 'ore', 'dig', 'mushroom', 'mint', 'seaweed', 'garlic', 'taro', 'hive', 'salt', 'shells', 'nest', 'glowcap']);   // (the seed's growth, and what you forage: flag forage)
 
 const methods = {
   settlementLoad(saved) {
