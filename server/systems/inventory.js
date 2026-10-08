@@ -347,9 +347,10 @@ const messages = {
     if (info.water) p.thirst = Math.max(0, Math.min(100, p.thirst + info.water));   // (salty things take a little)
     p.dread = Math.max(0, p.dread + RULES.DREAD.EAT - (info.calm || 0));   // (calm: mint and the like, flag forage)
     if (info.warm) { p.warmth = Math.min(100, (p.warmth ?? 100) + info.warm); this.send(p, { t: 'warmth', v: Math.round(p.warmth) }); p.warmthSent = Math.round(p.warmth); }
-    if (info.fed && this.feed) this.feed(p, info);   // well fed (forage.js)
+    const alone = info.together && !(this.mealCompany && this.mealCompany(p));   // (a village meal: well fed only eaten in company, meals.js)
+    if (info.fed && this.feed && !alone) this.feed(p, info);   // well fed (forage.js)
     this.fx(p, 'eat');
-    this.send(p, { t: 'toast', msg: s.k === 'coconut' ? 'You crack the coconut and drink it down.' : info.calm < 0 ? `You eat the ${ITEMS[s.k].toLowerCase()} raw. Your lips go numb and your heart races.` : info.fed ? `You eat the ${ITEMS[s.k].toLowerCase()}. ${FED_SAY[info.fed[0]] || ''}` : `You eat the ${ITEMS[s.k].toLowerCase()}.` });
+    this.send(p, { t: 'toast', msg: alone ? `You eat the ${ITEMS[s.k].toLowerCase()} on your own. Good, but it’s better shared.` : s.k === 'coconut' ? 'You crack the coconut and drink it down.' : info.calm < 0 ? `You eat the ${ITEMS[s.k].toLowerCase()} raw. Your lips go numb and your heart races.` : info.fed ? `You eat the ${ITEMS[s.k].toLowerCase()}. ${FED_SAY[info.fed[0]] || ''}` : `You eat the ${ITEMS[s.k].toLowerCase()}.` });
     this.sendMe(p);
   },
 };

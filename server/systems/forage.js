@@ -44,7 +44,7 @@ const methods = {
   fedView(p) { return p.fed && p.fed.until > Date.now() ? { k: p.fed.k, left: Math.round((p.fed.until - Date.now()) / 1000) } : null; },
   // Eating something that leaves you well fed (inventory.js eat).
   feed(p, info) {
-    if (!on() || !info.fed) return;
+    if (!info.fed || (!on() && !info.together)) return;   // (a village meal leaves you well fed with or without foraging: meals.js)
     const [k, secs] = info.fed;
     p.fed = { k, until: Date.now() + secs * 1000 };
     if (k === 'energy') { p.energy = 100; p.exhausted = false; }

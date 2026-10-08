@@ -403,6 +403,11 @@
       // The Cooking Shelter as drawn (399-settlement.js): SCALE times its model, facing the fire, slid SHIFT
       // model units along its length; FOOT [a0, a1, b0, b1] is the model's footprint, whose ground is levelled.
       COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 4.7, -2.0, 2.2] },
+      // shared meals (S5): COST food handed to Hob makes a meal of PORTIONS bowls, set out at the next
+      // meal time (the villagers' eat or fire); one bowl each per meal, taken within REACH of it, up to
+      // MAX bowls out at once; eaten with a friend or a villager within TOGETHER m, it leaves you well fed
+      // (hunger slower) for FED s
+      MEAL: { COST: 5, PORTIONS: 4, REACH: 2.6, MAX: 8, TOGETHER: 6, FED: 300 },
     },
     // Pearls (flag pearls, with caves): an oyster in each rock pool of the sea cave
     // (server/regions/landing.js `pools`). E within REACH m opens it: a pearl, or one time in
@@ -453,7 +458,7 @@
     taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
     honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
     pearl: 'Pearl', black_pearl: 'Black pearl',
-    scrap: 'Tide scrap' };   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
+    scrap: 'Tide scrap', village_meal: 'Village meal' };   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {
@@ -505,6 +510,8 @@
     glow_broth: { kind: 'food', food: 14, water: 20, fed: ['sight', 240] },
   };
   ITEM_INFO.forager_stew.fed = ['warm', 180];
+  // Hob's shared meal (S5): together: the well-fed part only when eaten in company (meals.js)
+  ITEM_INFO.village_meal = { kind: 'food', food: 30, water: 8, fed: ['full', RULES.SETTLEMENT.MEAL.FED], together: true };
   const itemInfo = key => {
     const i = ITEM_INFO[key] || {};
     if (i.kind === 'tool') return { ...i, stack: 1, uses: RULES.TOOLS.USES[key] };
@@ -1388,7 +1395,7 @@
     const out = [], seat = (a, b, ta, tb) => { const p = w(a, b), q = w(ta, tb); out.push({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), face: +Math.atan2(q.x - p.x, q.z - p.z).toFixed(3), top: +(.51 * K).toFixed(3) }); };
     for (const a of [-1.55, -.55, .55, 1.55]) seat(a, -1.34, a, -.82);   // along the counter
     for (const [b, o] of [[-.22, -1], [1.26, 1]]) { seat(2.36, b, 3.18, b); seat(4.0, b, 3.18, b); seat(2.86, b + o * .64, 2.86, b); seat(3.52, b + o * .64, 3.52, b); }   // round the two side tables
-    return { seats: out, aisle: w(0, -.02) };   // (and where the cook stands, behind the counter)
+    return { seats: out, aisle: w(0, -.02), counter: w(0, -.82) };   // (and where the cook stands, behind the counter, and the counter's middle: where meals are set out, S5)
   })();
 
   // The Fishing Dock's deck under (x, z): the height of its top (over the sea, y), or null when

@@ -136,6 +136,7 @@ const methods = {
     }
     return null;
   },
+  villagerDayPart(v) { return dayPart((this.time - (v.lag || 0) + 1) % 1); },   // (meals.js asks Hob's)
   villagerLeanto(v, fwd, pose) {
     const L = SITE.leanto, fx = Math.sin(L.face), fz = Math.cos(L.face), sx = Math.cos(L.face), sz = -Math.sin(L.face), side = (v.ix - 2) * .9;   // (one to a bed: 399-settlement.js lays out five)
     return { x: L.x + sx * side + fx * fwd, z: L.z + sz * side + fz * fwd, face: pose === 'sleep' ? L.face + Math.PI / 2 : L.face, pose };
@@ -252,7 +253,8 @@ const methods = {
     const h = this.held(p), s = p.slots && p.sel >= 0 ? p.slots[p.sel] : null;
     if (!h) return null;
     if (v.id === 'hob') {
-      const cooks = WG.itemInfo(h.key).cooks;
+      const info = WG.itemInfo(h.key), cooks = info.cooks;
+      if (!cooks && info.kind === 'food' && this.mealGive) return v.pose === 'sleep' ? 'Mmf. Bring it in the morning, for the pot.' : this.mealGive(p, h.key);   // ready to eat: into the village's pot (meals.js, S5)
       if (!cooks) return null;
       if (v.pose === 'sleep') return 'Mmf. In the morning. The pan’s asleep too.';
       if (!this.take(p, h.key, 1)) return null;

@@ -420,6 +420,7 @@
       P(g, cyl(.058, .058, .004, 18), M(0xe0bc78), 0, .019, 0);
       for (const [x, z] of [[-.02, .01], [.015, -.02], [.025, .02], [-.005, -.03]]) P(g, ball(.011, 8, 6), M(0xd8456a), x, .024, z);
     },
+    village_meal(g) { bowlOf(g, [0xa86a35, 0xe0bc78, 0x5fa84e, 0x9a5a2e]); },   // a bowl of Hob's meal (S5)
     scrap(g) {   // tide scrap (S4)
       stick(g, [[-.05, -.03, 0], [.02, .02, 0], [.05, .02, .01]], .005, .004, M(0x8a8f96), 6, 5);
       R(P(g, new THREE.BoxGeometry(.05, .006, .03), M(0xa8603a), .01, -.01, .02), .2, .4, 0);

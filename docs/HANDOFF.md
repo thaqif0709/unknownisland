@@ -410,6 +410,14 @@ planned separately by Thaqif):
   fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), a line and bobber hanging from a rod not cast (`dangles`), and on a bite splash rings, a "!" sprite and a pulsing tag, bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
+- **Shared meals (S5, flag `settlement`).** `server/systems/meals.js`: Hob takes ready-to-eat food
+  (villagers.js `villagerJob` → `mealGive`) into `settlement.meal.pot` (saved with the village); at
+  Hob's eat or fire part, with `MEAL.COST` in it, `mealServe` sets out `MEAL.PORTIONS` bowls at
+  `mealSpot()` (the Cooking Shelter's counter, `WG.COOK_SEATS.counter`, or by the fire); `meal-take`
+  gives one `village_meal` each per meal; eating it (`together: true`) only leaves you well fed with
+  a friend or villager within `MEAL.TOGETHER` m (`mealCompany`). Everyone gets `meal` in the village
+  message. Browser: 399-villagers.js (the bowls and steam, the tag, E: with food in hand it's Hob's,
+  otherwise a bowl). Tests: `tests/server/meals.test.js`.
 - **The villagers' jobs (S4, flag `settlement`).** `server/systems/villagers.js` `villagerJob`: E
   beside Hob with something that `cooks` in hand cooks it (no fire); beside Rivet with a worn tool,
   mends it for `VILLAGERS.MEND` of `repairCost`. Every other talk to Wade gives `wadeTip()` (tide,

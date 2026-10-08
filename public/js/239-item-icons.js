@@ -235,6 +235,12 @@
         S(poly([[14, 28], [50, 28], [46, 56], [18, 56]]), 0xa57a55); S(ell(32, 28, 18, 5), 0x6e4a36, { light: false });
         for (const [x, y, c] of [[24, 24, 0xb8504a], [34, 21, 0x8a5e3e], [40, 25, 0xefe3c8], [29, 18, 0xb8504a]]) S(rrect(x - 4, y - 3, 8, 6, 2), c, { line: 1.8, light: false });
       },
+      village_meal() {   // a bowl of Hob's meal (S5)
+        S(() => { g.beginPath(); g.moveTo(8, 30); g.lineTo(56, 30); g.bezierCurveTo(54, 50, 44, 56, 32, 56); g.bezierCurveTo(20, 56, 10, 50, 8, 30); g.closePath(); }, 0xd5c9ad);
+        S(ell(32, 30, 24, 6), 0x9a5a2e, { line: 2.4, light: false });
+        for (const [x, y, c] of [[22, 29, 0xa86a35], [34, 31, 0xe0bc78], [42, 28, 0x5fa84e]]) S(ell(x, y, 4.5, 2.4), c, { line: 1.4, light: false });
+        for (const x of [24, 34, 42]) line([[x, 20], [x - 3, 14], [x + 1, 8]], 2, '#B8AFA6');
+      },
       scrap() {   // tide scrap (S4): a bent nail, a hinge, a twist of wire
         bar(10, 48, 40, 18, 4, 0x8a8f96); S(poly([[40, 18], [46, 12], [44, 22]]), 0x8a8f96, { line: 2 });
         S(rrect(28, 34, 22, 12, 2), 0xa8603a, { line: 2.4 }); S(rrect(36, 30, 6, 20, 2), 0x8a4a2a, { line: 2 }); for (const x of [31, 46]) S(circ(x, 40, 1.8), INK, { line: 0, light: false });

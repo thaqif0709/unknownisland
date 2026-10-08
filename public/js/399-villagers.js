@@ -155,21 +155,71 @@
     const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null, k = s && s.b == null ? s.k : null;
     if (v.pose !== 'sleep' && k) {
       if (v.id === 'hob' && WG.itemInfo(k).cooks) return `ask Hob to cook the ${WG.ITEMS[k].toLowerCase()}`;
+      if (v.id === 'hob' && WG.itemInfo(k).kind === 'food' && k !== 'village_meal' && meal.view) return `give Hob the ${WG.ITEMS[k].toLowerCase()} for the meal pot (${meal.view.pot}/${meal.view.cost})`;
       if (v.id === 'rivet' && WG.feature('tools') && WG.itemInfo(k).uses && s.d < WG.itemInfo(k).uses) return `ask Rivet to mend your ${WG.ITEMS[k].toLowerCase()}`;
     }
     if (v.id === 'wade' && v.pose !== 'sleep' && WG.feature('fishing')) return 'talk to Wade (ask what’s biting)';
     return `talk to ${v.name}`;
   }
+  // ---- shared meals (S5, server/systems/meals.js): the bowls Hob sets out, and E to take one ----
+  const meal = { view: null, g: null, shown: -1 };
+  const mealM = { bowl: soft(0xE8DCC4), stew: soft(0xC0703A), pot: soft(0x3E3A36), tray: soft(0x7A5236), fish: soft(0xE8B48A), green: soft(0x5FA84E), taro: soft(0xF0E6D6),
+    steam: new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: .35, depthWrite: false }) };
+  function mealDraw() {
+    const m = meal.view, n = m ? Math.min(m.portions, 6) : 0, key = m ? `${n}|${m.x}|${m.z}|${m.pot}` : '';
+    if (meal.shown === key) return;
+    meal.shown = key;
+    if (meal.g) { scene.remove(meal.g); meal.g = null; }
+    if (!m) return;
+    const g = new THREE.Group(), base = m.counter ? 1.35 : 0;   // (on the Cooking Shelter's counter, or on the ground by the fire)
+    g.position.set(m.x, groundAt(m.x, m.z) + base, m.z);
+    if (m.counter) { const T = WG.SETTLEMENT.table, F = WG.SETTLEMENT.fire; g.rotation.y = Math.atan2(T.x - F.x, T.z - F.z); }   // (the row runs along the counter)
+    if (!m.counter) {   // a pot on three stones by the fire
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(.22, .17, .26, 12), mealM.pot); pot.position.y = .2; g.add(pot);
+      if (m.pot > 0 || n > 0) { const top = new THREE.Mesh(new THREE.CircleGeometry(.2, 12), mealM.stew); top.rotation.x = -Math.PI / 2; top.position.y = .33; g.add(top); }
+    }
+    if (m.counter && n) { const tray = new THREE.Mesh(new THREE.BoxGeometry(n * .34 + .1, .03, .42), mealM.tray); tray.position.y = .015; g.add(tray); }   // a wooden tray they're served on
+    meal.steam = [];
+    for (let i = 0; i < n; i++) {   // the bowls, in a row on a tray (the counter) or round the pot: big, full, steaming
+      const b = new THREE.Group(), x = m.counter ? (i - (n - 1) / 2) * .34 : Math.cos(i / n * 6.28) * .55, z = m.counter ? 0 : Math.sin(i / n * 6.28) * .55;
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(.14, .09, .1, 14), mealM.bowl), soup = new THREE.Mesh(new THREE.SphereGeometry(.125, 14, 6, 0, 6.28, 0, Math.PI / 2), mealM.stew);
+      soup.scale.y = .35; soup.position.y = .045; b.add(bowl, soup);
+      for (const [dx, dz, c] of [[-.04, .02, mealM.fish], [.04, -.03, mealM.green], [.02, .05, mealM.taro]]) { const bit = new THREE.Mesh(new THREE.SphereGeometry(.03, 7, 5), c); bit.scale.y = .5; bit.position.set(dx, .085, dz); b.add(bit); }
+      b.position.set(x, .08, z); g.add(b);
+      const st = new THREE.Mesh(new THREE.SphereGeometry(.06, 8, 6), mealM.steam); st.position.set(x, .25, z); st.userData.ph = i * 1.7; g.add(st); meal.steam.push(st);
+    }
+    shadows(g); scene.add(g); meal.g = g;
+  }
+  UI.onFrame(() => {   // the steam off the bowls, curling up and fading
+    if (!meal.steam) return;
+    const t = elapsed;
+    for (const st of meal.steam) { const k = (t * .5 + st.userData.ph) % 1; st.position.y = .2 + k * .45; st.scale.setScalar(.6 + k * 1.2); st.material.opacity = .35 * (1 - k); }
+  });
+  UI.net.on('welcome', m => { meal.view = m.village && m.village.meal || null; mealDraw(); });
+  UI.net.on('village', m => { meal.view = m.meal || null; mealDraw(); });
+  const mealNear = () => WG.feature('settlement') && meal.view && meal.view.portions > 0 && state === 'play' && Math.hypot(meal.view.x - px, meal.view.z - pz) < RULES.SETTLEMENT.MEAL.REACH;
+  // by the bowls, E takes one; with food in your hand, it's for Hob (to cook, or for the pot)
+  function mealFirst() { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return mealNear() && !(s && s.b == null && WG.itemInfo(s.k).kind === 'food'); }
+  UI.acts.push(() => { if (!mealNear() || (villNear() && !mealFirst())) return false; net.send({ t: 'meal-take' }); return true; });
+  const mealTag = document.createElement('div');
+  mealTag.className = 'revivetag hidden';
+  document.body.appendChild(mealTag);
+  UI.onFrame(() => {
+    const show = !panelOpen() && mealNear() && (!villNear() || mealFirst());
+    mealTag.classList.toggle('hidden', !show);
+    if (show) mealTag.textContent = `Press ${keyLabel(prefs.binds.act)} to take a bowl of Hob’s meal (${meal.view.portions} left)`;
+  });
+
   // where villagers are sitting (a seat they're on is taken: 399-settlement.js seatSnap)
   UI.villagersSeated = () => [...vill.values()].filter(v => v.av.root.visible && (v.pose === 'sit' || v.pose === 'play')).map(v => [v.tx, v.tz]);
   // Rivet, close enough to make his recipes with (300-recipe-book-and-settings.js asks), and awake
   UI.villagerNear = id => { const v = vill.get(id); return !!v && v.av.root.visible && v.pose !== 'sleep' && Math.hypot(v.x - px, v.z - pz) < RULES.VILLAGERS.JOB_REACH; };
-  UI.acts.unshift(() => { const v = villNear(); if (!v) return false; net.send({ t: 'villager-talk', id: v.id }); return true; });
+  UI.acts.unshift(() => { const v = villNear(); if (!v || mealFirst()) return false; net.send({ t: 'villager-talk', id: v.id }); return true; });
   const villPrompt = document.createElement('div');
   villPrompt.className = 'revivetag hidden';
   document.body.appendChild(villPrompt);
   UI.onFrame(() => {
-    const v = !panelOpen() ? villNear() : null;
+    const v = !panelOpen() && !mealFirst() ? villNear() : null;
     villPrompt.classList.toggle('hidden', !v);
     const main = document.getElementById('prompt'); if (main) main.style.visibility = v ? 'hidden' : '';   // (E is theirs now: not two prompts on top of each other)
     if (!v) return;
