@@ -67,6 +67,19 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   assert.equal((await mu()).played, before + 5, 'four keys and a click, five notes');
   const pos = await page.evaluate(() => window.__dbg.pos());
   assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
+  // Tab: the virtual piano layout, every key one of the 61 (1 is the lowest C, Shift+1 the C sharp
+  // above it), and V, a key now, doesn't get you up
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => /Virtual Piano/.test(document.getElementById('pianoLayout').textContent));
+  assert.equal(await page.textContent('#pianoPanel [data-n="0"] b'), '1');
+  assert.equal(await page.textContent('#pianoPanel [data-n="1"] b'), '!');
+  assert.equal(await page.textContent('#pianoPanel [data-n="60"] b'), 'm');
+  const b2 = (await mu()).played;
+  for (const k of ['Digit1', 'Shift+Digit1', 'KeyV', 'KeyM']) { await page.keyboard.press(k); await page.waitForTimeout(60); }
+  assert.equal((await mu()).played, b2 + 4);
+  assert.equal((await mu()).piano, true, 'still at the piano');
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => /Music app/.test(document.getElementById('pianoLayout').textContent));
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.body.classList.contains('pianoOn'), null, { timeout: 5000 });
   await page.waitForFunction(() => !window.__dbg.music().piano && !window.__dbg.music().view.pianist, null, { timeout: 5000 });

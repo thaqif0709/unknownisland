@@ -146,17 +146,23 @@
   });
 
   // ---- playing the piano yourself ----
-  // 61 keys, C2 to C7 (n 0-60, n 24 middle C). The keyboard's letters play a window of an
-  // octave and a half (A to ' the white keys, W E T Y U O P the black), shown on the keys; Z / X
-  // slide it down / up an octave. Any key can be clicked or tapped.
+  // 61 keys, C2 to C7 (n 0-60, n 24 middle C). Any key can be clicked or tapped, and the computer
+  // keyboard plays it in one of two layouts (Tab switches, remembered in prefs.pianoLayout):
+  // - 'daw' (as in GarageBand or Ableton): the letters play a window of an octave and a half (A to '
+  //   the white keys, W E T Y U O P the black), shown on the keys; Z / X slide it an octave.
+  // - 'vp' (as on virtualpiano.net, whose song sheets people share): every key is one of the 61, no
+  //   sliding: 1-0, Q-P, A-L, Z-M the 36 white keys low to high, Shift with one the black key above it.
   const WHITE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'];
   const WHITE_N = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
   const BLACK = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
   const LETTER = {}; WHITE_N.forEach((r, k) => { LETTER[r] = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'"][k]; }); Object.assign(LETTER, { 1: 'W', 3: 'E', 6: 'T', 8: 'Y', 10: 'U', 13: 'O', 15: 'P' });
+  const VP = '1234567890qwertyuiopasdfghjklzxcvbnm'.split(''), VP_CODE = VP.map(c => /\d/.test(c) ? 'Digit' + c : 'Key' + c.toUpperCase());
+  const VP_SHIFT = { 1: '!', 2: '@', 3: '#', 4: '$', 5: '%', 6: '^', 7: '&', 8: '*', 9: '(', 0: ')' }, vpShift = c => VP_SHIFT[c] || c.toUpperCase();
   const KEYS = 61, IS_BLACK = n => [1, 3, 6, 8, 10].includes(n % 12), WHITES = [...Array(KEYS).keys()].filter(n => !IS_BLACK(n)).length;
   const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], noteName = n => NOTE[n % 12] + (Math.floor(n / 12) + 2);
   let played = 0;   // (notes you've played, for the tests)
-  const piano = { open: false, oct: 2, down: new Set() };   // oct: where the letters start, n = oct * 12 (0-3)
+  const WHITE_AT = [];   // the n of each white key, low to high (36 of them)
+  const piano = { open: false, oct: 2, down: new Map(), layout: prefs.pianoLayout === 'vp' ? 'vp' : 'daw' };   // oct: where the letters start, n = oct * 12 (0-3)
   const pianoEl = document.createElement('div');
   pianoEl.className = 'panel gone'; pianoEl.id = 'pianoPanel';
   pianoEl.setAttribute('role', 'dialog'); pianoEl.setAttribute('aria-label', 'The village piano');
@@ -164,6 +170,7 @@
   pianoCss.textContent = `#pianoPanel.panel{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);pointer-events:none}
 #pianoPanel .pwrap{display:flex;flex-direction:column;align-items:center;width:min(98vw,1240px)}
 #pianoPanel .pbar{pointer-events:auto;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:center;background:#F4ECD8;border:2px solid #2B211F;border-radius:10px;padding:5px 12px;font:700 13px sans-serif;color:#2B211F}
+#pianoPanel .poct{display:flex;gap:10px;align-items:center}#pianoPanel .poct.gone{display:none}
 #pianoPanel .pbar button{font:700 13px sans-serif;border:2px solid #2B211F;border-radius:8px;background:#fff;padding:2px 10px;cursor:pointer}
 #pianoPanel .pcase{pointer-events:auto;width:100%;background:#3b2a1e;border:3px solid #2B211F;border-radius:12px;padding:10px 8px 10px;box-shadow:0 6px 0 rgba(43,33,31,.35);overflow-x:auto;overscroll-behavior:contain}
 #pianoPanel .pkeys{position:relative;display:flex;min-width:860px;height:170px}
@@ -178,21 +185,35 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
   document.head.appendChild(pianoCss);
   {
     let w = 0, keys = '';
+    for (let n = 0; n < KEYS; n++) if (!IS_BLACK(n)) WHITE_AT.push(n);
     for (let n = 0; n < KEYS; n++) {
       if (IS_BLACK(n)) keys += `<div class="pb" data-n="${n}" style="left:calc(${(w / WHITES * 100).toFixed(3)}% - ${(100 / WHITES * .32).toFixed(3)}%);width:${(100 / WHITES * .64).toFixed(3)}%"><b></b></div>`;
       else { keys += `<div class="pw" data-n="${n}"><b></b>${n % 12 === 0 ? `<i>C${n / 12 + 2}</i>` : ''}</div>`; w++; }
     }
-    pianoEl.innerHTML = `<div class="pwrap"><div class="pbar"><span>The village piano</span><button type="button" data-oct="-1" aria-label="Octave down">Z ◀</button><span id="pianoOct"></span><button type="button" data-oct="1" aria-label="Octave up">▶ X</button><button type="button" data-close aria-label="Stop playing">Esc: stop</button></div>
+    pianoEl.innerHTML = `<div class="pwrap"><div class="pbar"><span>The village piano</span><button type="button" data-layout aria-label="Switch keyboard layout" id="pianoLayout"></button><span class="poct"><button type="button" data-oct="-1" aria-label="Octave down">Z ◀</button><span id="pianoOct"></span><button type="button" data-oct="1" aria-label="Octave up">▶ X</button></span><button type="button" data-close aria-label="Stop playing">Esc: stop</button></div>
     <div class="pcase"><div class="pkeys">${keys}</div></div></div>`;
   }
   document.body.appendChild(pianoEl);
   // the letters on the keys they play just now, and that stretch of the keyboard lit
+  // the letter (or Shift symbol) that plays each key, in the virtual piano layout
+  const vpLabel = n => { if (!IS_BLACK(n)) return VP[WHITE_AT.indexOf(n)]; return vpShift(VP[WHITE_AT.indexOf(n - 1)]); };
   function octLabel() {
-    const lo = piano.oct * 12;
+    const lo = piano.oct * 12, vp = piano.layout === 'vp';
+    pianoEl.querySelector('#pianoLayout').textContent = vp ? 'Keys: Virtual Piano (Tab ⇄)' : 'Keys: Music app (Tab ⇄)';
+    pianoEl.querySelector('.poct').classList.toggle('gone', vp);
     pianoEl.querySelector('#pianoOct').textContent = `Letters: ${noteName(lo)} to ${noteName(lo + 17)}`;
-    pianoEl.querySelectorAll('[data-n]').forEach(k => { const r = +k.dataset.n - lo, l = r >= 0 && r <= 17 ? LETTER[r] : null; k.classList.toggle('win', !!l); k.querySelector('b').textContent = l || ''; });
+    pianoEl.querySelectorAll('[data-n]').forEach(k => {
+      const n = +k.dataset.n, r = n - lo, l = vp ? vpLabel(n) : r >= 0 && r <= 17 ? LETTER[r] : null;
+      k.classList.toggle('win', !vp && !!l); k.querySelector('b').textContent = l || '';
+    });
+    if (vp) return;
     const first = pianoEl.querySelector(`[data-n="${lo}"]`), cs = pianoEl.querySelector('.pcase');   // (on a narrow screen, scroll to it)
     if (first && cs.scrollWidth > cs.clientWidth) cs.scrollLeft = first.offsetLeft - 20;
+  }
+  function pianoSwapLayout() {
+    piano.layout = piano.layout === 'vp' ? 'daw' : 'vp'; prefs.pianoLayout = piano.layout;
+    savePrefs();
+    piano.down.clear(); octLabel();
   }
   const setOct = d => { piano.oct = Math.max(0, Math.min(3, piano.oct + d)); octLabel(); };
   function pianoPlay(n) {
@@ -210,18 +231,30 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
   pianoEl.addEventListener('pointerdown', e => {
     const k = e.target.closest('[data-n]'); if (k) { e.preventDefault(); pianoPlay(+k.dataset.n); return; }
     const o = e.target.closest('[data-oct]'); if (o) setOct(+o.dataset.oct);
+    if (e.target.closest('[data-layout]')) pianoSwapLayout();
   });
   // while it's open the keys are the piano's, not walking's (caught before the game's own key handling)
   window.addEventListener('keydown', e => {
     if (!piano.open) return;
-    if (e.code === 'Escape' || e.code === prefs.binds.sit || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); UI.panels.close('piano'); return; }
-    let rel = null;
-    if (WHITE.includes(e.code)) rel = WHITE_N[WHITE.indexOf(e.code)]; else if (BLACK[e.code] != null) rel = BLACK[e.code];
-    else if (e.code === 'KeyZ' || e.code === 'KeyX') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) setOct(e.code === 'KeyX' ? 1 : -1); return; }
-    if (rel == null) return;
-    e.preventDefault(); e.stopImmediatePropagation();
+    const vp = piano.layout === 'vp', stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+    // (in the virtual piano layout every letter is a key, so only Esc gets you up)
+    if (e.code === 'Escape' || (!vp && (e.code === prefs.binds.sit || e.code === 'Space'))) { stop(); UI.panels.close('piano'); return; }
+    if (e.code === 'Tab') { stop(); if (!e.repeat) pianoSwapLayout(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    let n = null;
+    if (vp) {
+      const w = VP_CODE.indexOf(e.code);
+      if (w >= 0) { n = WHITE_AT[w]; if (e.shiftKey && n + 1 < KEYS && IS_BLACK(n + 1)) n++; }
+    } else {
+      let rel = null;
+      if (WHITE.includes(e.code)) rel = WHITE_N[WHITE.indexOf(e.code)]; else if (BLACK[e.code] != null) rel = BLACK[e.code];
+      else if (e.code === 'KeyZ' || e.code === 'KeyX') { stop(); if (!e.repeat) setOct(e.code === 'KeyX' ? 1 : -1); return; }
+      if (rel != null) n = piano.oct * 12 + rel;
+    }
+    if (n == null) return;
+    stop();
     if (e.repeat || piano.down.has(e.code)) return;
-    piano.down.add(e.code); pianoPlay(piano.oct * 12 + rel);
+    piano.down.set(e.code, n); pianoPlay(n);
   }, true);
   window.addEventListener('keyup', e => { piano.down.delete(e.code); }, true);
   UI.onFrame(() => {   // your hands on the keys while you play
