@@ -767,7 +767,9 @@ phones) around the detailed chunks, with its own shader hole where the chunks ar
 the camera range and haze out to match; the ink pass takes fog beyond its fog map from height.
 With the `caves` flag (W9), caves are walked into with no loading: `server/shared/caves.js`
 builds each region's cave (described in `server/regions/<id>.js`) for both sides,
-`server/systems/caves.js` tracks who is underground (`p.under`), the tide in sea caves, the
+`server/systems/caves.js` tracks who is underground (`p.under`), the tide in sea caves (only with
+the flag `cavetide`, off: `caves()` sets each cave's `floods`, and `Caves.waterLevel` is null when
+it's false, so nothing floods, blocks the way or drags you out), the
 Dark, torches and muffled chat, and `135-caves.js` draws the tunnel, cuts the ground at the
 mouth and keeps you (and the camera) inside it. Details: CONTRACTS.md section 18.
 `137-cave-looks.js` (flag `cavelooks`, on) dresses them, all visual: a shell of rock hugging the

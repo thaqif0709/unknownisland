@@ -161,7 +161,9 @@ lantern's light to remember it; at a lit lantern, travel to another lit one you 
 - Real darkness (torch or lantern needed), cave-only finds, **the Dark** (dread builds
   without light or friends) instead of fog, ropes for shafts (stay for everyone), caves that
   change overnight when the Sleeper stirs, echoes (chat from underground is muffled outside).
-- Sea caves only open at low tide and flood as it rises.
+- Sea caves only open at low tide and flood as it rises. **Changed (2026-10-08):** the tide no
+  longer shuts the sea cave or drags you out; you walk in and out at any time. The flooding is
+  kept behind the flag `cavetide` (off), and the rock still shows the tide's marks.
 - As built (W9): the Landing's sea cave is under the low hill on the east shore. It dips below
   the sea on the way in, so it's shut at high tide and opens for a few minutes around each of
   the two low tides a day; the rising water pushes you back out onto the sand. Torches (wood
