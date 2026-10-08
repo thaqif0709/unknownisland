@@ -13,7 +13,8 @@
   //    starfish, shells and driftwood, and glow-worms speckling the roof (a faint green-blue light
   //    of their own); pale fungus glowing at the side passage, as it does all along the Deep it
   //    leads to; and at the chamber's far end the Crawler's lair: scored claw marks on the walls
-  //    and roof, picked bones, fish skeletons and a torn net.
+  //    and roof, picked bones, fish skeletons and a torn net. In each rock pool an oyster: with
+  //    the pearls flag, E beside one opens it (systems/pearls.js; the pools' spots are the cave's `pools`).
   // A torch also throws its light a little further and warmer underground.
   (() => {
   const on = () => WG.feature('cavelooks');
@@ -201,7 +202,7 @@
   }
   const glowMs = [0x9FE8E0, 0xB8F0D0, 0x8FD0F0].map(c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .9 }));
   const fungusMs = [0xB8E8C8, 0x9FD0E8, 0xE6F2C8].map(c => new THREE.MeshBasicMaterial({ color: c }));
-  function seaInside(cave, rng, g, glow) {
+  function seaInside(cave, rng, g, glow, oysters) {
     const { taperTube, rock: rk } = BK, chains = caveChains(cave), main = chains[0], branch = chains[1];
     const N = cave.nodes, end = N[main[main.length - 1]].s;
     const chamberFrom = (N.find(n => n.w >= 3) || { s: end - 12 }).s - 1;
@@ -229,9 +230,12 @@
     }
     // tide pools in the chamber floor, with anemones, starfish and shells
     const poolM = soft(0x5E8A98, { transparent: true, opacity: .8 }), anemM = [0xC9473F, 0xE0884A, 0x9A6AD0].map(c => softShared(c));
-    for (let j = 0; j < 4; j++) {
-      const q = insideAt(cave, main, chamberFrom + 2 + j * (end - chamberFrom - 5) / 3, (j % 2 ? 1 : -1) * (.45 + rng() * .25)); if (!q) continue;
-      const r = .45 + rng() * .3, pool = new THREE.Mesh(new THREE.CircleGeometry(r, 16), poolM); pool.rotation.x = -Math.PI / 2; pool.position.set(q.x, q.floor + .03, q.z); g.add(pool);
+    // (where the cave's description puts them, `pools`, so the server knows where the oysters are: pearls)
+    const spots = cave.pools && cave.pools.length ? cave.pools : [0, 1, 2, 3].map(j => [chamberFrom + 2 + j * (end - chamberFrom - 5) / 3, (j % 2 ? 1 : -1) * .55]);
+    spots.forEach(([ps, pu], j) => {
+      const sp = Caves.spotAt(cave, ps, pu), hit = sp && Caves.caveHit(cave, sp.x, sp.z); if (!hit) return;
+      const q = { x: sp.x, z: sp.z, floor: hit.floor };
+      const r = .6, pool = new THREE.Mesh(new THREE.CircleGeometry(r, 16), poolM); pool.rotation.x = -Math.PI / 2; pool.position.set(q.x, q.floor + .03, q.z); g.add(pool);
       for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; rk(g, V(q.x + Math.cos(a) * (r + .08), q.floor + .02, q.z + Math.sin(a) * (r + .08)), .2 + rng() * .12, rockM[k % 3], 400 + j * 10 + k); }
       for (let k = 0; k < 3; k++) {   // anemones: a stalk and a crown of fingers
         const a = rng() * 6.28, rr = rng() * r * .6, x = q.x + Math.cos(a) * rr, z = q.z + Math.sin(a) * rr, m = anemM[(j + k) % 3];
@@ -239,7 +243,8 @@
         for (let f = 0; f < 7; f++) { const b = f / 7 * Math.PI * 2, fi = new THREE.Mesh(new THREE.ConeGeometry(.012, .09, 3), m); fi.position.set(x + Math.cos(b) * .04, q.floor + .15, z + Math.sin(b) * .04); fi.rotation.set(Math.sin(b) * .5, 0, -Math.cos(b) * .5); g.add(fi); }
       }
       starfish(g, V(q.x + (rng() - .5) * r, q.floor + .05, q.z + (rng() - .5) * r), .13 + rng() * .05, [0xD9763A, 0xC9473F, 0xE0B04A][j % 3], rng);
-    }
+      if (oysters) oysters.list.push(oyster(oysters.g, q, rng(), j));
+    });
     for (let j = 0; j < 26; j++) {
       const q = insideAt(cave, main, chamberFrom + rng() * (end - chamberFrom), (rng() - .5) * 1.6); if (!q) continue;
       const m = new THREE.Mesh(new THREE.SphereGeometry(.06 + rng() * .04, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), shellMs[j % 4]); m.position.set(q.x, q.floor + .01, q.z); m.scale.set(1, .6, 1.2); m.rotation.y = rng() * 6; g.add(m);
@@ -307,11 +312,24 @@
     return mid ? { x: mid.x, y: mid.roof - .6, z: mid.z } : null;
   }
 
+  // An oyster in a rock pool: its rough lower shell, the upper one hinged open, and the pearl in it
+  // (shown while there's one to take: pearls).
+  const oysterM = softShared(0x8C8478), oysterIn = softShared(0xD8D2C8), pearlM = soft(0xF4EEE4, { emissive: 0x5A5650 });
+  function oyster(g, q, k, pool) {
+    const o = new THREE.Group(); o.position.set(q.x + .12, q.floor + .05, q.z - .08); o.rotation.y = k * 6.28; o.scale.setScalar(1.45); g.add(o);
+    const low = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), oysterM); low.scale.set(1, .45, .8); o.add(low);
+    const inner = new THREE.Mesh(new THREE.CircleGeometry(.15, 12), oysterIn); inner.rotation.x = -Math.PI / 2; inner.scale.set(1, .78, 1); inner.position.y = .005; o.add(inner);
+    const lid = new THREE.Group(); lid.position.set(-.16, .01, 0); lid.rotation.z = -.9; o.add(lid);
+    const top = new THREE.Mesh(new THREE.SphereGeometry(.17, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), oysterM); top.scale.set(1, .35, .8); top.position.x = .16; lid.add(top);
+    const pearl = new THREE.Mesh(new THREE.SphereGeometry(.045, 10, 8), pearlM); pearl.position.set(.02, .045, 0); o.add(pearl);
+    return { o, lid, pearl, pool, x: q.x, z: q.z };
+  }
+
   // ---- building and showing them ----
   let looks = [];   // { cave, shell, inside, glow, blockers, light }
   const fill = new THREE.PointLight(0x7FD8D0, 0, 15, 1.6); scene.add(fill);
   function clear() {
-    for (const L of looks) for (const o of [L.shell, L.inside, L.glow]) if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
+    for (const L of looks) for (const o of [L.shell, L.inside, L.glow, L.oysters && L.oysters.g]) if (o) { scene.remove(o); o.traverse(m => { if (m.geometry) m.geometry.dispose(); }); }
     UI.blockers = UI.blockers.filter(b => b.type !== 'cavelook');
     looks = [];
   }
@@ -325,16 +343,17 @@
       if (sh) { shell.add(sh.mesh); mouthDressing(cave, look, sh, rng, shell, blockers); }
       shell.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       bake(shell, sh ? [sh.mesh] : []); scene.add(shell);
-      let inside = null, glow = null, light = null;
+      let inside = null, glow = null, light = null, oysters = null;
       if (cave.sea) {
-        inside = new THREE.Group(); glow = new THREE.Group();
-        light = seaInside(cave, rng, inside, glow);
+        inside = new THREE.Group(); glow = new THREE.Group(); oysters = { g: new THREE.Group(), list: [] };
+        light = seaInside(cave, rng, inside, glow, oysters);
+        oysters.g.traverse(o => { if (o.isMesh) o.receiveShadow = true; }); scene.add(oysters.g);
         inside.traverse(o => { if (o.isMesh) o.receiveShadow = true; });
         bake(inside); scene.add(inside);
         glow.traverse(o => { if (o.isMesh) noInk.add(o); }); scene.add(glow);
       }
       for (const b of blockers) UI.blockers.push({ type: 'cavelook', state: {}, x: b.x, z: b.z, r: b.r });
-      looks.push({ cave, shell, inside, glow, light, cx: (cave.bbox[0] + cave.bbox[2]) / 2, cz: (cave.bbox[1] + cave.bbox[3]) / 2 });
+      looks.push({ cave, shell, inside, glow, light, oysters, cx: (cave.bbox[0] + cave.bbox[2]) / 2, cz: (cave.bbox[1] + cave.bbox[3]) / 2 });
     }
   }
   UI.net.on('welcome', () => build());   // (after 135-caves.js has the cave list)
@@ -346,10 +365,32 @@
       const near = Math.hypot(L.cx - camera.position.x, L.cz - camera.position.z) < 90;
       if (L.inside) L.inside.visible = near;
       if (L.glow) L.glow.visible = near;
+      if (L.oysters) { L.oysters.g.visible = near; for (const y of L.oysters.list) { const full = pearlsOn() && !pearlTaken(L.cave.id, y.pool); y.pearl.visible = full; y.lid.rotation.z += ((full ? -.9 : -.35) - y.lid.rotation.z) * Math.min(1, dt * 4); } }
       if (L.light && myCave === L.cave) lit = L.light;
     }
     glowMs.forEach((m, i) => { m.opacity = .6 + .35 * Math.sin(now * (.7 + i * .23) + i * 2.1); });   // (the glow-worms breathe)
     if (lit) { fill.position.set(lit.x, lit.y, lit.z); fill.intensity = .55 + .08 * Math.sin(now * .8); } else fill.intensity = 0;
+  });
+  // ---- pearls (flag pearls): E beside an oyster with a pearl in it opens it (systems/pearls.js) ----
+  const pearlsOn = () => WG.feature('pearls') && WG.feature('caves');
+  let pearlsGone = [];   // [cave id, pool] opened today
+  const pearlTaken = (cave, pool) => pearlsGone.some(([c, i]) => c === cave && i === pool);
+  UI.net.on('welcome', m => { pearlsGone = m.pearls || []; });
+  UI.net.on('pearls', m => { pearlsGone = m.taken || []; });
+  function oysterNear() {
+    if (!pearlsOn() || !myCave || state !== 'play') return null;
+    const L = looks.find(q => q.cave === myCave && q.oysters); if (!L) return null;
+    let best = null, bd = RULES.PEARLS.REACH;
+    for (const y of L.oysters.list) { const d = Math.hypot(y.x - px, y.z - pz); if (d < bd) { bd = d; best = y; } }
+    return best && { cave: myCave.id, pool: best.pool, full: !pearlTaken(myCave.id, best.pool) };
+  }
+  UI.acts.unshift(() => { const o = oysterNear(); if (!o) return false; net.send({ t: 'pearl', cave: o.cave, pool: o.pool }); return true; });
+  const pearlTag = document.createElement('div');
+  pearlTag.className = 'revivetag hidden'; document.body.appendChild(pearlTag);
+  UI.onFrame(() => {
+    const o = !panelOpen() ? oysterNear() : null;
+    pearlTag.classList.toggle('hidden', !o);
+    if (o) pearlTag.textContent = o.full ? `Press ${keyLabel(prefs.binds.act)} to open the oyster` : 'An empty oyster. It grows another pearl by tomorrow.';
   });
   UI.caveLooks = () => looks.map(L => ({ id: L.cave.id, shell: !!(L.shell && L.shell.children.length), inside: L.inside ? L.inside.children.length : 0, glow: L.glow ? L.glow.children.length : 0 }));   // (for tests)
   })();

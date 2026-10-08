@@ -82,6 +82,12 @@
     } else if (key === 'scallop') {
       fill('#E3A89A', () => { g.moveTo(60, 94); g.lineTo(20, 46); g.quadraticCurveTo(60, 8, 100, 46); g.closePath(); });
       for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(60, 92); g.lineTo(60 + i * 16, 30 + Math.abs(i) * 6); g.stroke(); }
+    } else if (key === 'pearl' || key === 'black_pearl') {   // in its open shell
+      fill('#8C8478', () => g.ellipse(60, 74, 40, 18, 0, 0, Math.PI * 2));
+      fill('#D8D2C8', () => g.ellipse(60, 70, 32, 12, 0, 0, Math.PI * 2));
+      fill('#8C8478', () => { g.moveTo(22, 70); g.quadraticCurveTo(30, 18, 70, 22); g.quadraticCurveTo(52, 44, 22, 70); });
+      fill(key === 'pearl' ? '#F4EEE4' : '#3A3A44', () => g.arc(64, 62, 13, 0, Math.PI * 2));
+      g.fillStyle = key === 'pearl' ? '#FFFFFF' : '#9AA3C0'; g.beginPath(); g.arc(59, 57, 4, 0, 7); g.fill();
     } else if (key === 'sand_dollar') {
       fill('#EBD9C3', () => g.arc(60, 60, 36, 0, Math.PI * 2));
       for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 - Math.PI / 2; g.beginPath(); g.ellipse(60 + Math.cos(a) * 16, 60 + Math.sin(a) * 16, 4, 10, a + Math.PI / 2, 0, 7); g.stroke(); }

@@ -143,6 +143,8 @@
       bigworld: false,   // W4: the 5 km world around the Landing (needs streaming on too)
       farview: false,    // W3: see out to about 2 km (1 km on phones)
       caves: false,      // W9: caves you walk into (the Landing's sea cave), torches and the Dark
+      pearls: true,      // an oyster in each of the sea cave's rock pools: E beside one opens it for a pearl (now and then a black one), and it grows another by the next day (needs caves)
+      cavetide: false,   // the tide floods the sea cave: its way in is only open around low tide, and the rising sea drags you out; off, you walk in and out at any time
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
@@ -401,6 +403,10 @@
       // model units along its length; FOOT [a0, a1, b0, b1] is the model's footprint, whose ground is levelled.
       COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 4.7, -2.0, 2.2] },
     },
+    // Pearls (flag pearls, with caves): an oyster in each rock pool of the sea cave
+    // (server/regions/landing.js `pools`). E within REACH m opens it: a pearl, or one time in
+    // BLACK a black pearl. Each oyster gives one a day and has grown another by the next.
+    PEARLS: { REACH: 1.6, BLACK: 6 },
     // The villagers (flag settlement, S3): frogs who live at the village (server/content/villagers.js).
     // Their day, by time of day (0-1, sunrise .25): asleep in the lean-to, up and about, at work, a
     // meal on the seats, work again, and the evening at the fire. Rain and storms send them under a
@@ -440,7 +446,8 @@
     cooked_puffer: 'Cooked pufferfish', grilled_eel: 'Grilled eel', grilled_shrimp: 'Grilled shrimp',
     fish_taro: 'Fish and taro', salted_fish: 'Salted fish', garlic_fish: 'Garlic grilled fish', shell_skewer: 'Shellfish skewer', honey_cake: 'Honey cake',
     taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
-    honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth' };
+    honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
+    pearl: 'Pearl', black_pearl: 'Black pearl' };   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {

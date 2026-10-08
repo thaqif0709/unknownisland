@@ -282,7 +282,7 @@
       if (best !== maskFor) fillMask(best);
     }
     // the tide inside sea caves
-    for (const d of caveDraw) if (d.water) { d.water.position.y = Caves.waterLevel(d.cave, t); d.water.visible = !Cut.on; }
+    for (const d of caveDraw) if (d.water) { const lv = Caves.waterLevel(d.cave, t); d.water.visible = lv != null && !Cut.on; if (lv != null) d.water.position.y = lv; }
     // the Deep is only drawn from inside it, or from a cave it opens into (C8)
     for (const d of caveDraw) if (d.cave.deep) d.mesh.visible = !!myCave && (myCave === d.cave || d.cave.joins.some(j => j.cave === myCave.id));
     // underground: the camera stays inside, daylight fades with depth, no fog

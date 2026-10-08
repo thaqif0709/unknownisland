@@ -790,7 +790,9 @@ phones) around the detailed chunks, with its own shader hole where the chunks ar
 the camera range and haze out to match; the ink pass takes fog beyond its fog map from height.
 With the `caves` flag (W9), caves are walked into with no loading: `server/shared/caves.js`
 builds each region's cave (described in `server/regions/<id>.js`) for both sides,
-`server/systems/caves.js` tracks who is underground (`p.under`), the tide in sea caves, the
+`server/systems/caves.js` tracks who is underground (`p.under`), the tide in sea caves (only with
+the flag `cavetide`, off: `caves()` sets each cave's `floods`, and `Caves.waterLevel` is null when
+it's false, so nothing floods, blocks the way or drags you out), the
 Dark, torches and muffled chat, and `135-caves.js` draws the tunnel, cuts the ground at the
 mouth and keeps you (and the camera) inside it. Details: CONTRACTS.md section 18.
 `137-cave-looks.js` (flag `cavelooks`, on) dresses them, all visual: a shell of rock hugging the
@@ -806,6 +808,12 @@ ink, with a faint point light while you're in the cave), pale fungus at the bran
 Deep) and the Crawler's lair at the chamber's end (claw marks, bones, fish skeletons, a net). The
 shell's flanks are `UI.blockers` (type `cavelook`) from outside. A torch's light is 1.2 times as
 bright and reaches a quarter further underground with the flag on. `UI.caveLooks()` is for tests.
+Pearls (flag `pearls`, with caves): `server/systems/pearls.js`. The sea cave's description has
+`pools` ([s, u] along its main way; `Caves.spotAt` turns one into a spot, the same on both sides),
+137 draws a rock pool and an oyster at each, and `{ t: 'pearl', cave, pool }` (E within
+`RULES.PEARLS.REACH`, in that cave) gives a `pearl` or, one time in `BLACK`, a `black_pearl` (items,
+and journal finds under shells), once per pool per day (`pearlsOpen`, in memory, cleared at dawn);
+`{ t: 'pearls', taken }` (and the welcome's `pearls`) says which are empty. Test: `tests/server/pearls.test.js`.
 The sea cave's Crawler (C2) is a mob kind: `server/mobs/crawler.js` and
 `public/js/mobs/crawler.js`; its scream plays clips from `public/sfx/crawler/` (listed in
 `list.json` there) when there are any. Details: CONTRACTS.md section 8.

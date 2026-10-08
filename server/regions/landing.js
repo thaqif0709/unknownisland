@@ -34,5 +34,8 @@ module.exports = {
     width: [[0, 1.7], [18, 1.4], [24, 2.6], [30, 5], [37, 4.5], [40, 2.2]],   // half-widths: a narrow way in, a wide chamber
     height: [[0, 2.6], [16, 2.3], [24, 3.2], [31, 4.3], [40, 3]],
     branch: { at: 31, dir: 1, length: 11, floor: [[0, -1.9], [11, -1.2]], width: [[0, 1.5], [9, 1.3], [11, 1.8]], height: [[0, 2.4], [11, 2.2]], wander: .8 },
+    // rock pools in the chamber's floor, each with an oyster that grows a pearl (flag pearls):
+    // [s along the main way, u across it as a share of the half width, -1 left to 1 right]
+    pools: [[26, -.55], [27.8, .5], [33.3, -.6], [37, .5]],
   },
 };

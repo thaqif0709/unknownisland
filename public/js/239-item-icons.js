@@ -155,6 +155,8 @@
         S(() => { g.beginPath(); g.moveTo(8, 58); g.bezierCurveTo(4, 30, 26, 8, 58, 4); g.bezierCurveTo(56, 34, 36, 58, 8, 58); g.closePath(); }, 0x8cc86a);
         line([[8, 58], [54, 8]], 2, '#4F7A3C'); for (const k of [.3, .5, .7]) { const x = 8 + 46 * k, y = 58 - 50 * k; line([[x, y], [x - 8, y - 4]], 1.4, '#4F7A3C'); line([[x, y], [x + 4, y + 8]], 1.4, '#4F7A3C'); }
       },
+      pearl() { S(circ(32, 34, 15), 0xF2ECE0, { light: '#FFFFFF', dark: '#C9C0B0' }); S(ell(26, 28, 4, 3, -.6), 0xFFFFFF, { line: 0, light: false }); },
+      black_pearl() { S(circ(32, 34, 15), 0x3A3A44, { light: '#9AA3C0', dark: '#1E1E26' }); S(ell(26, 28, 4, 3, -.6), 0xB8C0DC, { line: 0, light: false }); },
       amber() { S(poly([[10, 34], [18, 18], [38, 12], [54, 22], [56, 40], [42, 52], [20, 50]]), 0xf2c43a, { light: '#FFF2B0' }); S(ell(32, 34, 8, 4, -.3), 0xc9962a, { line: 2, light: false }); },
       resin() { S(() => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(40, 22, 52, 32, 50, 44); g.bezierCurveTo(48, 56, 16, 56, 14, 44); g.bezierCurveTo(12, 32, 24, 22, 32, 6); g.closePath(); }, 0xf0a038, { light: '#FFE0A0' }); S(circ(26, 42, 3.5), '#FFF4D8', { line: 0, light: false }); },
       pine_resin() { S(poly([[6, 20], [50, 10], [56, 46], [12, 56]]), 0x8a5a3a); S(() => { g.beginPath(); g.moveTo(16, 30); g.bezierCurveTo(20, 18, 44, 16, 48, 28); g.bezierCurveTo(52, 42, 30, 50, 20, 44); g.bezierCurveTo(12, 40, 14, 34, 16, 30); g.closePath(); }, 0xe8dc6a); line([[20, 44], [46, 22]], 2.4, '#3E6A44'); },

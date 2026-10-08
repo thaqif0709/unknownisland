@@ -24,6 +24,7 @@ let deepKey = null, deepCave = null;
 function caves() {
   if (!WG.feature('caves')) return [];
   const list = ALL.filter(c => !c.flag || WG.feature(c.flag));   // (a region pack's cave waits for its flag)
+  for (const c of list) c.floods = !!c.sea && WG.feature('cavetide');   // (the tide only shuts a sea cave with the flag on: Caves.waterLevel)
   if (!WG.feature('deep') || !WG.feature('bigworld')) return list;
   const key = list.map(c => c.id).join();   // (built again only if the caves it could join change)
   if (key !== deepKey) { deepKey = key; deepCave = Caves.generateDeep(DEEP, list, WG.heightAt); if (!deepCave.nodes.length) deepCave = null; }
