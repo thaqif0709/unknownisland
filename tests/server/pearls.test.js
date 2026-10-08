@@ -19,7 +19,7 @@ const quiet = (c, pred, ms = 400) => c.next(pred, { timeout: ms }).then(() => tr
 test('an oyster gives one pearl a day, to whoever opens it first', async () => {
   const a = await server.join('diver'), b = await server.join('friend');
   try {
-    assert.equal(cave.pools.length, 4, 'four rock pools');
+    assert.equal(cave.pools.length, 6, 'six rock pools: four in the chamber, two in the grotto');
     const spot = Caves.spotAt(cave, ...cave.pools[0]);
     await a.test('time', { at: T.PHASE + .5 });   // low tide
     await a.test('place', { x: spot.x + .4, z: spot.z, under: 'seacave' });

@@ -29,13 +29,16 @@ module.exports = {
   // described here and built by Caves.generateCave (server/shared/caves.js, CONTRACTS.md
   // section 18); s is metres in from the mouth.
   cave: {
-    id: 'seacave', sea: true, lair: ['crawler'], x: 114.94, z: 24.4, dir: -1.762, length: 40, wander: 1.5,
-    floor: [[0, .52], [3, .02], [11, -3], [17, -3], [25, -2], [40, -1.8]],   // down under the sea, then up a little into the chamber
-    width: [[0, 1.7], [18, 1.4], [24, 2.6], [30, 5], [37, 4.5], [40, 2.2]],   // half-widths: a narrow way in, a wide chamber
-    height: [[0, 2.6], [16, 2.3], [24, 3.2], [31, 4.3], [40, 3]],
+    // Past the chamber a low squeeze climbs a little, then drops into a second, bigger grotto with a
+    // still lake in it, deepest of all (the Crawler's lair is at its far end). At least 2.9 m of
+    // ground over the roof all along, and 3.9 m clear of the Deep's tunnel (C8).
+    id: 'seacave', sea: true, lair: ['crawler'], x: 114.94, z: 24.4, dir: -1.762, length: 80, wander: 1.5,
+    floor: [[0, .52], [3, .02], [11, -3], [17, -3], [25, -2], [40, -1.8], [47, -1.3], [58, -2.2], [70, -2.4], [80, -2]],   // down under the sea, up into the chamber, up through the squeeze, down into the grotto
+    width: [[0, 1.7], [18, 1.4], [24, 2.6], [30, 5], [37, 4.5], [41, 2.2], [45, 1.5], [52, 2.4], [60, 6], [72, 6], [80, 3]],   // half-widths: a narrow way in, a wide chamber, the squeeze, the grotto
+    height: [[0, 2.6], [16, 2.3], [24, 3.2], [31, 4.3], [38, 3.2], [45, 2.2], [52, 3.4], [62, 5.6], [72, 5.2], [80, 3]],
     branch: { at: 31, dir: 1, length: 11, floor: [[0, -1.9], [11, -1.2]], width: [[0, 1.5], [9, 1.3], [11, 1.8]], height: [[0, 2.4], [11, 2.2]], wander: .8 },
     // rock pools in the chamber's floor, each with an oyster that grows a pearl (flag pearls):
     // [s along the main way, u across it as a share of the half width, -1 left to 1 right]
-    pools: [[26, -.55], [27.8, .5], [33.3, -.6], [37, .5]],
+    pools: [[26, -.55], [27.8, .5], [33.3, -.6], [37, .5], [63, .55], [74, -.5]],
   },
 };
