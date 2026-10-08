@@ -955,6 +955,80 @@
         const c = [[-1.2, -.8], [1.2, -.8], [1.2, 1.6], [-1.2, 1.6]];
         for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; taperTube(G, [V(ax, ly(ax, az) + .8, az), V(bx, ly(bx, bz) + .8, bz)], .01, .01, M.bone); }
         box(.6, .45, .5, W1, -.3, .23, 0); box(.5, .03, .55, W2, -.3, .47, 0);   // a crate of salvaged boards to start it
+      } else if (WG.feature('naturalcraft')) {
+        // made of what the island gives (flag naturalcraft): grey driftwood planks with their bark
+        // left on, lashed with vine instead of nailed; keys of bleached bone and charred wood; river
+        // stones for pedals, scallop shells for sconces, a woven reed stand with songs on leaf paper,
+        // a split-log lid and bench, a floor of split logs. (The same sizes as the old one: the
+        // bench and keys sit where they did, the seat and solid spots are unchanged.)
+        const dw = [softShared(0x8f8270), softShared(0x7d705f), softShared(0xa39581), softShared(0x6e6253)], barkM = softShared(0x4a3628), vine = softShared(0x5b6a3a), vineD = softShared(0x46552d);
+        const bone = softShared(0xefe7d4), boneD = softShared(0xd9cfb6), char = softShared(0x2a2420), reed = softShared(0xb79e6a), reedD = softShared(0x957d50), leafP = softShared(0xc9c48c), stoneM = softShared(0x8a857c), shell = softShared(0xead7c0), wax = softShared(0xf3ecd6), clay = softShared(0xa9643f);
+        const R = mulberry32(919), jit = a => (R() - .5) * a;
+        const log = (r, len, m, x, yy, z, rx = 0, ry = 0, rz = 0, half = false) => { const q = add(G, new THREE.CylinderGeometry(r, r * 1.04, len, 9, 1, false, 0, half ? Math.PI : Math.PI * 2), m, [x, yy, z]); q.rotation.set(rx, ry, rz); return q; };
+        const lash = (x, yy, z, r, ax = 'y') => { for (let k = 0; k < 3; k++) { const t = add(G, new THREE.TorusGeometry(r + k * .004, .012, 5, 12), k % 2 ? vineD : vine, [x, yy - .03 + k * .03, z]); if (ax === 'y') t.rotation.x = Math.PI / 2; else if (ax === 'x') t.rotation.y = Math.PI / 2; } };
+        // the floor: split logs, flat side up, bark below
+        const top = Math.max(ly(-1.3, -.9), ly(1.3, -.9), ly(1.3, 1.7), ly(-1.3, 1.7)) + .06;
+        for (let i = 0; i < 9; i++) { const z = -.85 + i * .3; log(.15, 2.75, i % 2 ? dw[0] : dw[1], jit(.04), top - .05, z, Math.PI / 2, 0, Math.PI / 2, true).rotation.set(0, 0, Math.PI / 2); log(.15, 2.75, barkM, jit(.04), top - .06, z, 0, 0, -Math.PI / 2, true); }
+        for (const [x, z] of [[-1.25, -.85], [1.25, -.85], [1.25, 1.55], [-1.25, 1.55]]) log(.08, top + .1, barkM, x, top / 2 - .06, z);
+        const y0 = top + .03;
+        // the case: driftwood boards, each its own grey, a strip of bark along some of their tops, a little gap between them
+        for (let i = 0; i < 6; i++) {
+          const b = box(1.52 + jit(.05), .2, .48, dw[i % 4], jit(.02), y0 + .11 + i * .22, -.32); b.rotation.z = jit(.015);
+          if (i % 2 === 0) box(1.5, .035, .05, barkM, jit(.02), y0 + .2 + i * .22, -.08);
+        }
+        for (const sx of [-.8, .8]) { box(.09, 1.4, .6, dw[3], sx, y0 + .7, -.3); log(.07, .64, barkM, sx, y0 + .76, -.03, Math.PI / 2); lash(sx, y0 + .45, -.3, .09); lash(sx, y0 + 1.15, -.3, .09); }   // its sides: thick boards, the keyboard's cheeks are round branches
+        for (const yy of [y0 + .36, y0 + 1.16]) { const pts = [V(-.85, yy, .0), V(-.2, yy + .01, -.05), V(.2, yy - .01, -.05), V(.85, yy, .0)]; taperTube(G, pts, .013, .013, vine); }   // vine bound round the case
+        log(.2, 1.72, dw[2], 0, y0 + 1.38, -.3, 0, 0, Math.PI / 2, true).scale.set(1, 1, 1.6);   // the lid: a split log, flat side down
+        log(.2, 1.74, barkM, 0, y0 + 1.39, -.3, 0, 0, -Math.PI / 2, true).scale.set(1.02, 1.02, 1.62);
+        for (let i = 0; i < 18; i++) box(.05, .48, .025, i % 2 ? reed : reedD, -.72 + i * .085, y0 + .25, -.05);   // the kick board: woven reed
+        for (const yy of [y0 + .12, y0 + .38]) box(1.52, .04, .03, reedD, 0, yy, -.035);
+        const ky = y0 + .74;
+        box(1.52, .07, .34, dw[1], 0, ky - .02, .06);   // the key bed
+        for (let i = 0; i < 21; i++) box(.064, .03 + jit(.006), .28, i % 3 ? bone : boneD, -.7 + i * .07, ky + .03, .08 + jit(.01));   // white keys of bleached bone, none quite the same
+        for (let i = 0; i < 21; i++) { if ([2, 6].includes(i % 7)) continue; box(.04, .035, .17, char, -.7 + i * .07 + .035, ky + .06, .02); }   // black keys of charred wood
+        log(.035, 1.55, barkM, 0, ky + .1, -.1, 0, 0, Math.PI / 2);   // the fallboard: a smooth branch
+        { // the music stand: a frame of twigs with a reed mat woven across it, and a song on two leaves of pressed paper
+          const st = new THREE.Group(); st.position.set(0, ky + .38, -.12); st.rotation.x = -.18; G.add(st);
+          for (let i = 0; i < 9; i++) add(st, new THREE.BoxGeometry(.7, .03, .012), i % 2 ? reed : reedD, [0, -.17 + i * .042, 0]);
+          for (let i = 0; i < 12; i++) add(st, new THREE.BoxGeometry(.018, .4, .016), i % 2 ? reedD : reed, [-.33 + i * .06, 0, .004]);
+          for (const sx of [-.16, .16]) { const lf = add(st, new THREE.CircleGeometry(.17, 10), leafP, [sx, 0, .016]); lf.scale.set(.9, 1.2, 1); }
+          for (const sx of [-.36, .36]) taperTube(st, [V(sx, -.22, .01), V(sx, .24, .01)], .012, .01, barkM);
+        }
+        for (const sx of [-.35, .35]) { const pd = add(G, BK.def(.07, .025, .09, sx > 0 ? 31 : 37, 1), stoneM, [sx * .3, y0 + .04, .05]); pd.rotation.x = -.2; }   // pedals: two flat river stones
+        for (const sx of [-.62, .62]) {   // sconces: a scallop shell holding a candle stub
+          const sh = add(G, new THREE.SphereGeometry(.07, 10, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), shell, [sx, ky + .18, .05]); sh.scale.set(1, .5, 1);
+          for (let r = 0; r < 5; r++) { const rib = add(G, new THREE.BoxGeometry(.006, .012, .07), boneD, [sx + (r - 2) * .025, ky + .175, .05]); rib.rotation.y = (r - 2) * .3; }
+          add(G, new THREE.CylinderGeometry(.018, .02, .07, 8), wax, [sx, ky + .22, .05]);
+        }
+        // on its top: the lantern in a cage of twigs, wild flowers in a clay pot, songs on curls of bark
+        const lan = new THREE.Group(); lan.position.set(-.5, y0 + 1.49, -.3); G.add(lan);
+        add(lan, BK.def(.11, .03, .11, 41, 1), stoneM, [0, .015, 0]);
+        add(lan, new THREE.CylinderGeometry(.08, .08, .2, 8), M.glow, [0, .13, 0]).name = 'pianoLanternGlass';
+        for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; taperTube(lan, [V(Math.cos(a) * .1, .02, Math.sin(a) * .1), V(Math.cos(a) * .095, .14, Math.sin(a) * .095), V(Math.cos(a) * .03, .27, Math.sin(a) * .03)], .008, .006, barkM); }
+        lash(0, .27, 0, .03); add(lan, new THREE.TorusGeometry(.05, .008, 4, 10), vine, [0, .33, 0]);
+        add(G, new THREE.CylinderGeometry(.06, .045, .14, 9), clay, [.45, y0 + 1.53, -.3]); add(G, new THREE.TorusGeometry(.06, .012, 5, 12), clay, [.45, y0 + 1.6, -.3]).rotation.x = Math.PI / 2;
+        for (let i = 0; i < 5; i++) { const a = i * 1.3; taperTube(G, [V(.45, y0 + 1.58, -.3), V(.45 + Math.cos(a) * .05, y0 + 1.7, -.3 + Math.sin(a) * .05)], .005, .005, vine); add(G, new THREE.SphereGeometry(.033, 6, 4), softShared([0xd8456a, 0xf2c14e, 0xf4efe2, 0xb9a2d8, 0xe8894a][i]), [.45 + Math.cos(a) * .05, y0 + 1.71, -.3 + Math.sin(a) * .05]); }
+        for (let i = 0; i < 3; i++) { const c = log(.05, .3, i % 2 ? dw[2] : barkM, .05, y0 + 1.5 + i * .05, -.32 + jit(.04), 0, i * .3, Math.PI / 2, true); c.scale.set(1, 1, .5); }
+        // the bench: a split log, flat side up, on two short stumps
+        const bz = .95;
+        log(.15, .96, barkM, 0, y0 + .33, bz, 0, 0, Math.PI / 2);
+        box(.92, .03, .24, dw[2], 0, y0 + .465, bz);   // (its top cut flat to sit on, at the seat's height)
+        for (const ex of [-.48, .48]) { const e = add(G, new THREE.CircleGeometry(.15, 12), dw[0], [ex, y0 + .33, bz]); e.rotation.y = Math.sign(ex) * Math.PI / 2; for (let k = 0; k < 2; k++) { const rg = add(G, new THREE.TorusGeometry(.1 - k * .05, .004, 4, 14), barkM, [ex + Math.sign(ex) * .002, y0 + .33, bz]); rg.rotation.y = Math.PI / 2; } }   // its cut ends, with their rings
+        for (const x of [-.32, .32]) log(.1, .22, barkM, x, y0 + .11, bz);
+        // the roof: four crooked branches, lashed, two slopes of leaves, a ridge pole
+        const posts = [[-1.25, -.85], [1.25, -.85], [1.25, 1.55], [-1.25, 1.55]], ph = [2.35, 2.35, 1.95, 1.95];
+        posts.forEach(([x, z], i) => { taperTube(G, [V(x, y0, z), V(x + .04 * (i % 2 ? 1 : -1), y0 + ph[i] * .5, z + .03), V(x, y0 + ph[i], z)], .07, .05, barkM); lash(x, y0 + ph[i] - .12, z, .06); });
+        taperTube(G, [V(-1.45, y0 + 2.42, -.95), V(0, y0 + 2.45, -.94), V(1.45, y0 + 2.42, -.95)], .055, .05, barkM);
+        taperTube(G, [V(-1.45, y0 + 2.0, 1.65), V(0, y0 + 2.03, 1.66), V(1.45, y0 + 2.0, 1.65)], .055, .05, barkM);
+        const leafA = softShared(0x3f6a3a), leafB = softShared(0x4e7a44), leafC = softShared(0x7a8a4a);
+        for (let r = 0; r < 5; r++) for (let i = 0; i < 9; i++) {
+          const t = r / 4, z = -1.05 + t * 2.85, yy = y0 + 2.46 - t * .5 + .02 * (r % 2), x = -1.4 + i * .35 + (r % 2) * .17;
+          const lf = add(G, new THREE.SphereGeometry(1, 6, 4), [leafA, leafB, leafC][(r + i) % 3], [x, yy, z]); lf.scale.set(.2, .03, .42); lf.rotation.x = .17; lf.rotation.y = ((r * 7 + i * 3) % 5 - 2) * .06;
+        }
+        for (const [x, z] of [[-1.25, 1.55], [1.25, 1.55]]) add(G, new THREE.TorusGeometry(.07, .015, 5, 10), rope, [x, y0 + 1.85, z]).rotation.x = Math.PI / 2;
+        for (const x of [-.45, .45]) { const q = L(x, -.3); K.block(q.x, q.z, .48); }
+        posts.forEach(([x, z]) => { const q = L(x, z); K.block(q.x, q.z, .1); });
+        if (K.seat) { const B = VSITE.piano.bench; K.seat(B.x, B.z, B.face, top + .51); }
       } else {
         // the plank floor, raised a little so it sits level on the slope
         const top = Math.max(ly(-1.3, -.9), ly(1.3, -.9), ly(1.3, 1.7), ly(-1.3, 1.7)) + .06;
@@ -1018,6 +1092,44 @@
         for (const [x, z] of c) taperTube(G, [V(x, ly(x, z), z), V(x, ly(x, z) + .8, z)], .05, .04, M.wood2);
         for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; taperTube(G, [V(ax, ly(ax, az) + .7, az), V(bx, ly(bx, bz) + .7, bz)], .01, .01, M.bone); }
         box(.5, .35, .45, stone, 0, ly(0, 0) + .17, 0).rotation.y = .3;   // the stone it starts from
+      } else if (WG.feature('naturalcraft')) {
+        // made of what the island gives (flag naturalcraft): a thick round cut from a great log, its
+        // rings and bark showing, on a rooted stump with moss and mushrooms at its foot; the board
+        // burnt into it (pale wood and charred squares) inside a frame of twisted vine; log-round
+        // stools with moss cushions. (The same heights, seats and solid spot as before.)
+        const barkM = softShared(0x4a3628), barkL = softShared(0x6b4e36), wood = softShared(0xc79d6a), ringD = softShared(0xa77c4f), pale = softShared(0xe3cc9c), charM = softShared(0x2e231d), vine = softShared(0x5b6a3a), vineD = softShared(0x46552d), mossM = softShared(0x5f7d45), mossD = softShared(0x4a6838), cap = softShared(0xc9894f), stem = softShared(0xefe3c8);
+        const base = Math.min(ly(-.4, -.4), ly(.4, -.4), ly(.4, .4), ly(-.4, .4)) - .05, top = ly(0, 0) + .78;
+        // the stump, flaring at its foot, and its roots running off into the ground
+        add(G, new THREE.CylinderGeometry(.24, .34, top - .1 - base, 11, 3), barkM, [0, (top - .1 + base) / 2, 0]);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + .3, l = .55 + (i % 3) * .12; taperTube(G, [V(Math.cos(a) * .25, base + .2, Math.sin(a) * .25), V(Math.cos(a) * .45, base + .07, Math.sin(a) * .45), V(Math.cos(a) * l, ly(Math.cos(a) * l, Math.sin(a) * l) - .02, Math.sin(a) * l)], .08, .025, barkM); }
+        for (let i = 0; i < 7; i++) { const a = i * 1.1 + .2; add(G, new THREE.SphereGeometry(.07, 6, 4), i % 2 ? mossM : mossD, [Math.cos(a) * .33, base + .14, Math.sin(a) * .33]).scale.set(1.2, .4, 1.2); }
+        for (const [a, h] of [[2.3, .1], [2.6, .07], [4.6, .09]]) { const q = [Math.cos(a) * .42, Math.sin(a) * .42], gy2 = ly(q[0], q[1]); add(G, new THREE.CylinderGeometry(.012, .016, h, 6), stem, [q[0], gy2 + h / 2, q[1]]); add(G, new THREE.SphereGeometry(.04, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), cap, [q[0], gy2 + h, q[1]]).scale.set(1, .6, 1); }
+        // the round: bark round its edge, its rings on the face round the board
+        add(G, new THREE.CylinderGeometry(.6, .6, .12, 24), barkM, [0, top - .06, 0]);
+        add(G, new THREE.CylinderGeometry(.56, .56, .125, 24), wood, [0, top - .055, 0]);
+        for (let k = 0; k < 4; k++) add(G, new THREE.TorusGeometry(.5 - k * .035, .006, 4, 32), ringD, [0, top + .004, 0]).rotation.x = Math.PI / 2;
+        for (let k = 0; k < 3; k++) { const c = add(G, new THREE.BoxGeometry(.004, .004, .1 + k * .04), ringD, [.42 + k * .03, top + .004, -.2 + k * .2]); c.rotation.y = .4 + k; }   // a few checks in the wood
+        // the board: burnt in, pale and charred squares, a frame of twisted vine round it
+        box(.84, .012, .84, charM, 0, top + .006, 0);
+        const S = .1;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2) box(S, .006, S, pale, (r - 3.5) * S, top + .015, (c - 3.5) * S);
+        for (const [ax, az, bx, bz] of [[-.43, -.43, .43, -.43], [.43, -.43, .43, .43], [.43, .43, -.43, .43], [-.43, .43, -.43, -.43]]) {
+          for (let w = 0; w < 2; w++) { const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10, a = t * Math.PI * 4 + w * Math.PI; pts.push(V(ax + (bx - ax) * t + (az === bz ? 0 : Math.cos(a) * .008), top + .02 + Math.sin(a) * .006, az + (bz - az) * t + (ax === bx ? 0 : Math.cos(a) * .008))); } taperTube(G, pts, .008, .008, w ? vine : vineD); }
+        }
+        // the stools: log rounds with their bark on, rings on top, and a cushion of moss
+        VSITE.chess.seats.forEach(s => {
+          const lx = Math.cos(f) * (s.x - at.x) - Math.sin(f) * (s.z - at.z), lz = Math.sin(f) * (s.x - at.x) + Math.cos(f) * (s.z - at.z), sy = ly(lx, lz);
+          add(G, new THREE.CylinderGeometry(.21, .24, top - .3 - sy + .05, 11), barkM, [lx, (top - .3 + sy - .05) / 2, lz]);
+          add(G, new THREE.CylinderGeometry(.195, .195, .02, 12), wood, [lx, top - .3, lz]);
+          for (let k = 0; k < 2; k++) add(G, new THREE.TorusGeometry(.14 - k * .06, .005, 4, 18), ringD, [lx, top - .288, lz]).rotation.x = Math.PI / 2;
+          const ms = add(G, new THREE.SphereGeometry(.15, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), mossM, [lx, top - .29, lz]); ms.scale.set(1, .18, 1);
+          for (let k = 0; k < 3; k++) { const a = k * 2.1; add(G, new THREE.SphereGeometry(.04, 6, 4), barkL, [lx + Math.cos(a) * .2, sy + .04, lz + Math.sin(a) * .2]).scale.set(1, .5, 1); }   // (roots peeking out)
+        });
+        const pieces = new THREE.Group(); pieces.position.y = top + .02; G.add(pieces);
+        UI.chessTable = { pieces, S };
+        if (UI.chessRedraw) UI.chessRedraw();
+        K.block(at.x, at.z, .6);
+        if (K.seat) for (const s of VSITE.chess.seats) K.seat(s.x, s.z, s.face, top - .29 - (y(s.x, s.z) - gy));
       } else {
         const base = Math.min(ly(-.4, -.4), ly(.4, -.4), ly(.4, .4), ly(-.4, .4)) - .05, top = ly(0, 0) + .78;
         // the pedestal: a squat round of stone, a little moss on its foot
