@@ -40,7 +40,9 @@
   const recipeState = r => {
     const owned = r.kind === 'tool' && has(r.id) && !WG.feature('tools');   // (with the tools flag, P3, they wear out: you can make another)
     const locked = !!(r.needs && !has(r.needs));
-    return { owned, locked, ok: canAfford(r) && !owned && !locked };
+    // (flag forage: some need a drink of clean water from a bucket you carry, some the Cooking Shelter: 393)
+    const water = !r.water || (stats.buckets || []).some(b => b.water === 'clean' && b.drinks > 0), place = r.at !== 'cookhouse' || !!(UI.cookhouseNear && UI.cookhouseNear());
+    return { owned, locked, water, place, ok: canAfford(r) && !owned && !locked && water && place };
   };
   function craftList() {
     return WG.RECIPES.filter(r => !(r.flag && !WG.feature(r.flag)) && (craft.cat === 'all' || craftCat(r) === craft.cat) && (!craft.only || recipeState(r).ok));
@@ -49,7 +51,7 @@
   // something it shows has changed, so hovering and clicking aren't cut short)
   let craftKey = '';
   function renderBook(force) {
-    const key = JSON.stringify([stats.inv, stats.slots, stats.tools, stats.buckets, craft.cat, craft.page, craft.sel, craft.only]);
+    const key = JSON.stringify([stats.inv, stats.slots, stats.tools, stats.buckets, craft.cat, craft.page, craft.sel, craft.only, !!(UI.cookhouseNear && UI.cookhouseNear())]);
     if (key === craftKey && force !== true) return;
     craftKey = key;
     const all = WG.RECIPES.filter(r => !(r.flag && !WG.feature(r.flag)));
@@ -79,7 +81,8 @@
       const needs = Object.entries(r.cost).map(([k, n]) => {
         const have = stats.inv[k] || 0;
         return `<li class="${have >= n ? 'ok' : 'no'}"><img src="${itemIcon(k)}" alt="">${esc(WG.ITEMS[k])}<b>${Math.min(have, n)} / ${n}</b></li>`;
-      }).join('');
+      }).join('') + (r.water ? `<li class="${st.water ? 'ok' : 'no'}"><img src="${itemIcon('bucket:wood:clean')}" alt="">A drink of clean water<b>${st.water ? 'in your bucket' : 'boil some'}</b></li>` : '')
+        + (r.at === 'cookhouse' ? `<li class="${st.place ? 'ok' : 'no'}"><img src="${itemIcon('forager_stew')}" alt="">${WG.feature('settlement') ? 'At the Cooking Shelter' : 'By a lit fire'}<b>${st.place ? 'here' : 'not here'}</b></li>` : '');
       const btn = st.owned ? 'You have one' : r.kind === 'fire' ? 'Build it here' : 'Make';
       $('craftInfo').innerHTML = `<div class="ci-top"><img src="${recipeIcon(r)}" alt=""><div><h3>${esc(r.name)}</h3><span class="kind">${esc(kind)}</span></div></div>
         <p>${esc(r.desc)}</p><ul aria-label="Needs">${needs}</ul>

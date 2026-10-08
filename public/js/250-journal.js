@@ -1,8 +1,9 @@
   // ================= Journal (a tattoo flash sheet) =================
   let journal = { entries: [], firsts: {}, mine: {} };
-  const JCATS = [['bugs', 'Bugs'], ['moon', 'Under the full moon'], ['shells', 'Shells'], ['glass', 'Sea glass'], ['tide', 'From the tide'], ['fish', 'On the line'], ['strange', 'Strange tides'], ['relics', 'Left by the stones'], ['stilled', 'Things in the fog']];
+  const JCATS = [['bugs', 'Bugs'], ['moon', 'Under the full moon'], ['shells', 'Shells'], ['glass', 'Sea glass'], ['tide', 'From the tide'], ['fish', 'On the line'], ['dishes', 'Dishes you’ve made'], ['strange', 'Strange tides'], ['relics', 'Left by the stones'], ['stilled', 'Things in the fog']];
   const iconCache = new Map();
   // Each entry gets a small inked design, drawn once.
+  const ITEM_FACES = new Set(['reef_crab', 'squid', 'pufferfish', 'sea_eel', 'rainbow_trout', 'golden_koi', ...WG.RECIPES.filter(r => r.flag === 'forage').map(r => r.id)]);
   function flashIcon(key, known) {
     const id = key + (known ? '' : '?');
     if (iconCache.has(id)) return iconCache.get(id);
@@ -10,7 +11,9 @@
     const g = c.getContext('2d'), INK = '#2B211F';
     g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; g.strokeStyle = INK;
     const fill = (col, draw) => { g.beginPath(); draw(); g.fillStyle = col; g.fill(); g.stroke(); };
-    if (!known) {
+    if (known && ITEM_FACES.has(key) && ICONS.has(key)) {   // (foraging's fish and dishes: their item icons, 239-item-icons.js)
+      g.save(); g.scale(120 / 64, 120 / 64); ICONS.draw(g, key); g.restore();
+    } else if (!known) {
       g.setLineDash([6, 8]); g.beginPath(); g.arc(60, 60, 34, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
       g.font = 'bold 40px sans-serif'; g.fillStyle = INK; g.textAlign = 'center'; g.fillText('?', 60, 74);
     } else if (key === 'firefly' || key === 'moon_moth') {

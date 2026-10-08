@@ -79,6 +79,30 @@
       if (o.extra) o.extra(cx, cy, hw, hh);
       S(circ(cx - hw + 7, cy - 2, 2.6), '#FFFFFF', { line: 1.6, light: false }); g.fillStyle = INK; g.beginPath(); g.arc(cx - hw + 6.6, cy - 2, 1.3, 0, 7); g.fill();
     }
+    // the second lot of foraging's creatures and dishes
+    function crab(col, cooked) {
+      for (const sd of [-1, 1]) { for (const k of [0, 1, 2]) line([[32 + sd * 12, 38 + k * 4], [32 + sd * 24, 44 + k * 5]], 2.2, INK); S(circ(32 + sd * 20, 22, 6), col, { line: 2 }); line([[32 + sd * 12, 32], [32 + sd * 18, 26]], 3, INK); }
+      S(ell(32, 38, 16, 11), col); if (!cooked) for (const sd of [-1, 1]) { line([[32 + sd * 5, 28], [32 + sd * 6, 22]], 1.6, INK); S(circ(32 + sd * 6, 21, 2), '#FFFFFF', { line: 1, light: false }); }
+      else for (const x of [26, 38]) line([[x, 32], [x - 2, 44]], 1.6, '#6A2A1A');
+    }
+    function squid(col, cooked) {
+      for (let i = 0; i < 6; i++) { const x = 22 + i * 4; g.beginPath(); g.moveTo(x, 40); g.quadraticCurveTo(x - 4 + i, 50, x + (i % 2 ? 3 : -3), 58); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.2; g.strokeStyle = hex(col); g.stroke(); }
+      S(() => { g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(46, 16, 46, 34, 42, 42); g.lineTo(22, 42); g.bezierCurveTo(18, 34, 18, 16, 32, 6); g.closePath(); }, col);
+      if (!cooked) for (const x of [26, 38]) { S(circ(x, 36, 3), '#FFFFFF', { line: 1.2, light: false }); g.fillStyle = INK; g.beginPath(); g.arc(x, 36, 1.4, 0, 7); g.fill(); }
+      else for (const y of [18, 26, 34]) line([[24, y], [40, y + 2]], 1.6, '#6A3A1A');
+    }
+    function puffer(col, cooked) {
+      if (!cooked) for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; line([[32 + Math.cos(a) * 18, 32 + Math.sin(a) * 17], [32 + Math.cos(a) * 24, 32 + Math.sin(a) * 23]], 2, INK); }
+      S(poly([[48, 32], [58, 24], [58, 40]]), col); S(circ(30, 32, 19), col);
+      if (!cooked) { S(circ(20, 28, 3.4), '#FFFFFF', { line: 1.4, light: false }); g.fillStyle = INK; g.beginPath(); g.arc(19.5, 28, 1.6, 0, 7); g.fill(); S(ell(14, 34, 2.4, 2), 0xd9534a, { line: 1, light: false }); for (const [x, y] of [[30, 22], [38, 30], [28, 40]]) S(circ(x, y, 2), 0x8a7a3a, { line: 0, light: false }); }
+      else for (const x of [24, 32, 40]) line([[x + 3, 22], [x - 3, 42]], 2, '#5A3218');
+    }
+    function plate() { S(ell(32, 38, 28, 14), 0xf4efe2, { dark: 0xc8c0b0 }); S(ell(32, 37, 20, 9), 0xe8e0d0, { line: 1.4, light: false }); }
+    function pot(col, glow) {
+      S(() => { g.beginPath(); g.moveTo(8, 28); g.lineTo(56, 28); g.bezierCurveTo(54, 50, 44, 56, 32, 56); g.bezierCurveTo(20, 56, 10, 50, 8, 28); g.closePath(); }, 0x5e5a56);
+      S(ell(32, 28, 24, 6), col, { line: 2.4, light: glow ? '#E8FFFF' : false });
+      for (const x of [24, 34, 42]) line([[x, 18], [x - 3, 12], [x + 1, 6]], 2, glow ? '#9FE3F0' : '#B8AFA6');
+    }
     function bucket(mat, water) {
       const body = mat === 'iron' ? C.iron : 0xc28a5a, band = mat === 'iron' ? C.ironDk : 0x5e4434;
       g.beginPath(); g.moveTo(14, 24); g.quadraticCurveTo(32, -2, 50, 24); g.lineWidth = 5; g.strokeStyle = INK; g.stroke(); g.lineWidth = 2.6; g.strokeStyle = hex(band); g.stroke();
@@ -209,6 +233,54 @@
         S(poly([[14, 28], [50, 28], [46, 56], [18, 56]]), 0xa57a55); S(ell(32, 28, 18, 5), 0x6e4a36, { light: false });
         for (const [x, y, c] of [[24, 24, 0xb8504a], [34, 21, 0x8a5e3e], [40, 25, 0xefe3c8], [29, 18, 0xb8504a]]) S(rrect(x - 4, y - 3, 8, 6, 2), c, { line: 1.8, light: false });
       },
+      // foraging, the second lot (flag forage)
+      garlic() {
+        S(ell(32, 46, 10, 9), 0xf4efe2); line([[32, 37], [32, 30]], 1.6, INK); for (const dx of [-4, 0, 4]) line([[32 + dx, 54], [32 + dx * 1.4, 58]], 1.6, '#8A7A5A');
+        for (const [x1, y1, a] of [[22, 12, -.5], [32, 6, 0], [42, 12, .5]]) { line([[32, 38], [x1, y1 + 8]], 2.4, '#3E5A2C'); S(ell(x1, y1 + 4, 3.6, 9, a), 0x5e9a48, { line: 1.8, rim: 1.2 }); }
+      },
+      taro() { S(() => { g.beginPath(); g.moveTo(32, 14); g.bezierCurveTo(52, 16, 54, 44, 34, 56); g.bezierCurveTo(14, 52, 10, 20, 32, 14); g.closePath(); }, 0x8a6a7a); for (const y of [26, 36, 46]) line([[18, y], [46, y + 2]], 1.4, '#5E4656'); S(ell(32, 12, 5, 4), 0x6e8e4a, { line: 1.8 }); },
+      honey() {
+        S(() => { g.beginPath(); g.moveTo(18, 22); g.lineTo(46, 22); g.lineTo(48, 54); g.quadraticCurveTo(32, 60, 16, 54); g.closePath(); }, 0xe8b84a, { light: '#FFE6A0' });
+        S(rrect(16, 14, 32, 9, 3), 0xc9a27a, { line: 2.2 }); line([[16, 18], [10, 26]], 2, '#8A6A4A');
+        S(() => { g.beginPath(); g.moveTo(22, 22); g.quadraticCurveTo(24, 32, 28, 30); g.quadraticCurveTo(30, 26, 32, 22); g.closePath(); }, 0xd9962a, { line: 0, light: false });
+      },
+      salt() { S(() => { g.beginPath(); g.moveTo(10, 50); g.quadraticCurveTo(32, 16, 54, 50); g.closePath(); }, 0xf4f2ec, { dark: 0xc8c4ba }); for (const [x, y] of [[24, 40], [34, 34], [40, 44], [30, 46]]) S(rrect(x - 2, y - 2, 4, 4, 1), 0xffffff, { line: 1.2, light: false }); },
+      mussels() { for (const [x, y, a] of [[22, 36, -.6], [38, 30, .4], [34, 46, 1.2]]) { S(ell(x, y, 8, 15, a), 0x2a2c3a, { light: '#6A6E8A' }); line([[x - Math.sin(a) * 12, y + Math.cos(a) * 12], [x + Math.sin(a) * 12, y - Math.cos(a) * 12]], 1.4, '#5A5E7A'); } },
+      limpets() { for (const [x, y, r] of [[22, 40, 12], [42, 36, 10], [32, 22, 8]]) { S(() => { g.beginPath(); g.moveTo(x - r, y + r * .4); g.quadraticCurveTo(x, y - r * 1.1, x + r, y + r * .4); g.closePath(); }, 0xb8ae9a); for (const k of [-.5, 0, .5]) line([[x + k * r, y + r * .3], [x, y - r * .6]], 1.2, '#8A806A'); } },
+      egg() { S(() => { g.beginPath(); g.moveTo(32, 8); g.bezierCurveTo(50, 10, 52, 54, 32, 56); g.bezierCurveTo(12, 54, 14, 10, 32, 8); g.closePath(); }, 0xd8e4e6, { light: '#FFFFFF' }); for (const [x, y] of [[26, 24], [38, 30], [30, 40], [40, 44], [24, 46]]) S(circ(x, y, 2), 0x6e7a6a, { line: 0, light: false }); },
+      glowcap() { for (const [x, y, k] of [[24, 54, 1], [42, 56, .75]]) { S(rrect(x - 3 * k, y - 26 * k, 6 * k, 26 * k, 2), 0xbfe8f2, { line: 2 }); S(() => { g.beginPath(); g.moveTo(x - 14 * k, y - 24 * k); g.quadraticCurveTo(x, y - 44 * k, x + 14 * k, y - 24 * k); g.closePath(); }, 0x7fe0f0, { light: '#E8FFFF' }); } },
+      shrimp() { S(() => { g.beginPath(); g.moveTo(14, 26); g.bezierCurveTo(20, 8, 52, 10, 52, 32); g.bezierCurveTo(52, 46, 40, 54, 30, 50); g.lineTo(32, 42); g.bezierCurveTo(42, 42, 44, 30, 36, 24); g.bezierCurveTo(28, 20, 22, 26, 20, 30); g.closePath(); }, 0xf09a7a); for (const x of [26, 34, 42]) line([[x, 16], [x + 3, 26]], 1.4, '#B85A4A'); line([[14, 26], [4, 18]], 1.4, INK); line([[14, 26], [6, 30]], 1.4, INK); },
+      squid_ink() { S(() => { g.beginPath(); g.moveTo(24, 14); g.lineTo(40, 14); g.lineTo(40, 22); g.bezierCurveTo(54, 28, 54, 56, 32, 56); g.bezierCurveTo(10, 56, 10, 28, 24, 22); g.closePath(); }, 0x2b2a3a, { light: '#5A5A7A' }); S(rrect(23, 8, 18, 8, 2), 0xc9a27a, { line: 2 }); },
+      crab_pot() { S(rrect(8, 26, 48, 28, 4), 0xc9a27a, { light: false }); for (const x of [16, 24, 32, 40, 48]) line([[x, 28], [x, 52]], 2, '#8A6A4A'); for (const y of [34, 44]) line([[10, 40 + (y - 40)], [54, 40 + (y - 40)]], 1.6, '#8A6A4A'); rrect(8, 26, 48, 28, 4)(); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); line([[32, 26], [44, 8]], 1.6, '#CDB68A'); S(circ(46, 8, 5), 0xd9534a, { line: 2 }); },
+      reef_crab() { crab(0xd9653a); },
+      squid() { squid(0xe8a8b8); },
+      pufferfish() { puffer(0xd8c87a); },
+      sea_eel() { S(() => { g.beginPath(); g.moveTo(6, 44); g.bezierCurveTo(16, 20, 30, 50, 42, 30); g.bezierCurveTo(48, 20, 58, 20, 60, 26); g.bezierCurveTo(58, 32, 50, 30, 46, 36); g.bezierCurveTo(34, 58, 18, 34, 10, 50); g.closePath(); }, 0x3e4a4a, { light: '#7A8A8A' }); S(circ(54, 24, 2), '#FFFFFF', { line: 1, light: false }); },
+      rainbow_trout() { fish({ top: 0x7a8a6a, belly: 0xeee4d0, fin: 0x8a9a7a, extra: (cx, cy, hw) => { line([[cx - hw + 8, cy + 2], [cx + hw - 4, cy + 2]], 3.2, '#E07A8A'); for (const [x, y] of [[-6, -6], [4, -7], [12, -4], [-12, -3]]) S(circ(cx + x, cy + y, 1.3), 0x2b2a2a, { line: 0, light: false }); } }); },
+      golden_koi() { fish({ top: 0xf0a030, belly: 0xffe08a, fin: 0xf4c060, H: 12, extra: (cx, cy, hw) => { for (const s2 of [-1, 1]) line([[cx - hw + 2, cy + 3], [cx - hw - 6, cy + 3 + s2 * 6]], 1.6, '#A06A20'); S(ell(cx + 2, cy - 4, 6, 4), 0xffffff, { line: 0, light: false }); } }); },
+      // cooked
+      roast_taro() { S(() => { g.beginPath(); g.moveTo(32, 14); g.bezierCurveTo(52, 16, 54, 44, 34, 56); g.bezierCurveTo(14, 52, 10, 20, 32, 14); g.closePath(); }, 0x6a4a3a); S(ell(30, 34, 10, 14, .2), 0xf0e6d6, { line: 2, light: false }); },
+      steamed_shellfish() { S(ell(32, 44, 26, 10), 0xa57a55); for (const [x, y, a] of [[22, 36, -.6], [36, 32, .4], [44, 40, 1.2]]) { S(ell(x, y, 6, 11, a), 0x2a2c3a, { light: '#6A6E8A' }); S(ell(x + 1, y, 3, 7, a), 0xe8a060, { line: 0, light: false }); } for (const x of [24, 36]) line([[x, 22], [x - 3, 14], [x + 1, 6]], 2, '#B8AFA6'); },
+      baked_egg() { S(() => { g.beginPath(); g.moveTo(32, 8); g.bezierCurveTo(50, 10, 52, 54, 32, 56); g.bezierCurveTo(12, 54, 14, 10, 32, 8); g.closePath(); }, 0xc9a070); for (const [x, y] of [[24, 30], [40, 40]]) S(ell(x, y, 5, 3, .4), 0x3a2a1a, { line: 0, light: false }); },
+      grilled_crab() { crab(0xb8402a, true); },
+      grilled_squid() { line([[4, 52], [60, 12]], 3, '#5E4434'); squid(0xc9805a, true); },
+      cooked_puffer() { line([[4, 44], [60, 24]], 3, '#5E4434'); puffer(0xb8905a, true); },
+      grilled_eel() { line([[4, 44], [60, 24]], 3, '#5E4434'); S(() => { g.beginPath(); g.moveTo(8, 40); g.bezierCurveTo(20, 26, 44, 38, 56, 24); g.lineTo(58, 30); g.bezierCurveTo(44, 46, 20, 34, 10, 46); g.closePath(); }, 0x6a4028); for (const x of [18, 30, 42]) line([[x, 30], [x - 3, 40]], 2, '#3A2214'); },
+      grilled_shrimp() { line([[4, 52], [60, 12]], 3, '#5E4434'); for (const [x, y] of [[20, 42], [34, 32], [48, 22]]) { S(() => { g.beginPath(); g.arc(x, y, 8, .4, 5.2); g.lineTo(x + 3, y); g.closePath(); }, 0xf08a5a); } },
+      // dishes
+      fish_taro() { plate(); S(ell(40, 38, 12, 9), 0x6a4a3a); S(ell(39, 38, 6, 5), 0xf0e6d6, { line: 0, light: false }); S(ell(24, 34, 14, 6, -.2), 0xa86a35); },
+      salted_fish() { plate(); S(ell(32, 34, 20, 8, -.15), 0xa86a35); for (const [x, y] of [[24, 30], [30, 34], [36, 30], [42, 34], [28, 38]]) S(rrect(x - 1.5, y - 1.5, 3, 3, 1), 0xffffff, { line: .8, light: false }); },
+      garlic_fish() { plate(); S(ell(30, 34, 18, 8, -.15), 0x8a5228); for (const [x, y] of [[44, 30], [46, 38]]) S(ell(x, y, 4, 5), 0xf4efe2, { line: 1.4 }); for (const [x, y] of [[22, 30], [32, 36]]) S(ell(x, y, 2.4, 1.4), 0x5e9a48, { line: 0, light: false }); },
+      shell_skewer() { line([[6, 54], [58, 10]], 3, '#C9A27A'); for (const [x, y, c] of [[18, 44, 0xe8a060], [30, 34, 0xb8ae9a], [42, 24, 0xe8a060]]) S(ell(x, y, 7, 6), c); },
+      honey_cake() { S(() => { g.beginPath(); g.moveTo(8, 36); g.lineTo(8, 46); g.bezierCurveTo(8, 56, 56, 56, 56, 46); g.lineTo(56, 36); g.closePath(); }, 0xc9a060); S(ell(32, 36, 24, 10), 0xe8b84a, { light: '#FFE6A0' }); for (const [x, y] of [[22, 34], [40, 38]]) S(circ(x, y, 3.4), 0xd8456a, { line: 1.4 }); S(() => { g.beginPath(); g.moveTo(14, 38); g.quadraticCurveTo(15, 46, 18, 44); g.quadraticCurveTo(19, 40, 20, 39); g.closePath(); }, 0xd9962a, { line: 0, light: false }); },
+      taro_chips() { for (const [x, y, a] of [[22, 40, -.4], [36, 32, .3], [42, 46, .9], [26, 26, 1.4]]) { S(ell(x, y, 11, 8, a), 0xf0d8a0); line([[x - 4, y], [x + 4, y + 1]], 1.2, '#C9A060'); } },
+      seafood_stew() { pot(0xc0603a); for (const [x, y, c] of [[22, 30, 0xd9653a], [34, 31, 0x2a2c3a], [42, 29, 0x5e5a2e], [28, 28, 0xf4efe2]]) S(ell(x, y, 4, 2.4), c, { line: 1.2, light: false }); },
+      sushi_roll() { for (const [x, y] of [[20, 38], [44, 38], [32, 24]]) { S(circ(x, y, 12), 0x2e3a26); S(circ(x, y, 9), 0xf4f0e8, { line: 1.4, light: false }); S(circ(x, y, 4), 0xe8907a, { line: 1.2, light: false }); } },
+      ink_rice() { plate(); S(ell(32, 36, 20, 7), 0x2b2a3a, { light: '#5A5A7A' }); S(ell(30, 30, 12, 5, -.2), 0xc9805a); for (const x of [22, 28, 34]) line([[x, 32], [x - 2, 40]], 1.4, '#E8A8B8'); },
+      puffer_sashimi() { plate(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; S(ell(32 + Math.cos(a) * 12, 34 + Math.sin(a) * 6, 6, 3, a), 0xf4ece4, { line: 1.2, light: false }); } S(circ(32, 34, 3), 0xd9534a, { line: 1, light: false }); },
+      honey_tea() { S(() => { g.beginPath(); g.moveTo(14, 22); g.lineTo(46, 22); g.lineTo(42, 54); g.lineTo(18, 54); g.closePath(); }, 0xd9c09a); S(ell(30, 22, 16, 4), 0xc99a4a, { line: 2, light: false }); g.beginPath(); g.arc(48, 36, 7, -1.4, 1.4); g.lineWidth = 3; g.strokeStyle = INK; g.stroke(); S(ell(30, 21, 4, 2, .5), 0x5fa84e, { line: 1, light: false }); for (const x of [24, 34]) line([[x, 14], [x - 3, 8], [x + 1, 2]], 2, '#B8AFA6'); },
+      breakfast() { plate(); S(ell(24, 34, 9, 7), 0xffffff); S(circ(24, 34, 3.6), 0xf2b03a, { line: 1.2, light: false }); S(ell(42, 32, 10, 5, -.3), 0xa86a35); S(ell(38, 40, 6, 4), 0x6a4a3a, { line: 1.6 }); },
+      glow_broth() { pot(0x7fe0f0, true); for (const [x, y] of [[24, 29], [38, 30]]) S(ell(x, y, 4, 2), 0xbfe8f2, { line: 1, light: false }); },
       cooked_fish() { line([[4, 44], [60, 24]], 3, '#5E4434'); fish({ top: 0xa86a35, belly: 0xd9a462, fin: 0x8a5228, H: 10, extra: (cx, cy) => { for (const dx of [-8, 2, 12]) line([[cx + dx + 3, cy - 8], [cx + dx - 3, cy + 8]], 2.4, '#5A3218'); } }); },
       catfish() { fish({ top: 0x6e6450, belly: 0xc9bc98, fin: 0x5a5040, extra: (cx, cy, hw) => { for (const d of [-1, 1]) line([[cx - hw + 3, cy + 2], [cx - hw - 4, cy + 2 + d * 7]], 1.6, INK); } }); },
       glass_carp() { fish({ top: 0xe2eff2, belly: 0xf4fbfc, fin: 0xcfe2e8, H: 13, extra: (cx, cy, hw) => { line([[cx - hw + 10, cy], [cx + hw - 6, cy]], 1.4, '#8FB2BC'); for (let x = cx - 12; x < cx + 16; x += 6) line([[x, cy - 7], [x, cy + 7]], 1.2, '#8FB2BC'); } }); },

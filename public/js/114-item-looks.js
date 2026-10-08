@@ -420,6 +420,58 @@
       P(g, cyl(.058, .058, .004, 18), M(0xe0bc78), 0, .019, 0);
       for (const [x, z] of [[-.02, .01], [.015, -.02], [.025, .02], [-.005, -.03]]) P(g, ball(.011, 8, 6), M(0xd8456a), x, .024, z);
     },
+    // foraging, the second lot
+    garlic(g) {
+      S(P(g, ball(.035, 10, 8), M(0xf4efe2), 0, -.03, 0), 1, .9, 1);
+      for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2; stick(g, [[0, -.01, 0], [Math.cos(a) * .01, .04, Math.sin(a) * .01], [Math.cos(a) * .025, .1, Math.sin(a) * .025]], .006, .003, M(0x5e9a48), 8, 4); }
+    },
+    taro(g) { const m = P(g, lump(.06, 31, .12), M(0x8a6a7a)); S(m, 1, 1.3, 1); P(g, cyl(.012, .016, .03, 6), M(0x6e8e4a), 0, .08, 0); },
+    honey(g) {
+      P(g, new THREE.LatheGeometry([[.001, -.05], [.04, -.05], [.05, -.02], [.045, .03], [.03, .045], [.032, .055], [.001, .055]].map(([r, y]) => new THREE.Vector2(r, y)), 14), M(0xe8b84a, { transparent: true, opacity: .9 }));
+      P(g, cyl(.034, .034, .015, 12), M(0xc9a27a), 0, .06, 0);
+    },
+    salt(g) { P(g, cyl(.035, .045, .07, 10), M(0xc9a27a)); S(P(g, ball(.036, 10, 6), M(0xf4f2ec), 0, .035, 0), 1, .5, 1); },
+    mussels(g) { for (let i = 0; i < 3; i++) R(S(P(g, ball(.022, 8, 6), M(0x2a2c3a), (i - 1) * .03, 0, (i % 2) * .02), .6, .5, 1.4), 0, i * .8, 0); },
+    limpets(g) { for (let i = 0; i < 3; i++) P(g, new THREE.ConeGeometry(.025, .022, 10), M(0xb8ae9a), (i - 1) * .035, 0, (i % 2) * .02); },
+    egg(g) { S(P(g, ball(.035, 12, 10), M(0xd8e4e6)), 1, 1.3, 1); },
+    glowcap(g) { P(g, cyl(.006, .009, .07, 6), B(0xbfe8f2)); S(P(g, ball(.028, 10, 6), B(0x7fe0f0), 0, .035, 0), 1, .6, 1); },
+    shrimp(g) { const pts = []; for (let i = 0; i <= 10; i++) { const a = i / 10 * PI * 1.2; pts.push([Math.cos(a) * .035, Math.sin(a) * .035, 0]); } stick(g, pts, .012, .004, M(0xf09a7a), 16, 6); },
+    squid_ink(g) { P(g, ball(.04, 10, 8), M(0x2b2a3a)); P(g, cyl(.014, .016, .025, 8), M(0xc9a27a), 0, .045, 0); },
+    crab_pot(g) {
+      for (const [x, z] of [[-.1, -.08], [.1, -.08], [-.1, .08], [.1, .08]]) P(g, cyl(.006, .006, .15, 4), M(0x8a6a4a), x, 0, z);
+      for (const y of [-.07, 0, .07]) for (const [w, d, x, z] of [[.21, .01, 0, -.08], [.21, .01, 0, .08], [.01, .17, -.1, 0], [.01, .17, .1, 0]]) P(g, new THREE.BoxGeometry(w, .01, d), M(0x8a6a4a), x, y, z);
+    },
+    reef_crab(g) { crabModel(g, 0xd9653a); },
+    grilled_crab(g) { crabModel(g, 0xb8402a); },
+    squid(g) { squidModel(g, 0xe8a8b8); },
+    grilled_squid(g) { squidModel(g, 0xc9805a); stick(g, [[0, -.14, 0], [0, .1, 0]], .004, .004, M(0xd2b48a), 2, 5); },
+    pufferfish(g) { pufferModel(g, 0xd8c87a, true); },
+    cooked_puffer(g) { pufferModel(g, 0xb8905a, false); },
+    sea_eel(g) { const pts = []; for (let i = 0; i <= 12; i++) pts.push([Math.sin(i * .9) * .03, .12 - i * .025, Math.cos(i * .7) * .015]); stick(g, pts, .018, .008, M(0x3e4a4a), 24, 7); },
+    grilled_eel(g) { const pts = []; for (let i = 0; i <= 10; i++) pts.push([Math.sin(i * .9) * .025, .1 - i * .022, 0]); stick(g, pts, .016, .008, M(0x6a4028), 20, 6); stick(g, [[0, -.14, .02], [0, .12, .02]], .004, .004, M(0xd2b48a), 2, 5); },
+    rainbow_trout(g) { fish(g, { L: .3, H: .075, W: .06, top: 0x7a8a6a, belly: 0xeee4d0, fin: 0x8a9a7a, extra: (g, o) => { R(P(g, new THREE.BoxGeometry(o.L * .7, .012, o.W * 1.02), M(0xe07a8a), 0, 0, 0), 0, 0, 0); } }); },
+    golden_koi(g) { fish(g, { L: .28, H: .09, W: .07, top: 0xf0a030, belly: 0xffe08a, fin: 0xf4c060 }); },
+    roast_taro(g) { const m = P(g, lump(.06, 31, .12), M(0x6a4a3a)); S(m, 1, 1.3, 1); S(P(g, ball(.035, 8, 6), M(0xf0e6d6), .03, .02, .03), 1, 1, .4); },
+    steamed_shellfish(g) { bowlOf(g, [0x2a2c3a, 0xe8a060, 0xb8ae9a, 0xe8a060]); },
+    baked_egg(g) { S(P(g, ball(.035, 12, 10), M(0xc9a070)), 1, 1.3, 1); },
+    grilled_shrimp(g) { stick(g, [[0, -.12, 0], [0, .12, 0]], .004, .004, M(0xd2b48a), 2, 5); for (const y of [-.05, .02, .09]) R(P(g, new THREE.TorusGeometry(.022, .009, 6, 10, PI * 1.4), M(0xf08a5a), 0, y, 0), 0, PI / 2, 0); },
+    fish_taro(g) { plateOf(g, [[0xa86a35, .05, .02, 1.6], [0x6a4a3a, -.04, -.02, 1]]); },
+    salted_fish(g) { plateOf(g, [[0xa86a35, 0, 0, 2], [0xffffff, .02, .015, .3], [0xffffff, -.02, -.01, .3]]); },
+    garlic_fish(g) { plateOf(g, [[0x8a5228, 0, 0, 2], [0xf4efe2, .05, .03, .5], [0x5e9a48, -.03, .02, .3]]); },
+    shell_skewer(g) { stick(g, [[0, -.12, 0], [0, .12, 0]], .004, .004, M(0xc9a27a), 2, 5); for (const [y, c] of [[-.05, 0xe8a060], [0, 0xb8ae9a], [.05, 0xe8a060]]) S(P(g, ball(.02, 8, 6), M(c), 0, y, 0), 1.2, .8, 1.2); },
+    honey_cake(g) { P(g, cyl(.06, .062, .035, 18), M(0xc9a060)); P(g, cyl(.058, .058, .006, 18), M(0xe8b84a), 0, .02, 0); for (const [x, z] of [[-.02, .01], [.025, .02]]) P(g, ball(.011, 8, 6), M(0xd8456a), x, .025, z); },
+    taro_chips(g) { for (let i = 0; i < 5; i++) R(S(P(g, cyl(.025, .025, .004, 10), M(0xf0d8a0), (i - 2) * .015, i * .006, (i % 2) * .015), 1, 1, .8), .4 * i, 0, .3); },
+    seafood_stew(g) { potOf(g, 0xc0603a, [0xd9653a, 0x2a2c3a, 0x5e5a2e]); },
+    glow_broth(g) { potOf(g, 0x7fe0f0, [0xbfe8f2, 0xbfe8f2], true); },
+    sushi_roll(g) { for (const x of [-.04, 0, .04]) { R(P(g, cyl(.02, .02, .025, 12), M(0x2e3a26), x, 0, 0), PI / 2, 0, 0); R(P(g, cyl(.016, .016, .027, 12), M(0xf4f0e8), x, 0, 0), PI / 2, 0, 0); R(P(g, cyl(.007, .007, .028, 8), M(0xe8907a), x, 0, 0), PI / 2, 0, 0); } },
+    ink_rice(g) { plateOf(g, [[0x2b2a3a, 0, 0, 2], [0xc9805a, .01, .01, 1]]); },
+    puffer_sashimi(g) { plateOf(g, [[0xf4ece4, .04, 0, .6], [0xf4ece4, -.04, 0, .6], [0xf4ece4, 0, .04, .6], [0xf4ece4, 0, -.04, .6], [0xd9534a, 0, 0, .3]]); },
+    honey_tea(g) {
+      P(g, new THREE.LatheGeometry([[.001, -.04], [.035, -.04], [.04, .03], [.038, .032]].map(([r, y]) => new THREE.Vector2(r, y)), 14), M(0xd9c09a, { side: THREE.DoubleSide }));
+      R(P(g, new THREE.CircleGeometry(.036, 14), M(0xc99a4a), 0, .02, 0), -PI / 2, 0, 0);
+      R(P(g, torus(.018, .005, PI * 1.2), M(0xd9c09a), .042, 0, 0), 0, 0, -PI / 2);
+    },
+    breakfast(g) { plateOf(g, [[0xffffff, -.035, 0, 1], [0xf2b03a, -.035, 0, .4], [0xa86a35, .035, .01, 1.3], [0x6a4a3a, .01, -.04, .7]]); },
     cooked_fish(g) { fish(g, { L: .3, H: .08, W: .065, top: 0xa86a35, belly: 0xd9a462, fin: 0x8a5228, extra: (g, o) => {
       for (const x of [-.07, 0, .07]) R(P(g, new THREE.BoxGeometry(.01, o.H * .95, o.W * 1.04), M(0x5a3418), x, 0, 0), 0, 0, .35);
       stick(g, [[o.L / 2 + .12, -.005, 0], [-o.L / 2 + .02, 0, 0]], .0045, .0045, M(0xd2b48a), 2, 5);
@@ -536,10 +588,41 @@
     },
   };
 
+  // the second lot of foraging's shapes: a crab, a squid, a pufferfish, a plate, a bowl and a pot of something
+  function crabModel(g, col) {
+    S(P(g, ball(.05, 12, 8), M(col)), 1.2, .5, 1);
+    for (const sd of [-1, 1]) {
+      for (let k = 0; k < 3; k++) stick(g, [[sd * .04, -.005, -.02 + k * .02], [sd * .08, .005, -.025 + k * .025], [sd * .1, -.03, -.03 + k * .03]], .005, .004, M(col), 6, 4);
+      stick(g, [[sd * .03, 0, .04], [sd * .05, .01, .07]], .007, .007, M(col), 4, 5); S(P(g, ball(.02, 8, 6), M(col), sd * .055, .012, .085), 1, .7, 1.2);
+    }
+  }
+  function squidModel(g, col) {
+    P(g, new THREE.ConeGeometry(.035, .12, 10), M(col), 0, .05, 0);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * PI * 2; stick(g, [[Math.cos(a) * .02, -.01, Math.sin(a) * .02], [Math.cos(a) * .03, -.06, Math.sin(a) * .03], [Math.cos(a) * .02, -.1, Math.sin(a) * .02]], .006, .002, M(col), 8, 4); }
+  }
+  function pufferModel(g, col, spines) {
+    P(g, ball(.05, 12, 10), M(col));
+    if (spines) for (let i = 0; i < 18; i++) { const a = i * 2.4, b = Math.acos(1 - 2 * (i + .5) / 18), d = new V3(Math.sin(b) * Math.cos(a), Math.cos(b), Math.sin(b) * Math.sin(a)); along(P(g, new THREE.ConeGeometry(.006, .025, 4), M(0x8a7a3a), d.x * .055, d.y * .055, d.z * .055), d); }
+    P(g, new THREE.ConeGeometry(.025, .04, 4), M(col), -.06, 0, 0).rotation.z = PI / 2;
+  }
+  function plateOf(g, bits) {
+    P(g, cyl(.08, .07, .012, 20), M(0xf4efe2));
+    for (const [c, x, z, k] of bits) S(P(g, ball(.02 * k, 10, 6), M(c), x, .012, z), 1.2, .45, 1);
+  }
+  function bowlOf(g, cols) {
+    P(g, new THREE.LatheGeometry([[.001, -.03], [.03, -.03], [.055, .0], [.06, .02]].map(([r, y]) => new THREE.Vector2(r, y)), 16), M(0xa57a55, { side: THREE.DoubleSide }));
+    cols.forEach((c, i) => S(P(g, ball(.016, 8, 6), M(c), Math.cos(i * 1.6) * .025, .012, Math.sin(i * 1.6) * .025), 1.3, .6, 1));
+  }
+  function potOf(g, soup, bits, glow) {
+    P(g, new THREE.LatheGeometry([[.001, -.04], [.05, -.04], [.065, -.01], [.065, .04], [.06, .045]].map(([r, y]) => new THREE.Vector2(r, y)), 18), M(0x5e5a56, { side: THREE.DoubleSide }));
+    R(P(g, new THREE.CircleGeometry(.062, 18), glow ? B(soup) : M(soup), 0, .03, 0), -PI / 2, 0, 0);
+    bits.forEach((c, i) => S(P(g, ball(.012, 8, 6), M(c), Math.cos(i * 2.1) * .03, .034, Math.sin(i * 2.1) * .03), 1.3, .5, 1));
+    for (const sd of [-1, 1]) R(P(g, torus(.015, .004, PI), M(0x3e3a36), sd * .068, .03, 0), 0, PI / 2, 0);
+  }
   // fish hang by the tail, lumps of things sit in the palm, tools and gear are held as built
-  const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char']);
+  const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char', 'rainbow_trout', 'golden_koi']);
   const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'bronze_pick', 'bronze_axe', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
-    'torch', 'crystal_lamp', 'oil', 'raft', 'zipline', 'fur_cloak', 'bait']);
+    'torch', 'crystal_lamp', 'oil', 'raft', 'zipline', 'fur_cloak', 'bait', 'crab_pot']);
   const box = new THREE.Box3(), mid = new V3();
   function held(key) {
     if (!WG.feature('items2')) return null;

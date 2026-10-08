@@ -73,8 +73,9 @@ const methods = {
   potsView() { return (this.pots || []).map(k => ({ id: k.id, x: k.x, z: k.z, by: k.by, n: Object.values(k.catch || {}).reduce((a, b) => a + b, 0) })); },
   sendPots() { if (this.players.size) this.broadcast({ t: 'pots', list: this.potsView() }); },
   potsSave() { return (this.pots || []).map(k => ({ ...k, catch: k.catch ? { ...k.catch } : null })); },
-  setCrabPot(p) {
+  setCrabPot(p, { a } = {}) {
     if (!on() || p.dead || p.under) return;
+    if (typeof a === 'number' && Number.isFinite(a)) p.face = a;   // (where you aim)
     const h = this.held(p);
     if (!h || h.key !== 'crab_pot') return;
     const x = r2(p.x + Math.sin(p.face) * 1.6), z = r2(p.z + Math.cos(p.face) * 1.6), g = heightAt(x, z), P = F().POT;
@@ -181,7 +182,7 @@ const uses = {
 };
 
 const messages = {
-  'pot-set'(p) { return this.setCrabPot(p); },
+  'pot-set'(p, msg) { return this.setCrabPot(p, msg); },
   'pot-take'(p, msg) { return this.takeCrabPot(p, msg); },
 };
 

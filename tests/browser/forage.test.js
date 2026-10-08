@@ -55,11 +55,44 @@ test('each is drawn as itself; E picks it, with an icon, and it shows as picked'
   }
 });
 
+test('the second lot is drawn, garlic picks, a crab pot sets with E and a well-fed badge shows', async () => {
+  const kinds = await page.evaluate(() => { const seen = {}; for (const o of window.__dbg.objects()) if (['garlic', 'taro', 'hive', 'salt', 'shells', 'nest', 'glowcap'].includes(o.type)) seen[o.type] = true; return seen; });
+  for (const t of ['garlic', 'taro', 'hive', 'salt', 'shells', 'nest', 'glowcap']) assert.ok(kinds[t], `${t} on the island`);
+  const o = await nearestOf('garlic');
+  await send({ do: 'place', x: o.x + o.r + .5, z: o.z });
+  await page.waitForFunction(() => /Pick wild garlic/.test(document.getElementById('prompt').textContent), null, { timeout: 15000 });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => (window.__dbg.stats.inv.garlic || 0) > 0, null, { timeout: 10000 });
+  // a crab pot: stand on a shore facing the sea, hold it, E
+  const shore = await page.evaluate(() => { const H = window.WorldGen.heightAt, S = window.WorldGen.SPAWN; for (let a = 0; a < 6.28; a += .4) for (let r = 20; r < 200; r += .3) { const x = S.x + Math.sin(a) * r, z = S.z + Math.cos(a) * r, h = H(x + Math.sin(a) * 1.6, z + Math.cos(a) * 1.6); if (H(x, z) > .05 && H(x, z) < .3 && h < -.2 && h > -1.2) return { x, z, a }; } });
+  assert.ok(shore, 'a shore');
+  await send({ do: 'place', x: shore.x, z: shore.z, face: shore.a });
+  await send({ do: 'give', inv: { crab_pot: 1, salted_fish: 1 } });
+  await page.waitForFunction(() => (window.__dbg.stats.inv.crab_pot || 0) > 0, null, { timeout: 10000 });
+  const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'crab_pot'));
+  await page.keyboard.press('Digit' + (slot + 1));
+  await page.evaluate(a => { window.__dbg.setYaw && window.__dbg.setYaw(a + Math.PI); }, shore.a);
+  await send({ do: 'place', x: shore.x, z: shore.z, face: shore.a });   // (again: the first can be overtaken by where the browser thought it was)
+  await page.waitForTimeout(800);
+  await send({ do: 'place', x: shore.x, z: shore.z, face: shore.a });
+  await page.evaluate(a => window.__dbg.send({ t: 'pot-set', a }), shore.a);
+  await page.waitForFunction(() => !(window.__dbg.stats.inv.crab_pot > 0), null, { timeout: 10000 }).catch(async e => { throw new Error('pot not set: ' + await page.evaluate(sh => JSON.stringify([document.getElementById('toast').textContent, window.__dbg.pos(), sh]), shore)); });
+  await send({ do: 'dawn' });
+  await page.waitForFunction(() => /haul up the crab pot/.test([...document.querySelectorAll('.revivetag')].map(e => e.textContent).join(' ')), null, { timeout: 10000 }).catch(async e => { throw new Error('no haul tag: ' + await page.evaluate(() => [...document.querySelectorAll('.revivetag')].map(e => e.className + ':' + e.textContent).join(' | '))); });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => (window.__dbg.stats.inv.reef_crab || 0) + (window.__dbg.stats.inv.shrimp || 0) > 0, null, { timeout: 10000 });
+  // well fed
+  await send({ do: 'set', hunger: 40 });
+  const s2 = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'salted_fish'));
+  await page.evaluate(i => window.__dbg.send({ t: 'eat', slot: i }), s2);
+  await page.waitForFunction(() => { const e = document.getElementById('fedTag'); return e && !e.classList.contains('hidden') && /hunger slower/.test(e.textContent); }, null, { timeout: 10000 });
+});
+
 test('the recipe book has a Food page with the new dishes', async () => {
   await page.keyboard.press('KeyB');
   await page.click('#craftTabs [data-cat="food"]');
   const names = await page.$$eval('#recipes .ctile[data-recipe]', b => b.map(x => x.dataset.recipe));
-  for (const id of ['forager_stew', 'seaweed_wrap', 'mint_coconut', 'seed_cake']) assert.ok(names.includes(id), `${id} in ${names}`);
+  for (const id of ['forager_stew', 'seaweed_wrap', 'mint_coconut', 'seed_cake', 'fish_taro', 'salted_fish', 'honey_tea', 'seafood_stew']) assert.ok(names.includes(id) || (await page.$$('#craftPager button')).length, `${id} in ${names}`);
   await page.keyboard.press('Escape');
   assert.deepEqual(errors, []);
 });

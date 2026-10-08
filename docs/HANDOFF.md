@@ -421,6 +421,18 @@ planned separately by Thaqif):
   `public/js/111-forage.js` (the models), icons in 239, held models in 114; on the Landing the
   decorative toadstools (090) aren't drawn, so every mushroom you see can be picked. Tests:
   `tests/server/forage.test.js`, `tests/browser/forage.test.js`.
+  The second lot (same flag): wild garlic, taro (shovel in hand), beehives (sting `FORAGE.STING`
+  without a torch in hand), salt rocks, shellfish rocks (only at low tide: `Caves.tideLevel` under
+  `FORAGE.LOW_TIDE`), nests and glowcaps (night only), placed after the first lot. New fish in
+  `server/content/fish.js` with `tide`, `deep`, `dawn` and `extra` (checked in fishing.js `fishFor`).
+  Crab pots: `pot-set` / `pot-take`, filled by `onDawn`, saved in `islands.pots` (migration 0013),
+  sent as `pots`. Recipes can have `water: 1` (a drink from a clean bucket, `useWater`) and
+  `at: 'cookhouse'` (`cookhouseCheck`: the built Cooking Shelter, or a lit fire with no village);
+  making a forage recipe `discover`s it (journal category `dishes`). Food with `fed: [kind, s]`
+  sets `p.fed` (`fedBy`: calm, full, warm in players.js and warmth.js; energy; sight in the
+  browser), sent in `me.fed`. Browser: 111-forage.js (models; shellfish and glowcaps follow the
+  tide and the night in an onFrame), `393-crab-pots-and-meals.js` (pots, E, the tag, the well-fed
+  badge, `UI.fed`, `UI.cookhouseNear`).
 - **Fighting (P6, flag `combat`, on).** `server/systems/combat.js`: `attack` (the
   weapon in hand, `RULES.COMBAT.WEAPONS`; reach and arc with `LAG` slack; heavy, a sword's
   combo, the sling's stones; tags for weaknesses incl. 'light' and 'silver'; a shove, except a boss mid-attack, `mob.telegraphed`), `dodge`

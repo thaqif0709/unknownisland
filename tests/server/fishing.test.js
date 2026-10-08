@@ -177,6 +177,8 @@ test('a raw fish cooks at a lit fire', async () => {
 
 test('every Landing fish bites in its own water, and the lantern fish only on full-moon nights', () => {
   const { Island } = require('../../server/world');
+  const was = WG.features();
+  WG.setFeatures({ ...was, forage: false });   // (foraging's fish have their own test: forage.test.js)
   const bites = (water, time, fullMoon) => Island.prototype.fishFor.call({ time, env: { fullMoon, rain: false } }, water, 0, 60).map(c => c.f.key).sort();
   const NIGHT = 0, NOON = .5;
   assert.deepEqual(bites('sea', NOON, false), ['silverfin']);
@@ -185,6 +187,7 @@ test('every Landing fish bites in its own water, and the lantern fish only on fu
   assert.deepEqual(bites('sea', NIGHT, true), ['lantern_fish', 'silverfin']);
   assert.deepEqual(bites('spring', NOON, false), ['pool_minnow']);
   // every fish of the Landing is in one of those
-  assert.deepEqual(CONTENT.FISH.filter(f => f.region === 'landing').map(f => f.key).sort(), ['lantern_fish', 'pool_minnow', 'silverfin']);
+  assert.deepEqual(CONTENT.FISH.filter(f => f.region === 'landing' && !f.flag).map(f => f.key).sort(), ['lantern_fish', 'pool_minnow', 'silverfin']);
   for (const f of CONTENT.FISH) assert.ok(WG.ITEMS[f.key] && WG.itemInfo(f.key).cooks, `${f.key} is an item that cooks`);
+  WG.setFeatures(was);
 });

@@ -1445,6 +1445,7 @@
   // The Fishing Dock's deck, once it's built: the height of its top over (x, z) (WG.dockDeckAt),
   // or null. You can walk out along it over the sea (380-jumping.js, 390-loop.js; the server agrees).
   UI.dockAt = (x, z) => (WG.feature('settlement') && village.stage != null && projs.list.some(p => p.id === 'dock' && p.built) ? WG.dockDeckAt(x, z) : null);
+  UI.villageProjects = () => projs.list;   // (the Cooking Shelter's recipes ask whether it's built: 393-crab-pots-and-meals.js)
   UI.net.on('welcome', m => { projs.builtKey = ''; projUpdate(m.village); });
   UI.net.on('village', projUpdate);
 
