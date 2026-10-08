@@ -2,7 +2,7 @@
 id: S9
 title: The Musician, music and celebrations
 lane: settlement
-owner: edvin
+owner: thaqif
 status: on-hold
 depends: [S3]
 flag: settlement
@@ -30,3 +30,4 @@ to be planned
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-08 thaqif: taken over from edvin (all open tasks are thaqif's now).

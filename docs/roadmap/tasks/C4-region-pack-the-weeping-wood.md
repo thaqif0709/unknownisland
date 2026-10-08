@@ -2,7 +2,7 @@
 id: C4
 title: Region pack: The Weeping Wood
 lane: content
-owner: edvin
+owner: thaqif
 status: review
 depends: [W5, W8, W9, P3, P9]
 flag: region-wood
@@ -45,3 +45,4 @@ server/regions/wood.js, new mob and boss files, server/content/*
   neighbour within 42 m, rope bridges between; stand on them via floorAt; the server shows you up
   there), drizzle and grey-green mist in the Wood, five waterfalls (RULES.WOOD.FALLS) and thinner
   grass on phones (WOOD.PHONE_GRASS). Left for review: someone checking 30 fps on a real phone.
+2026-10-08 thaqif: taken over from edvin (all open tasks are thaqif's now).
