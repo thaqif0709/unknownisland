@@ -3,12 +3,17 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer } = require('../helpers/server');
+const { resetVillage } = require('../helpers/village');
 const { WG } = require('../helpers/world');
 const CONTENT = require('../../server/content');
 
 let server;
 before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots,tools,fishing,rafts' } }); });
-after(async () => { if (server) await server.stop(); });
+after(async () => {
+  if (!server) return;
+  try { await resetVillage(server); } catch (e) {}   // (the village back as it was: with Postgres it carries over to the next file)
+  await server.stop();
+});
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const D = WG.SETTLEMENT.dock, R = WG.RULES.SETTLEMENT.DOCK_DECK;
 const onDeck = d => ({ x: D.x + Math.sin(D.face) * d, z: D.z + Math.cos(D.face) * d });

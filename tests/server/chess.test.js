@@ -3,6 +3,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer } = require('../helpers/server');
+const { resetVillage } = require('../helpers/village');
 const { WG } = require('../helpers/world');
 const Chess = require('../../server/shared/chess');
 
@@ -33,7 +34,11 @@ test('the rules: every move counted right, mate, stalemate, castling, en passant
 
 let server;
 before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots' } }); });
-after(async () => { if (server) await server.stop(); });
+after(async () => {
+  if (!server) return;
+  try { await resetVillage(server); } catch (e) {}   // (the village back as it was: with Postgres it carries over to the next file)
+  await server.stop();
+});
 const T = WG.SETTLEMENT.chess, find = (r, id) => r.list.find(v => v.id === id);
 const chessMsg = (c, f, timeout = 4000) => c.next(m => m.t === 'chess' && f(m), { timeout });
 
