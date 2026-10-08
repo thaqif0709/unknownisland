@@ -601,13 +601,15 @@
         // Extra stacked crates and tackle boxes.
         crate(local(-1.05,5.65),.72,.56,.36); crate(local(-.92,6.15),.62,.48,.31);
         crate(local(1.03,7.75),.82,.60,.40); crate(local(.92,8.30),.58,.45,.30);
-        // The crates, buckets, barrels and baskets on the deck are solid (each with its height over the
+        // The crates, buckets, barrels, baskets, the gutting table and the lamp post on the deck are solid (each with its height over the
         // sea, so you can still jump over one): walk round them.
         for (const [side, d, r, h] of [
           [-1.15, 1.0, .29, .4], [-1.12, 1.65, .25, .36], [1.15, 5.8, .29, .4], [-1.05, 5.65, .27, .38], [-.92, 6.15, .23, .33], [1.03, 7.75, .3, .42], [.92, 8.30, .22, .32],   // crates
           [-1.02, 2.55, .28, .45], [.82, 8.75, .26, .42], [1.18, 2.15, .24, .36],   // fish buckets and the bait bucket
           [-1.15, -.15, .26, .5], [1.10, 6.65, .24, .45], [-1.12, 9.15, .22, .42],   // barrels
           [-1.12, 7.9, .22, .3], [1.10, .25, .22, .3],   // baskets
+          [.55, -1.5, .34, .8], [1.15, -1.5, .34, .8],   // the gutting table by the shore end (two along its length)
+          [-1.45, -1.25, .12, 1.8],   // the lamp post at the dock's entrance
         ]) { const c = local(side, d); K.block(c.x, c.z, r, deck + h, deck); }
         // Rods actually lying across the planks.
         groundRod(local(.15,2.25),.18,1.0);
