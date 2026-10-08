@@ -162,7 +162,7 @@
   const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], noteName = n => NOTE[n % 12] + (Math.floor(n / 12) + 2);
   let played = 0;   // (notes you've played, for the tests)
   const WHITE_AT = [];   // the n of each white key, low to high (36 of them)
-  const piano = { open: false, oct: 2, down: new Map(), layout: prefs.pianoLayout === 'vp' ? 'vp' : 'daw' };   // oct: where the letters start, n = oct * 12 (0-3)
+  const piano = { open: false, oct: 2, down: new Map(), layout: prefs.pianoLayout === 'vp' ? 'vp' : 'daw' };   // oct: where the letters start, n = oct * 12 (0-4: at 4 they run from C6 up to the top C7, the rest silent)
   const pianoEl = document.createElement('div');
   pianoEl.className = 'panel gone'; pianoEl.id = 'pianoPanel';
   pianoEl.setAttribute('role', 'dialog'); pianoEl.setAttribute('aria-label', 'The village piano');
@@ -201,7 +201,7 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     const lo = piano.oct * 12, vp = piano.layout === 'vp';
     pianoEl.querySelector('#pianoLayout').textContent = vp ? 'Keys: Virtual Piano (Tab ⇄)' : 'Keys: Music app (Tab ⇄)';
     pianoEl.querySelector('.poct').classList.toggle('gone', vp);
-    pianoEl.querySelector('#pianoOct').textContent = `Letters: ${noteName(lo)} to ${noteName(lo + 17)}`;
+    pianoEl.querySelector('#pianoOct').textContent = `Letters: ${noteName(lo)} to ${noteName(Math.min(lo + 17, KEYS - 1))}`;
     pianoEl.querySelectorAll('[data-n]').forEach(k => {
       const n = +k.dataset.n, r = n - lo, l = vp ? vpLabel(n) : r >= 0 && r <= 17 ? LETTER[r] : null;
       k.classList.toggle('win', !vp && !!l); k.querySelector('b').textContent = l || '';
@@ -215,7 +215,7 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     savePrefs();
     piano.down.clear(); octLabel();
   }
-  const setOct = d => { piano.oct = Math.max(0, Math.min(3, piano.oct + d)); octLabel(); };
+  const setOct = d => { piano.oct = Math.max(0, Math.min(4, piano.oct + d)); octLabel(); };
   function pianoPlay(n) {
     if (n < 0 || n >= KEYS) return;
     sound('piano', n, VSITE.piano.x, VSITE.piano.z, 1);

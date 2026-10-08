@@ -67,6 +67,14 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   assert.equal((await mu()).played, before + 5, 'four keys and a click, five notes');
   const pos = await page.evaluate(() => window.__dbg.pos());
   assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
+  // X up to the top: the letters reach C7 (K is the C an octave above A)
+  for (let i = 0; i < 4; i++) await page.keyboard.press('KeyX');
+  assert.equal(await page.textContent('#pianoOct'), 'Letters: C6 to C7');
+  assert.equal(await page.textContent('#pianoPanel [data-n="60"] b'), 'K');
+  const b1 = (await mu()).played;
+  await page.keyboard.press('KeyK');
+  assert.equal((await mu()).played, b1 + 1, 'the top C plays');
+  for (let i = 0; i < 2; i++) await page.keyboard.press('KeyZ');
   // Tab: the virtual piano layout, every key one of the 61 (1 is the lowest C, Shift+1 the C sharp
   // above it), and V, a key now, doesn't get you up
   await page.keyboard.press('Tab');
