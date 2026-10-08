@@ -49,7 +49,7 @@ test('a quest step brings its villager up from the shore, and they keep a day', 
     assert.ok(dist(h, SITE.leanto) < 2 && h.pose === 'stand', 'sheltering');
     // something to celebrate: round the fire
     await a.test('set', { weather: 'clear' });
-    h = find(await a.test('villagers', { celebrate: true, steps: 60 }), 'hob');
+    h = find(await a.test('villagers', { celebrate: true, steps: 100 }), 'hob');   // (up to NOTICE s before setting off, then the walk from the lean-to's far end)
     assert.equal(h.pose, 'dance');
     await a.test('villagers', { celebrate: false });
     // kept with the village
