@@ -314,8 +314,8 @@ planned separately by Thaqif):
   `base` (heights over the sea: `K.block(x, z, r, top, base)`), so you can jump over them and wade under. Air heights while travelling are kept
   against that same clamped ground (`travelGround`), so you land on the deck where you see it. Other lanes ask
   `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
-  1 coconut makes 2. Browser (399-settlement.js): each site as stakes and a sign drawn on a canvas
-  with live totals, the building once built (the dock's jetty and the shelter; S6 makes the dock
+  1 coconut makes 2. Browser (399-settlement.js): each site as stakes (no signboards since 2026-10-08:
+  the prompt beside a site, `projTag`, shows its live totals), the building once built (the dock's jetty and the shelter; S6 makes the dock
   something to stand and fish on), the storehouse from the start (`PROJ_MODELS.store`: a storage hut on
   stilts set back from `WG.SETTLEMENT.store`, the chest you open with E out in front of it, at the spot
   itself, so `STORE_REACH` is unchanged), and the storehouse panel

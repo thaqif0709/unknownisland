@@ -78,7 +78,7 @@ test('V by a seat sits you on it, facing the fire', async () => {
 
 test('E at a project site gives to it; E at the storehouse opens it, to put things in (S2)', async () => {
   await page.waitForFunction(() => window.__dbg.projects && window.__dbg.projects().built, null, { timeout: 5000 });
-  // the Cooking Shelter's site: E gives what you carry that it needs, and the sign's totals change
+  // the Cooking Shelter's site: E gives what you carry that it needs, and its totals change
   await test_('give', { inv: { wood: 7, clay: 2 } });
   await goTo({ x: SITE.table.x + 1.5, z: SITE.table.z + 1.5 });
   await page.waitForFunction(() => window.__dbg.projects().near === 'cookhouse', null, { timeout: 5000 });

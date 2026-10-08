@@ -292,8 +292,8 @@
 
   // ================= Build projects and the storehouse (flag settlement, S2) =================
   // Each project (village.projects, from the welcome and every `village` message) stands at its spot
-  // (WG.SETTLEMENT[spot]) as a site: stakes, a frame and a sign with its totals, live. E there gives
-  // what you carry that it still needs. Built, it's the building, its sign carved with its givers.
+  // (WG.SETTLEMENT[spot]) as a site: stakes and a frame (what it still needs shows in the prompt
+  // beside it). E there gives what you carry that it still needs. Built, it's the building.
   // The storehouse is a chest by the fire, there from the start: E opens it, to put in and take out.
   const PROJ = {   // what each project is called and where it stands (the server's content/projects.js has the rest)
     dock: { name: 'The Fishing Dock', spot: 'dock' },
@@ -301,35 +301,14 @@
     piano: { name: 'The Village Piano', spot: 'piano' },   // (S9)
     chess: { name: 'The Chess Table', spot: 'chess' },
   };
-  const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {}, lights: [] };
-  const signTex = new Map();
+  const projs = { group: null, builtKey: '', list: [], store: {}, lights: [] };
   const itemName = k => (WG.ITEMS[k] || k);
-  function signDraw(p) {   // the sign's face: the name, then each material, or who built it
-    let t = signTex.get(p.id);
-    if (!t) { const c = document.createElement('canvas'); c.width = 512; c.height = 320; t = new THREE.CanvasTexture(c); signTex.set(p.id, t); }
-    const c = t.image, g = c.getContext('2d');
-    g.fillStyle = '#C9A77A'; g.fillRect(0, 0, 512, 320);
-    g.strokeStyle = '#5A4632'; g.lineWidth = 10; g.strokeRect(5, 5, 502, 310);
-    g.fillStyle = '#2B211F'; g.textAlign = 'center'; g.font = 'bold 44px Fredoka, sans-serif';
-    g.fillText(PROJ[p.id] ? PROJ[p.id].name : p.id, 256, 62);
-    g.font = '600 36px Fredoka, sans-serif';
-    if (p.built) {
-      g.fillText('Built by', 256, 124);
-      const names = p.givers.join(', '); g.font = '600 28px Fredoka, sans-serif';
-      const words = names.split(' '); let line = '', y = 170;
-      for (const w of words) { if (g.measureText(line + w).width > 460) { g.fillText(line, 256, y); line = ''; y += 36; } line += w + ' '; }
-      g.fillText(line, 256, y);
-    } else {
-      let y = 124;
-      for (const [k, n] of Object.entries(p.need)) { g.fillText(`${itemName(k)}  ${p.have[k] || 0} / ${n}`, 256, y); y += 52; }
-    }
-    t.needsUpdate = true;
-  }
   // ---- project models (the viewer page loads this part on its own: keep it to BK, THREE and K) ----
   // Each builds into K.g at `at`: K.y(x, z) is the ground's height, K.block(x, z, r, top, base) marks it
   // solid (from `base` up to `top`, heights over the sea, if they're given: you can jump over it, or
   // wade under it; or all the way up),
-  // K.sign(p, x, z, face) puts up a sign, K.fire is the village fire and K.sea the way to the water.
+  // K.fire is the village fire and K.sea the way to the water. (No signs: what a site still needs
+  // shows in the prompt by it, and who built it in the toast when it's done.)
   const PROJ_MODELS = {
     // the storehouse: a little storage hut on stilts, open to the fire, under a thatched roof. Plank
     // walls on three sides with battens, shelves along the back full of jars, pots, bowls, oil bottles,
@@ -942,12 +921,11 @@
         const q = along(-4.5); for (let i = 0; i < 4; i++) plank(g, [q.x + sx * .4, y(q.x, q.z) + .06 + i * .1, q.z + sz * .4], [2, .08, .3], [0, f + (i % 2) * .15, 0], M.wood);
         K.block(q.x + sx * .4, q.z + sz * .4, .8);
       }
-      const s=along(-3.5);K.sign(p,s.x+sx*2.15,s.z+sz*2.15,f+Math.PI);
     },
     // the Cooking Shelter (Thaqif's ramen-stall model, v6.8): corner stakes and a string; built, a cook's stall
     // under a roof of coconut leaves laid in overlapping rows, plank-built stools and trestle tables beside it
     // drawn 1.35 times its modelled size, so a frog fits at the counter and under the roof: built in a
-    // group of its own at the spot, scaled, the ground still followed and the sign left at its own size
+    // group of its own at the spot, scaled, the ground still followed
     cookhouse(K, at, built, p) {
       // It faces the camp fire, and sits SHIFT (model units) along its length from the spot, so its side
       // seating stays clear of the lantern post on that side.
@@ -959,8 +937,7 @@
       PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: -(K.fire.x - ox) / S, z: -(K.fire.z - oz) / S },
         y: (x, z) => (K.y(...w(x, z)) - gy) / S,
         block: (x, z, r) => K.block(...w(x, z), r * S),
-        seat: K.seat && ((x, z, face, top) => K.seat(...w(x, z), face, top * S)),
-        sign: (pp, x, z, face) => K.sign(pp, ...w(x, z), face) }, { x: 0, z: 0 }, built, p);
+        seat: K.seat && ((x, z, face, top) => K.seat(...w(x, z), face, top * S)) }, { x: 0, z: 0 }, built, p);
     },
     // the Village Piano (S9): an upright piano knocked together from wreck wood and scrap wire, on a
     // plank floor under a little roof of leaves, its keys toward the camp fire, a bench in front; a
@@ -1024,7 +1001,6 @@
         posts.forEach(([x, z]) => { const q = L(x, z); K.block(q.x, q.z, .1); });
         if (K.seat) { const B = VSITE.piano.bench; K.seat(B.x, B.z, B.face, top + .51); }
       }
-      const sg = L(1.7, 1.6); K.sign(p, sg.x, sg.z, f);
     },
     // the Chess Table: a slab of pale stone on a stone pedestal, a board inlaid in its top, a log stool
     // either side (white's on the left looking from the fire). The pieces on it are the game being
@@ -1066,7 +1042,6 @@
         K.block(at.x, at.z, .55);
         if (K.seat) for (const s of VSITE.chess.seats) K.seat(s.x, s.z, s.face, top - .29 - (y(s.x, s.z) - gy));   // (how high the stool's top is above the ground there)
       }
-      const sg = L(1.75, -.9); K.sign(p, sg.x, sg.z, f);   // (off to black's side, out of the way of the board)
     },
     cookhouseAt(K, at, built, p) {
       const { M, V, add, taperTube, plank } = BK, { g, y } = K;
@@ -1530,7 +1505,6 @@
         for(const c of corners)taperTube(g,[V(c.x,y(c.x,c.z),c.z),V(c.x,y(c.x,c.z)+.9,c.z)],.05,.04,M.wood2);
         for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];taperTube(g,[V(a.x,y(a.x,a.z)+.8,a.z),V(b.x,y(b.x,b.z)+.8,b.z)],.01,.01,M.bone);}
       }
-      const sg=local(-2.2,-2.3);K.sign(p,sg.x,sg.z,f+Math.PI);   // (out in front of the stall's corner, clear of its crates, facing the way the counter does)
     },
   };
   // ---- end project models ----
@@ -1538,29 +1512,15 @@
     if (projs.group) { scene.remove(projs.group); projs.group = null; }
     UI.blockers = UI.blockers.filter(o => o.type !== 'project');
     projs.seats = [];
-    projs.signs.clear();
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
     const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
     const block = (x, z, r, top, base) => UI.blockers.push({ type: 'project', state: {}, x, z, r, top, base });
-    const signs = [];
-    const sign = (p, x, z, face) => {   // a plank board between two legs, facing `face`, readable from both sides
-      const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);
-      for (const s of [-1, 1]) taperTube(g, [V(x + sx * s, gy, z + sz * s), V(x + sx * s, gy + 1.72, z + sz * s)], .055, .045, M.wood2);
-      add(g, new THREE.BoxGeometry(1.62, 1.04, .06), M.wood2, [x, gy + 1.15, z]).rotation.y = face;   // the board itself
-      for (const side of [1, -1]) {   // the painted face on each side, so neither reads backwards
-        const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex.get(p.id) }));
-        board.position.set(x + nx * .032 * side, gy + 1.15, z + nz * .032 * side); board.rotation.y = face + (side < 0 ? Math.PI : 0);
-        g.add(board); signs.push(board); noInk.add(board);
-      }
-      block(x, z, .5);
-    };
     projs.seats = [];
     const seat = (x, z, face, top) => projs.seats.push({ x, z, face, top });   // a stool you can sit on (a project's: the Cooking Shelter's)
-    const K = { g, y, block, sign, seat, fire: VSITE.fire, sea: VSITE.sea };
+    const K = { g, y, block, seat, fire: VSITE.fire, sea: VSITE.sea };
     PROJ_MODELS.store(K, VSITE.store);   // the storehouse, from the start
     for (const p of projs.list) {
       const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at || !PROJ_MODELS[p.id]) continue;
-      signDraw(p);
       PROJ_MODELS[p.id](K, at, p.built, p);
     }
     // The Fishing Dock, built (S6): places to sit on its edge, legs over the water, facing out, and at
@@ -1578,7 +1538,7 @@
     // A model's own Tidewife lanterns (the dock's): no lights of their own (each one costs every
     // pixel; the game lights them from its pool, UI.villageLamps), kept out of the bake and lit after
     // dark with the village's own lights.
-    const keep = [...signs], own = [];
+    const keep = [], own = [];
     g.updateMatrixWorld(true);
     g.traverse(o => { if (o.isLight) own.push(o); });
     own.forEach(o => o.parent.remove(o));
@@ -1606,7 +1566,6 @@
     projs.list = m.projects; projs.store = m.store || {};
     const key = village.stage + '|' + m.projects.map(p => p.id + (p.built ? 1 : 0)).join(',');
     if (key !== projs.builtKey || !projs.group) { projs.builtKey = key; layoutReady.then(projBuild); }
-    else for (const p of m.projects) signDraw(p);
     if (UI.panels.isOpen('storehouse')) storeRender();
   }
   // The Fishing Dock's deck, once it's built: the height of its top over (x, z) (WG.dockDeckAt),

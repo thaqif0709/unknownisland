@@ -79,7 +79,7 @@ const methods = {
     st.built = true; st.builtDay = this.day;
     console.log(`[island ${this.id}] ${pr.name} is built (${Object.values(st.givers).map(g => g.name).join(', ')})`);
     this.villageChanged();
-    if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Carved on it: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
+    if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Built by: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
     if (this.villagersCelebrate) this.villagersCelebrate();
   },
   // An admin's /build and /unbuild (to try things without gathering it all): a project finished

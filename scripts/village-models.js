@@ -62,15 +62,6 @@ ${models}
   const shoreY = (x, z) => z > 0 ? Math.min(1.2, .25 + z * .09) : -1.6;
   const flatY = () => 0;
   let world = null;
-  const signTex = (p, built) => {
-    const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');
-    g.fillStyle = '#C9A77A'; g.fillRect(0, 0, 512, 320); g.strokeStyle = '#5A4632'; g.lineWidth = 10; g.strokeRect(5, 5, 502, 310);
-    g.fillStyle = '#2B211F'; g.textAlign = 'center'; g.font = 'bold 44px system-ui, sans-serif'; g.fillText(p.name, 256, 62);
-    g.font = '600 36px system-ui, sans-serif';
-    if (built) { g.fillText('Built by', 256, 124); g.font = '600 30px system-ui, sans-serif'; g.fillText('you and your friends', 256, 172); }
-    else { let y = 124; for (const [k, n] of Object.entries(p.cost)) { g.fillText(ITEMS[k] + '  0 / ' + n, 256, y); y += 52; } }
-    const t = new THREE.CanvasTexture(c); return t;
-  };
   function show(id, built) {
     if (world) scene.remove(world);
     world = new THREE.Group(); scene.add(world);
@@ -82,16 +73,7 @@ ${models}
     const ground = new THREE.Mesh(groundGeo, softShared(dock ? 0xE8D7A6 : 0xA9BD84)); ground.receiveShadow = true; world.add(ground);
     if (dock) { const w = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.MeshLambertMaterial({ color: 0x79A6C0, transparent: true, opacity: .82 })); w.rotation.x = -Math.PI / 2; w.position.set(0, 0, -10); world.add(w); }
     const p = PROJ.find(x => x.id === id) || { name: 'The storehouse', cost: {} };
-    const K = { g: world, y, block() {}, fire: dock ? { x: 0, z: 20 } : { x: -9.5, z: 0 }, sea: Math.PI,
-      sign(pp, x, z, face) {
-        const gy = y(x, z), sx = Math.cos(face) * .82, sz = -Math.sin(face) * .82, nx = Math.sin(face), nz = Math.cos(face);   // (as the game's sign in 399)
-        for (const s of [-1, 1]) BK.taperTube(world, [BK.V(x + sx * s, gy, z + sz * s), BK.V(x + sx * s, gy + 1.72, z + sz * s)], .055, .045, BK.M.wood2);
-        BK.add(world, new THREE.BoxGeometry(1.62, 1.04, .06), BK.M.wood2, [x, gy + 1.15, z]).rotation.y = face;
-        for (const side of [1, -1]) {
-          const board = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .94), new THREE.MeshBasicMaterial({ map: signTex(p, built) }));
-          board.position.set(x + nx * .032 * side, gy + 1.15, z + nz * .032 * side); board.rotation.y = face + (side < 0 ? Math.PI : 0); world.add(board);
-        }
-      } };
+    const K = { g: world, y, block() {}, fire: dock ? { x: 0, z: 20 } : { x: -9.5, z: 0 }, sea: Math.PI };
     if (id === 'store') PROJ_MODELS.store(K, { x: 0, z: 0 });
     else PROJ_MODELS[id](K, { x: 0, z: dock ? 0 : 0 }, built, { id });
     world.traverse(o => { if (o.isMesh && o !== ground) { o.castShadow = true; o.receiveShadow = true; } });
