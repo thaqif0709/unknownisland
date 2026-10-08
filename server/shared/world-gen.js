@@ -383,6 +383,9 @@
       // height of the planks' top over the sea (y, not over the ground); STEP is how high a step
       // up onto it you take without jumping (its landward end sits a little above the sand).
       DOCK_DECK: { FROM: -3.2, TO: 10.2, HALF_W: 1.7, TOP: .6, STEP: .35 },
+      // The Cooking Shelter as drawn (399-settlement.js): SCALE times its model, facing the fire, slid SHIFT
+      // model units along its length; FOOT [a0, a1, b0, b1] is the model's footprint, whose ground is levelled.
+      COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 4.7, -2.0, 2.2] },
     },
     // The villagers (flag settlement, S3): frogs who live at the village (server/content/villagers.js).
     // Their day, by time of day (0-1, sunrise .25): asleep in the lean-to, up and about, at work, a
@@ -638,7 +641,20 @@
   const nearestSpring = (x, z) => SPRINGS.reduce((b, s) => Math.hypot(x - s.x, z - s.z) < Math.hypot(x - b.x, z - b.z) ? s : b);
 
   // The Landing's ground: today's island, exactly as it has always been.
+  // The ground the village's Cooking Shelter stands on (flag settlement) is levelled: inside its
+  // footprint flat, easing back into the slope over PAD_EASE m round it. Set once the site is known.
+  let shelterPad = null;
+  const PAD_EASE = 3;
   function landingHeightAt(x, z) {
+    const h = rawLandingHeightAt(x, z), P = shelterPad;
+    if (!P || !(activeFeatures || RULES.FEATURES).settlement) return h;
+    const dx = x - P.x, dz = z - P.z, a = Math.abs(dx * P.ax + dz * P.az) - P.hw, b = Math.abs(dx * P.bx + dz * P.bz) - P.hd;
+    const out = Math.hypot(Math.max(0, a), Math.max(0, b));   // how far outside the footprint
+    if (out >= PAD_EASE) return h;
+    const w = out <= 0 ? 1 : 1 - smooth(0, 1, out / PAD_EASE);
+    return h + (P.level - h) * w;
+  }
+  function rawLandingHeightAt(x, z) {
     // coves and headlands: big slow wobble plus a medium one, and a few carved bays
     const ang = Math.atan2(z, x);
     const warp = (fbm(x * .008 + 10, z * .008) - .47) * 110 + (fbm(x * .028 + 3, z * .028) - .47) * 30
@@ -1207,6 +1223,19 @@
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
       table: at(sea - Math.PI / 2, 9.5),   // (the Cooking Shelter's site, S2: east, clear of the lean-to and the posts)
       store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea } };
+  })();
+  // The Cooking Shelter's level ground (see landingHeightAt): its footprint as the browser draws it
+  // (RULES.SETTLEMENT.COOK: scaled, facing the fire, slid along), at the ground's average height there.
+  (() => {
+    const C = RULES.SETTLEMENT.COOK, at = SETTLEMENT.table, away = Math.atan2(at.x - SETTLEMENT.fire.x, at.z - SETTLEMENT.fire.z);
+    const ax = Math.cos(away), az = -Math.sin(away), bx = Math.sin(away), bz = Math.cos(away);   // along the stall, and away from the fire
+    const ox = at.x + ax * C.SHIFT * C.SCALE, oz = at.z + az * C.SHIFT * C.SCALE;
+    const [a0, a1, b0, b1] = C.FOOT, ca = (a0 + a1) / 2 * C.SCALE, cb = (b0 + b1) / 2 * C.SCALE;
+    const pad = { x: ox + ax * ca + bx * cb, z: oz + az * ca + bz * cb, ax, az, bx, bz, hw: (a1 - a0) / 2 * C.SCALE, hd: (b1 - b0) / 2 * C.SCALE };
+    let sum = 0, n = 0;
+    for (let i = -1; i <= 1; i += .25) for (let j = -1; j <= 1; j += .25) { sum += rawLandingHeightAt(pad.x + ax * pad.hw * i + bx * pad.hd * j, pad.z + az * pad.hw * i + bz * pad.hd * j); n++; }
+    pad.level = +(sum / n).toFixed(3);
+    shelterPad = pad;
   })();
 
   // The Fishing Dock's deck under (x, z): the height of its top (over the sea, y), or null when

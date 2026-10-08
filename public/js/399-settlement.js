@@ -923,7 +923,7 @@
     cookhouse(K, at, built, p) {
       // It faces the camp fire, and sits SHIFT (model units) along its length from the spot, so its side
       // seating stays clear of the lantern post on that side.
-      const S = 1.35, SHIFT = -.9, away = Math.atan2(at.x - K.fire.x, at.z - K.fire.z);
+      const S = RULES.SETTLEMENT.COOK.SCALE, SHIFT = RULES.SETTLEMENT.COOK.SHIFT, away = Math.atan2(at.x - K.fire.x, at.z - K.fire.z);   // (the ground under it is levelled to match: world-gen.js)
       const ox = at.x + Math.cos(away) * SHIFT * S, oz = at.z - Math.sin(away) * SHIFT * S, gy = K.y(ox, oz), G = new THREE.Group();
       G.position.set(ox, gy, oz); G.scale.setScalar(S); K.g.add(G);
       const w = (x, z) => [ox + x * S, oz + z * S];
