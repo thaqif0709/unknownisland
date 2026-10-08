@@ -412,6 +412,9 @@
       // you CALM a second more; notes are heard out to HEAR m; at most RATE notes a second from one
       // player; the bench is within BENCH m of where you stand to sit at the piano
       MUSIC: { RADIUS: 14, CALM: -2.5, HEAR: 45, RATE: 16, BENCH: 1.4, HEARD: 4 },
+      // the chess table (flag settlement): REACH m from a stool to sit at it; a villager playing you
+      // thinks THINK s a move (and looks DEPTH half-moves ahead); everyone within SEE m is sent the game
+      CHESS: { REACH: 1.4, THINK: [1.5, 4], DEPTH: 2, SEE: 60 },
     },
     // Pearls (flag pearls, with caves): an oyster in each rock pool of the sea cave
     // (server/regions/landing.js `pools`). E within REACH m opens it: a pearl, or one time in
@@ -1385,6 +1388,9 @@
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
       table: at(sea - Math.PI / 2, 9.5),   // (the Cooking Shelter's site, S2: east, clear of the lean-to and the posts)
       store: at(sea + Math.PI + .1, 7), dock: { ...at(sea, 20), face: sea },
+      // the chess table (S9's extra): south-east of the fire, between the Cooking Shelter and the path
+      // to the dock; its two stools either side, white on the left looking from the fire
+      chess: (() => { const p = at(sea - .78, 6.6), f = toFire(p), t = f + Math.PI / 2, st = k => { const q = { x: +(p.x + Math.sin(t) * .85 * k).toFixed(2), z: +(p.z + Math.cos(t) * .85 * k).toFixed(2) }; return { ...q, face: +Math.atan2(p.x - q.x, p.z - q.z).toFixed(3) }; }; return { ...p, face: f, seats: [st(-1), st(1)] }; })(),
       piano: (() => { const p = at(sea + 1.45, 6.5), f = toFire(p); return { ...p, face: f, bench: { x: +(p.x + Math.sin(f) * .95).toFixed(2), z: +(p.z + Math.cos(f) * .95).toFixed(2), face: +(f + Math.PI).toFixed(3) } }; })() };   // (the village piano's site, S9: west of the fire, its keys toward it; the bench between)
   })();
   // The Cooking Shelter's level ground (see landingHeightAt): its footprint as the browser draws it

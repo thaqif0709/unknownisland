@@ -299,6 +299,7 @@
     dock: { name: 'The Fishing Dock', spot: 'dock' },
     cookhouse: { name: 'The Cooking Shelter', spot: 'table' },
     piano: { name: 'The Village Piano', spot: 'piano' },   // (S9)
+    chess: { name: 'The Chess Table', spot: 'chess' },
   };
   const projs = { group: null, builtKey: '', signs: new Map(), list: [], store: {}, lights: [] };
   const signTex = new Map();
@@ -1024,6 +1025,48 @@
         if (K.seat) { const B = VSITE.piano.bench; K.seat(B.x, B.z, B.face, top + .51); }
       }
       const sg = L(1.7, 1.6); K.sign(p, sg.x, sg.z, f);
+    },
+    // the Chess Table: a slab of pale stone on a stone pedestal, a board inlaid in its top, a log stool
+    // either side (white's on the left looking from the fire). The pieces on it are the game being
+    // played (401-chess.js draws them from UI.chessTable). Unbuilt: stakes, a string and a stone.
+    chess(K, at, built, p) {
+      const { M, V, add, taperTube } = BK, { g, y } = K, f = at.face;
+      const G = new THREE.Group(), gy = y(at.x, at.z); G.position.set(at.x, gy, at.z); G.rotation.y = f; g.add(G);
+      const L = (x, z) => ({ x: at.x + Math.cos(f) * x + Math.sin(f) * z, z: at.z - Math.sin(f) * x + Math.cos(f) * z });   // local (x from white's stool to black's, z toward the fire) to the world
+      const ly = (x, z) => { const q = L(x, z); return y(q.x, q.z) - gy; };
+      const stone = softShared(0x9a9184), stoneD = softShared(0x7d766c), light = softShared(0xe6d3a8), dark = softShared(0x6b4a30), bark = softShared(0x5a3f2a), ring = softShared(0xb08a5e), moss = softShared(0x5f7d45);
+      const box = (w, h, d, m, x, yy, z) => add(G, new THREE.BoxGeometry(w, h, d), m, [x, yy, z]);
+      if (!built) {
+        const c = [[-1.3, -.8], [1.3, -.8], [1.3, .8], [-1.3, .8]];
+        for (const [x, z] of c) taperTube(G, [V(x, ly(x, z), z), V(x, ly(x, z) + .8, z)], .05, .04, M.wood2);
+        for (let i = 0; i < 4; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4]; taperTube(G, [V(ax, ly(ax, az) + .7, az), V(bx, ly(bx, bz) + .7, bz)], .01, .01, M.bone); }
+        box(.5, .35, .45, stone, 0, ly(0, 0) + .17, 0).rotation.y = .3;   // the stone it starts from
+      } else {
+        const base = Math.min(ly(-.4, -.4), ly(.4, -.4), ly(.4, .4), ly(-.4, .4)) - .05, top = ly(0, 0) + .78;
+        // the pedestal: a squat round of stone, a little moss on its foot
+        add(G, new THREE.CylinderGeometry(.2, .3, top - .06 - base, 10), stoneD, [0, (top - .06 + base) / 2, 0]);
+        add(G, new THREE.CylinderGeometry(.36, .4, .1, 10), stone, [0, base + .07, 0]);
+        for (let i = 0; i < 5; i++) { const a = i * 1.4 + .3; add(G, new THREE.SphereGeometry(.06, 6, 4), moss, [Math.cos(a) * .33, base + .12, Math.sin(a) * .33]).scale.set(1, .4, 1); }
+        // the slab, its edge, and the board: 8 by 8 inlaid squares (a1, dark, in white's left corner)
+        box(1.02, .07, .98, stone, 0, top - .03, 0);
+        box(.92, .012, .92, dark, 0, top + .006, 0);
+        const S = .1;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2) box(S, .006, S, light, (r - 3.5) * S, top + .015, (c - 3.5) * S);
+        // the stools: log rounds, their cut tops showing the rings
+        VSITE.chess.seats.forEach(s => {
+          const lx = Math.cos(f) * (s.x - at.x) - Math.sin(f) * (s.z - at.z), lz = Math.sin(f) * (s.x - at.x) + Math.cos(f) * (s.z - at.z), sy = ly(lx, lz);
+          add(G, new THREE.CylinderGeometry(.21, .24, top - .3 - sy + .05, 10), bark, [lx, (top - .3 + sy - .05) / 2, lz]);
+          add(G, new THREE.CylinderGeometry(.205, .205, .02, 10), ring, [lx, top - .3, lz]);
+        });
+        // the pieces' home: a group on the board, square (rank r, file c) at ((r - 3.5) * S, top, (c - 3.5) * S)
+        const pieces = new THREE.Group(); pieces.position.y = top + .02; G.add(pieces);
+        UI.chessTable = { pieces, S };
+        if (UI.chessRedraw) UI.chessRedraw();
+        // solid: the table; the stools are seats
+        K.block(at.x, at.z, .55);
+        if (K.seat) for (const s of VSITE.chess.seats) K.seat(s.x, s.z, s.face, top - .29 - (y(s.x, s.z) - gy));   // (how high the stool's top is above the ground there)
+      }
+      const sg = L(1.75, -.9); K.sign(p, sg.x, sg.z, f);   // (off to black's side, out of the way of the board)
     },
     cookhouseAt(K, at, built, p) {
       const { M, V, add, taperTube, plank } = BK, { g, y } = K;

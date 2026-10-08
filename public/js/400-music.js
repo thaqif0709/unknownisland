@@ -5,8 +5,8 @@
   // the piano is built, who's at it) and `note` messages (a note someone near you played).
   // - Reed plays when the server has him in his 'play' pose and he has something to play: his tunes,
   //   on the lute or (sitting at it) the piano, each from a little song book below.
-  // - The piano: sit on its bench (V) and press E, and a keyboard comes up: two octaves on the keys
-  //   (A S D F G H J K L ; ' white, W E T Y U O P black; Z and X shift the octave), or tap/click it.
+  // - The piano: E by its bench sits you at it and a keyboard comes up: 61 keys to tap or click, or
+  //   type in one of two layouts (Tab switches: a music app's, or virtualpiano.net's; see below).
   //   Every note goes to the server, which passes it to everyone near.
   // - An instrument in your hand (lute, seed shaker, log drum): click to play it (392-combat.js lets
   //   the click through), right-click for another note.

@@ -462,6 +462,9 @@ Goal: find out whether frogs gather at and come back to the village.
     a time. Players' own instruments: a seed shaker and a log drum (and the lute, held). Music near
     you calms dread. Celebrations: Reed plays, the villagers dance, sparks rise off the fire, and
     Hob sets out a free feast. All sound is synthesised in the browser (no audio files).
+  - **The Chess Table** (added with S9, Thaqif's ask): a project with two stools; real chess (the
+    server referees), the pieces on the table for anyone to watch; alone, a villager comes over and
+    plays you (a small look-ahead, friendly rather than strong). Games aren't saved.
 - **Phase 3, make it ours (S10):** more projects, decorations, trophies, records.
 - **Phase 4, part of the story (S11, S12):** villagers' memories, the Wanderer, the old
   settlement (Q28), and a fog breach only if it gets a story trigger (Q22).

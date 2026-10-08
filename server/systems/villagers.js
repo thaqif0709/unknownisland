@@ -114,6 +114,8 @@ const methods = {
       if (has('settlement')) return this.villagerLeanto(v, .5, 'stand');
       return seat();
     };
+    const chess = this.chessVillagerGoal && this.chessVillagerGoal(v);   // asked over for a game of chess (chess.js)
+    if (chess) return chess;
     if (Date.now() < (this.celebrateUntil || 0)) {
       if (v.def.work === 'seat' && this.reedPlays && this.reedPlays()) { const g = this.villagerWork(v); return { ...g, pose: 'play' }; }   // Reed plays for the dancing (S9)
       const a = SITE.sea + v.ix * (Math.PI * 2 / 5) + Date.now() / 1000 * .12, p = at(a, 4.6);

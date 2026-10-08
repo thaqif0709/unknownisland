@@ -446,6 +446,21 @@ planned separately by Thaqif):
   while the villagers dance. The piano's model is `PROJ_MODELS.piano` in 399-settlement.js (its
   bench a `K.seat`; villagers don't block it). Tests: `tests/server/music.test.js`,
   `tests/browser/music.test.js`.
+- **The chess table (flag `settlement`).** A project (`content/projects.js` `chess`, at
+  `WG.SETTLEMENT.chess`, its two stools `.seats`: 0 white, 1 black). The rules are
+  `server/shared/chess.js` (server and browser alike, `window.Chess`: positions as a 64-character board
+  string, legal moves with castling, en passant and promotion, `status` for check, mate, stalemate and
+  the fifty-move/bare-kings draws, and `ai(pos, depth)`, alpha-beta on material and a little position,
+  picking at random among near-best moves; checked by perft counts in the test).
+  `server/systems/chess.js`: `chess-sit` (beside a stool), `chess-leave`, `chess-move` (only legal,
+  only in turn), `chess-resign`, `chess-new`, `chess-ask` (the nearest awake villager takes the other
+  stool: villagers.js asks `chessVillagerGoal` before anything else, and their moves come from `ai`
+  after `CHESS.THINK` s once they're sat; at bedtime they leave). Getting up or walking off ends the
+  game; stools held by players who've left are freed. Everyone within `CHESS.SEE` m gets `{ t: 'chess' }`
+  (and whoever walks into range). Not saved. Browser: `public/js/401-chess.js` (the pieces on the
+  table from `UI.chessTable`, built by `PROJ_MODELS.chess` in 399-settlement.js; the board panel
+  `#chessPanel`, panel `chess`; E by a stool). Tests: `tests/server/chess.test.js`,
+  `tests/browser/chess.test.js`.
 - **The villagers' jobs (S4, flag `settlement`).** `server/systems/villagers.js` `villagerJob`: E
   beside Hob with something that `cooks` in hand cooks it (no fire); beside Rivet with a worn tool,
   mends it for `VILLAGERS.MEND` of `repairCost`. Every other talk to Wade gives `wadeTip()` (tide,

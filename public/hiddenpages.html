@@ -145,6 +145,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="tools"><td><kbd>E</kbd> at a lit hearth, worn tool in hand</td><td>Mend the tool</td></tr>
         <tr data-feature="settlement"><td><kbd>E</kbd> beside a villager</td><td>Talk to them</td></tr>
         <tr data-feature="settlement"><td><kbd>E</kbd> by the Village Piano's bench</td><td>Sit and play (click the keys, or type). <kbd>Tab</kbd> switches layout. Music app: <kbd>A</kbd>&ndash;<kbd>'</kbd> white keys, <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> black keys, <kbd>Z</kbd> / <kbd>X</kbd> an octave down / up. Virtual Piano: <kbd>1</kbd>&ndash;<kbd>M</kbd> all 36 white keys, <kbd>Shift</kbd> for the black ones. <kbd>Esc</kbd> to get up</td></tr>
+        <tr data-feature="settlement"><td><kbd>E</kbd> by a stool at the Chess Table</td><td>Sit and play chess: click a piece, then where it goes. <kbd>Esc</kbd> to get up</td></tr>
         <tr data-feature="settlement"><td>Click / right click, an instrument in hand</td><td>Play it (a lute, a seed shaker or a log drum)</td></tr>
         <tr data-feature="combat"><td>Click (mouse-look) or <kbd>R</kbd></td><td>Attack the way your frog faces; hold, then let go, for a heavy swing</td></tr>
         <tr data-feature="combat"><td><kbd>Shift</kbd> twice, quickly</td><td>Roll out of the way</td></tr>
@@ -642,6 +643,17 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Music calms you:</b> within <span data-r="SETTLEMENT.MUSIC.RADIUS"></span> m of someone playing, dread falls a little faster.</li>
         <li>Every sound is made as it plays: there are no recordings.</li>
       </ul>
+      <h3>The chess table</h3>
+      <ul>
+        <li><b>The Chess Table</b> is a project too: it needs <span data-project="chess"></span>, at its site between the fire and the Cooking Shelter. Built, it's a stone table with a carved chess set and a log stool either side: the left stool (looking from the fire) plays white, the right one black.</li>
+        <li><b>Sit and play:</b> <kbd>E</kbd> beside a stool sits you on it and opens the board. When both stools are taken a game begins. Click (or tap) one of your pieces and the dots show where it can go; click one to move there. A pawn that reaches the far side asks what it becomes. All the rules are kept: castling, en passant, check, checkmate, stalemate and the fifty-move draw.</li>
+        <li><b>On your own?</b> Press <b>Ask a villager to play</b> and whoever's awake and nearest comes over, sits across from you and plays black. They take a moment to think over each move.</li>
+        <li>The pieces on the table move as the game goes, so anyone nearby can watch. <b>Resign</b> gives up, <b>Play again</b> starts another game, and getting up (<kbd>Esc</kbd>, or walking off) ends the game.</li>
+      </ul>
+      <details class="spoiler"><summary>The villagers at the chessboard (spoiler)</summary><ul>
+        <li>Rivet and Fen look a move further ahead than the others and are the hardest to beat. Hob, Wade and Reed play a friendlier game.</li>
+        <li>They don't play at night: at bedtime they leave the game for another day.</li>
+      </ul></details>
       <details class="spoiler"><summary>Reed's lute, and celebrations (spoiler)</summary><ul>
         <li><b>Reed the Musician lost his lute in the wreck</b>, and he'll tell you about it. Standing with Rivet you can make a new one in the recipe book (a coconut, rope, wood and a piece of tide scrap). Hold it out to Reed (<kbd>E</kbd> beside him) and he plays it at the fire every evening from then on, little songs of his own, with the lute across his lap.</li>
         <li>Once the piano is built, Reed plays that instead, and gets up for you if you want a turn.</li>
@@ -915,6 +927,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="settlement"><b>The Chess Table:</b> a new project by the fire. Build it, sit on a stool and play a friend, every rule kept, with the pieces moving on the table for anyone watching. On your own, ask a villager over for a game.</li>
         <li data-feature="settlement"><b>Music:</b> build the Village Piano by the fire and sit down to play it (all 61 keys, typed in a music app's layout or Virtual Piano's, <kbd>Tab</kbd> to switch): everyone nearby hears every note as you play it. Make a seed shaker or a log drum to join in, and music near you calms your dread. Reed has a story about his lute, too, and when the village celebrates now there's a feast.</li>
         <li data-feature="settlement"><b>Fishing from the dock:</b> cast from the built Fishing Dock and bites come sooner, and two new fish only bite off it: the red snapper and, now and then by day, the great ocean sunfish. You can sit on the dock's edge (<kbd>V</kbd>) and set a raft afloat off its end.</li>
         <li data-feature="settlement"><b>Shared meals:</b> give Hob ready-to-eat food for the village's pot; at the next mealtime he sets out steaming bowls on the Cooking Shelter's counter for everyone. Take one, and eat it with friends or villagers nearby to be well fed.</li>

@@ -15,4 +15,6 @@ module.exports = [
     desc: 'A roof over a long table by the fire, for meals together.' },
   { id: 'piano', name: 'The Village Piano', spot: 'piano', cost: { wood: 60, stone: 10, rope: 6, scrap: 8 }, unlocks: 'piano',
     desc: 'An upright piano from wreck wood and scrap wire, under a little roof by the fire. Reed plays it of an evening; anyone can sit and play.' },
+  { id: 'chess', name: 'The Chess Table', spot: 'chess', cost: { wood: 30, stone: 16, scrap: 2 }, unlocks: 'chess',
+    desc: 'A stone-topped table with a carved chess set and a stool either side. Play a friend, or ask a villager for a game.' },
 ];

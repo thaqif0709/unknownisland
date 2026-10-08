@@ -92,6 +92,8 @@ Environment*). Existing players aren't affected.
   Music: build the Village Piano by the fire and sit at it (E) to play, live, for everyone nearby
   (all 61 keys, typed in a music app's layout or virtualpiano.net's, Tab to switch); make a seed shaker or log drum to join in, and give Reed
   the lute Rivet can make. Every sound is made in the browser as it plays, no recordings.
+  The Chess Table: build it by the fire, sit on a stool (E) and play a friend with every rule kept,
+  or ask a villager over for a game when nobody's around.
   Tools are items too (the `tools` flag, on): hold one (1-8) to use it. They wear out, break
   into one of their material, and can be mended at a lit hearth (hold it, press E).
 - **Calling out:** press **C** (phones: **Call**) and friends nearby hear you from your
@@ -158,7 +160,7 @@ left in a sack where you fell, until someone picks it up.
 - **The village** (with the settlement flag): one clearing on the Landing's north-east cove that everyone shares.
   It grows as the Landing's quest goes on, from a cold fire ring to a lit village; its fire never
   goes out, and you can sit on its logs (V). Everyone builds it up together: staked-out project
-  sites (the Fishing Dock, the Cooking Shelter, the Village Piano) take what you give with E, and a shared storehouse (a little
+  sites (the Fishing Dock, the Cooking Shelter, the Village Piano, the Chess Table) take what you give with E, and a shared storehouse (a little
   storage hut, its chest out in front) stands by the fire. Once built, you can walk out along the dock over the sea. Villagers wash up as the quest goes on and live there, each with a day of their
   own (sleep, work, meals, evenings at the fire); press E beside one to talk.
 - **The intro** plays the first time you arrive (Settings → Rewatch the intro).
