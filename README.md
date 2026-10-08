@@ -187,7 +187,9 @@ turns it off (it's off after a rejoin anyway).
 The big world is behind three flags that go together: `FEATURES=streaming,bigworld,farview`
 (chunks load around each player, the 5 km world, and the view out to 2 km).
 Caves (the Landing's sea cave, torches and the Dark, and the Crawler that lives down there)
-are their own flag: `caves`. It works with or without the big world. The Crawler's screams:
+are their own flag: `caves`. It works with or without the big world. How they look (a rocky
+outcrop round each mouth, and the sea cave's kelp, tide pools, glow-worms and the Crawler's lair)
+is `cavelooks`, on by default. The Crawler's screams:
 put sound clips in `public/sfx/crawler/` and list their names in `list.json` there (see the
 README in that folder); until then it uses a made-up screech.
 The Deep (tunnels far underground joining the caves: the Landing's sea cave to the Stairs'

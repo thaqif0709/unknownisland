@@ -67,6 +67,7 @@
           pos.push(p.x + rx * L, y, p.z + rz * L);
           const dark = cave.sea ? Math.min(1, p.s / 16) : 1;
           caveTmp.copy(floor ? caveSand : caveRock).lerp(caveRock, floor ? dark * .6 : 0).multiplyScalar(.85 + bump(p.s, u * 3) * .3);
+          if (UI.caveTint) UI.caveTint(cave, pos[pos.length - 3], y, pos[pos.length - 1], floor, caveTmp);   // (strata and the tide's marks: 137-cave-looks.js)
           col.push(caveTmp.r, caveTmp.g, caveTmp.b);
         };
         // the ring: floor, the right wall up, the arch over, the left wall down (walls in bands,
@@ -298,12 +299,13 @@
     const lit = [];
     const mine = torchOf(hero); if (mine) lit.push(mine);
     remotes.forEach(r => { const f = torchOf(r.av); if (f) lit.push(f); });
-    const now = performance.now() / 1000;
+    const now = performance.now() / 1000, big = WG.feature('cavelooks') ? 1.2 : 1;   // (with the caves dressed, a torch throws its light further: 137-cave-looks.js)
     torchLights.forEach((l, i) => {
       const f = lit[i];
       if (!f) { l.intensity = 0; return; }
       f.getWorldPosition(torchV); l.position.copy(torchV); l.position.y += .15;
-      l.intensity = 1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12;
+      l.distance = 13 * (big > 1 ? 1.25 : 1);
+      l.intensity = (1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12) * big;
       f.scale.set(1, 1 + Math.sin(now * 17 + i) * .18, 1);
     });
   });

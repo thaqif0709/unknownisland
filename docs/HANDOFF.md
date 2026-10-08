@@ -781,6 +781,19 @@ builds each region's cave (described in `server/regions/<id>.js`) for both sides
 `server/systems/caves.js` tracks who is underground (`p.under`), the tide in sea caves, the
 Dark, torches and muffled chat, and `135-caves.js` draws the tunnel, cuts the ground at the
 mouth and keeps you (and the camera) inside it. Details: CONTRACTS.md section 18.
+`137-cave-looks.js` (flag `cavelooks`, on) dresses them, all visual: a shell of rock hugging the
+tunnel wherever it's above the ground (its section pushed out by a craggy thickness of at least a
+metre, its front drawn in to the tunnel's edge), a heap of boulders on the shell (placed along its
+outside normal and sized to its thickness, so none reaches into the tunnel), a lintel stone,
+rubble, and a threshold that covers the ragged cut in the ground at the mouth; each region's
+colours (`LOOK`). It tints the tunnel's corners through `UI.caveTint` (135 asks): strata, and in a
+sea cave wet weedy rock below `TIDE.HIGH` with a barnacle line along it. The sea cave alone gets
+an inside: kelp down the dip, barnacles, stalactites (always 2.1 m clear of the floor), tide pools
+with anemones and starfish, shells, driftwood, glow-worms on the roof (MeshBasic, kept out of the
+ink, with a faint point light while you're in the cave), pale fungus at the branch (the way to the
+Deep) and the Crawler's lair at the chamber's end (claw marks, bones, fish skeletons, a net). The
+shell's flanks are `UI.blockers` (type `cavelook`) from outside. A torch's light is 1.2 times as
+bright and reaches a quarter further underground with the flag on. `UI.caveLooks()` is for tests.
 The sea cave's Crawler (C2) is a mob kind: `server/mobs/crawler.js` and
 `public/js/mobs/crawler.js`; its scream plays clips from `public/sfx/crawler/` (listed in
 `list.json` there) when there are any. Details: CONTRACTS.md section 8.
