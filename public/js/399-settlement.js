@@ -204,17 +204,18 @@
   }
 
   // Seats: you can stand on one, and V beside one sits you on it, facing the fire (380-jumping.js asks).
-  const seatNear = (x, z, r) => village.seats.find(s => Math.hypot(s.x - x, s.z - z) < r);
+  const seatNear = (x, z, r) => { let best = null, bd = r; for (const s of village.seats.concat(projs.seats || [])) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; best = s; } } return best; };   // (the village's log seats and the Cooking Shelter's stools)
+  const seatTop = s => (s.top != null ? s.top : villageRules().SEAT_TOP);
   // the lamps lend themselves to the fires' light pool at night (390-loop.js: the nearest lit things get a real light)
   const allLights = () => projs.lights.length ? village.lights.concat(projs.lights) : village.lights;   // (the village's, and the lanterns on its buildings)
   UI.villageLamps = () => allLights().filter(L => L.spotPos && L.k > .5).map(L => L.spotPos);   // (only the lit ones)
   // How the central fire burns, 0.3 (low embers, by day) to 1 (after dark): 390-loop.js scales it.
   UI.villageFireLevel = () => { const L = village.lights.find(q => q.fire); return L ? .3 + .7 * L.k : 1; };
-  UI.floorAt = (x, z) => (seatNear(x, z, .55) ? villageRules().SEAT_TOP : null);
+  UI.floorAt = (x, z) => { const s = seatNear(x, z, .55); return s && Math.hypot(s.x - x, s.z - z) < (s.top != null ? .3 : .55) ? seatTop(s) : null; };   // (a stool is smaller than a log)
   UI.seatSnap = () => {
     const s = seatNear(px, pz, 1.4);
     if (!s) return;
-    px = s.x; pz = s.z; face = s.face; hop.y = hop.floor = villageRules().SEAT_TOP;
+    px = s.x; pz = s.z; face = s.face; hop.y = hop.floor = seatTop(s);
   };
 
   UI.net.on('welcome', m => {
@@ -947,6 +948,7 @@
       PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: -(K.fire.x - ox) / S, z: -(K.fire.z - oz) / S },
         y: (x, z) => (K.y(...w(x, z)) - gy) / S,
         block: (x, z, r) => K.block(...w(x, z), r * S),
+        seat: K.seat && ((x, z, face, top) => K.seat(...w(x, z), face, top * S)),
         sign: (pp, x, z, face) => K.sign(pp, ...w(x, z), face) }, { x: 0, z: 0 }, built, p);
     },
     cookhouseAt(K, at, built, p) {
@@ -966,7 +968,8 @@
         const q=local(a,b),m=add(g,new THREE.BoxGeometry(...size),mat,[q.x,baseY+yy,q.z]);m.rotation.y=f+ry;return m;
       }
       // a stool knocked together from planks: three seat boards on two cleats, four square legs, a rail
-      function stool(a,b,rot=0){
+      function stool(a,b,rot=0,ta=a,tb=b+1){
+        if(K.seat){const q0=local(a,b),t0=local(ta,tb);K.seat(q0.x,q0.z,Math.atan2(t0.x-q0.x,t0.z-q0.z),.51);}   // (you can sit on it, facing the counter or its table)
         const q=local(a,b),gy=y(q.x,q.z),S=new THREE.Group();S.position.set(q.x,gy,q.z);S.rotation.y=f+rot+((a*7+b*3)%1-.5)*.12;g.add(S);
         for(let i=0;i<3;i++){const pl=add(S,new THREE.BoxGeometry(.44,.04,.13),i%2?cookWoodLight:counterM,[0,.49+(i%2)*.006,(i-1)*.14]);pl.rotation.y=(i-1)*.03;}
         for(const z of[-.15,.15])add(S,new THREE.BoxGeometry(.40,.05,.05),stallDark,[0,.445,z]);
@@ -1198,15 +1201,15 @@
         }
 
         // Four ramen-bar stools; center-front remains a little more open for serving.
-        for(const a of[-1.55,-.55,.55,1.55]) stool(a,-1.34);
+        for(const a of[-1.55,-.55,.55,1.55]) stool(a,-1.34,0,a,-.82);
 
         // Side seating extension: two small communal tables.
         // two trestle tables with the serving cart between them; a stool at each end of a table and
         // two along its outer side, none of them sharing a spot
         for(const [b,out] of[[-.22,-1],[1.26,1]]){
           trestle(3.18,b,1.30,.70,.74);
-          stool(2.36,b,Math.PI/2);stool(4.0,b,Math.PI/2);
-          stool(2.86,b+out*.64);stool(3.52,b+out*.64);
+          stool(2.36,b,Math.PI/2,3.18,b);stool(4.0,b,Math.PI/2,3.18,b);
+          stool(2.86,b+out*.64,0,2.86,b);stool(3.52,b+out*.64,0,3.52,b);
         }
 
         // Side seating canopy: the same full coconut fronds laid over a simple timber lean-to.
@@ -1392,7 +1395,19 @@
           const basin=add(g,new THREE.CylinderGeometry(.25,.18,.10,12),metalM,[q.x,baseY+.86,q.z]);
         }
 
-        K.block(at.x,at.z,1.45);
+        // Solid where it stands (in its own units; the stools aren't: you stand or sit on them): the
+        // counter, the cooking line and back wall, the posts, the side tables, the cart and the crates.
+        // The aisle behind the counter stays open from both ends, so the cook (and you) can walk in.
+        const solid=(a,b,r)=>{const q=local(a,b);K.block(q.x,q.z,r);};
+        for(let a=-1.9;a<=1.91;a+=.38)solid(a,-.82,.26);
+        for(const [a,r] of[[-1.28,.4],[-.35,.36],[.62,.24],[1.12,.24],[1.62,.24]])solid(a,.54,r);
+        for(let a=-1.9;a<=1.91;a+=.38)solid(a,1.08,.16);
+        for(const [a,b] of[[-2.25,-1.28],[2.25,-1.28],[-2.25,1.18],[2.25,1.18]])solid(a,b,.13);
+        for(const [a,b] of[[4.28,-.72],[4.28,1.68]])solid(a,b,.09);
+        for(const b of[-.22,1.26])for(const a of[2.82,3.18,3.54])solid(a,b,.34);
+        for(const a of[2.88,3.22,3.56])solid(a,.52,.2);
+        for(const [a,b,sc] of[[-2.55,.35,1],[-2.52,.88,.82],[2.48,.95,.88]])solid(a,b,.3*sc);
+        solid(-2.42,-.38,.22);solid(-2.05,.18,.27);
       }else{
         // Construction site remains readable as the future stall footprint.
         for(const c of corners)taperTube(g,[V(c.x,y(c.x,c.z),c.z),V(c.x,y(c.x,c.z)+.9,c.z)],.05,.04,M.wood2);
@@ -1405,6 +1420,7 @@
   function projBuild() {
     if (projs.group) { scene.remove(projs.group); projs.group = null; }
     UI.blockers = UI.blockers.filter(o => o.type !== 'project');
+    projs.seats = [];
     projs.signs.clear();
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
     const { M, V, add, taperTube, plank } = BK, g = new THREE.Group(), y = (x, z) => groundAt(x, z);
@@ -1421,7 +1437,9 @@
       }
       block(x, z, .5);
     };
-    const K = { g, y, block, sign, fire: VSITE.fire, sea: VSITE.sea };
+    projs.seats = [];
+    const seat = (x, z, face, top) => projs.seats.push({ x, z, face, top });   // a stool you can sit on (a project's: the Cooking Shelter's)
+    const K = { g, y, block, sign, seat, fire: VSITE.fire, sea: VSITE.sea };
     PROJ_MODELS.store(K, VSITE.store);   // the storehouse, from the start
     for (const p of projs.list) {
       const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at || !PROJ_MODELS[p.id]) continue;

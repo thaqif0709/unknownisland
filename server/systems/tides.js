@@ -69,7 +69,9 @@ const methods = {
       say(`${t.label}. You eat it on the spot.`);
     } else {
       const got = [];
-      for (const [k, n] of Object.entries(t.gives || {})) if (this.give(p, k, n) > 0) { got.push(`+${n} ${WG.ITEMS[k].toLowerCase()}`); }
+      const gives = { ...(t.gives || {}) };
+      if (WG.feature('settlement') && /^(driftwood|crate_)/.test(w.key) && Math.random() < RULES.VILLAGERS.SCRAP) gives.scrap = 1;   // (a bent nail, a hinge: Rivet makes things of it, S4)
+      for (const [k, n] of Object.entries(gives)) if (this.give(p, k, n) > 0) { got.push(`+${n} ${WG.ITEMS[k].toLowerCase()}`); }
       say(got.length ? `${t.label}: ${got.join(', ')}` : `${t.label}. Into the journal.`);
     }
     this.washups = this.washups.filter(x => x !== w);

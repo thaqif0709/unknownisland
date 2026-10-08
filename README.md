@@ -85,6 +85,8 @@ Environment*). Existing players aren't affected.
   More to find (garlic, taro, salt, eggs, honey, shellfish at low tide, glowcaps at night), new
   fish, crab pots set in the shallows overnight, dishes that leave you well fed for a while, and
   four made only at the village's Cooking Shelter.
+  The villagers help (the `settlement` flag): Hob cooks raw food you hold out to him, Rivet mends
+  tools for less and makes things from tide scrap, and Wade tells you what's biting.
   Tools are items too (the `tools` flag, on): hold one (1-8) to use it. They wear out, break
   into one of their material, and can be mended at a lit hearth (hold it, press E).
 - **Calling out:** press **C** (phones: **Call**) and friends nearby hear you from your

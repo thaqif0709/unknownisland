@@ -52,7 +52,7 @@
       const moving = d > .03 || v.pose === 'walk';
       v.av.bench = v.av.sitting = v.pose === 'sit' || v.pose === 'play'; v.av.sleeping = v.pose === 'sleep';
       poseCastaway(v.av, v.x, v.z, v.face, moving ? 1 : 0, false, dt, elapsed);
-      if (v.pose === 'sit') v.av.root.position.y += seatY;
+      if (v.pose === 'sit') { const f = UI.floorAt ? UI.floorAt(v.x, v.z) : null; v.av.root.position.y += f != null ? f : seatY; }   // (on a log, or a Cooking Shelter stool)
       const deck = UI.dockAt ? UI.dockAt(v.x, v.z) : null;   // out on the Fishing Dock: on its planks, not in the sea
       if (deck != null) v.av.root.position.y = Math.max(v.av.root.position.y, deck);
       if (v.pose === 'dance' && !moving) {   // a little hop, arms up
@@ -60,6 +60,7 @@
         v.av.root.position.y += k * .22; v.av.armL.rotation.z = -1.1 - k * .4; v.av.armR.rotation.z = 1.1 + k * .4;
       } else if (v._danced) { v.av.armL.rotation.z = -.18; v.av.armR.rotation.z = .18; }
       v._danced = v.pose === 'dance';
+      if (v.id === 'wade') { const rod = v.pose === 'work' && !moving ? 'rod' : null; if (v.held !== rod) { v.held = rod; setHeld(v.av, rod); } }   // fishing, at his work (S4)
       villWork(v, !moving && (v.pose === 'work' || v.pose === 'play'), dt);
       finishPose(v.av, dt, elapsed, moving);
       if (v.bubble && now > v.bubbleUntil) { v.bubble = null; villTagRender(v); }
@@ -89,17 +90,20 @@
     const a = v.av, t = elapsed + v.x;
     if (!a.armR || !a.head) return;   // (another frog model: no little actions)
     if (!on) {
-      if (v._work) { a.armR.rotation.x = 0; a.armL.rotation.z = -.18; a.armR.rotation.z = .18; a.head.rotation.y = 0; a.body.rotation.z = 0; v._work = false; }
+      if (v._work) { a.armR.rotation.x = 0; a.armL.rotation.x = 0; a.armL.rotation.z = -.18; a.armR.rotation.z = .18; a.head.rotation.y = 0; a.body.rotation.z = 0; v._work = false; }
       return;
     }
     v._work = true;
-    if (v.id === 'hob') {   // poking the fire with a stick
+    if (v.id === 'hob' && Math.hypot(v.x - WG.COOK_SEATS.aisle.x, v.z - WG.COOK_SEATS.aisle.z) < .6) {   // behind the Cooking Shelter's counter: stirring a pot, tossing a pan (S4)
+      a.body.rotation.x = .12; a.armR.rotation.x = -1.2 + Math.sin(t * 3.4) * .15; a.armR.rotation.z = .25 + Math.cos(t * 3.4) * .2;
+      a.armL.rotation.x = -.9 + Math.max(0, Math.sin(t * 1.3)) * .5; a.head.rotation.y = Math.sin(t * .7) * .25;
+    } else if (v.id === 'hob') {   // poking the fire with a stick
       a.body.rotation.x = .22; a.armR.rotation.x = -1.05 + Math.sin(t * 2.6) * .28; a.armR.rotation.z = .05;
     } else if (v.id === 'rivet') {   // crouched over something, turning it over in both hands
       a.root.position.y -= .12; a.body.rotation.x = .45; a.head.rotation.x = .3;
       a.armL.rotation.x = -1.1 + Math.sin(t * 3.1) * .18; a.armR.rotation.x = -1.1 + Math.sin(t * 3.1 + 1.6) * .18;
     } else if (v.id === 'wade') {   // a hand shading the eyes, looking slowly along the water
-      a.armR.rotation.x = -2.5; a.armR.rotation.z = -.35; a.head.rotation.y = Math.sin(t * .35) * .5;
+      a.armR.rotation.x = -1.0 + Math.sin(t * .8) * .06; a.armR.rotation.z = -.1; a.head.rotation.y = Math.sin(t * .35) * .3;   // the rod held out over the water (S4), the odd twitch
     } else if (v.id === 'fen') {   // looking about
       a.head.rotation.y = Math.sin(t * .5) * .7; a.head.rotation.x = -.1;
     } else if (v.id === 'reed') {   // swaying on the log, humming
@@ -126,6 +130,18 @@
     const p = projNear(); if (p && PROJ[p.id] && Math.hypot(VSITE[PROJ[p.id].spot].x - px, VSITE[PROJ[p.id].spot].z - pz) < bd) return null;
     return best;
   }
+  // What E beside them does with what's in your hand (their jobs, S4: server/systems/villagers.js)
+  function villAsk(v) {
+    const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null, k = s && s.b == null ? s.k : null;
+    if (v.pose !== 'sleep' && k) {
+      if (v.id === 'hob' && WG.itemInfo(k).cooks) return `ask Hob to cook the ${WG.ITEMS[k].toLowerCase()}`;
+      if (v.id === 'rivet' && WG.feature('tools') && WG.itemInfo(k).uses && s.d < WG.itemInfo(k).uses) return `ask Rivet to mend your ${WG.ITEMS[k].toLowerCase()}`;
+    }
+    if (v.id === 'wade' && v.pose !== 'sleep' && WG.feature('fishing')) return 'talk to Wade (ask what’s biting)';
+    return `talk to ${v.name}`;
+  }
+  // Rivet, close enough to make his recipes with (300-recipe-book-and-settings.js asks), and awake
+  UI.villagerNear = id => { const v = vill.get(id); return !!v && v.av.root.visible && v.pose !== 'sleep' && Math.hypot(v.x - px, v.z - pz) < RULES.VILLAGERS.JOB_REACH; };
   UI.acts.unshift(() => { const v = villNear(); if (!v) return false; net.send({ t: 'villager-talk', id: v.id }); return true; });
   const villPrompt = document.createElement('div');
   villPrompt.className = 'revivetag hidden';
@@ -133,8 +149,9 @@
   UI.onFrame(() => {
     const v = !panelOpen() ? villNear() : null;
     villPrompt.classList.toggle('hidden', !v);
+    const main = document.getElementById('prompt'); if (main) main.style.visibility = v ? 'hidden' : '';   // (E is theirs now: not two prompts on top of each other)
     if (!v) return;
     projTag.classList.add('hidden');   // (theirs is for something further off: 399-settlement.js)
-    villPrompt.textContent = `Press ${keyLabel(prefs.binds.act)} to talk to ${v.name}`;
+    villPrompt.textContent = `Press ${keyLabel(prefs.binds.act)} to ${villAsk(v)}`;
   });
   if (window.__dbg) window.__dbg.villagers = () => [...vill.values()].map(v => ({ id: v.id, name: v.name, x: v.x, z: v.z, pose: v.pose, shown: v.av.root.visible, bubble: v.bubble, near: villNear() === v }));

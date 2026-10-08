@@ -31,17 +31,17 @@
   // much of it you have) and the Make button; under that, everything you're carrying, with the
   // things the chosen recipe uses ringed.
   const CRAFT_CATS = [['all', 'All'], ['food', 'Food'], ['fire', 'Fire & light'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['gear', 'Gear & travel']];
-  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools' };
+  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools', rivet_rod: 'tools', rivet_shovel: 'tools', rivet_pots: 'tools' };
   const craftCat = r => CRAFT_OF[r.id] || (r.gives && Object.keys(r.gives).every(k => WG.itemInfo(k).kind === 'food') ? 'food' : r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
     : WG.itemInfo(r.id).kind === 'weapon' || (RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[r.id]) || r.id === 'arrow' ? 'weapons' : 'gear');
   const CRAFT_PAGE = 15;
   const craft = { cat: 'all', page: 0, sel: null, hover: null, only: false };
-  const recipeIcon = r => itemIcon(r.kind === 'bucket' ? `bucket:${r.id.replace('bucket_', '')}:none` : r.id);
+  const recipeIcon = r => itemIcon(r.kind === 'bucket' ? `bucket:${r.mat || r.id.replace('bucket_', '')}:none` : ({ rivet_rod: 'rod', rivet_shovel: 'shovel', rivet_pots: 'crab_pot' }[r.id] || r.id));
   const recipeState = r => {
     const owned = r.kind === 'tool' && has(r.id) && !WG.feature('tools');   // (with the tools flag, P3, they wear out: you can make another)
     const locked = !!(r.needs && !has(r.needs));
     // (flag forage: some need a drink of clean water from a bucket you carry, some the Cooking Shelter: 393)
-    const water = !r.water || (stats.buckets || []).some(b => b.water === 'clean' && b.drinks > 0), place = r.at !== 'cookhouse' || !!(UI.cookhouseNear && UI.cookhouseNear());
+    const water = !r.water || (stats.buckets || []).some(b => b.water === 'clean' && b.drinks > 0), place = r.at === 'rivet' ? !!(UI.villagerNear && UI.villagerNear('rivet')) : r.at !== 'cookhouse' || !!(UI.cookhouseNear && UI.cookhouseNear());
     return { owned, locked, water, place, ok: canAfford(r) && !owned && !locked && water && place };
   };
   function craftList() {
@@ -51,7 +51,7 @@
   // something it shows has changed, so hovering and clicking aren't cut short)
   let craftKey = '';
   function renderBook(force) {
-    const key = JSON.stringify([stats.inv, stats.slots, stats.tools, stats.buckets, craft.cat, craft.page, craft.sel, craft.only, !!(UI.cookhouseNear && UI.cookhouseNear())]);
+    const key = JSON.stringify([stats.inv, stats.slots, stats.tools, stats.buckets, craft.cat, craft.page, craft.sel, craft.only, !!(UI.cookhouseNear && UI.cookhouseNear()), !!(UI.villagerNear && UI.villagerNear('rivet'))]);
     if (key === craftKey && force !== true) return;
     craftKey = key;
     const all = WG.RECIPES.filter(r => !(r.flag && !WG.feature(r.flag)));
@@ -82,6 +82,7 @@
         const have = stats.inv[k] || 0;
         return `<li class="${have >= n ? 'ok' : 'no'}"><img src="${itemIcon(k)}" alt="">${esc(WG.ITEMS[k])}<b>${Math.min(have, n)} / ${n}</b></li>`;
       }).join('') + (r.water ? `<li class="${st.water ? 'ok' : 'no'}"><img src="${itemIcon('bucket:wood:clean')}" alt="">A drink of clean water<b>${st.water ? 'in your bucket' : 'boil some'}</b></li>` : '')
+        + (r.at === 'rivet' ? `<li class="${st.place ? 'ok' : 'no'}"><img src="${itemIcon('scrap')}" alt="">Made with Rivet<b>${st.place ? 'here' : 'by the storehouse'}</b></li>` : '')
         + (r.at === 'cookhouse' ? `<li class="${st.place ? 'ok' : 'no'}"><img src="${itemIcon('forager_stew')}" alt="">${WG.feature('settlement') ? 'At the Cooking Shelter' : 'By a lit fire'}<b>${st.place ? 'here' : 'not here'}</b></li>` : '');
       const btn = st.owned ? 'You have one' : r.kind === 'fire' ? 'Build it here' : 'Make';
       $('craftInfo').innerHTML = `<div class="ci-top"><img src="${recipeIcon(r)}" alt=""><div><h3>${esc(r.name)}</h3><span class="kind">${esc(kind)}</span></div></div>

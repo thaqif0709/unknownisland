@@ -3,7 +3,7 @@ id: S4
 title: The first three: Fisher, Cook and Tinkerer
 lane: settlement
 owner: thaqif
-status: todo
+status: done
 depends: [S3]
 flag: settlement
 size: 1 session
@@ -29,12 +29,13 @@ server/content/villagers.js, server/systems/villagers.js (their services), publi
 
 ## Done when
 
-- [ ] Each of the three is at the village with their own day and lines.
-- [ ] The Tinkerer's recipes and mending work.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] Each of the three is at the village with their own day and lines.
+- [x] The Tinkerer's recipes and mending work.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-08 thaqif: done. Hob cooks raw food held out to him (and works at the Cooking Shelter's counter; cooks there for everyone in the rain while they sit on its stools), Rivet mends for VILLAGERS.MEND of a hearth's cost and has four `at: 'rivet'` recipes from tide scrap (driftwood and crates: VILLAGERS.SCRAP), Wade fishes and gives live tips (`wadeTip`). Also: the Cooking Shelter's collision and sittable stools (WG.COOK_SEATS).

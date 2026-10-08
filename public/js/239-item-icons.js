@@ -235,6 +235,11 @@
         S(poly([[14, 28], [50, 28], [46, 56], [18, 56]]), 0xa57a55); S(ell(32, 28, 18, 5), 0x6e4a36, { light: false });
         for (const [x, y, c] of [[24, 24, 0xb8504a], [34, 21, 0x8a5e3e], [40, 25, 0xefe3c8], [29, 18, 0xb8504a]]) S(rrect(x - 4, y - 3, 8, 6, 2), c, { line: 1.8, light: false });
       },
+      scrap() {   // tide scrap (S4): a bent nail, a hinge, a twist of wire
+        bar(10, 48, 40, 18, 4, 0x8a8f96); S(poly([[40, 18], [46, 12], [44, 22]]), 0x8a8f96, { line: 2 });
+        S(rrect(28, 34, 22, 12, 2), 0xa8603a, { line: 2.4 }); S(rrect(36, 30, 6, 20, 2), 0x8a4a2a, { line: 2 }); for (const x of [31, 46]) S(circ(x, 40, 1.8), INK, { line: 0, light: false });
+        g.beginPath(); for (let a = 0; a < 12.6; a += .3) g.lineTo(18 + a * 2.6, 54 - Math.sin(a * 2) * 3); g.lineWidth = 2.4; g.strokeStyle = INK; g.stroke(); g.lineWidth = 1.2; g.strokeStyle = '#C9CED4'; g.stroke();
+      },
       // foraging, the second lot (flag forage)
       garlic() {
         S(ell(32, 46, 10, 9), 0xf4efe2); line([[32, 37], [32, 30]], 1.6, INK); for (const dx of [-4, 0, 4]) line([[32 + dx, 54], [32 + dx * 1.4, 58]], 1.6, '#8A7A5A');

@@ -410,6 +410,17 @@ planned separately by Thaqif):
   fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), a line and bobber hanging from a rod not cast (`dangles`), and on a bite splash rings, a "!" sprite and a pulsing tag, bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
+- **The villagers' jobs (S4, flag `settlement`).** `server/systems/villagers.js` `villagerJob`: E
+  beside Hob with something that `cooks` in hand cooks it (no fire); beside Rivet with a worn tool,
+  mends it for `VILLAGERS.MEND` of `repairCost`. Every other talk to Wade gives `wadeTip()` (tide,
+  night, full moon, dawn, the dock's eel, rain, a rising tide). Rivet's recipes have `at: 'rivet'`
+  (crafting.js asks `rivetCheck`: within `JOB_REACH`, awake) and use `scrap`, which driftwood and
+  crate wash-ups give `VILLAGERS.SCRAP` of the time (tides.js). With the Cooking Shelter built, Hob
+  works at `WG.COOK_SEATS.aisle` by day and in the rain; the others sit on `WG.COOK_SEATS.seats` in
+  the rain. Browser: 399-villagers.js (`villAsk` prompts, `UI.villagerNear`, Wade's rod, Hob stirring,
+  sitting on a stool's height via `UI.floorAt`); 399-settlement.js registers the stools as seats
+  (`K.seat`, stand or V to sit) and blocks the stall's counter, cooking line, posts, tables, cart and
+  crates. Tests: `tests/server/villager-jobs.test.js`.
 - **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
   (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older
   object keeps its id; `RULES.FORAGE` counts) and on the land bridge (`t.forage`, last in

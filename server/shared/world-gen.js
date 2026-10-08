@@ -421,6 +421,10 @@
       WANDER: [5, 11],     // how long the Wanderer stops at each place before ambling on (s, between)
       NOTICE: [.5, 7],     // somewhere new to be (rain, evening): each sets off after this long (s, between)
       LAG: .012,           // and keeps the day up to this much behind the others (of a day: about 15 s)
+      // their jobs (S4): Rivet mends a tool for this share of what a hearth asks (at least 1 of each);
+      // a piece of driftwood or a crate has SCRAP chance of tide scrap in it (Rivet's recipes use it);
+      // JOB_REACH: how close you stand to make something with Rivet
+      MEND: .5, SCRAP: .4, JOB_REACH: 3.5,
     },
   };
 
@@ -447,7 +451,8 @@
     fish_taro: 'Fish and taro', salted_fish: 'Salted fish', garlic_fish: 'Garlic grilled fish', shell_skewer: 'Shellfish skewer', honey_cake: 'Honey cake',
     taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
     honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
-    pearl: 'Pearl', black_pearl: 'Black pearl' };   // (from the oysters in the sea cave's rock pools)
+    pearl: 'Pearl', black_pearl: 'Black pearl',
+    scrap: 'Tide scrap' };   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {
@@ -620,6 +625,15 @@
       desc: 'Coconut water with crushed mint in it. Cool, and it quietens a frightened mind.' },
     { id: 'seed_cake', kind: 'item', name: 'Berry seed cake', cost: { berries: 2, seeds: 2 }, gives: { seed_cake: 1 }, flag: 'forage',
       desc: 'Berries pressed into a cake of seeds. Keeps you going for a good while.' },
+    // Rivet the Tinkerer's (S4, flag settlement): made standing by Rivet (at: 'rivet'), from tide scrap
+    { id: 'rivet_rod', kind: 'item', name: 'Rivet’s rod', cost: { wood: 2, scrap: 2 }, gives: { rod: 1 }, flag: 'settlement', at: 'rivet',
+      desc: 'A fishing rod with a bent-nail hook and a wire guide, knocked together by Rivet. No copper needed.' },
+    { id: 'rivet_bucket', kind: 'bucket', mat: 'iron', name: 'Rivet’s iron bucket', cost: { wood: 1, scrap: 3 }, flag: 'settlement', at: 'rivet',
+      desc: 'Rivet beats three bits of scrap flat and rivets them round a wooden base. As good as any iron bucket.' },
+    { id: 'rivet_shovel', kind: 'item', name: 'Rivet’s shovel', cost: { wood: 2, scrap: 1 }, gives: { shovel: 1 }, flag: 'settlement', at: 'rivet',
+      desc: 'A shovel with a blade cut from an old tin plate. Lighter than the stone one.' },
+    { id: 'rivet_pots', kind: 'item', name: 'Rivet’s crab pots', cost: { wood: 2, scrap: 2 }, gives: { crab_pot: 2 }, flag: 'settlement', at: 'rivet',
+      desc: 'Two crab pots wired together from scrap. Set them in the shallows and come back after sunrise.' },
     { id: 'mush_bait', kind: 'item', name: 'Mushroom bait', cost: { mushroom: 1 }, gives: { bait: 2 }, flag: 'forage',
       desc: 'A raw mushroom, chopped small. Two baits; fish like it as much as the berry kind.' },
     // the second lot (flag forage). water: a drink from a bucket of clean water you carry goes in;
@@ -1363,6 +1377,18 @@
     pad.level = +(sum / n).toFixed(3);
     shelterPad = pad;
   })();
+  // Its stools (as 399-settlement.js lays them out, model units along the stall a and away from the
+  // fire b, each facing the counter or its table): where villagers sit out of the rain (S4) and you can
+  // sit too. top: the seat's height over the ground.
+  const COOK_SEATS = (() => {
+    const C = RULES.SETTLEMENT.COOK, at = SETTLEMENT.table, away = Math.atan2(at.x - SETTLEMENT.fire.x, at.z - SETTLEMENT.fire.z);
+    const ax = Math.cos(away), az = -Math.sin(away), bx = Math.sin(away), bz = Math.cos(away), K = C.SCALE;
+    const ox = at.x + ax * C.SHIFT * K, oz = at.z + az * C.SHIFT * K, w = (a, b) => ({ x: ox + (ax * a + bx * b) * K, z: oz + (az * a + bz * b) * K });
+    const out = [], seat = (a, b, ta, tb) => { const p = w(a, b), q = w(ta, tb); out.push({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), face: +Math.atan2(q.x - p.x, q.z - p.z).toFixed(3), top: +(.51 * K).toFixed(3) }); };
+    for (const a of [-1.55, -.55, .55, 1.55]) seat(a, -1.34, a, -.82);   // along the counter
+    for (const [b, o] of [[-.22, -1], [1.26, 1]]) { seat(2.36, b, 3.18, b); seat(4.0, b, 3.18, b); seat(2.86, b + o * .64, 2.86, b); seat(3.52, b + o * .64, 3.52, b); }   // round the two side tables
+    return { seats: out, aisle: w(0, -.02) };   // (and where the cook stands, behind the counter)
+  })();
 
   // The Fishing Dock's deck under (x, z): the height of its top (over the sea, y), or null when
   // (x, z) isn't on it. Whether the dock is built is the caller's to know.
@@ -1377,7 +1403,7 @@
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
-    cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
+    COOK_SEATS, cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,
     THINGS, CHUNK, CHUNK_ID_BASE, chunkOf, chunkKey, chunkObjectId, chunkOfId, generateChunk, SETTLEMENT, dockDeckAt,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = WorldGen;

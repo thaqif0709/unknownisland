@@ -13,6 +13,8 @@ const WG = require('../shared/world-gen');
 const { RULES, SETTLEMENT: SITE, heightAt } = WG;
 const { VILLAGERS, LINES } = require('../content/villagers');
 const { r2, REACH_SLACK } = require('./util');
+const Caves = require('../shared/caves');
+const { ITEMS } = WG;
 
 const on = () => WG.feature('settlement');
 const V = () => RULES.VILLAGERS;
@@ -28,6 +30,8 @@ const SHORE = (() => {
   while (r < 40 && heightAt(at(SITE.sea, r).x, at(SITE.sea, r).z) > .9) r += .5;
   return { ...at(SITE.sea, r), face: SITE.sea };
 })();
+
+const cookAisle = () => WG.COOK_SEATS.aisle;   // behind the Cooking Shelter's counter (world-gen.js)
 
 // what part of the day it is, for their schedule and their lines
 function dayPart(t) { const D = V().DAY; let cur = D[D.length - 1][1]; for (const [from, what] of D) if (t >= from) cur = what; return cur; }
@@ -94,7 +98,11 @@ const methods = {
       const p = at(SITE.sea + .5 + v.ix * 1.1, 4.4); return { ...p, face: faceTo(p, SITE.fire), pose: 'stand' };
     };
     const underRoof = () => {
-      if (this.projectBuiltOn && this.projectBuiltOn('cookhouse')) { const T = SITE.table, a = v.ix * 1.25; return { x: T.x + Math.sin(a) * 1.1, z: T.z + Math.cos(a) * 1.1, face: faceTo(T, SITE.fire), pose: 'stand' }; }
+      if (this.projectBuiltOn && this.projectBuiltOn('cookhouse')) {   // under the Cooking Shelter: Hob behind the counter cooking, the rest on its stools (S4)
+        if (v.id === 'hob') { const k = cookAisle(); return { x: k.x, z: k.z, face: faceTo(k, SITE.fire), pose: 'work' }; }
+        const seats = WG.COOK_SEATS.seats, s = seats[Math.max(0, v.ix - 1) % seats.length];   // (the counter's stools first: Hob is behind it)
+        return { x: s.x, z: s.z, face: s.face, pose: 'sit' };
+      }
       if (has('settlement')) return this.villagerLeanto(v, .5, 'stand');
       return seat();
     };
@@ -119,6 +127,7 @@ const methods = {
   villagerWork(v) {
     // at their work: each has their own little action there in the browser (pose 'work', or 'play')
     const w = v.def.work, stand = (p, look) => ({ x: p.x, z: p.z, face: faceTo(p, look), pose: 'work' });
+    if (w === 'fire' && this.projectBuiltOn && this.projectBuiltOn('cookhouse')) { const k = cookAisle(); return stand(k, SITE.fire); }   // behind the Cooking Shelter's counter, once there is one (S4)
     if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
     if (w === 'store') { const S = SITE.store, F = SITE.fire, d = Math.hypot(F.x - S.x, F.z - S.z), ux = (F.x - S.x) / d, uz = (F.z - S.z) / d, p = { x: S.x + ux * .9 + uz * 1.2, z: S.z + uz * .9 - ux * 1.2 }; return stand(p, S); }   // fiddling with tide junk in front of the storehouse (beside its chest)
     if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water (from out along the dock, once there is one)
@@ -180,8 +189,14 @@ const methods = {
     this.villagerMet = this.villagerMet || new Map();
     const met = this.villagerMet.get(p.id) || new Set(), first = !met.has(id);
     met.add(id); this.villagerMet.set(p.id, met);
+    const say = text => { for (const q of this.players.values()) if (Math.hypot(q.x - v.x, q.z - v.z) < 40) this.send(q, { t: 'villager-say', id, text }); return text; };
+    const turn = () => { if (v.pose !== 'sleep' && v.pose !== 'sit' && v.pose !== 'play') { v.talkUntil = Date.now() + V().TALK * 1000; v.talkFace = faceTo(v, p); v.face = v.talkFace; } };
+    const job = this.villagerJob(p, v);   // something in your hand they can do something with (S4)
+    if (job) { turn(); return say(job); }
+    if (id === 'wade' && WG.feature('fishing') && v.pose !== 'sleep' && (p.wadeTalks = (p.wadeTalks || 0) + 1) % 2 === 0) { turn(); return say(this.wadeTip()); }   // every other time: what's biting
     const env = this.env || {}, weather = env.fogStorm ? 'fogstorm' : env.storm ? 'storm' : env.rain ? 'rain' : 'clear';
     const facts = {
+      scrap: this.count(p, 'scrap') > 0,
       first, part: v.pose === 'sleep' ? 'night' : partOfDay(this.time), weather,
       gave: Object.values(this.settlement.projects).some(st => st.givers[p.id]),
       built: Object.values(this.settlement.projects).some(st => st.built),
@@ -206,9 +221,64 @@ const methods = {
     const best = score(pool[0]), top = pool.filter(l => score(l) >= best - 2), line = (top.length ? top : pool)[Math.floor(Math.random() * (top.length || pool.length))];
     if (!line) return;
     p.villagerLast = { ...(p.villagerLast || {}), [id]: line.text };
-    if (v.pose !== 'sleep' && v.pose !== 'sit' && v.pose !== 'play') { v.talkUntil = Date.now() + V().TALK * 1000; v.talkFace = faceTo(v, p); v.face = v.talkFace; }
-    for (const q of this.players.values()) if (Math.hypot(q.x - v.x, q.z - v.z) < 40) this.send(q, { t: 'villager-say', id, text: line.text });
-    return line.text;
+    turn();
+    return say(line.text);
+  },
+
+  // ---- their jobs (S4) ----
+  // What a villager does with what's in your hand, as their line (or null to just talk): Hob cooks
+  // raw food for you, no fire needed; Rivet mends a worn tool for less than a hearth asks.
+  villagerJob(p, v) {
+    const h = this.held(p), s = p.slots && p.sel >= 0 ? p.slots[p.sel] : null;
+    if (!h) return null;
+    if (v.id === 'hob') {
+      const cooks = WG.itemInfo(h.key).cooks;
+      if (!cooks) return null;
+      if (v.pose === 'sleep') return 'Mmf. In the morning. The pan’s asleep too.';
+      if (!this.take(p, h.key, 1)) return null;
+      this.give(p, cooks, 1);
+      this.sendMe(p);
+      const name = ITEMS[h.key].toLowerCase(), done = ITEMS[cooks].toLowerCase();
+      return [`Give that here. ...There. ${done[0].toUpperCase() + done.slice(1)}, hot. Mind your fingers.`, `${name[0].toUpperCase() + name.slice(1)}? I know just the thing. Here you are.`, `Into the pan, out of the pan. One ${done}. Next!`][Math.floor(Math.random() * 3)];
+    }
+    if (v.id === 'rivet' && WG.feature('tools') && s && !s.b && WG.itemInfo(s.k).uses && s.d < WG.itemInfo(s.k).uses) {
+      if (v.pose === 'sleep') return 'Zzz. ...hinge... zzz.';
+      const cost = Object.fromEntries(Object.entries(this.repairCost(s.k)).map(([k, n]) => [k, Math.max(1, Math.ceil(n * V().MEND))]));
+      const name = ITEMS[s.k].toLowerCase(), list = Object.entries(cost).map(([k, n]) => `${n} ${ITEMS[k].toLowerCase()}`).join(' and ');
+      if (!this.canAfford(p, cost)) return `I can fix that ${name}. Bring me ${list} and it’s as good as new.`;
+      this.spend(p, cost);
+      s.d = WG.itemInfo(s.k).uses;
+      this.fx(p, 'swing');
+      this.sendMe(p);
+      return `There. Tightened, sharpened, a bit of wire where it matters. Your ${name}’s as good as new. (${list})`;
+    }
+    return null;
+  },
+  // Making one of Rivet's recipes (crafting.js): only beside Rivet, and not while he sleeps. '' if fine.
+  rivetCheck(p) {
+    const v = this.villagers && this.villagers.get('rivet');
+    if (!v) return 'Only Rivet the Tinkerer can make that, and Rivet hasn’t come to the village yet.';
+    if (Math.hypot(v.x - p.x, v.z - p.z) > V().JOB_REACH + REACH_SLACK) return 'Make this standing with Rivet (usually by the storehouse).';
+    if (v.pose === 'sleep') return 'Rivet’s asleep. Come back in the morning.';
+    return '';
+  },
+  // Wade tells you what's biting now (the island's own fishing rules, fishing.js and content/fish.js).
+  wadeTip() {
+    const env = this.env || {}, t = this.time, night = WG.nightFactor(t) > .5, forage = WG.feature('forage'), F = RULES.FORAGE;
+    const tips = [];
+    if (forage && this.lowTide && this.lowTide()) tips.push('Tide’s right out. The reef crabs come up the line now, and the mussels are showing on the rocks.');
+    if (night && env.fullMoon) tips.push('Full moon. Lantern fish come into the shallows tonight. You’ll see them glow before they bite.');
+    if (forage && night) tips.push('Squid rise to the light at night. Cast out a good way, and watch out for the ink.');
+    if (forage && F && t >= F.DAWN[0] && t <= F.DAWN[1]) tips.push('Dawn. The rainbow trout are rising in the spring pools. They don’t stay up long.');
+    if (forage && this.projectBuiltOn && this.projectBuiltOn('dock')) tips.push('There’s an eel that lives off the end of my dock. Deep water. Bring bait and patience.');
+    else if (forage) tips.push('Eels live in the deep water. Cast as far out as you can, or wait till there’s a dock to fish from.');
+    if (env.rain) tips.push('Rain on the water. They bite quicker in the rain. Best fishing there is.');
+    if (Caves.tideLevel((t + .01) % 1) > Caves.tideLevel(t)) tips.push('Tide’s coming in. They bite sooner on a rising tide.');
+    if (forage) tips.push('Pufferfish about. Don’t eat one raw, whatever anyone tells you. Cook it.');
+    tips.push('Silverfin in the sea any time. Minnows in the spring pools, and they love bait.');
+    // the most telling ones first; ask again and he goes on to the next
+    const ix = this.wadeTipIx = (this.wadeTipIx == null ? 0 : this.wadeTipIx + 1);
+    return tips[ix % tips.length];
   },
 };
 

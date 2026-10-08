@@ -14,6 +14,7 @@ const methods = {
     if (!this.canAfford(p, r.cost)) return say(`A ${r.name.toLowerCase()} needs ${costText(r.cost)}.`);
     if (r.water && !this.cleanBucket(p)) return say(`${r.name} needs a drink of clean water from a bucket you carry. Boil some first.`);   // (forage.js)
     if (r.at === 'cookhouse') { const why = this.cookhouseCheck(p); if (why) return say(why); }
+    if (r.at === 'rivet') { const why = this.rivetCheck ? this.rivetCheck(p) : 'Only Rivet can make that.'; if (why) return say(why); }   // (villagers.js, S4)
 
     if (r.kind === 'bucket') {
       if (p.buckets.length >= RULES.BUCKET.MAX) return say(`You can only carry ${RULES.BUCKET.MAX} buckets.`);

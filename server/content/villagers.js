@@ -10,7 +10,9 @@
 // of these at once: part ('morning' | 'day' | 'evening' | 'night'), weather ('clear' | 'rain' |
 // 'storm' | 'fogstorm'), stage (the village at least at this stage), did ('first': the first time
 // you talk to them; 'gave': you've given to a build project; 'built': something's been built;
-// 'tidewife': the Tidewife is beaten). The most specific matching lines are picked first.
+// 'tidewife': the Tidewife is beaten; 'scrap': you're carrying tide scrap). The most specific matching
+// lines are picked first. (Their jobs, S4, speak for themselves in server/systems/villagers.js: Hob
+// cooking what you hold, Rivet mending, Wade's fishing tips.)
 const VILLAGERS = [
   { id: 'hob', name: 'Hob', role: 'Cook', arrives: 'landing_watch', look: { skin: 4, eyes: 1, cloak: 9 }, tag: '#F2C46D', work: 'fire' },
   { id: 'rivet', name: 'Rivet', role: 'Tinkerer', arrives: 'landing_glass', look: { skin: 8, eyes: 4, cloak: 2 }, tag: '#9FC3E8', work: 'store' },
@@ -52,6 +54,13 @@ const LINES = [
   { who: 'hob', when: { did: 'gave' }, text: 'Every plank you carry is a meal I owe you. I’m keeping count.' },
   { who: 'hob', text: 'If anyone asks, the burnt bits are on purpose. Extra flavour.' },
 
+  // ---- their jobs (S4): pointing you at what they do ----
+  { who: 'hob', when: { part: 'day' }, text: 'Hold out anything raw and I’ll cook it for you. No fire needed. I am the fire, more or less.' },
+  { who: 'hob', when: { part: 'day', did: 'built' }, text: 'A real counter! I work behind it now, mornings and afternoons. Bring me something to cook.' },
+  { who: 'rivet', when: { did: 'scrap' }, text: 'Where did you find this? No, don’t tell me. Driftwood, right? Bring me more. I can make things of it.' },
+  { who: 'rivet', when: { did: 'scrap' }, text: 'Scrap! Lovely. A nail, a hinge, a bit of wire. Stand here and open your recipe book, I’ll show you.' },
+  { who: 'rivet', text: 'Tool going dull? Hold it up and I’ll fix it for half what a hearth would cost you.' },
+  { who: 'wade', when: { part: 'day' }, text: 'Ask me again in a bit. I’ll tell you what’s biting. I always know.' },
   // ---- Rivet, the Tinkerer (30) ----
   { who: 'rivet', when: { did: 'first' }, text: 'Rivet. I fix things. Or I take them apart to see why they won’t be fixed.' },
   { who: 'rivet', when: { part: 'morning' }, text: 'The tide brought in a nail last night. A real nail. Somebody made that.' },
