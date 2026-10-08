@@ -287,8 +287,8 @@
           const head = new THREE.Mesh(new THREE.SphereGeometry(.009, 5, 4), forM.bee); head.position.z = .02; b.add(head);
           const wings = new THREE.Mesh(new THREE.CircleGeometry(.016, 6), forM.wing); wings.scale.set(1.6, .7, 1); wings.position.y = .012; wings.rotation.x = -Math.PI / 2; b.add(wings);
           parent.add(b); return b; };
-        for (let i = 0; i < 4; i++) { const b = bee(full), a = rng() * 6.28; b.position.set(hx + Math.cos(a) * RX * 1.05, hy + Math.sin(a) * RY * 1.05, hr + .07); b.rotation.set(rr(rng, -1, 1), rng() * 6.28, 0); }
-        for (let i = 0; i < 12; i++) { const b = bee(swarm), a = rng() * 6.28, d = rr(rng, .3, .7); b.position.set(Math.cos(a) * d, rr(rng, -.4, .5), Math.sin(a) * d); b.rotation.y = -a; b.userData.ph = rng() * 6.28; }
+        for (let i = 0; i < 7; i++) { const b = bee(full), a = rng() * 6.28; b.position.set(hx + Math.cos(a) * RX * 1.05, hy + Math.sin(a) * RY * 1.05, hr + .07); b.rotation.set(rr(rng, -1, 1), rng() * 6.28, 0); }
+        for (let i = 0; i < 20; i++) { const b = bee(swarm), a = rng() * 6.28, d = rr(rng, .3, .7); b.position.set(Math.cos(a) * d, rr(rng, -.4, .5), Math.sin(a) * d); b.rotation.y = -a; b.userData.ph = rng() * 6.28; }
         swarm.position.set(hx, hy, hr + .3); swarm.userData.animated = true; full.add(swarm);
         hives.add(swarm);
         g.add(full, stub);
