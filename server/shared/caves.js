@@ -53,6 +53,7 @@
   //     branch?: { at (s), dir (+1 right, -1 left), length, floor: [[s, y]], width, height } }
   // `flag`: a feature flag it waits for (a region pack's), besides `caves`.
   // `lair`: the kinds of creature that live in it (e.g. ['crawler']; see server/mobs/).
+  // `pools`: rock pools in its floor, [[s, u], ...] (u across the main way, -1 left to 1 right; see spotAt).
   // Returns { id, region, sea, lair, nodes, segs, out, bbox }. `out` is a safe spot just outside
   // the mouth (where the tide leaves you).
   function generateCave(spec) {
@@ -85,7 +86,7 @@
     const out = { x: +(n0.x - (n1.x - n0.x) / d * 2.5).toFixed(2), z: +(n0.z - (n1.z - n0.z) / d * 2.5).toFixed(2) };
     let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
     for (const q of nodes) { x0 = Math.min(x0, q.x - q.w - 1); z0 = Math.min(z0, q.z - q.w - 1); x1 = Math.max(x1, q.x + q.w + 1); z1 = Math.max(z1, q.z + q.w + 1); }
-    return { id: spec.id, region: spec.region || 'landing', sea: !!spec.sea, lair: spec.lair || [], flag: spec.flag || null, nodes, segs, out, bbox: [x0, z0, x1, z1] };
+    return { id: spec.id, region: spec.region || 'landing', sea: !!spec.sea, lair: spec.lair || [], flag: spec.flag || null, pools: spec.pools || [], nodes, segs, out, bbox: [x0, z0, x1, z1] };
   }
 
   // The Deep (C8): long tunnels joining region caves to one another, far underground. spec:
@@ -212,6 +213,18 @@
     const { t, d, w, A, B } = best, floor = lerp(A.y, B.y, t), h = lerp(A.h, B.h, t);
     return { cave, floor, roof: roofAt(floor, w, h, d), w, h, d, s: lerp(A.s, B.s, t), seg: best.si, t };
   }
+  // A spot on the main way: s metres in from the mouth, u across it (a share of the half width,
+  // -1 left to 1 right, looking in). { x, z, floor, w, dx, dz } (dx, dz: the way in), or null.
+  function spotAt(cave, s, u = 0) {
+    const N = cave.nodes;
+    for (let i = 0; i + 1 < N.length && N[i + 1].s > N[i].s; i++) {
+      const A = N[i], B = N[i + 1];
+      if (s > B.s) continue;
+      const t = clamp((s - A.s) / (B.s - A.s), 0, 1), L = Math.hypot(B.x - A.x, B.z - A.z) || 1, dx = (B.x - A.x) / L, dz = (B.z - A.z) / L, w = lerp(A.w, B.w, t);
+      return { x: lerp(A.x, B.x, t) - dz * u * w, z: lerp(A.z, B.z, t) + dx * u * w, floor: lerp(A.y, B.y, t), w, dx, dz };
+    }
+    return null;
+  }
   // The first cave that (x, z) is inside, or null. (Not the Deep: nothing reaches it from the
   // surface, so it never cuts the ground.)
   function caveAt(caves, x, z) {
@@ -227,7 +240,7 @@
   // How dark it is here (0 at the mouth, 1 deep inside).
   const darkness = hit => (hit ? smooth(CAVE.DARK_FROM, CAVE.DARK_TO, hit.s) : 0);
 
-  const Caves = { CAVE, generateCave, generateDeep, joinAt, outNear, caveHit, caveAt, groundCut, roofAt, darkness, tideLevel, waterLevel };
+  const Caves = { CAVE, generateCave, generateDeep, joinAt, outNear, caveHit, caveAt, groundCut, roofAt, darkness, tideLevel, waterLevel, spotAt };
   if (typeof module !== 'undefined' && module.exports) module.exports = Caves;
   else root.Caves = Caves;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

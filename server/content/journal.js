@@ -33,6 +33,8 @@ const JOURNAL = [
   { key: 'cowrie', category: 'shells', name: 'Cowrie', rarity: 'common', description: 'Smooth and speckled, like a small closed mouth.' },
   { key: 'scallop', category: 'shells', name: 'Scallop', rarity: 'common', description: 'Ribbed like a fan. The sea brings them in at dawn.' },
   { key: 'sand_dollar', category: 'shells', name: 'Sand dollar', rarity: 'uncommon', description: 'A flower printed on a coin. Nobody here takes payment.' },
+  { key: 'pearl', flag: 'pearls', category: 'shells', name: 'Pearl', rarity: 'uncommon', description: 'From an oyster in a rock pool, deep in the sea cave. It holds the light of a torch long after the torch has moved on.' },
+  { key: 'black_pearl', flag: 'pearls', category: 'shells', name: 'Black pearl', rarity: 'rare', description: 'Dark as the cave it came from, with a sheen like oil on water. Hold it up and you can see yourself in it, smaller, further away.' },
   { key: 'conch', category: 'shells', name: 'Conch', rarity: 'rare', description: 'A great pink horn. Somebody blew it once; the island remembers.' },
   // sea glass
   { key: 'glass_green', category: 'glass', name: 'Green sea glass', rarity: 'common', description: 'Worn smooth by a very long time in the water.' },
