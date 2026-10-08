@@ -456,6 +456,12 @@ Goal: find out whether frogs gather at and come back to the village.
 
 - **Phase 2, make it fun (S7–S9):** fishing competitions, emotes (Q24), a frog race, the
   Musician and music, celebrations. Cosmetic rewards, no currency (Q25, Q26).
+  - **S9, done 2026-10-08:** Reed lost his lute in the wreck; Rivet makes one (scrap) and you give
+    it to him, and he plays it at the evening fire. The Village Piano is a project; built, Reed
+    plays it, and players can sit and play it live (every note heard within `MUSIC.HEAR` m), one at
+    a time. Players' own instruments: a seed shaker and a log drum (and the lute, held). Music near
+    you calms dread. Celebrations: Reed plays, the villagers dance, sparks rise off the fire, and
+    Hob sets out a free feast. All sound is synthesised in the browser (no audio files).
 - **Phase 3, make it ours (S10):** more projects, decorations, trophies, records.
 - **Phase 4, part of the story (S11, S12):** villagers' memories, the Wanderer, the old
   settlement (Q28), and a fog breach only if it gets a story trigger (Q22).

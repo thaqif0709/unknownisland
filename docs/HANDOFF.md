@@ -423,6 +423,27 @@ planned separately by Thaqif):
   a friend or villager within `MEAL.TOGETHER` m (`mealCompany`). Everyone gets `meal` in the village
   message. Browser: 399-villagers.js (the bowls and steam, the tag, E: with food in hand it's Hob's,
   otherwise a bowl). Tests: `tests/server/meals.test.js`.
+- **Music (S9, flag `settlement`).** `server/systems/music.js`: Reed's lute (`settlement.lute`,
+  saved with the village): Rivet's `lute` recipe, and E beside Reed holding it (villagers.js
+  `villagerJob` → `reedTakeLute`); until then every other talk to him is a `REED_LUTE` hint. The
+  Village Piano is a project (`content/projects.js` `piano`, at `WG.SETTLEMENT.piano`, its bench at
+  `.bench`). Built, Reed's seat (`work: 'seat'`, the evening fire, a celebration) is its bench
+  (`reedAtPiano`) unless a player is on it. `{ t: 'piano', on }` makes you the one pianist (within
+  `MUSIC.BENCH` of the bench; `onTick` frees it when you walk off); `{ t: 'note', i, n }` (i: piano,
+  lute, seed_shaker or log_drum, the piano only for the pianist, the others only held; at most
+  `MUSIC.RATE` a second) is passed on as `{ t: 'note', id, i, n, x, z }` to everyone within
+  `MUSIC.HEAR`. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
+  played in the last `MUSIC.HEARD` s, dread changes by `MUSIC.CALM` a second more.
+  `villagersCelebrate` also calls meals.js `mealFeast()` (free bowls). Everyone gets `music` (`{ lute,
+  piano, pianist }`) in the village message. Browser: `public/js/400-music.js`: the synth (`SYN`: a
+  plucked lute, a piano, a shaker, a drum; Web Audio on 350's `Sound.ctx`, panned and quieter with
+  distance), Reed's song book (`SONGS`, played at his seat: the lute across his lap on his body, or
+  both hands on the piano's keys), the keyboard panel (`#pianoPanel`, panel `piano`; its keys are
+  caught in the capture phase so they don't walk you), E by the bench (`UI.acts`), held instruments
+  on click (`UI.music.held`, which 392-combat.js checks before attacking), and sparks off the fire
+  while the villagers dance. The piano's model is `PROJ_MODELS.piano` in 399-settlement.js (its
+  bench a `K.seat`; villagers don't block it). Tests: `tests/server/music.test.js`,
+  `tests/browser/music.test.js`.
 - **The villagers' jobs (S4, flag `settlement`).** `server/systems/villagers.js` `villagerJob`: E
   beside Hob with something that `cooks` in hand cooks it (no fire); beside Rivet with a worn tool,
   mends it for `VILLAGERS.MEND` of `repairCost`. Every other talk to Wade gives `wadeTip()` (tide,
