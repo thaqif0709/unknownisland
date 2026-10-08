@@ -43,8 +43,9 @@
     return g;
   }
   UI.mobs.register('crawler', {
-    make: makeCrawler,
+    make: id => (WG.feature('crawler2') && UI.crawler2 ? UI.crawler2.make(id) : makeCrawler(id)),   // (the remade one: mobs/crawler2.js)
     pose(m, dt, now) {
+      if (m.mesh.userData.v2) return UI.crawler2.pose(m, dt, now);
       const u = m.mesh.userData, [surf, y] = m.extra || ['f', m.mesh.position.y], s = (now - m.stateAt) / 1000;
       // how fast it's moving, for the gait
       const p = m.mesh.position;
