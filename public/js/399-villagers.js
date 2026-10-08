@@ -60,7 +60,7 @@
         v.av.root.position.y += k * .22; v.av.armL.rotation.z = -1.1 - k * .4; v.av.armR.rotation.z = 1.1 + k * .4;
       } else if (v._danced) { v.av.armL.rotation.z = -.18; v.av.armR.rotation.z = .18; }
       v._danced = v.pose === 'dance';
-      if (v.id === 'wade') { const rod = v.pose === 'work' && !moving ? 'rod' : null; if (v.held !== rod) { v.held = rod; setHeld(v.av, rod); } }   // fishing, at his work (S4)
+      if (v.id === 'wade') { const rod = v.pose === 'work' && !moving ? 'rod' : null; if (v.held !== rod) { v.held = rod; setHeld(v.av, rod); } wadeLine(v, !!rod); }   // fishing, at his work (S4)
       villWork(v, !moving && (v.pose === 'work' || v.pose === 'play'), dt);
       finishPose(v.av, dt, elapsed, moving);
       if (v.bubble && now > v.bubbleUntil) { v.bubble = null; villTagRender(v); }
@@ -86,6 +86,26 @@
     m.scale.setScalar(.32); m.position.set(v.x + (Math.random() - .5) * .3, v.av.root.position.y + 1.6, v.z + (Math.random() - .5) * .3);
     scene.add(m); noInk.add(m); villNotes.push({ m, t: 0, dx: (Math.random() - .5) * .25 });
   }
+  // Wade's line: from the tip of his rod out to a red and white float bobbing on the water in front of him
+  const wadeL = { line: null, bob: null }, wadeTip = new THREE.Vector3();
+  function wadeLine(v, on) {
+    if (!on || !v.av.held || !v.av.root.visible) { if (wadeL.line) wadeL.line.visible = wadeL.bob.visible = false; return; }
+    if (!wadeL.line) {
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+      wadeL.line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x2B211F })); wadeL.line.frustumCulled = false;
+      wadeL.bob = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8, 0, 6.28, 0, Math.PI / 2), soft(0xD9534A)), bot = new THREE.Mesh(new THREE.SphereGeometry(.06, 10, 8, 0, 6.28, Math.PI / 2, Math.PI / 2), soft(0xF4EFE2));
+      wadeL.bob.add(top, bot); scene.add(wadeL.line, wadeL.bob);
+    }
+    wadeL.line.visible = wadeL.bob.visible = true;
+    v.av.held.updateMatrixWorld(); wadeTip.copy(v.av.held.userData.tip || new THREE.Vector3(0, .42, 1.12)).applyMatrix4(v.av.held.matrixWorld);
+    // out to one side and in front, in open water (not on the dock's planks: further out if it would be)
+    const t = elapsed, a = v.face + .2; let d = 4.5 + Math.sin(t * .3) * .3, bx, bz;
+    for (let i = 0; i < 12; i++, d += .8) { bx = v.x + Math.sin(a) * d; bz = v.z + Math.cos(a) * d; if (!(UI.dockAt && UI.dockAt(bx, bz) != null) && groundAt(bx, bz) < -.2) break; }
+    wadeL.bob.position.set(bx, Math.max(groundAt(bx, bz), 0) + .03 + Math.sin(t * 2.2) * .02, bz);
+    const pos = wadeL.line.geometry.attributes.position;
+    pos.setXYZ(0, wadeTip.x, wadeTip.y, wadeTip.z); pos.setXYZ(1, bx, wadeL.bob.position.y + .05, bz); pos.needsUpdate = true;
+  }
   function villWork(v, on, dt) {
     const a = v.av, t = elapsed + v.x;
     if (!a.armR || !a.head) return;   // (another frog model: no little actions)
@@ -103,7 +123,7 @@
       a.root.position.y -= .12; a.body.rotation.x = .45; a.head.rotation.x = .3;
       a.armL.rotation.x = -1.1 + Math.sin(t * 3.1) * .18; a.armR.rotation.x = -1.1 + Math.sin(t * 3.1 + 1.6) * .18;
     } else if (v.id === 'wade') {   // a hand shading the eyes, looking slowly along the water
-      a.armR.rotation.x = -1.0 + Math.sin(t * .8) * .06; a.armR.rotation.z = -.1; a.head.rotation.y = Math.sin(t * .35) * .3;   // the rod held out over the water (S4), the odd twitch
+      a.armR.rotation.x = -.95 + Math.sin(t * .8) * .05; a.armR.rotation.z = -.1; a.head.rotation.y = Math.sin(t * .35) * .3;   // the rod held out over the water, as you hold yours (S4), the odd twitch
     } else if (v.id === 'fen') {   // looking about
       a.head.rotation.y = Math.sin(t * .5) * .7; a.head.rotation.x = -.1;
     } else if (v.id === 'reed') {   // swaying on the log, humming
@@ -140,6 +160,8 @@
     if (v.id === 'wade' && v.pose !== 'sleep' && WG.feature('fishing')) return 'talk to Wade (ask what’s biting)';
     return `talk to ${v.name}`;
   }
+  // where villagers are sitting (a seat they're on is taken: 399-settlement.js seatSnap)
+  UI.villagersSeated = () => [...vill.values()].filter(v => v.av.root.visible && (v.pose === 'sit' || v.pose === 'play')).map(v => [v.tx, v.tz]);
   // Rivet, close enough to make his recipes with (300-recipe-book-and-settings.js asks), and awake
   UI.villagerNear = id => { const v = vill.get(id); return !!v && v.av.root.visible && v.pose !== 'sleep' && Math.hypot(v.x - px, v.z - pz) < RULES.VILLAGERS.JOB_REACH; };
   UI.acts.unshift(() => { const v = villNear(); if (!v) return false; net.send({ t: 'villager-talk', id: v.id }); return true; });

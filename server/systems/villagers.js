@@ -94,14 +94,16 @@ const methods = {
     const S = RULES.SETTLEMENT, stage = this.settlement.stage, has = s => STAGE_IX(stage) >= STAGE_IX(s), env = this.env || {};
     const nSeats = has('settlement') ? S.SEATS.settlement : has('camp') ? S.SEATS.camp : 0;
     const seat = () => {
-      if (v.ix < nSeats) { const s = SITE.seats[v.ix]; return { x: s.x, z: s.z, face: s.face, pose: 'sit' }; }
+      const s = v.ix < nSeats ? this.villagerSeat(SITE.seats.slice(0, nSeats), v.ix, 'log') : null;
+      if (s) return { x: s.x, z: s.z, face: s.face, pose: 'sit' };
       const p = at(SITE.sea + .5 + v.ix * 1.1, 4.4); return { ...p, face: faceTo(p, SITE.fire), pose: 'stand' };
     };
     const underRoof = () => {
       if (this.projectBuiltOn && this.projectBuiltOn('cookhouse')) {   // under the Cooking Shelter: Hob behind the counter cooking, the rest on its stools (S4)
         if (v.id === 'hob') { const k = cookAisle(); return { x: k.x, z: k.z, face: faceTo(k, SITE.fire), pose: 'work' }; }
-        const seats = WG.COOK_SEATS.seats, s = seats[Math.max(0, v.ix - 1) % seats.length];   // (the counter's stools first: Hob is behind it)
-        return { x: s.x, z: s.z, face: s.face, pose: 'sit' };
+        const s = this.villagerSeat(WG.COOK_SEATS.seats, Math.max(0, v.ix - 1), 'cook');   // (the counter's stools first: Hob is behind it)
+        if (s) return { x: s.x, z: s.z, face: s.face, pose: 'sit' };
+        const T = SITE.table, a = v.ix * 1.25; return { x: T.x + Math.sin(a) * 1.1, z: T.z + Math.cos(a) * 1.1, face: faceTo(T, SITE.fire), pose: 'stand' };
       }
       if (has('settlement')) return this.villagerLeanto(v, .5, 'stand');
       return seat();
@@ -120,6 +122,20 @@ const methods = {
     if (part === 'wake') { const p = at(SITE.sea + Math.PI + (v.ix - 2) * .5, 5.4); return { ...p, face: faceTo(p, SITE.fire), pose: 'stand' }; }
     return this.villagerWork(v);
   },
+  // One to a seat: from their own seat (`from` in the list) on, the first nobody's on (no player sitting
+  // there, no other villager headed for it this step), or null. (seatClaims only lives during a step.)
+  villagerSeat(list, from, kind) {
+    for (let k = 0; k < list.length; k++) {
+      const i = (from + k) % list.length, s = list[i], key = kind + i;
+      if (this.seatClaims && this.seatClaims.has(key)) continue;
+      let sat = false;
+      for (const p of this.players.values()) if (p.sitting && !p.dead && Math.hypot(p.x - s.x, p.z - s.z) < .45) { sat = true; break; }
+      if (sat) continue;
+      if (this.seatClaims) this.seatClaims.add(key);
+      return s;
+    }
+    return null;
+  },
   villagerLeanto(v, fwd, pose) {
     const L = SITE.leanto, fx = Math.sin(L.face), fz = Math.cos(L.face), sx = Math.cos(L.face), sz = -Math.sin(L.face), side = (v.ix - 2) * .9;   // (one to a bed: 399-settlement.js lays out five)
     return { x: L.x + sx * side + fx * fwd, z: L.z + sz * side + fz * fwd, face: pose === 'sleep' ? L.face + Math.PI / 2 : L.face, pose };
@@ -130,8 +146,8 @@ const methods = {
     if (w === 'fire' && this.projectBuiltOn && this.projectBuiltOn('cookhouse')) { const k = cookAisle(); return stand(k, SITE.fire); }   // behind the Cooking Shelter's counter, once there is one (S4)
     if (w === 'fire') { const p = at(SITE.sea - Math.PI / 2 - .4, 1.7); return stand(p, SITE.fire); }   // tending the fire
     if (w === 'store') { const S = SITE.store, F = SITE.fire, d = Math.hypot(F.x - S.x, F.z - S.z), ux = (F.x - S.x) / d, uz = (F.z - S.z) / d, p = { x: S.x + ux * .9 + uz * 1.2, z: S.z + uz * .9 - ux * 1.2 }; return stand(p, S); }   // fiddling with tide junk in front of the storehouse (beside its chest)
-    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: SITE.sea, pose: 'work' }; }   // watching the water (from out along the dock, once there is one)
-    if (w === 'seat') { const s = SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
+    if (w === 'shore') { const D = this.projectBuiltOn && this.projectBuiltOn('dock') ? { x: SITE.dock.x + Math.sin(SITE.dock.face) * 6, z: SITE.dock.z + Math.cos(SITE.dock.face) * 6 } : SHORE; return { x: D.x, z: D.z, face: D === SHORE ? SITE.sea : SITE.dock.face - Math.PI / 2, pose: 'work' }; }   // fishing (on the dock: off its open side, away from the boat)
+    if (w === 'seat') { const s = this.villagerSeat(SITE.seats, Math.min(v.ix, SITE.seats.length - 1), 'log') || SITE.seats[Math.min(v.ix, SITE.seats.length - 1)]; return { x: s.x, z: s.z, face: s.face, pose: 'play' }; }   // making music on a log
     // the Wanderer: ambles from one place to another round the village (a lantern post, the trophy,
     // the path to the sea, the edge), stops a while to look about, and moves on
     if (!v.wander || (v.wanderAt && Date.now() > v.wanderAt)) {
@@ -159,7 +175,11 @@ const methods = {
   // there when nobody's near enough to see.
   villagersStep(dt, seen) {
     const now = Date.now(), speed = V().SPEED;
-    for (const v of this.villagers.values()) {
+    this.seatClaims = new Set();   // (who's sitting where, this step: villagerSeat)
+    try { this.villagersStepAll(dt, seen, now, speed); } finally { this.seatClaims = null; }
+  },
+  villagersStepAll(dt, seen, now, speed) {
+    for (const v of [...this.villagers.values()].sort((a, b) => a.ix - b.ix)) {
       if (now < v.talkUntil) { v.face = v.talkFace; if (v.pose !== 'sit' && v.pose !== 'play' && v.pose !== 'sleep') v.pose = 'stand'; continue; }
       const g = this.villagerGoal(v), dx = g.x - v.x, dz = g.z - v.z, d = Math.hypot(dx, dz);
       // somewhere new to be (the rain, the evening, a celebration): each notices in their own time,

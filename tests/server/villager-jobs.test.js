@@ -101,3 +101,23 @@ test('in the rain, with the Cooking Shelter built: the others sit on its stools,
   await c.test('set', { weather: 'clear' });
   c.close();
 });
+
+test('one to a seat: a villager won’t sit where a player is sitting', async () => {
+  const c = await server.join('sitter');
+  await c.test('village', { stage: 'village' });
+  await c.test('projectFill', { project: 'cookhouse', build: true });
+  await c.test('set', { time: .45, weather: 'rain' });
+  const s0 = WG.COOK_SEATS.seats[0];
+  await c.test('place', { x: s0.x, z: s0.z });
+  c.send({ t: 'pos', x: s0.x, z: s0.z, face: s0.face, moving: false, sprint: false, cam: 0 });
+  c.send({ t: 'sit', on: true });
+  await sleep(300);
+  const r = await c.test('villagers', { come: 'all', steps: 400, celebrate: false });
+  const sat = r.list.filter(v => v.pose === 'sit');
+  assert.ok(sat.length >= 4, 'they still find stools');
+  assert.ok(!sat.some(v => Math.hypot(v.x - s0.x, v.z - s0.z) < .3), 'nobody on the player’s stool');
+  assert.equal(new Set(sat.map(v => `${v.x},${v.z}`)).size, sat.length, 'and never two on one');
+  c.send({ t: 'sit', on: false });
+  await c.test('set', { weather: 'clear' });
+  c.close();
+});

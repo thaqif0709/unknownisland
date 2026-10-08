@@ -212,10 +212,18 @@
   // How the central fire burns, 0.3 (low embers, by day) to 1 (after dark): 390-loop.js scales it.
   UI.villageFireLevel = () => { const L = village.lights.find(q => q.fire); return L ? .3 + .7 * L.k : 1; };
   UI.floorAt = (x, z) => { const s = seatNear(x, z, .55); return s && Math.hypot(s.x - x, s.z - z) < (s.top != null ? .3 : .55) ? seatTop(s) : null; };   // (a stool is smaller than a log)
+  // One to a seat: a seat someone's sitting on (a friend, or a villager) is taken.
+  const seatTaken = s => {
+    let taken = false;
+    remotes.forEach(r => { if (r.av.sitting && Math.hypot(r.av.root.position.x - s.x, r.av.root.position.z - s.z) < .4) taken = true; });
+    if (!taken && UI.villagersSeated) for (const [x, z] of UI.villagersSeated()) if (Math.hypot(x - s.x, z - s.z) < .4) { taken = true; break; }
+    return taken;
+  };
   UI.seatSnap = () => {
-    const s = seatNear(px, pz, 1.4);
-    if (!s) return;
-    px = s.x; pz = s.z; face = s.face; hop.y = hop.floor = seatTop(s);
+    let best = null, bd = 1.4, any = false;
+    for (const q of village.seats.concat(projs.seats || [])) { const d = Math.hypot(q.x - px, q.z - pz); if (d >= bd) continue; if (seatTaken(q)) { any = true; continue; } bd = d; best = q; }
+    if (!best) { if (any) toast('Someone’s already sitting there.'); return; }   // (you sit down where you are)
+    px = best.x; pz = best.z; face = best.face; hop.y = hop.floor = seatTop(best);
   };
 
   UI.net.on('welcome', m => {
