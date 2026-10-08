@@ -197,7 +197,7 @@
     }
     if (villageHas('camp')) village.lights.push({ fire: true });   // the central fire flares up after dark too
     const dark = villageDark(), now = performance.now();
-    for (const L of village.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
+    for (const L of village.lights) { L.k = villageLevel(); L.on = L.want = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
     village.dark = dark;
     scene.add(g); village.group = g;
     UI.blockers.push(...village.blockers);
@@ -228,18 +228,24 @@
   // when it's dark (night, rain, a fog storm) and go out by day, each at its own moment within
   // LIGHT_SPREAD s, catching with a little flicker, so the place lights up bit by bit.
   const LIGHT_SPREAD = 10, LIGHT_FADE = .7, LAMP_OFF = new THREE.Color(0x4A3B2C);
-  function villageDark() { return WG.nightFactor(t) > .35 || !!(inGame() && (env.rain || env.fogStorm)); }
+  // How lit the village's lights should be: 1 after dark; in rain or a fog storm by day only a little
+  // (DAY_GLOW: you can see they're on, but they don't light the ground round them up like at night);
+  // 0 in fair daylight.
+  const DAY_GLOW = .3;
+  function villageLevel() { return WG.nightFactor(t) > .35 ? 1 : inGame() && (env.rain || env.fogStorm) ? DAY_GLOW : 0; }
+  function villageDark() { return villageLevel() > 0; }
   UI.onFrame(dt => {
     if (!village.lights.length && !projs.lights.length) return;
-    const now = performance.now(), dark = villageDark();
+    const now = performance.now(), level = villageLevel(), dark = level > 0;
     village.dark = dark;
     const flick = 1 + Math.sin(now / 260) * .04, now2 = now / 1000;
     for (const L of allLights()) {
       if (L.want !== dark) { L.want = dark; L.at = now + Math.random() * LIGHT_SPREAD * 1000; }   // it's turned: this light gets its own moment to follow
       if (L.on !== L.want && now >= L.at) L.on = L.want;
-      L.k = Math.max(0, Math.min(1, L.k + (L.on ? 1 : -1) * dt / LIGHT_FADE));
+      const goal = L.on ? level : 0, step = dt / LIGHT_FADE;   // (towards how lit it should be now)
+      L.k = L.k < goal ? Math.min(goal, L.k + step) : Math.max(goal, L.k - step);
       // catching: a few quick flickers on the way up
-      const k = L.on && L.k < 1 ? L.k * (.55 + .45 * Math.abs(Math.sin(now2 * 31 + L.k * 9))) : L.k;
+      const k = L.on && L.k < level ? L.k * (.55 + .45 * Math.abs(Math.sin(now2 * 31 + L.k * 9))) : L.k;
       if (L.fairy) vFairyMs.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(vFairyCols[i], k * (.82 + .18 * Math.sin(now2 * 2.3 + i * 2.1))));   // twinkling, a little out of step
       else L.mats.forEach((m, i) => m.color.copy(LAMP_OFF).lerp(L.cols[i], k));
       if (L.emis) L.mats.forEach((m, i) => { m.emissiveIntensity = L.emis[i] * k; });   // (a glowing glass stops glowing by day)
@@ -1443,7 +1449,7 @@
       for (const m of [o, flame, halo]) if (m) { keep.push(m); noInk.add(m); }
     });
     const dark = villageDark(), now = performance.now();
-    for (const L of projs.lights) { L.k = dark ? 1 : 0; L.on = L.want = dark; L.at = now; }
+    for (const L of projs.lights) { L.k = villageLevel(); L.on = L.want = dark; L.at = now; }
     g.traverse(o => { if (o.isMesh && !keep.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
     bake(g, keep);
     scene.add(g); projs.group = g;
