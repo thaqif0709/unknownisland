@@ -90,7 +90,7 @@ Environment*). Existing players aren't affected.
   the pot and he sets out a shared meal at mealtime; eaten together, it leaves you well fed. Fish off
   the built Fishing Dock for its own catches, sit on its edge, or launch a raft from its end.
   Music: build the Village Piano by the fire and sit at it (E) to play, live, for everyone nearby
-  (the keyboard's letters are its keys); make a seed shaker or log drum to join in, and give Reed
+  (all 61 keys; your keyboard's letters play an octave and a half of it); make a seed shaker or log drum to join in, and give Reed
   the lute Rivet can make. Every sound is made in the browser as it plays, no recordings.
   Tools are items too (the `tools` flag, on): hold one (1-8) to use it. They wear out, break
   into one of their material, and can be mended at a lit hearth (hold it, press E).

@@ -438,8 +438,9 @@ planned separately by Thaqif):
   piano, pianist }`) in the village message. Browser: `public/js/400-music.js`: the synth (`SYN`: a
   plucked lute, a piano, a shaker, a drum; Web Audio on 350's `Sound.ctx`, panned and quieter with
   distance), Reed's song book (`SONGS`, played at his seat: the lute across his lap on his body, or
-  both hands on the piano's keys), the keyboard panel (`#pianoPanel`, panel `piano`; its keys are
-  caught in the capture phase so they don't walk you), E by the bench (`UI.acts`), held instruments
+  both hands on the piano's keys), the keyboard panel (`#pianoPanel`, panel `piano`: 61 keys, n 0-60 = C2-C7; the letters play an
+  octave and a half from `piano.oct * 12`, Z / X move it; its keys are caught in the capture phase
+  so they don't walk you; `body.pianoOn` fades the hotbar), E by the bench (`UI.acts`), held instruments
   on click (`UI.music.held`, which 392-combat.js checks before attacking), and sparks off the fire
   while the villagers dance. The piano's model is `PROJ_MODELS.piano` in 399-settlement.js (its
   bench a `K.seat`; villagers don't block it). Tests: `tests/server/music.test.js`,

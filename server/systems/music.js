@@ -55,9 +55,9 @@ const methods = {
     this.pianist = p.id;
     this.villageChanged();
   },
-  // { t: 'note', i, n }: a note played (the piano if you're at it, else the instrument in your hand)
+  // { t: 'note', i, n }: a note played (n 0-60: the piano's 61 keys, C2 to C7) (the piano if you're at it, else the instrument in your hand)
   playNote(p, { i, n }) {
-    if (!on() || p.dead || !INSTRUMENTS[i] || !Number.isInteger(n) || n < 0 || n > 36) return;
+    if (!on() || p.dead || !INSTRUMENTS[i] || !Number.isInteger(n) || n < 0 || n > 60) return;
     if (i === 'piano') {
       if (this.pianist !== p.id) return;
       const B = SITE.piano.bench;

@@ -67,7 +67,7 @@
       os.connect(gn); gn.connect(o); os.start(t); os.stop(t + .5);
     },
   };
-  const BASE = { piano: 48, lute: 52 };   // what a note number (0-36) means, as a midi note
+  const BASE = { piano: 36, lute: 52 };   // what a note number means, as a midi note (the piano's 0-60: C2 to C7)
   function sound(i, n, x, z, vol = 1, t) {
     if (!ready() || !SYN[i]) return;
     const v = vol * loud(x, z); if (v <= .01) return;
@@ -146,45 +146,70 @@
   });
 
   // ---- playing the piano yourself ----
+  // 61 keys, C2 to C7 (n 0-60, n 24 middle C). The keyboard's letters play a window of an
+  // octave and a half (A to ' the white keys, W E T Y U O P the black), shown on the keys; Z / X
+  // slide it down / up an octave. Any key can be clicked or tapped.
   const WHITE = ['KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote'];
   const WHITE_N = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17];
   const BLACK = { KeyW: 1, KeyE: 3, KeyT: 6, KeyY: 8, KeyU: 10, KeyO: 13, KeyP: 15 };
+  const LETTER = {}; WHITE_N.forEach((r, k) => { LETTER[r] = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'"][k]; }); Object.assign(LETTER, { 1: 'W', 3: 'E', 6: 'T', 8: 'Y', 10: 'U', 13: 'O', 15: 'P' });
+  const KEYS = 61, IS_BLACK = n => [1, 3, 6, 8, 10].includes(n % 12), WHITES = [...Array(KEYS).keys()].filter(n => !IS_BLACK(n)).length;
+  const NOTE = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], noteName = n => NOTE[n % 12] + (Math.floor(n / 12) + 2);
   let played = 0;   // (notes you've played, for the tests)
-  const piano = { open: false, oct: 1, down: new Set() };   // oct: which octave the A key starts on (0-2: n = oct * 12 + ...)
+  const piano = { open: false, oct: 2, down: new Set() };   // oct: where the letters start, n = oct * 12 (0-3)
   const pianoEl = document.createElement('div');
   pianoEl.className = 'panel gone'; pianoEl.id = 'pianoPanel';
   pianoEl.setAttribute('role', 'dialog'); pianoEl.setAttribute('aria-label', 'The village piano');
   const pianoCss = document.createElement('style');
-  pianoCss.textContent = `#pianoPanel.panel{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 18px);pointer-events:none}
-#pianoPanel .pkeys{pointer-events:auto;position:relative;display:flex;background:#3b2a1e;border:3px solid #2B211F;border-radius:12px;padding:10px 10px 12px;box-shadow:0 6px 0 rgba(43,33,31,.35)}
-#pianoPanel .pw{position:relative;width:46px;height:170px;margin:0 1px;background:#F4ECD8;border:2px solid #2B211F;border-radius:0 0 7px 7px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font:700 12px sans-serif;color:#8a7a5a;cursor:pointer;user-select:none;touch-action:none}
-#pianoPanel .pb{position:absolute;top:10px;width:30px;height:104px;background:#1d1a19;border:2px solid #2B211F;border-radius:0 0 5px 5px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;font:700 10px sans-serif;color:#9a8a6a;cursor:pointer;user-select:none;touch-action:none}
-#pianoPanel .on{background:#F2C14E!important}
+  pianoCss.textContent = `#pianoPanel.panel{background:none;place-items:end center;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 14px);pointer-events:none}
+#pianoPanel .pwrap{display:flex;flex-direction:column;align-items:center;width:min(98vw,1240px)}
 #pianoPanel .pbar{pointer-events:auto;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:center;background:#F4ECD8;border:2px solid #2B211F;border-radius:10px;padding:5px 12px;font:700 13px sans-serif;color:#2B211F}
 #pianoPanel .pbar button{font:700 13px sans-serif;border:2px solid #2B211F;border-radius:8px;background:#fff;padding:2px 10px;cursor:pointer}
-#pianoPanel .pwrap{display:flex;flex-direction:column;align-items:center}
-@media (max-width:760px){#pianoPanel .pw{width:calc((100vw - 60px) / 11 - 2px);height:130px}#pianoPanel .pb{width:calc((100vw - 60px) / 18);height:80px}}`;
+#pianoPanel .pcase{pointer-events:auto;width:100%;background:#3b2a1e;border:3px solid #2B211F;border-radius:12px;padding:10px 8px 10px;box-shadow:0 6px 0 rgba(43,33,31,.35);overflow-x:auto;overscroll-behavior:contain}
+#pianoPanel .pkeys{position:relative;display:flex;min-width:860px;height:170px}
+#pianoPanel .pw{position:relative;flex:1;margin:0 .5px;background:#F4ECD8;border:1.5px solid #2B211F;border-radius:0 0 5px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:5px;font:700 11px sans-serif;color:#8a7a5a;cursor:pointer;user-select:none;touch-action:none;gap:2px}
+#pianoPanel .pw.win{background:#FFF8E6;box-shadow:inset 0 -5px 0 #F2C14E}
+#pianoPanel .pw i{font-style:normal;font-size:9px;color:#b4a27e}
+#pianoPanel .pb{position:absolute;top:0;height:62%;background:#1d1a19;border:1.5px solid #2B211F;border-radius:0 0 4px 4px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;font:700 9px sans-serif;color:#d8c48a;cursor:pointer;user-select:none;touch-action:none}
+#pianoPanel .pb.win{background:#33291f;box-shadow:inset 0 -4px 0 #F2C14E}
+#pianoPanel .on{background:#F2C14E!important}
+body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
+@media (max-width:760px){#pianoPanel .pkeys{height:130px}}`;
   document.head.appendChild(pianoCss);
-  const keyNames = ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'"], blackNames = { 1: 'W', 3: 'E', 6: 'T', 8: 'Y', 10: 'U', 13: 'O', 15: 'P' };
-  pianoEl.innerHTML = `<div class="pwrap"><div class="pbar"><span>The village piano</span><button type="button" data-oct="-1" aria-label="Octave down">Z ◀</button><span id="pianoOct"></span><button type="button" data-oct="1" aria-label="Octave up">▶ X</button><button type="button" data-close aria-label="Stop playing">Esc: stop</button></div>
-    <div class="pkeys">${WHITE_N.map((n, i) => `<div class="pw" data-n="${n}">${keyNames[i]}</div>`).join('')}${Object.entries(blackNames).map(([n, k]) => { const wi = WHITE_N.indexOf(+n - 1); return `<div class="pb" data-n="${n}" style="left:${10 + (wi + 1) * 48 - 16}px">${k}</div>`; }).join('')}</div></div>`;
+  {
+    let w = 0, keys = '';
+    for (let n = 0; n < KEYS; n++) {
+      if (IS_BLACK(n)) keys += `<div class="pb" data-n="${n}" style="left:calc(${(w / WHITES * 100).toFixed(3)}% - ${(100 / WHITES * .32).toFixed(3)}%);width:${(100 / WHITES * .64).toFixed(3)}%"><b></b></div>`;
+      else { keys += `<div class="pw" data-n="${n}"><b></b>${n % 12 === 0 ? `<i>C${n / 12 + 2}</i>` : ''}</div>`; w++; }
+    }
+    pianoEl.innerHTML = `<div class="pwrap"><div class="pbar"><span>The village piano</span><button type="button" data-oct="-1" aria-label="Octave down">Z ◀</button><span id="pianoOct"></span><button type="button" data-oct="1" aria-label="Octave up">▶ X</button><button type="button" data-close aria-label="Stop playing">Esc: stop</button></div>
+    <div class="pcase"><div class="pkeys">${keys}</div></div></div>`;
+  }
   document.body.appendChild(pianoEl);
-  const octLabel = () => { pianoEl.querySelector('#pianoOct').textContent = `Octave ${piano.oct + 3}`; };
-  function pianoPlay(rel) {
-    const n = Math.max(0, Math.min(36, piano.oct * 12 + rel));
+  // the letters on the keys they play just now, and that stretch of the keyboard lit
+  function octLabel() {
+    const lo = piano.oct * 12;
+    pianoEl.querySelector('#pianoOct').textContent = `Letters: ${noteName(lo)} to ${noteName(lo + 17)}`;
+    pianoEl.querySelectorAll('[data-n]').forEach(k => { const r = +k.dataset.n - lo, l = r >= 0 && r <= 17 ? LETTER[r] : null; k.classList.toggle('win', !!l); k.querySelector('b').textContent = l || ''; });
+    const first = pianoEl.querySelector(`[data-n="${lo}"]`), cs = pianoEl.querySelector('.pcase');   // (on a narrow screen, scroll to it)
+    if (first && cs.scrollWidth > cs.clientWidth) cs.scrollLeft = first.offsetLeft - 20;
+  }
+  const setOct = d => { piano.oct = Math.max(0, Math.min(3, piano.oct + d)); octLabel(); };
+  function pianoPlay(n) {
+    if (n < 0 || n >= KEYS) return;
     sound('piano', n, VSITE.piano.x, VSITE.piano.z, 1);
     if (net) net.send({ t: 'note', i: 'piano', n }); played++;
-    const el = pianoEl.querySelector(`[data-n="${rel}"]`); if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); }
+    const el = pianoEl.querySelector(`[data-n="${n}"]`); if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); }
     if (Math.random() < .3) floatNote(VSITE.piano.x, groundAt(VSITE.piano.x, VSITE.piano.z) + 2, VSITE.piano.z);
   }
   UI.panels.register('piano', {
     el: pianoEl,
-    onOpen() { piano.open = true; Sound.init(); octLabel(); if (net) net.send({ t: 'piano', on: true }); },
-    onClose() { piano.open = false; piano.down.clear(); if (net) net.send({ t: 'piano', on: false }); },
+    onOpen() { piano.open = true; document.body.classList.add('pianoOn'); Sound.init(); octLabel(); if (net) net.send({ t: 'piano', on: true }); },
+    onClose() { piano.open = false; document.body.classList.remove('pianoOn'); piano.down.clear(); if (net) net.send({ t: 'piano', on: false }); },
   });
   pianoEl.addEventListener('pointerdown', e => {
     const k = e.target.closest('[data-n]'); if (k) { e.preventDefault(); pianoPlay(+k.dataset.n); return; }
-    const o = e.target.closest('[data-oct]'); if (o) { piano.oct = Math.max(0, Math.min(2, piano.oct + +o.dataset.oct)); octLabel(); }
+    const o = e.target.closest('[data-oct]'); if (o) setOct(+o.dataset.oct);
   });
   // while it's open the keys are the piano's, not walking's (caught before the game's own key handling)
   window.addEventListener('keydown', e => {
@@ -192,11 +217,11 @@
     if (e.code === 'Escape' || e.code === prefs.binds.sit || e.code === 'Space') { e.preventDefault(); e.stopImmediatePropagation(); UI.panels.close('piano'); return; }
     let rel = null;
     if (WHITE.includes(e.code)) rel = WHITE_N[WHITE.indexOf(e.code)]; else if (BLACK[e.code] != null) rel = BLACK[e.code];
-    else if (e.code === 'KeyZ' || e.code === 'KeyX') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) { piano.oct = Math.max(0, Math.min(2, piano.oct + (e.code === 'KeyX' ? 1 : -1))); octLabel(); } return; }
+    else if (e.code === 'KeyZ' || e.code === 'KeyX') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) setOct(e.code === 'KeyX' ? 1 : -1); return; }
     if (rel == null) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (e.repeat || piano.down.has(e.code)) return;
-    piano.down.add(e.code); pianoPlay(rel);
+    piano.down.add(e.code); pianoPlay(piano.oct * 12 + rel);
   }, true);
   window.addEventListener('keyup', e => { piano.down.delete(e.code); }, true);
   UI.onFrame(() => {   // your hands on the keys while you play

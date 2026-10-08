@@ -58,6 +58,8 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   for (let i = 0; i < 3 && !(await mu()).piano; i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(400); }
   assert.equal((await mu()).piano, true, 'the keyboard is open');
   assert.ok(await page.isVisible('#pianoPanel .pkeys'));
+  assert.equal(await page.locator('#pianoPanel [data-n]').count(), 61, 'a 61-key keyboard');
+  assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('inv')).opacity < .5), true, 'the hotbar fades back');
   await page.waitForFunction(() => { const m = window.__dbg.music(); return m.view.pianist === m.me; }, null, { timeout: 5000 });
   const before = (await mu()).played;
   for (const k of ['KeyA', 'KeyD', 'KeyG', 'KeyW']) { await page.keyboard.press(k); await page.waitForTimeout(60); }
@@ -66,6 +68,7 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   const pos = await page.evaluate(() => window.__dbg.pos());
   assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
   await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.body.classList.contains('pianoOn'), null, { timeout: 5000 });
   await page.waitForFunction(() => !window.__dbg.music().piano && !window.__dbg.music().view.pianist, null, { timeout: 5000 });
 });
 
