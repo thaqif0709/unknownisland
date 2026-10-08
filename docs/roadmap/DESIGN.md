@@ -361,14 +361,18 @@ progress comes from the Landing's carving stones, not from bosses in other regio
 - **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
   that quest line counts for now (not the random daily requests); more villagers from elsewhere
   can come later.
-- **Q7.** Frogs can give to any project from the start, before any stage.
+- **Q7.** Frogs can give to any project whose site is staked out, before any stage. Changed
+  2026-10-08 (Thaqif): a site is staked out when its villager arrives (Hob the Cooking Shelter,
+  Rivet the Chess Table, Wade the Fishing Dock, Reed the Village Piano; Fen's is to come), and
+  stays once anything's been given to it or it's built.
 
 **Build projects**
 - **Q8.** The plan's fixed costs (the Fishing Dock: 250 wood, 80 stone, 40 rope), kept in one
   place (`server/content/projects.js`) so they're easy to change after the first test.
 - **Q9.** A new rope made from something on the Landing (vine rope stays in the Weeping Wood):
   **coir rope**, twisted from a coconut's husk, one coconut for two (built in S2).
-- **Q10.** A giver's name is carved on the finished building, plus a journal line; no items.
+- **Q10.** No names on a finished building (changed 2026-10-08, Thaqif: no signboards, and the
+  "is built!" toast doesn't list who gave). Givers are still kept with the project; no items.
 - **Q11.** A shared **storehouse** anyone can put into and take from, from the start.
 - **Q12.** You give at the build site, with E.
 
@@ -441,7 +445,7 @@ Goal: find out whether frogs gather at and come back to the village.
    with S0's steps; when the flag goes on it starts at Campfire (Q3).
 2. **Build projects and the storehouse (S2).** A project is a site with a list of materials
    anyone can give to with E (Q7, Q12); everyone sees the totals; when it's full it's built for
-   everyone, with its givers' names carved on it (Q10). Fixed costs (Q8). A new Landing rope
+   everyone (Q10). Fixed costs (Q8). A new Landing rope
    (Q9). The storehouse: a shared chest anyone can put into and take from (Q11).
 3. **Villagers (S3).** NPC frogs with a home, a day (work, eat, the fire, sleep) that bends to
    weather and fog, talking in bubbles (Q15, Q16), dressed like frogs with their own name-tag

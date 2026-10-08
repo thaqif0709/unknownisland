@@ -1520,7 +1520,7 @@
     const K = { g, y, block, seat, fire: VSITE.fire, sea: VSITE.sea };
     PROJ_MODELS.store(K, VSITE.store);   // the storehouse, from the start
     for (const p of projs.list) {
-      const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at || !PROJ_MODELS[p.id]) continue;
+      const P = PROJ[p.id], at = P && VSITE[P.spot]; if (!at || !PROJ_MODELS[p.id] || p.open === false) continue;   // (not staked out until its villager has come)
       PROJ_MODELS[p.id](K, at, p.built, p);
     }
     // The Fishing Dock, built (S6): places to sit on its edge, legs over the water, facing out, and at
@@ -1564,7 +1564,7 @@
   function projUpdate(m) {
     if (!m || !m.projects) return;
     projs.list = m.projects; projs.store = m.store || {};
-    const key = village.stage + '|' + m.projects.map(p => p.id + (p.built ? 1 : 0)).join(',');
+    const key = village.stage + '|' + m.projects.map(p => p.id + (p.built ? 1 : 0) + (p.open === false ? 'x' : '')).join(',');
     if (key !== projs.builtKey || !projs.group) { projs.builtKey = key; layoutReady.then(projBuild); }
     if (UI.panels.isOpen('storehouse')) storeRender();
   }
@@ -1579,7 +1579,7 @@
   const projNear = () => {
     if (!WG.feature('settlement') || village.stage == null) return null;
     let best = null, bd = RULES.SETTLEMENT.PROJECT_REACH;
-    for (const p of projs.list) { const at = PROJ[p.id] && VSITE[PROJ[p.id].spot]; if (!at || p.built) continue; const d = Math.hypot(at.x - px, at.z - pz); if (d < bd) { bd = d; best = p; } }
+    for (const p of projs.list) { const at = PROJ[p.id] && VSITE[PROJ[p.id].spot]; if (!at || p.built || p.open === false) continue; const d = Math.hypot(at.x - px, at.z - pz); if (d < bd) { bd = d; best = p; } }
     return best;
   };
   const storeNear = () => WG.feature('settlement') && village.stage != null && Math.hypot(VSITE.store.x - px, VSITE.store.z - pz) < RULES.SETTLEMENT.STORE_REACH;

@@ -12,6 +12,7 @@
 const WG = require('../shared/world-gen');
 const { RULES, SETTLEMENT: SITE, heightAt } = WG;
 const { VILLAGERS, LINES } = require('../content/villagers');
+const PROJECTS = require('../content/projects');
 const { r2, REACH_SLACK } = require('./util');
 const Caves = require('../shared/caves');
 const { ITEMS } = WG;
@@ -75,18 +76,28 @@ const methods = {
       console.log(`[island ${this.id}] ${def.name} the ${def.role} has come to the village`);
       if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `Someone has washed up on the north-east cove: ${def.name}, by the look of it.` });
     }
-    if (come.length) this.villagersRoster();
+    if (come.length) { this.villagersRoster(); this.villagersStake(come.map(d => d.id)); }
   },
   // An admin's /villager: bring one (or all) now, or send them all away.
   villagerForce(want) {
-    if (want === 'none') { this.settlement.arrived = []; this.villagers = new Map(); this.villagersRoster(); return true; }
+    if (want === 'none') { this.settlement.arrived = []; this.villagers = new Map(); this.villagersRoster(); this.villageChanged(); return true; }
     const ids = want === 'all' ? VILLAGERS.map(v => v.id) : [want];
     let any = false;
     for (const id of ids) if (!this.settlement.arrived.includes(id)) { this.settlement.arrived.push(id); this.villagerSpawn(id, true); any = true; }
-    if (any) this.villagersRoster();
+    if (any) { this.villagersRoster(); this.villagersStake(ids); }
     return any;
   },
-  villagersReset() { if (this.settlement) { this.settlement.arrived = []; this.villagers = new Map(); this.villagersRoster(); } },
+  // A villager who's come stakes out the site of the building they want (content/projects.js `villager`)
+  villagersStake(ids) {
+    const sites = PROJECTS.filter(pr => ids.includes(pr.villager) && !this.settlement.projects[pr.id].built);
+    if (!sites.length) return;
+    this.villageChanged();
+    if (this.players && this.players.size) for (const pr of sites) {
+      const v = VILLAGERS.find(d => d.id === pr.villager);
+      this.broadcast({ t: 'toast', msg: `${v.name} has staked out a site by the fire: ${pr.name}. Bring what it needs.` });
+    }
+  },
+  villagersReset() { if (this.settlement) { this.settlement.arrived = []; this.villagers = new Map(); this.villagersRoster(); this.villageChanged(); } },
   villagerRosterView() {
     const L = RULES.LOOKS;
     return this.villagers ? [...this.villagers.values()].map(({ def }) => ({ id: def.id, name: def.name, role: def.role, tag: def.tag,

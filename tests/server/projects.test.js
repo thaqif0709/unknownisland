@@ -24,9 +24,17 @@ const view = (m, id) => m.projects.find(p => p.id === id);
 test('two frogs give to the dock and both see the totals; the last of it builds it for everyone', async () => {
   const a = await server.join('giver1'), b = await server.join('giver2');
   try {
-    assert.deepEqual(view(a.welcome.village, 'dock'), { id: 'dock', have: {}, need: dock.cost, built: false, givers: [] }, 'everyone is told what it needs');
+    assert.deepEqual(view(a.welcome.village, 'dock'), { id: 'dock', open: false, have: {}, need: dock.cost, built: false, givers: [] }, 'everyone is told what it needs');
     for (const c of [a, b]) await c.test('place', { x: SITE.dock.x, z: SITE.dock.z + 3 });
     await a.test('give', { inv: { wood: 30, stone: 5 } });
+    // no site until Wade the Fisher has come: then he stakes it out
+    a.send({ t: 'project-give', id: 'dock' });
+    await new Promise(r => setTimeout(r, 300));
+    assert.equal((await a.test('state')).inv.wood, 30, 'nothing to give to yet');
+    const staked = b.next(m => m.t === 'toast' && /Wade has staked out a site/.test(m.msg), { timeout: 3000 });
+    const open = b.next(m => m.t === 'village' && view(m, 'dock').open, { timeout: 3000 });
+    await a.test('villagers', { come: 'wade' });
+    await staked; await open;
     // a gives: b sees the totals change
     const seen = b.next(m => m.t === 'village' && view(m, 'dock').have.wood === 30, { timeout: 3000 });
     a.send({ t: 'project-give', id: 'dock' });
@@ -49,7 +57,7 @@ test('two frogs give to the dock and both see the totals; the last of it builds 
     b.send({ t: 'project-give', id: 'dock' });
     const done = view(await built, 'dock');
     assert.deepEqual(done.givers.map(n => n.slice(0, 6)).sort(), ['giver1', 'giver2']);
-    assert.match((await said).msg, /giver1/);
+    assert.doesNotMatch((await said).msg, /giver/, 'just that it’s built');
     const inv = (await b.test('state')).inv;
     assert.deepEqual([inv.wood, inv.stone, inv.rope], [14, 4, 4], 'only what it still needed (and the 10 wood from before)');
     // saved and loaded back: still built, with its givers

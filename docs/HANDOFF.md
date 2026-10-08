@@ -313,7 +313,10 @@ planned separately by Thaqif):
   rejoin, /tp) you're on the deck, never under it. The props on it (and the gutting table and lamp post at its shore end, and the boat alongside: a chain of circles, no top) are `UI.blockers` with a `top` and a
   `base` (heights over the sea: `K.block(x, z, r, top, base)`), so you can jump over them and wade under. Air heights while travelling are kept
   against that same clamped ground (`travelGround`), so you land on the deck where you see it. Other lanes ask
-  `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
+  `island.projectBuiltOn(id)` (S5 meals, S6 the dock). A site is staked out (`projectOpen`, `open` in
+  the village message) once its `villager` (content/projects.js) has arrived (villagers.js
+  `villagersStake` says so), or anything's been given to it, or it's built; until then nothing
+  is drawn there and E gives nothing. Coir rope (`rope`, flag `settlement`): a recipe,
   1 coconut makes 2. Browser (399-settlement.js): each site as stakes (no signboards since 2026-10-08:
   the prompt beside a site, `projTag`, shows its live totals), the building once built (the dock's jetty and the shelter; S6 makes the dock
   something to stand and fish on), the storehouse from the start (`PROJ_MODELS.store`: a storage hut on

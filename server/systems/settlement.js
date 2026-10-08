@@ -48,18 +48,25 @@ const methods = {
     if (!s) return { stage: 'campfire', projects: [], store: {} };
     return {
       stage: s.stage, store: { ...s.store }, meal: this.mealView ? this.mealView() : null, music: this.musicView ? this.musicView() : null,
-      projects: PROJECTS.map(pr => { const st = s.projects[pr.id]; return { id: pr.id, have: { ...st.have }, need: { ...pr.cost }, built: st.built, givers: Object.values(st.givers).map(g => g.name) }; }),
+      projects: PROJECTS.map(pr => { const st = s.projects[pr.id]; return { id: pr.id, open: this.projectOpen(pr), have: { ...st.have }, need: { ...pr.cost }, built: st.built, givers: Object.values(st.givers).map(g => g.name) }; }),
     };
   },
   villageChanged() { if (this.players && this.players.size) this.broadcast({ t: 'village', ...this.villageView() }); },
 
   // ---- build projects (S2) ----
+  // Is its site staked out? Once its villager has come (content/projects.js `villager`), and for good
+  // once anything's been given to it or it's built.
+  projectOpen(pr) {
+    const s = this.settlement, st = s && s.projects[pr.id];
+    if (!st) return false;
+    return !pr.villager || (s.arrived || []).includes(pr.villager) || st.built || Object.values(st.have).some(n => n > 0);
+  },
   // E at a project's site: give everything you carry that it still needs.
   projectGive(p, id) {
     const pr = PROJECTS.find(x => x.id === id), st = pr && this.settlement && this.settlement.projects[id], say = msg => this.send(p, { t: 'toast', msg });
     if (!on() || !st || p.dead) return;
     const at = SITE[pr.spot];
-    if (!at || Math.hypot(at.x - p.x, at.z - p.z) > RULES.SETTLEMENT.PROJECT_REACH + REACH_SLACK) return;
+    if (!at || !this.projectOpen(pr) || Math.hypot(at.x - p.x, at.z - p.z) > RULES.SETTLEMENT.PROJECT_REACH + REACH_SLACK) return;
     if (st.built) return say(`${pr.name} is built.`);
     const gave = [];
     for (const [item, need] of Object.entries(pr.cost)) {
@@ -79,7 +86,7 @@ const methods = {
     st.built = true; st.builtDay = this.day;
     console.log(`[island ${this.id}] ${pr.name} is built (${Object.values(st.givers).map(g => g.name).join(', ')})`);
     this.villageChanged();
-    if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built! Built by: ${Object.values(st.givers).map(g => g.name).join(', ')}.` });
+    if (this.players && this.players.size) this.broadcast({ t: 'toast', msg: `${pr.name} is built!` });
     if (this.villagersCelebrate) this.villagersCelebrate();
   },
   // An admin's /build and /unbuild (to try things without gathering it all): a project finished
