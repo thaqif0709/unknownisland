@@ -67,6 +67,7 @@ test('V by a seat sits you on it, facing the fire', async () => {
   await goTo({ x: seat.x + .7, z: seat.z + .7 });
   await page.waitForFunction(() => !window.__dbg.hop().air, null, { timeout: 5000 });   // (you can't sit in the air)
   await page.waitForTimeout(300);
+  await goTo({ x: seat.x + .7, z: seat.z + .7 });   // (still there: a late position can pull you back)
   await page.keyboard.press('KeyV');
   await page.waitForTimeout(400);
   const p = await page.evaluate(() => ({ ...window.__dbg.pos(), y: window.__dbg.hop().y }));
