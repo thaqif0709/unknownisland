@@ -7,7 +7,7 @@ const { startServer } = require('../helpers/server');
 const { WG } = require('../helpers/world');
 
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots' } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots,dance' } }); });
 after(async () => { if (server) await server.stop(); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const find = (r, id) => r.list.find(v => v.id === id);

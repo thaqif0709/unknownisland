@@ -80,7 +80,18 @@
     m.scale.setScalar(.3); m.position.set(x + (Math.random() - .5) * .4, y, z + (Math.random() - .5) * .4);
     scene.add(m); noInk.add(m); villNotes.push({ m, t: 0, dx: (Math.random() - .5) * .25 });
   }
+  // Near the piano being played the background (355-recorded-sounds.js) gives way to it: gone while
+  // you're at it, and for everyone else fading out the closer they are to it (to nothing within a
+  // third of MUSIC.HEAR), for a few seconds after its last note. Reed playing it counts too.
+  const heardPiano = { at: -1e9, x: 0, z: 0 };
+  const pianoHeard = (x, z) => { heardPiano.at = performance.now(); heardPiano.x = x; heardPiano.z = z; };
+  UI.musicDuck = () => {
+    if (piano.open) return 1;
+    if (performance.now() - heardPiano.at > 4000) return 0;
+    return Math.max(0, Math.min(1, (1 - Math.hypot(heardPiano.x - px, heardPiano.z - pz) / MU().HEAR) * 1.5));
+  };
   UI.net.on('note', m => {
+    if (m.i === 'piano') pianoHeard(m.x, m.z);
     if (!musOn()) return;
     sound(m.i, m.n, m.x, m.z);
     if (Math.random() < .5) floatNote(m.x, groundAt(m.x, m.z) + (m.i === 'piano' ? 2 : 1.8), m.z);
@@ -132,6 +143,7 @@
       const [semi, len] = S.tune[reed.i];
       if (reed.at >= now - .05) {
         SYN[inst](60 + semi + (inst === 'lute' ? 0 : 0), reed.at, vol * loud(v.x, v.z), v.x, v.z);
+        if (inst === 'piano') pianoHeard(v.x, v.z);
         if (Math.random() < .35) setTimeout(() => floatNote(v.x, (v.av.root.position.y || 0) + 1.7, v.z), Math.max(0, (reed.at - now) * 1000));
       }
       reed.at += len * beat; reed.i++;
@@ -218,7 +230,7 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
   const setOct = d => { piano.oct = Math.max(0, Math.min(4, piano.oct + d)); octLabel(); };
   function pianoPlay(n) {
     if (n < 0 || n >= KEYS) return;
-    sound('piano', n, VSITE.piano.x, VSITE.piano.z, 1);
+    sound('piano', n, VSITE.piano.x, VSITE.piano.z, 1); pianoHeard(VSITE.piano.x, VSITE.piano.z);
     if (net) net.send({ t: 'note', i: 'piano', n }); played++;
     const el = pianoEl.querySelector(`[data-n="${n}"]`); if (el) { el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); }
     if (Math.random() < .3) floatNote(VSITE.piano.x, groundAt(VSITE.piano.x, VSITE.piano.z) + 2, VSITE.piano.z);
@@ -238,7 +250,7 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     if (!piano.open) return;
     const vp = piano.layout === 'vp', stop = () => { e.preventDefault(); e.stopImmediatePropagation(); };
     // (in the virtual piano layout every letter is a key, so only Esc gets you up)
-    if (e.code === 'Escape' || (!vp && (e.code === prefs.binds.sit || e.code === 'Space'))) { stop(); UI.panels.close('piano'); return; }
+    if (e.code === 'Escape' || (!vp && (e.code === prefs.binds.sit || e.code === 'Space'))) { stop(); if (e.code === 'Escape') escClosedAt = performance.now(); UI.panels.close('piano'); return; }   // (that Esc is the piano's: it doesn't also open settings, 240-input.js)
     if (e.code === 'Tab') { stop(); if (!e.repeat) pianoSwapLayout(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     let n = null;

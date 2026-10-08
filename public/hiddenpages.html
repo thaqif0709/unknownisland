@@ -619,7 +619,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <h3>The villagers</h3>
       <ul>
         <li>Frogs live at the village, once they've come. Each has their own name, look and name tag in their own colour, and a day of their own: asleep under the lean-to at night, at their work by day (Hob tends the fire, Rivet turns tide junk over by the storehouse, Wade watches the water, Reed plays (or hums, until he has something to play) on a log, Fen wanders from place to place), a meal on the log seats, and the evening round the fire.</li>
-        <li>They get out of the rain (under the Cooking Shelter, or the lean-to), keep close to the fire in a fog storm, and when there's something to celebrate they all gather round the fire. Each goes in their own time, not all at once.</li>
+        <li>They get out of the rain (under the Cooking Shelter, or the lean-to), keep close to the fire in a fog storm<span data-feature="dance">, and when there's something to celebrate they all gather round the fire</span>. Each goes in their own time, not all at once.</li>
         <li><b>Talk to one:</b> <kbd>E</kbd> beside them. What they say depends on the time of day, the weather, how far the village has come, and what you've been up to. Nothing can hurt them.</li>
       </ul>
       <h3>What they do for you</h3>
@@ -638,7 +638,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
             <li><b>Music app</b> (as in GarageBand): the letters play an octave and a half at a time: <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <kbd>;</kbd> <kbd>'</kbd> the white keys, <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> <kbd>O</kbd> <kbd>P</kbd> the black ones, and <kbd>Z</kbd> / <kbd>X</kbd> slide them an octave down / up.</li>
             <li><b>Virtual Piano</b> (as on virtualpiano.net, so its song sheets work here): every key is one of the 61, no sliding. <kbd>1</kbd>&ndash;<kbd>0</kbd>, <kbd>Q</kbd>&ndash;<kbd>P</kbd>, <kbd>A</kbd>&ndash;<kbd>L</kbd>, <kbd>Z</kbd>&ndash;<kbd>M</kbd> are the white keys from lowest to highest, and <kbd>Shift</kbd> with one plays the black key just above it.</li>
           </ul> The hotbar fades back while you play. <kbd>Esc</kbd> gets you up. One player at a time.</li>
-        <li><b>Everyone hears it:</b> every note you play is heard, as you play it, by everyone within <span data-r="SETTLEMENT.MUSIC.HEAR"></span> m, coming from where you are. Play together.</li>
+        <li><b>Everyone hears it:</b> every note you play is heard, as you play it, by everyone within <span data-r="SETTLEMENT.MUSIC.HEAR"></span> m, coming from where you are and quieter the further off they are. Play together. Close to the piano while it's being played, the island's background sound fades away to let it through (at the piano itself, you only hear the piano).</li>
         <li><b>Instruments of your own</b> from the recipe book: a <b>seed shaker</b> (a coconut and seeds) and a <b>log drum</b> (wood and rope). Hold one and click to play it (right click for the other sound); nobody gets hit while you're playing.</li>
         <li><b>Music calms you:</b> within <span data-r="SETTLEMENT.MUSIC.RADIUS"></span> m of someone playing, dread falls a little faster.</li>
         <li>Every sound is made as it plays: there are no recordings.</li>
@@ -657,7 +657,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <details class="spoiler"><summary>Reed's lute, and celebrations (spoiler)</summary><ul>
         <li><b>Reed the Musician lost his lute in the wreck</b>, and he'll tell you about it. Standing with Rivet you can make a new one in the recipe book (a coconut, rope, wood and a piece of tide scrap). Hold it out to Reed (<kbd>E</kbd> beside him) and he plays it at the fire every evening from then on, little songs of his own, with the lute across his lap.</li>
         <li>Once the piano is built, Reed plays that instead, and gets up for you if you want a turn.</li>
-        <li><b>Celebrations</b> (a building finished, the Tidewife beaten): Reed plays something to dance to, the villagers dance round the fire, sparks fly up off it, and Hob sets out a free feast for everyone on the Cooking Shelter's counter.</li>
+        <li><b>Celebrations</b> (a building finished, the Tidewife beaten): Hob sets out a free feast for everyone on the Cooking Shelter's counter<span data-feature="dance">, Reed plays something to dance to, the villagers dance round the fire and sparks fly up off it</span>.</li>
       </ul></details>
       <details class="spoiler"><summary>Who comes, and when (spoiler)</summary><ul>
         <li>Each answered quest step washes someone up on the cove: <b>Hob</b> the Cook (the fires kept to dawn), <b>Rivet</b> the Tinkerer (the sea glass), <b>Wade</b> the Fisher (together at night), <b>Reed</b> the Musician (the bell) and, once the Tidewife is beaten, <b>Fen</b> the Wanderer.</li>
@@ -928,6 +928,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="settlement"><b>Village fixes:</b> the Cooking Shelter's side tables have much more room (a bigger roof, the tables further apart, no stool in a post), and the villagers sit up on its stools properly. Reed sits on the piano's bench when he plays. The fairy lights hang in a smooth curve. Near the piano being played, the background sound fades so you hear the piano. <kbd>Esc</kbd> to get up from the piano or the chess table no longer opens Settings as well. The villagers don't dance at celebrations for now.</li>
         <li data-feature="settlement"><b>The trophy's put away:</b> the Tidewife's lantern eye on a post by the fire is gone for now, until it gets a better look.</li>
         <li data-feature="settlement"><b>The piano's top C:</b> in the music-app layout, <kbd>X</kbd> now goes one octave further, so the letters reach all the way up to C7.</li>
         <li data-feature="settlement"><b>Sites come with the villagers:</b> each building's site is staked out by the villager who wants it, when they arrive, instead of all being there from the start. Anything already given to a site stays. Finishing one now just says it's built.</li>

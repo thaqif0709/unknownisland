@@ -88,7 +88,10 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   assert.equal((await mu()).piano, true, 'still at the piano');
   await page.keyboard.press('Tab');
   await page.waitForFunction(() => /Music app/.test(document.getElementById('pianoLayout').textContent));
-  await page.keyboard.press('Escape');
+  // Esc held down (it repeats): the piano closes, and settings don't open behind it
+  await page.keyboard.down('Escape'); await page.keyboard.down('Escape'); await page.keyboard.up('Escape');
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => !document.getElementById('settings').classList.contains('gone')), false, 'Esc on the piano doesn’t open settings');
   await page.waitForFunction(() => !document.body.classList.contains('pianoOn'), null, { timeout: 5000 });
   await page.waitForFunction(() => !window.__dbg.music().piano && !window.__dbg.music().view.pianist, null, { timeout: 5000 });
 });

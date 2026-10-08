@@ -52,7 +52,7 @@
       const moving = d > .03 || v.pose === 'walk';
       v.av.bench = v.av.sitting = v.pose === 'sit' || v.pose === 'play'; v.av.sleeping = v.pose === 'sleep';
       poseCastaway(v.av, v.x, v.z, v.face, moving ? 1 : 0, false, dt, elapsed);
-      if (v.pose === 'sit') { const f = UI.floorAt ? UI.floorAt(v.x, v.z) : null; v.av.root.position.y += f != null ? f : seatY; }   // (on a log, or a Cooking Shelter stool)
+      if (v.pose === 'sit' || v.pose === 'play') { const f = UI.floorAt ? UI.floorAt(v.x, v.z) : null; v.av.root.position.y += f != null ? f : seatY; }   // (on a log, a Cooking Shelter stool, or Reed playing on the piano's bench)
       const deck = UI.dockAt ? UI.dockAt(v.x, v.z) : null;   // out on the Fishing Dock: on its planks, not in the sea
       if (deck != null) v.av.root.position.y = Math.max(v.av.root.position.y, deck);
       if (v.pose === 'dance' && !moving) {   // a little hop, arms up
@@ -226,4 +226,4 @@
     projTag.classList.add('hidden');   // (theirs is for something further off: 399-settlement.js)
     villPrompt.textContent = `Press ${keyLabel(prefs.binds.act)} to ${villAsk(v)}`;
   });
-  if (window.__dbg) window.__dbg.villagers = () => [...vill.values()].map(v => ({ id: v.id, name: v.name, x: v.x, z: v.z, pose: v.pose, shown: v.av.root.visible, bubble: v.bubble, near: villNear() === v }));
+  if (window.__dbg) window.__dbg.villagers = () => [...vill.values()].map(v => ({ id: v.id, name: v.name, x: v.x, z: v.z, pose: v.pose, shown: v.av.root.visible, bubble: v.bubble, near: villNear() === v, y: +v.av.root.position.y.toFixed(3), ground: +groundAt(v.x, v.z).toFixed(3), floor: UI.floorAt ? UI.floorAt(v.x, v.z) : null }));

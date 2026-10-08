@@ -437,7 +437,10 @@ planned separately by Thaqif):
   `MUSIC.RATE` a second) is passed on as `{ t: 'note', id, i, n, x, z }` to everyone within
   `MUSIC.HEAR`. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
   played in the last `MUSIC.HEARD` s, dread changes by `MUSIC.CALM` a second more.
-  `villagersCelebrate` also calls meals.js `mealFeast()` (free bowls). Everyone gets `music` (`{ lute,
+  `villagersCelebrate` also calls meals.js `mealFeast()` (free bowls); the dancing round the fire (and Reed
+  playing for it, and the sparks) is behind the flag `dance`, off since 2026-10-08. Near the piano being
+  played the ambience gives way: `UI.musicDuck()` (400) scales 355's `amb-landing` loop, 1 at the
+  keyboard, else by how close the last piano note heard (within 4 s) was. Everyone gets `music` (`{ lute,
   piano, pianist }`) in the village message. Browser: `public/js/400-music.js`: the synth (`SYN`: a
   plucked lute, a piano, a shaker, a drum; Web Audio on 350's `Sound.ctx`, panned and quieter with
   distance), Reed's song book (`SONGS`, played at his seat: the lute across his lap on his body, or
@@ -474,7 +477,10 @@ planned separately by Thaqif):
   the rain. Browser: 399-villagers.js (`villAsk` prompts, `UI.villagerNear`, Wade's rod, Hob stirring,
   sitting on a stool's height via `UI.floorAt`); 399-settlement.js registers the stools as seats
   (`K.seat`, stand or V to sit) and blocks the stall's counter, cooking line, posts, tables, cart and
-  crates. Tests: `tests/server/villager-jobs.test.js`.
+  crates. The browser's stall faces exactly `away` (from the spot to the fire's opposite), as
+  `WG.COOK_SEATS` and the levelled ground do; its side seating runs out to 5.6 model units (two
+  tables, the cart at the open end), and `COOK.FOOT` levels the ground that far. Tests:
+  `tests/server/villager-jobs.test.js`.
 - **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
   (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older
   object keeps its id; `RULES.FORAGE` counts) and on the land bridge (`t.forage`, last in
