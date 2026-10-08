@@ -626,6 +626,8 @@
         for(let i=0;i<2;i++){const a=local(-1.48,4.3+i*.48),b=local(-1.32,4.3+i*.48);ropeTube([V(a.x,deck-.005,a.z),V(b.x,deck+1.48,b.z)],.018,woodDark);}
         // Proper traditional wooden working fishing boat.
         // Long plank-built hull, pointed/raked ends, internal ribs, gunwales and an open working deck.
+        // the boat is solid, hull and mast: a chain of circles along it, widest amidships (no top: you can't jump in)
+        for (const [d, r] of [[-2.3, .45], [-1.4, .85], [-.45, 1.05], [.5, 1.05], [1.4, .85], [2.3, .45]]) { const c = local(3.45, 6.15 + d); K.block(c.x, c.z, r); }
         const boat=local(3.45,6.15),boatG=new THREE.Group();
         boatG.position.set(boat.x,.08,boat.z);boatG.rotation.y=f;boatG.scale.set(1.48,1.28,1.55);g.add(boatG);
 

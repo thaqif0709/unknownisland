@@ -310,7 +310,7 @@ planned separately by Thaqif):
   safeSpot, /tp); the browser asks `UI.dockAt` (399-settlement.js) in `floorAt`/`dockTop`/`onDeck`
   (380-jumping.js): a floor over the ground you're drawn on (`max(ground, -0.75)`), no wading and
   jumping allowed up on it, and 390-loop.js lets you walk there. Put down over deep water on it (a
-  rejoin, /tp) you're on the deck, never under it. The props on it (and the gutting table and lamp post at its shore end) are `UI.blockers` with a `top` and a
+  rejoin, /tp) you're on the deck, never under it. The props on it (and the gutting table and lamp post at its shore end, and the boat alongside: a chain of circles, no top) are `UI.blockers` with a `top` and a
   `base` (heights over the sea: `K.block(x, z, r, top, base)`), so you can jump over them and wade under. Air heights while travelling are kept
   against that same clamped ground (`travelGround`), so you land on the deck where you see it. Other lanes ask
   `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
