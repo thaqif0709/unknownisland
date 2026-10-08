@@ -479,7 +479,9 @@ planned separately by Thaqif):
   (`K.seat`, stand or V to sit) and blocks the stall's counter, cooking line, posts, tables, cart and
   crates. The browser's stall faces exactly `away` (from the spot to the fire's opposite), as
   `WG.COOK_SEATS` and the levelled ground do; its side seating runs out to 5.6 model units (two
-  tables, the cart at the open end), and `COOK.FOOT` levels the ground that far. Tests:
+  tables, the cart at the open end), past `COOK.FOOT`'s levelled ground (each stool, table and post
+  stands on the ground under it). Don't widen `COOK.FOOT`: the levelled ground changes what the seed
+  grows, so every island's objects would be renumbered and their saved states land on the wrong ones. Tests:
   `tests/server/villager-jobs.test.js`.
 - **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
   (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older

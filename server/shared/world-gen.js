@@ -404,7 +404,7 @@
       DOCK_DECK: { FROM: -3.2, TO: 10.2, HALF_W: 1.7, TOP: .6, STEP: .35 },
       // The Cooking Shelter as drawn (399-settlement.js): SCALE times its model, facing the fire, slid SHIFT
       // model units along its length; FOOT [a0, a1, b0, b1] is the model's footprint, whose ground is levelled.
-      COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 5.9, -2.0, 2.4] },
+      COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 4.7, -2.0, 2.2] },
       // shared meals (S5): COST food handed to Hob makes a meal of PORTIONS bowls, set out at the next
       // meal time (the villagers' eat or fire); one bowl each per meal, taken within REACH of it, up to
       // MAX bowls out at once; eaten with a friend or a villager within TOGETHER m, it leaves you well fed
