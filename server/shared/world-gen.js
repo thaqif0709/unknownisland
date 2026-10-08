@@ -138,6 +138,7 @@
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
     // See docs/roadmap/CONTRACTS.md section 1.
     FEATURES: {
+      dance: false,      // the villagers dance round the fire at a celebration (Reed plays for them, sparks fly up); off, a celebration is just Hob's feast
       trophy: false,     // the village's trophy at Home: one of the Tidewife's lantern eyes on a post by the fire (off until it's redrawn)
       chains: false,     // W8: Sleeper request chains per region (goes live with the first boss)
       streaming: false,  // W2: send and run only the chunks of new land near players
@@ -1384,7 +1385,8 @@
     const seats = [0, 1, 2, 3, 4, 5].map(i => { const p = at(sea + Math.PI / 6 + i * Math.PI / 3, S.SEAT_R); return { ...p, face: toFire(p) }; });
     // lantern posts where a village would put them (not a ring: the village's edge is felt, not drawn):
     // two framing the path down to the dock, one by the lean-to, one by the pile, one at each side
-    const lanterns = [[-.38, 10.5], [.38, 10.5], [Math.PI - 1.15, 9.5], [Math.PI + .75, 8.8], [-Math.PI / 2 + .62, 9.6], [Math.PI / 2 - .5, 8.6]].map(([a, r]) => at(sea + a, r));
+    // (the east one stands clear of the Cooking Shelter's side tables, between them and the chess table)
+    const lanterns = [[-.38, 10.5], [.38, 10.5], [Math.PI - 1.15, 9.5], [Math.PI + .75, 8.8], [-Math.PI / 2 + .9, 10], [Math.PI / 2 - .5, 8.6]].map(([a, r]) => at(sea + a, r));
     const bunting = [[2, 5]];   // strings of fairy lights between posts (lantern indexes), from Home: one on the lean-to side, away from the dock
     const lean = at(sea + Math.PI - .75, 7.5), pile = at(sea + Math.PI + .9, 6.2);
     return { x, z, sea, fire: { x, z }, seats, lanterns, bunting, leanto: { ...lean, face: toFire(lean) }, pile, trophy: at(sea - .45, 2.2),
@@ -1417,7 +1419,7 @@
     const ox = at.x + ax * C.SHIFT * K, oz = at.z + az * C.SHIFT * K, w = (a, b) => ({ x: ox + (ax * a + bx * b) * K, z: oz + (az * a + bz * b) * K });
     const out = [], seat = (a, b, ta, tb) => { const p = w(a, b), q = w(ta, tb); out.push({ x: +p.x.toFixed(2), z: +p.z.toFixed(2), face: +Math.atan2(q.x - p.x, q.z - p.z).toFixed(3), top: +(.51 * K).toFixed(3) }); };
     for (const a of [-1.55, -.55, .55, 1.55]) seat(a, -1.34, a, -.82);   // along the counter
-    for (const [b, o] of [[-.22, -1], [1.26, 1]]) { seat(2.36, b, 3.18, b); seat(4.0, b, 3.18, b); seat(2.86, b + o * .64, 2.86, b); seat(3.52, b + o * .64, 3.52, b); }   // round the two side tables
+    for (const [b, o] of [[-.40, -1], [1.45, 1]]) { seat(3.0, b, 3.95, b); seat(4.9, b, 3.95, b); seat(3.6, b + o * .64, 3.6, b); seat(4.3, b + o * .64, 4.3, b); }   // round the two side tables
     return { seats: out, aisle: w(0, -.02), counter: w(0, -.82) };   // (and where the cook stands, behind the counter, and the counter's middle: where meals are set out, S5)
   })();
 

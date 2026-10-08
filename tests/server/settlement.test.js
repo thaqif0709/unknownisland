@@ -26,7 +26,7 @@ test('the site is on the Landing by the sea, and nothing the seed grows stands o
   const a = await server.join('clearing');
   try {
     const gone = new Map(a.welcome.states.map(([id, s]) => [id, s]));
-    const layout = WG.generateObjects(11);   // (the test island's seed)
+    const layout = await server.world();   // (the island's own layout, as the server grew it with its own flags)
     const inside = layout.filter(o => Math.hypot(o.x - SITE.x, o.z - SITE.z) < S.SIZE.campfire[1] && ['tree', 'palm', 'rock', 'bush', 'ore', 'dig'].includes(o.type));
     for (const o of inside) assert.ok(gone.get(o.id) && gone.get(o.id).gone, `${o.type} ${o.id} cleared from the site`);
     assert.equal(a.welcome.village.stage, 'campfire', 'it starts at Campfire');

@@ -61,7 +61,7 @@
     if (e.code === 'Escape') {
       e.preventDefault();
       if (performance.now() - lookFreedAt < 300) return;   // this Esc freed the mouse and already opened settings
-      if (panelOpen()) { closePanels(); escClosedAt = performance.now(); } else if (state === 'play') togglePanel('settings');
+      if (panelOpen()) { closePanels(); escClosedAt = performance.now(); } else if (state === 'play' && !e.repeat && performance.now() - escClosedAt >= 400) togglePanel('settings');   // (not an Esc held down, or straight after one closed something: the piano's own, 400-music.js)
       return;
     }
     if (blocksInput()) {

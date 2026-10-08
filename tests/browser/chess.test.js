@@ -70,7 +70,9 @@ test('E by a stool sits you at the board; a villager comes over; click a piece a
   await page.waitForFunction(() => window.__dbg.chess().view.moves >= 1, null, { timeout: 5000 });
   await page.waitForFunction(() => window.__dbg.chess().view.moves >= 2, null, { timeout: 10000 });   // the villager's reply
   assert.equal((await ch()).pieces >= 31, true);
-  await page.keyboard.press('Escape');
+  await page.keyboard.down('Escape'); await page.keyboard.down('Escape'); await page.keyboard.up('Escape');   // (held: it repeats)
   await page.waitForFunction(() => !window.__dbg.chess().open && !window.__dbg.chess().view.seats[0], null, { timeout: 5000 });
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => !document.getElementById('settings').classList.contains('gone')), false, 'Esc at the chess table doesn’t open settings');
   assert.deepEqual(errors, []);
 });

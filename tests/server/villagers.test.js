@@ -8,7 +8,7 @@ const { startServer } = require('../helpers/server');
 const { WG } = require('../helpers/world');
 
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses' } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,dance' } }); });
 after(async () => {
   if (!server) return;
   try { const c = await server.join('tidy'); await c.test('villagers', { come: 'none', celebrate: false }); await c.test('village', { stage: 'campfire' }); await c.test('set', { time: .51, weather: 'clear' }); c.close(); } catch (e) {}

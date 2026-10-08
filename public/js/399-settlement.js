@@ -171,7 +171,8 @@
           const bulb = add(g, new THREE.SphereGeometry(.055, 8, 6), vFairyMs[k % vFairyMs.length], [a.x + (b.x - a.x) * t, ya + (yb - ya) * t - sag - .06, a.z + (b.z - a.z) * t]);
           lamps.push(bulb);
         }
-        taperTube(g, [V(a.x, ya, a.z), V((a.x + b.x) / 2, (ya + yb) / 2 - span * .08, (a.z + b.z) / 2), V(b.x, yb, b.z)], .01, .01, M.black);
+        const wire = []; for (let k = 0; k <= 16; k++) { const t = k / 16; wire.push(V(a.x + (b.x - a.x) * t, ya + (yb - ya) * t - Math.sin(t * Math.PI) * span * .08, a.z + (b.z - a.z) * t)); }
+        taperTube(g, wire, .01, .01, M.black);   // (the wire hangs in the same smooth curve as its bulbs)
       }
       if (WG.feature('trophy')) {   // the Tidewife's lantern eye, on a post by the fire: the village's trophy (flag trophy: off until it's redrawn)
         const T = VSITE.trophy, gy = y(T.x, T.z);
@@ -935,7 +936,9 @@
       G.position.set(ox, gy, oz); G.scale.setScalar(S); K.g.add(G);
       const w = (x, z) => [ox + x * S, oz + z * S];
       // (the model builds its back wall toward `fire`: point that away, so its counter and seats face the camp fire)
-      PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: -(K.fire.x - ox) / S, z: -(K.fire.z - oz) / S },
+      // (exactly `away`, as WG.COOK_SEATS and the levelled ground have it: measured from the shifted
+      // origin instead, it came out a few degrees off, and the end stools' seats missed their stools)
+      PROJ_MODELS.cookhouseAt({ ...K, g: G, fire: { x: Math.sin(away) * 10, z: Math.cos(away) * 10 },
         y: (x, z) => (K.y(...w(x, z)) - gy) / S,
         block: (x, z, r) => K.block(...w(x, z), r * S),
         seat: K.seat && ((x, z, face, top) => K.seat(...w(x, z), face, top * S)) }, { x: 0, z: 0 }, built, p);
@@ -1408,30 +1411,30 @@
         // Four ramen-bar stools; center-front remains a little more open for serving.
         for(const a of[-1.55,-.55,.55,1.55]) stool(a,-1.34,0,a,-.82);
 
-        // Side seating extension: two small communal tables.
-        // two trestle tables with the serving cart between them; a stool at each end of a table and
-        // two along its outer side, none of them sharing a spot
-        for(const [b,out] of[[-.22,-1],[1.26,1]]){
-          trestle(3.18,b,1.30,.70,.74);
-          stool(2.36,b,Math.PI/2,3.18,b);stool(4.0,b,Math.PI/2,3.18,b);
-          stool(2.86,b+out*.64,0,2.86,b);stool(3.52,b+out*.64,0,3.52,b);
+        // Side seating extension: two communal tables, with room to walk between them; a stool at each
+        // end of a table and two along its outer side, none of them sharing a spot or near a post
+        // (WG.COOK_SEATS lays the same seats out for the server)
+        for(const [b,out] of[[-.40,-1],[1.45,1]]){
+          trestle(3.95,b,1.30,.70,.74);
+          stool(3.0,b,Math.PI/2,3.95,b);stool(4.9,b,Math.PI/2,3.95,b);
+          stool(3.6,b+out*.64,0,3.6,b);stool(4.3,b+out*.64,0,4.3,b);
         }
 
         // Side seating canopy: the same full coconut fronds laid over a simple timber lean-to.
-        const awningInnerA=local(2.30,-.72),awningInnerB=local(2.30,1.68);
-        const awningOuterA=local(4.28,-.72),awningOuterB=local(4.28,1.68);
+        const awningInnerA=local(2.30,-1.15),awningInnerB=local(2.30,2.15);
+        const awningOuterA=local(5.60,-1.15),awningOuterB=local(5.60,2.15);
         taperTube(g,[V(awningInnerA.x,baseY+2.18,awningInnerA.z),V(awningInnerB.x,baseY+2.18,awningInnerB.z)],.055,.046,stallDark);
         taperTube(g,[V(awningOuterA.x,baseY+1.90,awningOuterA.z),V(awningOuterB.x,baseY+1.90,awningOuterB.z)],.055,.046,stallDark);
-        post(4.28,-.72,1.90,.060,stallDark); post(4.28,1.68,1.90,.060,stallDark);
-        for(const bb of[-.66,-.18,.30,.78,1.26,1.66]){
-          const ri=local(2.30,bb),ro=local(4.28,bb);
+        post(5.60,-1.15,1.90,.060,stallDark); post(5.60,2.15,1.90,.060,stallDark);
+        for(const bb of[-1.1,-.6,-.1,.4,.9,1.4,1.85,2.1]){
+          const ri=local(2.30,bb),ro=local(5.60,bb);
           taperTube(g,[V(ri.x,baseY+2.15,ri.z),V(ro.x,baseY+1.91,ro.z)],.030,.024,stallWood);
         }
 
         {   // the side canopy: the same coconut-leaf thatch, one face sloping away from the stall
-          const inner=local(2.30,.48),outer=local(4.40,.48);
+          const inner=local(2.30,.5),outer=local(5.72,.5);
           const top=V(inner.x,baseY+2.22,inner.z),dn=V(outer.x-inner.x,(baseY+1.86)-(baseY+2.22),outer.z-inner.z),L=dn.length();
-          thatch(top,V(fx,0,fz),dn.normalize(),2.62,L,57,6);
+          thatch(top,V(fx,0,fz),dn.normalize(),3.50,L,57,6);
         }
         // Warm lanterns under the eaves.
         lantern(-1.75,-.96,2.02,.55);lantern(1.75,-.96,2.02,.55);
@@ -1469,15 +1472,15 @@
         // Strong exterior lantern row under the front eave.
         for(const a of[-1.35,-.68,0,.68,1.35]) lantern(a,-1.02,2.18,.42);
 
-        // Side service cart beneath awning.
-        boxLocal(3.22,.52,.67,[1.38,.10,.56],counterM);
-        for(const da of[-.52,.52])for(const db of[-.21,.21]){
-          const q=local(3.22+da,.52+db*.9);
+        // Side service cart beneath the awning, along its open end (out of the way between the tables).
+        boxLocal(5.22,.52,.67,[.56,.10,.92],counterM);
+        for(const da of[-.21,.21])for(const db of[-.36,.36]){
+          const q=local(5.22+da,.52+db);
           taperTube(g,[V(q.x,baseY+.03,q.z),V(q.x,baseY+.62,q.z)],.045,.038,stallDark);
         }
         // Large baskets and bowls on cart.
-        for(const a of[2.85,3.22,3.58]){
-          const q=local(a,.52);
+        for(const b of[.24,.52,.80]){
+          const q=local(5.22,b);
           add(g,new THREE.CylinderGeometry(.14,.10,.10,10),ceramicM,[q.x,baseY+.78,q.z]);
         }
 
@@ -1608,9 +1611,9 @@
         for(const [a,r] of[[-1.28,.4],[-.35,.36],[.62,.24],[1.12,.24],[1.62,.24]])solid(a,.54,r);
         for(let a=-1.9;a<=1.91;a+=.38)solid(a,1.08,.16);
         for(const [a,b] of[[-2.25,-1.28],[2.25,-1.28],[-2.25,1.18],[2.25,1.18]])solid(a,b,.13);
-        for(const [a,b] of[[4.28,-.72],[4.28,1.68]])solid(a,b,.09);
-        for(const b of[-.22,1.26])for(const a of[2.82,3.18,3.54])solid(a,b,.34);
-        for(const a of[2.88,3.22,3.56])solid(a,.52,.2);
+        for(const [a,b] of[[5.60,-1.15],[5.60,2.15]])solid(a,b,.09);
+        for(const b of[-.40,1.45])for(const a of[3.59,3.95,4.31])solid(a,b,.34);
+        for(const b of[.24,.52,.80])solid(5.22,b,.2);
         for(const [a,b,sc] of[[-2.55,.35,1],[-2.52,.88,.82],[2.48,.95,.88]])solid(a,b,.3*sc);
         solid(-2.42,-.38,.22);solid(-2.05,.18,.27);
       }else{
@@ -1737,4 +1740,4 @@
   });
   UI.panels.register('storehouse', { el: storeEl, onOpen() { storeHtml.in = storeHtml.mine = null; storeRender(); } });
   UI.net.on('me', () => { if (UI.panels.isOpen('storehouse')) storeRender(); });
-  if (window.__dbg) __dbg.projects = () => ({ list: projs.list.map(p => ({ id: p.id, built: p.built, have: p.have })), store: { ...projs.store }, built: !!projs.group, near: (projNear() || {}).id || null, store_near: storeNear() });
+  if (window.__dbg) __dbg.projects = () => ({ list: projs.list.map(p => ({ id: p.id, built: p.built, have: p.have })), store: { ...projs.store }, built: !!projs.group, near: (projNear() || {}).id || null, store_near: storeNear(), seats: (projs.seats || []).map(q => ({ x: +q.x.toFixed(2), z: +q.z.toFixed(2), top: q.top })) });

@@ -8,7 +8,7 @@ const { resetVillage } = require('../helpers/village');
 const { WG } = require('../helpers/world');
 
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots' } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots,dance' } }); });
 after(async () => {
   if (!server) return;
   try { await resetVillage(server); } catch (e) {}   // (the village back as it was: with Postgres it carries over to the next file)

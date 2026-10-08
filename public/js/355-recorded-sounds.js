@@ -52,7 +52,8 @@
     if (here && here !== 'sea') lastLand = here;   // (wading off its shore still counts as the Landing)
     const landing = playing && !myCave && lastLand === 'landing';
     const l = Sound.loop('amb-landing');
-    if (l) l.want = landing ? AMB.LANDING * (1 - (1 - AMB.NIGHT) * WG.nightFactor(t)) : 0;
+    const duck = UI.musicDuck ? UI.musicDuck() : 0;   // (quieter, to nothing, as you get close to someone playing the piano: 400-music.js)
+    if (l) l.want = landing ? AMB.LANDING * (1 - (1 - AMB.NIGHT) * WG.nightFactor(t)) * (1 - duck) : 0;
     easeLoops(dt);
   });
   if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })) });
