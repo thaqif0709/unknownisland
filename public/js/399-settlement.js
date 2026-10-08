@@ -1454,6 +1454,18 @@
       signDraw(p);
       PROJ_MODELS[p.id](K, at, p.built, p);
     }
+    // The Fishing Dock, built (S6): places to sit on its edge, legs over the water, facing out, and at
+    // its end facing the sea (only where none of its crates and barrels stand)
+    if (projs.list.some(p => p.id === 'dock' && p.built)) {
+      const D = VSITE.dock, R = RULES.SETTLEMENT.DOCK_DECK, fx = Math.sin(D.face), fz = Math.cos(D.face), sx = Math.cos(D.face), sz = -Math.sin(D.face);
+      const spots = [[1.45, 4.2, 1], [-1.45, 4.2, -1], [1.45, 7.6, 1], [-1.45, 7.6, -1], [.7, R.TO - .35, 0], [-.7, R.TO - .35, 0]];
+      for (const [side, d, out] of spots) {
+        const x = D.x + sx * side + fx * d, z = D.z + sz * side + fz * d;
+        if (UI.blockers.some(b => b.type === 'project' && Math.hypot(b.x - x, b.z - z) < b.r + .35)) continue;
+        const face = out ? Math.atan2(sx * out, sz * out) : D.face;
+        seat(x, z, face, R.TOP - Math.max(groundAt(x, z), -.75));
+      }
+    }
     // A model's own Tidewife lanterns (the dock's): no lights of their own (each one costs every
     // pixel; the game lights them from its pool, UI.villageLamps), kept out of the bake and lit after
     // dark with the village's own lights.

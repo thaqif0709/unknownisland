@@ -320,7 +320,7 @@
     // Fishing (P7, flag fishing). The fish themselves are in server/content/fish.js.
     FISHING: {
       CAST: { MIN: 3, MAX: 12, CHARGE: 1.2 },   // the bobber lands MIN-MAX m out, by how long E was held (CHARGE s for the furthest)
-      BITE: { MIN: 5, MAX: 40, NIGHT: .7, RAIN: .75, RISING: .8, FULL_MOON: .8, BAIT: .6 },   // seconds to a bite, times these when they hold
+      BITE: { MIN: 5, MAX: 40, NIGHT: .7, RAIN: .75, RISING: .8, FULL_MOON: .8, BAIT: .6, DOCK: .75 },   // (DOCK: cast from the built Fishing Dock, S6)   // seconds to a bite, times these when they hold
       HOOK: 1,                  // seconds to press E once the bobber goes under
       REACH: 2.5,               // walk this far from where you cast and you reel in
       // the game that decides the catch, by how rare the fish is (rare: two in a row)
@@ -458,7 +458,8 @@
     taro_chips: 'Taro chips', seafood_stew: 'Seafood stew', sushi_roll: 'Sushi roll', ink_rice: 'Squid with ink rice', puffer_sashimi: 'Pufferfish sashimi',
     honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
     pearl: 'Pearl', black_pearl: 'Black pearl',
-    scrap: 'Tide scrap', village_meal: 'Village meal' };   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
+    scrap: 'Tide scrap', village_meal: 'Village meal',
+    red_snapper: 'Red snapper', sunfish: 'Ocean sunfish' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {
@@ -511,6 +512,7 @@
   };
   ITEM_INFO.forager_stew.fed = ['warm', 180];
   // Hob's shared meal (S5): together: the well-fed part only when eaten in company (meals.js)
+  ITEM_INFO.red_snapper = { kind: 'food', food: 9, cooks: 'cooked_fish' }; ITEM_INFO.sunfish = { kind: 'food', food: 14, cooks: 'cooked_fish' };   // (the dock's fish, S6)
   ITEM_INFO.village_meal = { kind: 'food', food: 30, water: 8, fed: ['full', RULES.SETTLEMENT.MEAL.FED], together: true };
   const itemInfo = key => {
     const i = ITEM_INFO[key] || {};

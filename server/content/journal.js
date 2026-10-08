@@ -56,6 +56,9 @@ const JOURNAL = [
   { key: 'sea_eel', flag: 'forage', category: 'fish', name: 'Sea eel', rarity: 'rare', description: 'Long, dark and strong as a rope. It lives where the water goes deep and does not want to leave.' },
   { key: 'rainbow_trout', flag: 'forage', category: 'fish', name: 'Rainbow trout', rarity: 'uncommon', description: 'Speckled, with a pink stripe down its side. It only rises in the springs when the light is new.' },
   { key: 'golden_koi', flag: 'forage', category: 'fish', name: 'Golden koi', rarity: 'rare', description: 'A fat gold fish with long whiskers, far too old for a spring pool. It looks at you as if it knows your name.' },
+  // off the Fishing Dock (S6)
+  { key: 'red_snapper', flag: 'settlement', category: 'fish', name: 'Red snapper', rarity: 'uncommon', description: 'Bright red and thick-lipped. It lives round the dock’s posts and nowhere else that anyone has found.' },
+  { key: 'sunfish', flag: 'settlement', category: 'fish', name: 'Ocean sunfish', rarity: 'rare', description: 'A great round slab of a fish that lies on its side in the sun. Nobody believes you until they see it.' },
   // dishes: the first time you make each one (flag forage)
   { key: 'forager_stew', flag: 'forage', category: 'dishes', name: 'Forager’s stew', rarity: 'common', description: 'Roast mushrooms, seaweed and mint. Warms you through.' },
   { key: 'seaweed_wrap', flag: 'forage', category: 'dishes', name: 'Seaweed wrap', rarity: 'common', description: 'Cooked fish rolled up in seaweed.' },

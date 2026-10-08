@@ -43,17 +43,17 @@ const regionOfWater = (x, z) => (Math.hypot(x, z) < F().LANDING_R ? 'landing' : 
 
 const methods = {
   // The fish that could bite in this water now, with their weights.
-  fishFor(water, x, z, bait) {
+  fishFor(water, x, z, bait, fromDock) {
     const night = WG.nightFactor(this.time) > .5, region = regionOfWater(x, z);
     return CONTENT.FISH.filter(f => f.water.includes(water) && f.region === region && (!f.flag || WG.feature(f.flag))
       && (f.when === 'any' || (f.when === 'night') === night)
       && (!f.moon || (f.moon === 'full' && this.env.fullMoon)) && (!f.weather || (f.weather === 'rain' && this.env.rain))
-      && (!f.tide || this.lowTide()) && (!f.deep || heightAt(x, z) < RULES.FORAGE.DEEP)   // (the second lot of foraging: forage.js)
+      && (!f.dock || fromDock) && (!f.tide || this.lowTide()) && (!f.deep || heightAt(x, z) < RULES.FORAGE.DEEP)   // (the second lot of foraging: forage.js)
       && (!f.dawn || (this.time >= RULES.FORAGE.DAWN[0] && this.time <= RULES.FORAGE.DAWN[1])))
       .map(f => ({ f, w: f.weight * (bait && f.bait ? f.bait : 1) }));
   },
   // Seconds until the next bite, from what's in the bag and the island's weather and time.
-  biteWait(bait) {
+  biteWait(bait, fromDock) {
     const B = F().BITE, rising = Caves.tideLevel((this.time + .01) % 1) > Caves.tideLevel(this.time);
     let k = 1;
     if (WG.nightFactor(this.time) > .5) k *= B.NIGHT;
@@ -61,6 +61,7 @@ const methods = {
     if (rising) k *= B.RISING;
     if (this.env.fullMoon) k *= B.FULL_MOON;
     if (bait) k *= B.BAIT;
+    if (fromDock) k *= B.DOCK || 1;   // (out over deeper water, S6)
     return rand(B.MIN, B.MAX) * k;
   },
   holdingRod(p) { const h = this.held(p); return !!h && h.key === 'rod'; },
@@ -83,11 +84,11 @@ const methods = {
     const d = C.MIN + (C.MAX - C.MIN) * k, x = hole ? hole.x : p.x + Math.sin(p.face) * d, z = hole ? hole.z : p.z + Math.cos(p.face) * d;
     const water = hole ? 'ice' : waterAt(x, z);
     if (!water) return this.send(p, { t: 'toast', msg: 'The bobber lands on dry ground. Face the water and cast again.' });
-    const bait = this.count(p, 'bait') > 0;
-    p.fishing = { x: r2(x), z: r2(z), ox: p.x, oz: p.z, water, bait, state: 'wait', biteAt: Date.now() + this.biteWait(bait) * 1000, helped: new Set() };
+    const bait = this.count(p, 'bait') > 0, dock = !hole && !!(this.onDock && this.onDock(p.x, p.z));   // (from the built Fishing Dock: its own fish, quicker bites, S6)
+    p.fishing = { x: r2(x), z: r2(z), ox: p.x, oz: p.z, water, bait, dock, state: 'wait', biteAt: Date.now() + this.biteWait(bait, dock) * 1000, helped: new Set() };
     this.fx(p, 'cast');
     this.broadcast({ t: 'fishing', ...this.fishingView(p) });
-    if (!this.fishFor(water, x, z, bait).length) this.send(p, { t: 'toast', msg: 'Nothing seems to be biting in this water just now.' });
+    if (!this.fishFor(water, x, z, bait, dock).length) this.send(p, { t: 'toast', msg: 'Nothing seems to be biting in this water just now.' });
   },
   // E while fishing: hook a fish that's biting, or reel in.
   onHook(p) {
@@ -166,7 +167,7 @@ function onTick() {
     if (p.dead || p.knockedUntil > now || !this.holdingRod(p)) { this.reelIn(p); continue; }
     if (Math.hypot(p.x - f.ox, p.z - f.oz) > F().REACH) { this.reelIn(p, 'You walk off and reel the line in.'); continue; }
     if (f.state === 'wait' && now >= f.biteAt) {
-      const list = f.only ? [{ f: CONTENT.FISH.find(x => x.key === f.only), w: 1 }] : this.fishFor(f.water, f.x, f.z, f.bait && this.count(p, 'bait') > 0);   // (only: a test's choice)
+      const list = f.only ? [{ f: CONTENT.FISH.find(x => x.key === f.only), w: 1 }] : this.fishFor(f.water, f.x, f.z, f.bait && this.count(p, 'bait') > 0, f.dock);   // (only: a test's choice)
       if (!list.length) { f.biteAt = now + this.biteWait(false) * 1000; continue; }
       let roll = Math.random() * list.reduce((a, c) => a + c.w, 0), pick = list[0].f;
       for (const c of list) if ((roll -= c.w) <= 0) { pick = c.f; break; }

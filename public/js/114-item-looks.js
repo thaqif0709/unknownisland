@@ -455,6 +455,8 @@
     cooked_puffer(g) { pufferModel(g, 0xb8905a, false); },
     sea_eel(g) { const pts = []; for (let i = 0; i <= 12; i++) pts.push([Math.sin(i * .9) * .03, .12 - i * .025, Math.cos(i * .7) * .015]); stick(g, pts, .018, .008, M(0x3e4a4a), 24, 7); },
     grilled_eel(g) { const pts = []; for (let i = 0; i <= 10; i++) pts.push([Math.sin(i * .9) * .025, .1 - i * .022, 0]); stick(g, pts, .016, .008, M(0x6a4028), 20, 6); stick(g, [[0, -.14, .02], [0, .12, .02]], .004, .004, M(0xd2b48a), 2, 5); },
+    red_snapper(g) { fish(g, { L: .3, H: .1, W: .065, top: 0xd0483a, belly: 0xf2b0a0, fin: 0xb83a30 }); },   // (the dock's fish, S6)
+    sunfish(g) { fish(g, { L: .26, H: .22, W: .05, top: 0xa8b0b8, belly: 0xd8dde2, fin: 0x8a929a }); },
     rainbow_trout(g) { fish(g, { L: .3, H: .075, W: .06, top: 0x7a8a6a, belly: 0xeee4d0, fin: 0x8a9a7a, extra: (g, o) => { R(P(g, new THREE.BoxGeometry(o.L * .7, .012, o.W * 1.02), M(0xe07a8a), 0, 0, 0), 0, 0, 0); } }); },
     golden_koi(g) { fish(g, { L: .28, H: .09, W: .07, top: 0xf0a030, belly: 0xffe08a, fin: 0xf4c060 }); },
     roast_taro(g) { const m = P(g, lump(.06, 31, .12), M(0x6a4a3a)); S(m, 1, 1.3, 1); S(P(g, ball(.035, 8, 6), M(0xf0e6d6), .03, .02, .03), 1, 1, .4); },
@@ -628,7 +630,7 @@
     for (const sd of [-1, 1]) R(P(g, torus(.015, .004, PI), M(0x3e3a36), sd * .068, .03, 0), 0, PI / 2, 0);
   }
   // fish hang by the tail, lumps of things sit in the palm, tools and gear are held as built
-  const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char', 'rainbow_trout', 'golden_koi']);
+  const FISH = new Set(['catfish', 'glass_carp', 'silverfin', 'pool_minnow', 'lantern_fish', 'ice_char', 'rainbow_trout', 'golden_koi', 'red_snapper', 'sunfish']);
   const AS_BUILT = new Set(['shovel', 'pickaxe', 'axe', 'ironpick', 'bronze_pick', 'bronze_axe', 'rod', 'sword_wood', 'sword_bronze', 'sword_iron', 'sword_silver', 'sword_obsidian', 'spear', 'club', 'sling', 'bow', 'arrow',
     'torch', 'crystal_lamp', 'oil', 'raft', 'zipline', 'fur_cloak', 'bait', 'crab_pot']);
   const box = new THREE.Box3(), mid = new V3();

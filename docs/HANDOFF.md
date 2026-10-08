@@ -410,6 +410,11 @@ planned separately by Thaqif):
   fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), a line and bobber hanging from a rod not cast (`dangles`), and on a bite splash rings, a "!" sprite and a pulsing tag, bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
+- **The Fishing Dock (S6, flag `settlement`).** Built, it's walked on (`WG.dockDeckAt`, players.js
+  `onDock`); a cast from it (`p.fishing.dock`) bites `FISHING.BITE.DOCK` times sooner and can hook the
+  fish marked `dock: true` in content/fish.js (red snapper, ocean sunfish). Rafts set afloat off its end
+  (rafts.js needs only deep enough water). 399-settlement.js adds seats on its edges and end (skipping
+  its crates). Tests: `tests/server/dock.test.js`.
 - **Shared meals (S5, flag `settlement`).** `server/systems/meals.js`: Hob takes ready-to-eat food
   (villagers.js `villagerJob` → `mealGive`) into `settlement.meal.pot` (saved with the village); at
   Hob's eat or fire part, with `MEAL.COST` in it, `mealServe` sets out `MEAL.PORTIONS` bowls at

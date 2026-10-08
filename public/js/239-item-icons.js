@@ -269,6 +269,8 @@
       squid() { squid(0xe8a8b8); },
       pufferfish() { puffer(0xd8c87a); },
       sea_eel() { S(() => { g.beginPath(); g.moveTo(6, 44); g.bezierCurveTo(16, 20, 30, 50, 42, 30); g.bezierCurveTo(48, 20, 58, 20, 60, 26); g.bezierCurveTo(58, 32, 50, 30, 46, 36); g.bezierCurveTo(34, 58, 18, 34, 10, 50); g.closePath(); }, 0x3e4a4a, { light: '#7A8A8A' }); S(circ(54, 24, 2), '#FFFFFF', { line: 1, light: false }); },
+      red_snapper() { fish({ top: 0xd0483a, belly: 0xf2b0a0, fin: 0xb83a30, H: 13, extra: (cx, cy, hw) => { S(ell(cx - hw + 5, cy + 4, 4, 2.4), 0xe8908a, { line: 1.2, light: false }); } }); },   // (the dock's fish, S6)
+      sunfish() { S(ell(32, 32, 22, 20), 0xa8b0b8, { light: '#E8ECF0' }); S(poly([[30, 12], [36, 2], [40, 14]]), 0x8a929a, { line: 2 }); S(poly([[30, 52], [36, 62], [40, 50]]), 0x8a929a, { line: 2 }); S(rrect(50, 22, 8, 20, 3), 0x8a929a, { line: 2 }); S(circ(20, 28, 3), '#FFFFFF', { line: 1.4, light: false }); g.fillStyle = INK; g.beginPath(); g.arc(19.5, 28, 1.5, 0, 7); g.fill(); },
       rainbow_trout() { fish({ top: 0x7a8a6a, belly: 0xeee4d0, fin: 0x8a9a7a, extra: (cx, cy, hw) => { line([[cx - hw + 8, cy + 2], [cx + hw - 4, cy + 2]], 3.2, '#E07A8A'); for (const [x, y] of [[-6, -6], [4, -7], [12, -4], [-12, -3]]) S(circ(cx + x, cy + y, 1.3), 0x2b2a2a, { line: 0, light: false }); } }); },
       golden_koi() { fish({ top: 0xf0a030, belly: 0xffe08a, fin: 0xf4c060, H: 12, extra: (cx, cy, hw) => { for (const s2 of [-1, 1]) line([[cx - hw + 2, cy + 3], [cx - hw - 6, cy + 3 + s2 * 6]], 1.6, '#A06A20'); S(ell(cx + 2, cy - 4, 6, 4), 0xffffff, { line: 0, light: false }); } }); },
       // cooked

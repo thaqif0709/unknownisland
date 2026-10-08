@@ -7,7 +7,8 @@
 //   rarity: common, uncommon, rare or strange (RULES.FISHING.GAMES: which game decides it)
 //   hint: where and when it bites, for the journal's fish page
 //   tide: 'low' for low tide only; deep: only where the water is deeper than FORAGE.DEEP; dawn: only
-//   in the hours FORAGE.DAWN; extra: more you land with it ({ squid_ink: 1 })
+//   in the hours FORAGE.DAWN; extra: more you land with it ({ squid_ink: 1 }); dock: only cast from the
+//   built Fishing Dock (S6)
 const FISH = [
   { key: 'silverfin', water: ['sea'], region: 'landing', when: 'any', weight: 10, rarity: 'common',
     hint: 'in the sea, day or night' },
@@ -28,6 +29,11 @@ const FISH = [
     hint: 'in the spring pools around dawn' },
   { key: 'golden_koi', water: ['spring'], region: 'landing', when: 'any', weight: .6, rarity: 'rare', flag: 'forage',
     hint: 'in the spring pools, very seldom' },
+  // off the Fishing Dock (S6, flag settlement): only cast from the built dock
+  { key: 'red_snapper', water: ['sea'], region: 'landing', when: 'any', dock: true, weight: 10, bait: 1.5, rarity: 'uncommon', flag: 'settlement',
+    hint: 'off the end of the Fishing Dock' },
+  { key: 'sunfish', water: ['sea'], region: 'landing', when: 'day', dock: true, weight: 2, rarity: 'rare', flag: 'settlement',
+    hint: 'off the Fishing Dock by day, very seldom' },
   // the Weeping Wood (C4, flag region-wood)
   { key: 'catfish', water: ['river'], region: 'wood', when: 'any', weight: 10, rarity: 'common', flag: 'region-wood',
     hint: 'in the Weeping Wood’s river, day or night' },
