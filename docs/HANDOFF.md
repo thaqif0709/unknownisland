@@ -310,7 +310,7 @@ planned separately by Thaqif):
   safeSpot, /tp); the browser asks `UI.dockAt` (399-settlement.js) in `floorAt`/`dockTop`/`onDeck`
   (380-jumping.js): a floor over the ground you're drawn on (`max(ground, -0.75)`), no wading and
   jumping allowed up on it, and 390-loop.js lets you walk there. Put down over deep water on it (a
-  rejoin, /tp) you're on the deck, never under it. The props on it (and the gutting table and lamp post at its shore end) are `UI.blockers` with a `top` and a
+  rejoin, /tp) you're on the deck, never under it. The props on it (and the gutting table and lamp post at its shore end, and the boat alongside: a chain of circles, no top) are `UI.blockers` with a `top` and a
   `base` (heights over the sea: `K.block(x, z, r, top, base)`), so you can jump over them and wade under. Air heights while travelling are kept
   against that same clamped ground (`travelGround`), so you land on the deck where you see it. Other lanes ask
   `island.projectBuiltOn(id)` (S5 meals, S6 the dock). Coir rope (`rope`, flag `settlement`): a recipe,
@@ -802,7 +802,7 @@ outside normal and sized to its thickness, so none reaches into the tunnel), a l
 rubble, and a threshold that covers the ragged cut in the ground at the mouth; each region's
 colours (`LOOK`). It tints the tunnel's corners through `UI.caveTint` (135 asks): strata, and in a
 sea cave wet weedy rock below `TIDE.HIGH` with a barnacle line along it. The sea cave alone gets
-an inside: kelp down the dip, barnacles, stalactites (always 2.1 m clear of the floor), tide pools
+an inside (the description runs 80 m: the chamber, a squeeze, and a second grotto whose middle gets a still lake and two columns; the dressing is spread by length, and each wide chamber gets its own faint fill light): kelp down the dip, barnacles, stalactites (always 2.1 m clear of the floor), tide pools
 with anemones and starfish, shells, driftwood, glow-worms on the roof (MeshBasic, kept out of the
 ink, with a faint point light while you're in the cave), pale fungus at the branch (the way to the
 Deep) and the Crawler's lair at the chamber's end (claw marks, bones, fish skeletons, a net). The

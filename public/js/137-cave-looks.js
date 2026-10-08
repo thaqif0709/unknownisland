@@ -219,12 +219,13 @@
       const m = new THREE.Mesh(new THREE.ConeGeometry(.045 + rng() * .035, .06, 6), barnM); m.position.set(q.x, Math.min(TIDE.HIGH + .1, q.floor + .15 + rng() * 1.6), q.z); m.rotation.set(Math.PI / 2 * (rng() - .5), 0, Math.PI / 2 * (rng() - .5)); g.add(m);
     }
     // stalactites from the chamber's roof (high enough to walk under), a few stalagmites by the walls
-    for (let j = 0; j < 34; j++) {
+    const span = end - chamberFrom;   // (the chambers and what joins them: the dressing is spread by length)
+    for (let j = 0; j < Math.round(span * 1.3); j++) {
       const q = insideAt(cave, main, chamberFrom + rng() * (end - chamberFrom), (rng() - .5) * 1.7); if (!q) continue;
       const room = q.roof - q.floor, len = Math.min(.25 + rng() * 1.1, room - 2.1); if (len < .2) continue;
       const c = new THREE.Mesh(new THREE.ConeGeometry(.06 + len * .14, len, 6), rockM[j % 3]); c.rotation.x = Math.PI; c.position.set(q.x, q.roof - len / 2 + .05, q.z); g.add(c);
     }
-    for (let j = 0; j < 12; j++) {
+    for (let j = 0; j < Math.round(span * .45); j++) {
       const q = insideAt(cave, main, chamberFrom + rng() * (end - chamberFrom), (rng() < .5 ? -1 : 1) * (.8 + rng() * .15)); if (!q) continue;
       const len = .3 + rng() * .8, c = new THREE.Mesh(new THREE.ConeGeometry(.08 + len * .18, len, 6), rockM[(j + 1) % 3]); c.position.set(q.x, q.floor + len / 2 - .03, q.z); g.add(c);
     }
@@ -245,7 +246,7 @@
       starfish(g, V(q.x + (rng() - .5) * r, q.floor + .05, q.z + (rng() - .5) * r), .13 + rng() * .05, [0xD9763A, 0xC9473F, 0xE0B04A][j % 3], rng);
       if (oysters) oysters.list.push(oyster(oysters.g, q, rng(), j));
     });
-    for (let j = 0; j < 26; j++) {
+    for (let j = 0; j < Math.round(span * .7); j++) {
       const q = insideAt(cave, main, chamberFrom + rng() * (end - chamberFrom), (rng() - .5) * 1.6); if (!q) continue;
       const m = new THREE.Mesh(new THREE.SphereGeometry(.06 + rng() * .04, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), shellMs[j % 4]); m.position.set(q.x, q.floor + .01, q.z); m.scale.set(1, .6, 1.2); m.rotation.y = rng() * 6; g.add(m);
     }
@@ -262,7 +263,7 @@
         if (j % 9 === 0) { const th = new THREE.Mesh(new THREE.CylinderGeometry(.004, .004, .25 + rng() * .3, 3), glowMs[1]); th.position.set(q.x, q.roof - .2, q.z); glow.add(th); }   // (a few hang a thread)
       }
     };
-    roofDots(main, chamberFrom, end, 520, 1.8);
+    roofDots(main, chamberFrom, end, Math.round(span * 15), 1.8);
     if (branch) roofDots(branch, N[branch[0]].s, N[branch[branch.length - 1]].s, 150, 1.6);
     // pale fungus at the side passage (the way to the Deep), as along the Deep itself
     if (branch) {
@@ -308,8 +309,25 @@
       }
     } }
     // the glow-worms' own faint light in the chamber
-    const mid = insideAt(cave, main, (chamberFrom + end) / 2, 0);
-    return mid ? { x: mid.x, y: mid.roof - .6, z: mid.z } : null;
+    // the grotto (a second wide chamber further in, if there is one): a still lake across most of
+    // its floor, rimmed with stones, and columns where a stalactite has grown down to meet the floor
+    const wide = N.filter((n, i) => i < main.length && n.w >= 4.5), grotto = wide.filter(n => n.s > chamberFrom + 20);
+    if (grotto.length) {
+      const g0 = grotto[0].s, g1 = grotto[grotto.length - 1].s, lake = insideAt(cave, main, (g0 + g1) / 2 - 1, -.2);
+      if (lake) {
+        const R = Math.min(3.2, lake.w * .5), m = new THREE.Mesh(new THREE.CircleGeometry(1, 28), soft(0x3E6A78, { transparent: true, opacity: .86 }));
+        m.rotation.x = -Math.PI / 2; m.scale.set(R, R * 1.5, 1); m.rotation.z = Math.atan2(-lake.dx, -lake.dz); m.position.set(lake.x, lake.floor + .04, lake.z); g.add(m);
+        for (let k = 0; k < 22; k++) { const a = k / 22 * Math.PI * 2, c = Math.cos(a) * R + .15, sN = Math.sin(a) * R * 1.5 + .15 * Math.sign(Math.sin(a));
+          const x = lake.x + (-lake.dz) * c + lake.dx * sN, z = lake.z + lake.dx * c + lake.dz * sN; rk(g, V(x, lake.floor + .03, z), .25 + rng() * .2, rockM[k % 3], 500 + k); }
+      }
+      for (const [s, u] of [[g0 + 1.5, .72], [g1 - 1.5, -.7]]) {
+        const q = insideAt(cave, main, s, u); if (!q) continue;
+        const h = q.roof - q.floor, col = new THREE.Mesh(new THREE.CylinderGeometry(.22, .42, h + .1, 9, 4), rockM[1]); col.position.set(q.x, q.floor + h / 2, q.z); g.add(col);
+        for (const [y, r] of [[q.floor + .2, .55], [q.roof - .25, .45]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(r * .5, r, .5, 9), rockM[2]); b.position.set(q.x, y, q.z); if (y > q.floor + 1) b.rotation.x = Math.PI; g.add(b); }
+      }
+    }
+    // the glow-worms' own faint light: one over each wide chamber (the nearest one lights)
+    return wide.filter((n, i, a) => !i || n.s - a[i - 1].s > 8).map(n => { const q = insideAt(cave, main, n.s, 0); return q ? { x: q.x, y: q.roof - .6, z: q.z } : null; }).filter(Boolean);
   }
 
   // An oyster in a rock pool: its rough lower shell, the upper one hinged open, and the pearl in it
@@ -366,7 +384,7 @@
       if (L.inside) L.inside.visible = near;
       if (L.glow) L.glow.visible = near;
       if (L.oysters) { L.oysters.g.visible = near; for (const y of L.oysters.list) { const full = pearlsOn() && !pearlTaken(L.cave.id, y.pool); y.pearl.visible = full; y.lid.rotation.z += ((full ? -.9 : -.35) - y.lid.rotation.z) * Math.min(1, dt * 4); } }
-      if (L.light && myCave === L.cave) lit = L.light;
+      if (L.light && L.light.length && myCave === L.cave) lit = L.light.reduce((a, b) => (Math.hypot(b.x - px, b.z - pz) < Math.hypot(a.x - px, a.z - pz) ? b : a));
     }
     glowMs.forEach((m, i) => { m.opacity = .6 + .35 * Math.sin(now * (.7 + i * .23) + i * 2.1); });   // (the glow-worms breathe)
     if (lit) { fill.position.set(lit.x, lit.y, lit.z); fill.intensity = .55 + .08 * Math.sin(now * .8); } else fill.intensity = 0;
