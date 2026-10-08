@@ -659,14 +659,14 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>Anything you say in chat from underground reaches the people up above muffled, with words lost. Whoever is down there with you hears it clearly.</li>
       </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> The sea cave <span class="muted">(click to show)</span></summary>
-      <p>Under the low hill on the east shore of the Landing there's a sea cave, opening out of a heap of rock above the sand, with weed hanging from its lip and a rock pool beside it. The way in dips below the sea, so it's under water most of the time: the tide goes out twice a day, and for a few minutes around each low tide you can wade through the dip into a wide chamber with a side passage. Watch the water. When the tide turns it fills the cave from the bottom up, and once it's deep enough where you stand the sea drags you out onto the sand.</p></details>
+      <p>Under the low hill on the east shore of the Landing there's a sea cave, opening out of a heap of rock above the sand, with weed hanging from its lip and a rock pool beside it. <span data-feature="cavetide">The way in dips below the sea, so it's under water most of the time: the tide goes out twice a day, and for a few minutes around each low tide you can wade through the dip into a wide chamber with a side passage. Watch the water. When the tide turns it fills the cave from the bottom up, and once it's deep enough where you stand the sea drags you out onto the sand.</span><span data-feature-off="cavetide">The way in dips down below the level of the sea and up again into a wide chamber with a side passage. You can go in at any time: the tide leaves its marks on the rock, but it never shuts the cave or drags you out.</span></p></details>
       <details class="spoiler" data-feature="cavelooks"><summary><span class="warn">Spoiler</span> What's down in the sea cave <span class="muted">(click to show)</span></summary>
       <ul>
         <li>The tide leaves its marks: the rock is wet and weedy below the high-water line, with a pale band of barnacles along it, and kelp lies all down the dipping way in.</li>
         <li>The chamber is hung with stalactites. Its floor has <b>rock pools</b> with anemones and starfish in them, shells, and driftwood the sea carried in.</li>
         <li><b>Glow-worms</b> speckle the roof of the chamber and the side passage, a faint green-blue, enough to make out the shapes without a torch (not enough to keep the Dark away).</li>
         <li>Pale fungus glows at the mouth of the side passage, the same as all along the Deep it leads to.</li>
-        <li data-feature="pearls"><b>Pearls:</b> an oyster sits in each of the four rock pools. Press <kbd>E</kbd> beside one to prise it open: a pearl, or one time in <span data-r="PEARLS.BLACK"></span> a <b>black pearl</b>. Each oyster gives one a day, to whoever opens it first (everyone sees it's empty), and has grown another by the next. They go in your bag, and in the journal with the shells. You can only get to them at low tide.</li>
+        <li data-feature="pearls"><b>Pearls:</b> an oyster sits in each of the four rock pools. Press <kbd>E</kbd> beside one to prise it open: a pearl, or one time in <span data-r="PEARLS.BLACK"></span> a <b>black pearl</b>. Each oyster gives one a day, to whoever opens it first (everyone sees it's empty), and has grown another by the next. They go in your bag, and in the journal with the shells.<span data-feature="cavetide"> You can only get to them at low tide.</span></li>
         <li>At the far end of the chamber the walls and roof are scored with <b>claw marks</b>, and the floor is littered with picked bones, fish skeletons and a torn net. Something lives there.</li>
       </ul></details>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> What lives in the sea cave <span class="muted">(click to show)</span></summary>
@@ -674,7 +674,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <ul>
         <li>When it hears you it <b>screams</b>: your dread jumps, the ground shakes, and at least you know where it is.</li>
         <li>Before it lunges, a strip is marked on the ground in front of it. Get out of the strip. Caught, you're knocked down and <b>dragged deeper into the dark</b>.</li>
-        <li>It hates <b>light</b>: come near it with a lit torch and it shrinks back and slinks away. It won't cross water, so when the tide comes in it clings to the roof and waits.</li>
+        <li>It hates <b>light</b>: come near it with a lit torch and it shrinks back and slinks away. It won't cross water<span data-feature="cavetide">, so when the tide comes in it clings to the roof and waits</span>.</li>
         <li>Being near it frightens you, even when it's quiet.</li>
       </ul></details>
       <div data-feature="deep">
@@ -685,7 +685,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>If you leave the island while you're down there, you come back outside the mouth of the cave nearest to where you were.</li>
       </ul>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> Where the Deep runs <span class="muted">(click to show)</span></summary>
-      <p>A passage in the side of the sea cave's chamber (so only at low tide) runs north under the sea floor and the neck of sand, then climbs a long way to the Stairs' <b>old mine</b>. From the far side of the old mine, another runs east under the high ground, far down beneath the river valley, and up into the <b>root hollow</b> of the Weeping Wood. Each way has a couple of wide chambers to rest in. More ways may open as more of the island does.</p></details>
+      <p>A passage in the side of the sea cave's chamber<span data-feature="cavetide"> (so only at low tide)</span> runs north under the sea floor and the neck of sand, then climbs a long way to the Stairs' <b>old mine</b>. From the far side of the old mine, another runs east under the high ground, far down beneath the river valley, and up into the <b>root hollow</b> of the Weeping Wood. Each way has a couple of wide chambers to rest in. More ways may open as more of the island does.</p></details>
       </div>
     </section>
 
@@ -827,8 +827,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature-off="cavetide"><b>The sea cave is always open:</b> the tide no longer floods it, so you can walk in and out at any time, and the sea never drags you out. (The rock still shows where the tide reaches.)</li>
         <li data-feature="pearls"><b>Pearls:</b> an oyster sits in each of the sea cave's rock pools. Press <kbd>E</kbd> beside one to open it for a pearl (now and then a black one); it grows another by the next day. Both go in the journal, with the shells.</li>
-        <li data-feature="caves"><b>The caves, remade:</b> each cave now opens out of a heap of rock (strata, boulders, a lintel stone over the arch, moss, grass or snow on top), instead of a bare tube poking out of the ground. Inside, the rock is banded, and a torch reaches further. The sea cave is worth the trip at low tide: see its spoilers below.</li>
+        <li data-feature="caves"><b>The caves, remade:</b> each cave now opens out of a heap of rock (strata, boulders, a lintel stone over the arch, moss, grass or snow on top), instead of a bare tube poking out of the ground. Inside, the rock is banded, and a torch reaches further. The sea cave is worth the trip: see its spoilers below.</li>
         <li data-feature="settlement"><b>A storehouse, and room for everyone in the lean-to:</b> the village's storehouse is a little storage hut now, on stilts under a thatched roof, its shelves and floor full of jars, pots, sacks, a barrel, crates, rope and tools, with the chest out in front (<kbd>E</kbd> there, as before). The lean-to is wider, with a bed laid out for each of the five villagers, so they all sleep under it side by side.</li>
         <li data-feature="settlement"><b>Solid things on the dock:</b> the crates, buckets, barrels and baskets on the Fishing Dock are solid now, so you walk round them (or jump over). Put down out on the dock (back where you left off, say), you're on its planks, not in the sea underneath.</li>
         <li data-feature="settlement"><b>The Cooking Shelter:</b> built, it's a cook's stall under a thick roof of coconut leaves, with a long counter, shelves of bowls, pots and pans, and plank stools and trestle tables beside it. Its lanterns, like the dock's, light up after dark. Project signs now read the right way from both sides.</li>

@@ -9,7 +9,7 @@ const Caves = require('../../server/shared/caves');
 const { C } = require('../../server/mobs/crawler');
 
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'caves' } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'caves,cavetide' } }); });
 after(async () => { if (server) await server.stop(); });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -50,6 +50,19 @@ test('the caves are dressed (flag cavelooks): rock round every mouth, and the se
   assert.deepEqual(errors, []);
 });
 
+test('the tide doesn’t shut the sea cave (cavetide off): walk in at high tide, no water inside', async () => {
+  await test_('time', { at: Caves.CAVE.TIDE.PHASE });   // high tide
+  const N = await page.evaluate(() => window.__dbg.cave().caves.find(c => c.id === 'seacave').nodes.slice(0, 12).map(n => ({ x: n.x, z: n.z })));
+  await test_('place', { x: N[0].x, z: N[0].z });
+  await page.waitForTimeout(800);
+  let last = null;
+  for (const q of N) last = await page.evaluate(([x, z]) => window.__dbg.cave().walk(x, z), [q.x, q.z]);
+  assert.notEqual(last, 'block', 'nothing stops you on the way in');
+  assert.equal(await page.evaluate(() => window.__dbg.cave().in), 'seacave');
+  assert.equal(await page.evaluate(() => window.__dbg.cave().level), null, 'no water in it');
+  assert.deepEqual(errors, []);
+});
+
 test('from the sea cave into the Deep', async () => {
   const deep = await page.evaluate(() => { const d = window.__dbg.cave().caves.find(c => c.deep); return d && { joins: d.joins, n: d.nodes.filter(q => q.k === 0).slice(0, 10).map(q => ({ x: q.x, z: q.z })) }; });
   assert.ok(deep, 'the Deep is in the welcome');

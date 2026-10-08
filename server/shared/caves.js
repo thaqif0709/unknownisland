@@ -43,8 +43,10 @@
     const T = CAVE.TIDE, k = Math.cos((t - T.PHASE) * Math.PI * 2 * T.PER_DAY);
     return lerp(T.HIGH, T.LOW, (k + 1) / 2);
   }
-  // Water in a cave: sea caves fill with the tide; others are dry (null).
-  const waterLevel = (cave, t) => (cave.sea ? tideLevel(t) : null);
+  // Water in a cave: sea caves fill with the tide; others are dry (null). A sea cave only floods
+  // with the cavetide flag on (the server sets `floods` on each cave it sends): off, you walk in
+  // and out whatever the tide.
+  const waterLevel = (cave, t) => (cave.sea && cave.floods !== false ? tideLevel(t) : null);
 
   // spec (plain data, from the region file):
   //   { id, region, sea?, x, z (the mouth), dir (radians, the way in: 0 = north, π/2 = east),
