@@ -4,11 +4,16 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { startServer } = require('../helpers/server');
+const { resetVillage } = require('../helpers/village');
 const { WG } = require('../helpers/world');
 
 let server;
 before(async () => { server = await startServer({ env: { FEATURES: 'chains,settlement,bosses,slots,tools,fishing,forage' } }); });
-after(async () => { if (server) await server.stop(); });
+after(async () => {
+  if (!server) return;
+  try { await resetVillage(server); } catch (e) {}   // (the village back as it was: with Postgres it carries over to the next file)
+  await server.stop();
+});
 
 const V = WG.RULES.VILLAGERS, SITE = WG.SETTLEMENT;
 const find = (r, id) => r.list.find(v => v.id === id);
