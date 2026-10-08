@@ -145,6 +145,7 @@
       caves: false,      // W9: caves you walk into (the Landing's sea cave), torches and the Dark
       pearls: true,      // an oyster in each of the sea cave's rock pools: E beside one opens it for a pearl (now and then a black one), and it grows another by the next day (needs caves)
       cavetide: false,   // the tide floods the sea cave: its way in is only open around low tide, and the rising sea drags you out; off, you walk in and out at any time
+      crawler2: true,    // the Crawler remade from the "Crawler Study" (mobs/crawler2.js): blind eyes, ear fans, a split jaw, six spurred limbs, quills, a tail, scars and barnacles, still drawn pale and flat in the dark; off: the plain one
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak

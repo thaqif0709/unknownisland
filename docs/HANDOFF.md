@@ -826,7 +826,10 @@ Pearls (flag `pearls`, with caves): `server/systems/pearls.js`. The sea cave's d
 and journal finds under shells), once per pool per day (`pearlsOpen`, in memory, cleared at dawn);
 `{ t: 'pearls', taken }` (and the welcome's `pearls`) says which are empty. Test: `tests/server/pearls.test.js`.
 The sea cave's Crawler (C2) is a mob kind: `server/mobs/crawler.js` and
-`public/js/mobs/crawler.js`; its scream plays clips from `public/sfx/crawler/` (listed in
+`public/js/mobs/crawler.js` (with the flag `crawler2`, on, its model and pose come from
+`public/js/mobs/crawler2.js`: the "Crawler Study" model, drawn with an alpha-0 shader like the
+Stilled so the ink pass leaves it pale in the dark, its colour carrying a painted skin, three
+bands of shading and darker edges; small parts merged per joint); its scream plays clips from `public/sfx/crawler/` (listed in
 `list.json` there) when there are any. Details: CONTRACTS.md section 8.
 The Deep (C8, flag `deep`, with the big world) joins region caves underground:
 `server/regions/deep.js` lists its routes (from a cave's main passage at `at` m, `side` ±1, by
