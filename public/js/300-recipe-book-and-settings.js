@@ -30,9 +30,9 @@
   // page at a time; hover or click one and the right shows what it is, what it needs (with how
   // much of it you have) and the Make button; under that, everything you're carrying, with the
   // things the chosen recipe uses ringed.
-  const CRAFT_CATS = [['all', 'All'], ['fire', 'Fire & light'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['gear', 'Gear & travel']];
-  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools' };
-  const craftCat = r => CRAFT_OF[r.id] || (r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
+  const CRAFT_CATS = [['all', 'All'], ['food', 'Food'], ['fire', 'Fire & light'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['gear', 'Gear & travel']];
+  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools' };
+  const craftCat = r => CRAFT_OF[r.id] || (r.gives && Object.keys(r.gives).every(k => WG.itemInfo(k).kind === 'food') ? 'food' : r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
     : WG.itemInfo(r.id).kind === 'weapon' || (RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[r.id]) || r.id === 'arrow' ? 'weapons' : 'gear');
   const CRAFT_PAGE = 15;
   const craft = { cat: 'all', page: 0, sel: null, hover: null, only: false };

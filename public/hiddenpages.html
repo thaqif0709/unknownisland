@@ -284,6 +284,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Copper / iron ore</td><td>Ore rocks, with a pickaxe (2 per swing with an iron pickaxe). Copper is on the hills, iron near the rocky top.</td><td><span data-r="ORE_REGROW_DAYS"></span> days</td></tr>
         <tr><td>Clay</td><td>Soft dirt patches, with a shovel (<span data-r="DIG_CLAY"></span> each). Sometimes seeds too.</td><td>Every sunrise</td></tr>
         <tr><td>Seeds</td><td>From coconuts, berries, digging and crates on the beach. Used for lamp oil.</td><td>&ndash;</td></tr>
+        <tr data-feature="forage"><td>Mushrooms</td><td>Little clusters in the forest, red-capped or brown (<kbd>E</kbd> picks <span data-r="FORAGE.PICK"></span>). Eat them raw, or hold them and press <kbd>E</kbd> at a lit fire to roast them.</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Wild mint</td><td>Bright clumps with lilac flower spikes in the meadows and round the springs (<span data-r="FORAGE.PICK"></span> a picking).</td><td>The next sunrise</td></tr>
+        <tr data-feature="forage"><td>Seaweed</td><td>Dark ribbons washed up on the wet sand at the water's edge (<span data-r="FORAGE.PICK"></span> a gathering). Salty: eaten on its own it makes you a little thirsty.</td><td>The next sunrise</td></tr>
         <tr data-feature="settlement"><td>Coir rope</td><td>Made from a coconut in the recipe book: its husk picked apart and twisted into two lengths. The village needs it to build.</td><td>&ndash;</td></tr>
       </table>
       <p data-feature="tools">Axes, pickaxes and shovels only count while they're in your hand, and wear down as you use them (see <a href="#craft">Tools wear out</a>).</p>
@@ -292,8 +295,22 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="craft"><h2>Crafting</h2>
-      <p>Open the recipe book with <kbd>B</kbd>: everything you can make, as icons sorted by kind (Fire &amp; light, Tools, Weapons, Gear &amp; travel), a page at a time. A green dot means you can make it now; tick <i>Only what I can make now</i> to see just those. Point at one (or tap it) to see what it needs and how much of it you have, and the things it uses are ringed in what you're carrying below. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
+      <p>Open the recipe book with <kbd>B</kbd>: everything you can make, as icons sorted by kind (<span data-feature="forage">Food, </span>Fire &amp; light, Tools, Weapons, Gear &amp; travel), a page at a time. A green dot means you can make it now; tick <i>Only what I can make now</i> to see just those. Point at one (or tap it) to see what it needs and how much of it you have, and the things it uses are ringed in what you're carrying below. <span data-feature-off="tools">Tools are kept forever; </span>fires are placed in front of you.</p>
       <div class="scroll"><table id="recipes"><tr><th>Make</th><th>Costs</th><th>What it does</th></tr></table></div>
+      <div data-feature="forage">
+        <h3>Cooking what you forage</h3>
+        <p>The <b>Food</b> page of the recipe book turns what you pick into proper meals. Hold one in your hand and hold <kbd>E</kbd> to eat it, like berries.</p>
+        <div class="scroll"><table>
+          <tr><th>Food</th><th>Made from</th><th>Food</th><th>Also</th></tr>
+          <tr><td>Roast mushrooms</td><td>Mushrooms in hand, <kbd>E</kbd> at a lit fire</td><td data-r="ITEM_INFO.roast_mushroom.food"></td><td>Three times as filling as raw ones</td></tr>
+          <tr><td>Forager's stew</td><td>2 roast mushrooms, 1 seaweed, 1 wild mint</td><td data-r="ITEM_INFO.forager_stew.food"></td><td>Water, warms you through (+<span data-r="ITEM_INFO.forager_stew.warm"></span> warmth) and calms you</td></tr>
+          <tr><td>Seaweed wrap</td><td>2 seaweed, 1 cooked fish</td><td data-r="ITEM_INFO.seaweed_wrap.food"></td><td>&ndash;</td></tr>
+          <tr><td>Minted coconut</td><td>1 coconut, 2 wild mint</td><td data-r="ITEM_INFO.mint_coconut.food"></td><td>Lots of water (+<span data-r="ITEM_INFO.mint_coconut.water"></span>), and it quietens dread (&minus;<span data-r="ITEM_INFO.mint_coconut.calm"></span> more than eating)</td></tr>
+          <tr><td>Berry seed cake</td><td>2 berries, 2 seeds</td><td data-r="ITEM_INFO.seed_cake.food"></td><td>&ndash;</td></tr>
+          <tr><td>Mushroom bait</td><td>1 mushroom</td><td>&ndash;</td><td>2 bait for fishing</td></tr>
+        </table></div>
+        <p>Wild mint eaten as it is calms you a little too.</p>
+      </div>
       <div data-feature="tools">
         <h3>Tools wear out</h3>
         <p>A tool is something you carry, one to a slot. <b>Hold it</b> (<kbd>1</kbd>&ndash;<kbd>8</kbd>) to use it: chopping with the axe in your hand gives 2 wood, mining with a pickaxe in hand gives 2 stone (and ore needs one), and digging needs the shovel in hand. Just having one in your bag isn't enough.</p>
@@ -818,6 +835,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="forage"><b>Foraging and food:</b> the mushrooms in the forest can be picked now (<kbd>E</kbd>), and wild mint grows in the meadows and seaweed on the wet sand. Roast mushrooms at a fire, and the recipe book has a new <b>Food</b> page: forager's stew (warming and calming), seaweed wraps, minted coconut, berry seed cake and mushroom bait.</li>
         <li data-feature="settlement"><b>A storehouse, and room for everyone in the lean-to:</b> the village's storehouse is a little storage hut now, on stilts under a thatched roof, its shelves and floor full of jars, pots, sacks, a barrel, crates, rope and tools, with the chest out in front (<kbd>E</kbd> there, as before). The lean-to is wider, with a bed laid out for each of the five villagers, so they all sleep under it side by side.</li>
         <li data-feature="settlement"><b>Solid things on the dock:</b> the crates, buckets, barrels and baskets on the Fishing Dock are solid now, so you walk round them (or jump over). Put down out on the dock (back where you left off, say), you're on its planks, not in the sea underneath.</li>
         <li data-feature="settlement"><b>The Cooking Shelter:</b> built, it's a cook's stall under a thick roof of coconut leaves, with a long counter, shelves of bowls, pots and pans, and plank stools and trestle tables beside it. Its lanterns, like the dock's, light up after dark. Project signs now read the right way from both sides.</li>

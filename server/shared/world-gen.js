@@ -63,6 +63,8 @@
     EXHAUSTED_MULT: 0.75,    // walking speed while exhausted
     SPRINT_HUNGER: 0.9,      // extra hunger per second while sprinting
     JUMP_ENERGY: 6,          // energy per normal hop; a full-charge leap (three times as high) costs three times as much
+    // Foraging (flag forage): how many of each grow on the Landing, how many one picking gives.
+    FORAGE: { MUSHROOM: 150, MINT: 110, SEAWEED: 90, PICK: 2, BRIDGE: { mushroom: .9, mint: .7, seaweed: .4 } },
     // Dread (0-100) changes what you perceive. Per-second rates:
     DREAD: {
       FOG: 2.4,          // times the fog density where you stand
@@ -153,6 +155,7 @@
       tools: true,       // P3: tools are items in the bag, used from your hand, that wear out (needs slots)
       'region-teeth': false,   // C6: the Teeth's snow and warmth, their own things (ice, crystal, pine resin, hare fur, silver, ice holes), bugs, the ice char, the Frozen, the ice cave, its chain, the White Ram
       landbridge: true,  // the Landing joined to the mainland by a broad land bridge north of it (beaches, meadow, trees) instead of only the thin sandy neck: one land, not an island on a string
+      forage: true,      // mushrooms, wild mint and seaweed to pick on the Landing (server/systems/forage.js, 111-forage.js), cooking them and the recipes that use them
       settlement: false, // the settlement (S lane, docs/roadmap/DESIGN.md section 13): so far the Landing's quest line ending with the Tidewife asleep on the west shore, woken by lighting her lanterns (S0)
       cliffrock: true,   // cliffs drawn as layered rock (strata, seams, cracks) wherever the ground is steep (040-terrain.js), instead of the grass or sand colour stretched down them
       leafglider: true,  // every glide (jump, hold Space) opens a giant leaf over the frog's head on a bar it hangs from by two vine lines (386-leaf-glider.js); off: the cloak spread wide
@@ -416,7 +419,9 @@
     hardwood: 'Hardwood', resin: 'Resin', vine_rope: 'Vine rope', strange_fruit: 'Strange fruit', giant_leaf: 'Giant leaf', amber: 'Amber',
     bow: 'Bow', arrow: 'Arrow', catfish: 'River catfish', glass_carp: 'Glass carp',   // (the Weeping Wood, C4)
     ice: 'Ice', crystal: 'Crystal', pine_resin: 'Pine resin', hare_fur: 'Hare fur', silver: 'Silver ore', fur_cloak: 'Fur cloak', ice_char: 'Ice char', crystal_lamp: 'Crystal lamp',   // (the Teeth, C6)
-    rod: 'Fishing rod', bait: 'Bait', silverfin: 'Silverfin', pool_minnow: 'Pool minnow', lantern_fish: 'Lantern fish', cooked_fish: 'Cooked fish' };   // (fishing, P7)
+    rod: 'Fishing rod', bait: 'Bait', silverfin: 'Silverfin', pool_minnow: 'Pool minnow', lantern_fish: 'Lantern fish', cooked_fish: 'Cooked fish',   // (fishing, P7)
+    mushroom: 'Mushrooms', roast_mushroom: 'Roast mushrooms', mint: 'Wild mint', seaweed: 'Seaweed',   // (foraging)
+    forager_stew: 'Forager’s stew', seaweed_wrap: 'Seaweed wrap', mint_coconut: 'Minted coconut', seed_cake: 'Berry seed cake' };
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {
@@ -443,6 +448,11 @@
     rod: { kind: 'tool', tool: 'rod', returns: 'wood' },
     silverfin: { kind: 'food', food: 8, cooks: 'cooked_fish' }, pool_minnow: { kind: 'food', food: 5, cooks: 'cooked_fish' },
     lantern_fish: { kind: 'food', food: 6, cooks: 'cooked_fish' }, cooked_fish: { kind: 'food', food: RULES.FISHING.COOKED },
+    // foraging (flag forage): calm takes that much dread away as you eat, warm gives that much warmth back
+    mushroom: { kind: 'food', food: 3, cooks: 'roast_mushroom' }, roast_mushroom: { kind: 'food', food: 10 },
+    mint: { kind: 'food', food: 1, calm: 6 }, seaweed: { kind: 'food', food: 2, water: -3 },
+    forager_stew: { kind: 'food', food: 40, water: 10, calm: 10, warm: 30 }, seaweed_wrap: { kind: 'food', food: 30 },
+    mint_coconut: { kind: 'food', food: 6, water: 30, calm: 25 }, seed_cake: { kind: 'food', food: 18 },
   };
   const itemInfo = key => {
     const i = ITEM_INFO[key] || {};
@@ -474,6 +484,10 @@
     pinesap: { state: { left: 2 }, regrow: 2, r: .5 },      // a split pine stump weeping resin
     hare: { state: { picked: false }, regrow: 1, r: .5 },   // a snow hare's form, with shed fur in it
     icehole: { state: {}, regrow: 0, r: .9 },               // a hole in a frozen pool (fish the ice char through it)
+    // foraging on the Landing (flag forage)
+    mushroom: { state: { picked: false }, regrow: 1, r: .3 },  // a little cluster of mushrooms in the forest
+    mint: { state: { picked: false }, regrow: 1, r: .3 },      // wild mint in the meadows and by the springs
+    seaweed: { state: { picked: false }, regrow: 1, r: .35 },  // seaweed washed up at the water's edge
   };
 
   // Things you can build. Add new entries here; the recipe book lists them all.
@@ -545,6 +559,17 @@
       desc: 'A springy pole, a line of twisted bark and a copper hook. Hold it, face the water and hold E to cast.' },
     { id: 'bait', kind: 'item', name: 'Bait', cost: { berries: 1, seeds: 1 }, gives: { bait: 3 }, flag: 'fishing',
       desc: 'Mashed berries and seeds. Carry some and fish bite sooner; each bite takes one.' },
+    // foraging (flag forage): food made from what you pick (mushrooms roast at a fire: hold them and press E)
+    { id: 'forager_stew', kind: 'item', name: 'Forager’s stew', cost: { roast_mushroom: 2, seaweed: 1, mint: 1 }, gives: { forager_stew: 1 }, flag: 'forage',
+      desc: 'Roast mushrooms, seaweed and a sprig of mint. The most filling thing on the island: it warms you through and settles the nerves.' },
+    { id: 'seaweed_wrap', kind: 'item', name: 'Seaweed wrap', cost: { seaweed: 2, cooked_fish: 1 }, gives: { seaweed_wrap: 1 }, flag: 'forage',
+      desc: 'Cooked fish rolled up in seaweed. Far more filling than the fish alone.' },
+    { id: 'mint_coconut', kind: 'item', name: 'Minted coconut', cost: { coconut: 1, mint: 2 }, gives: { mint_coconut: 1 }, flag: 'forage',
+      desc: 'Coconut water with crushed mint in it. Cool, and it quietens a frightened mind.' },
+    { id: 'seed_cake', kind: 'item', name: 'Berry seed cake', cost: { berries: 2, seeds: 2 }, gives: { seed_cake: 1 }, flag: 'forage',
+      desc: 'Berries pressed into a cake of seeds. Keeps you going for a good while.' },
+    { id: 'mush_bait', kind: 'item', name: 'Mushroom bait', cost: { mushroom: 1 }, gives: { bait: 2 }, flag: 'forage',
+      desc: 'A raw mushroom, chopped small. Two baits; fish like it as much as the berry kind.' },
   ];
 
   // Cloak patches: stitched from things you have found. Each helps, and costs.
@@ -895,7 +920,8 @@
   // derives them from the object's id instead.
   const genCache = new Map();
   function generateObjects(seed) {
-    if (genCache.has(seed)) return genCache.get(seed).map(o => ({ ...o }));
+    const cacheKey = seed + (feature('forage') ? ':forage' : '');
+    if (genCache.has(cacheKey)) return genCache.get(cacheKey).map(o => ({ ...o }));
     const rng = mulberry32(seed);
     const objects = [];
     const CELL = 8, grid = new Map();                                 // spatial hash for spacing checks
@@ -934,6 +960,13 @@
     place('ore', 70, (h, b) => b === 'highland' && h < 15, { ore: 'copper' });
     place('ore', 40, (h, b) => (b === 'highland' || b === 'peak') && h > 13, { ore: 'iron' });
     place('dig', 170, (h, b) => b === 'meadow' || b === 'beach' || b === 'spring');
+    // Things to forage (flag forage), last of all so everything above keeps its id and place.
+    if (feature('forage')) {
+      const F = RULES.FORAGE;
+      place('mushroom', F.MUSHROOM, (h, b) => b === 'forest', { r: THINGS.mushroom.r }, .3);
+      place('mint', F.MINT, (h, b) => b === 'meadow' || b === 'spring', { r: THINGS.mint.r }, .3);
+      place('seaweed', F.SEAWEED, (h, b) => b === 'beach' && h > .3 && h < .75, { r: THINGS.seaweed.r }, .3);
+    }
     // Full-grown sizes and species come from a hash of the id, not from `rng`.
     for (const o of objects) {
       if (RULES.FLORA[o.type]) o.maxScale = maxScaleFor(seed, o);
@@ -941,7 +974,7 @@
       // the taller palms have trunks you can climb (task P9); only used with the travel flag on
       if (o.type === 'palm' && o.maxScale >= 1.2) o.climb = true;
     }
-    genCache.set(seed, objects);
+    genCache.set(cacheKey, objects);
     return objects.map(o => ({ ...o }));
   }
 

@@ -22,6 +22,9 @@ const spawnTables = () => {
   // The land bridge's own things (landing.js), last of all: every chunk draws its random numbers
   // in table order, so anything added before would move every other region's trees and rocks.
   if (WG.feature('landbridge') && REGION_FILES.landing.bridgeSpawn) t.bridge = REGION_FILES.landing.bridgeSpawn.map(r => ({ ...r, region: 'landing' }));
+  // Things to forage on the land bridge too (flag forage), after that for the same reason.
+  if (WG.feature('landbridge') && WG.feature('forage')) t.forage = Object.entries(RULES.FORAGE.BRIDGE).map(([type, per]) => ({ type, per, region: 'landing', offLanding: true,
+    biomes: type === 'mushroom' ? ['forest'] : type === 'mint' ? ['meadow', 'spring'] : ['beach'], ...(type === 'seaweed' ? { minH: .3, maxH: .75 } : { minH: .8 }) }));
   return t;
 };
 

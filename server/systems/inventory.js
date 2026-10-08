@@ -337,12 +337,13 @@ const messages = {
     const s = Number.isInteger(msg.slot) ? p.slots[msg.slot] : null;
     const info = s && !isBucket(s) ? WG.itemInfo(s.k) : null;
     if (!info || info.kind !== 'food') return this.sendMe(p);
-    if (p.hunger >= 99.5 && (!info.water || p.thirst >= 99.5)) { this.send(p, { t: 'toast', msg: 'You’re full.' }); return this.sendMe(p); }
+    if (p.hunger >= 99.5 && (!(info.water > 0) || p.thirst >= 99.5)) { this.send(p, { t: 'toast', msg: 'You’re full.' }); return this.sendMe(p); }
     p.lastEatAt = now;
     this.takeFromSlot(p, msg.slot, 1);
     p.hunger = Math.min(100, p.hunger + (info.food || 0));
-    if (info.water) p.thirst = Math.min(100, p.thirst + info.water);
-    p.dread = Math.max(0, p.dread + RULES.DREAD.EAT);
+    if (info.water) p.thirst = Math.max(0, Math.min(100, p.thirst + info.water));   // (salty things take a little)
+    p.dread = Math.max(0, p.dread + RULES.DREAD.EAT - (info.calm || 0));   // (calm: mint and the like, flag forage)
+    if (info.warm) { p.warmth = Math.min(100, (p.warmth ?? 100) + info.warm); this.send(p, { t: 'warmth', v: Math.round(p.warmth) }); p.warmthSent = Math.round(p.warmth); }
     this.fx(p, 'eat');
     this.send(p, { t: 'toast', msg: s.k === 'coconut' ? 'You crack the coconut and drink it down.' : `You eat the ${ITEMS[s.k].toLowerCase()}.` });
     this.sendMe(p);

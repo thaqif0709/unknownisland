@@ -21,6 +21,8 @@ const on = () => WG.feature('settlement');
 const S = () => RULES.SETTLEMENT;
 const stageIx = s => S().STAGES.indexOf(s);
 
+const CLEARED = new Set(['tree', 'palm', 'rock', 'bush', 'ore', 'dig', 'mushroom', 'mint', 'seaweed']);   // (the seed's growth, and what you forage: flag forage)
+
 const methods = {
   settlementLoad(saved) {
     const stage = saved && S().STAGES.includes(saved.stage) ? saved.stage : 'campfire';   // (when the flag goes on, it starts at Campfire: Q3)
@@ -156,7 +158,7 @@ const methods = {
   clearSite(objects) {
     const R = on() ? this.villageSize()[1] : 0, changed = [];
     for (const o of objects) {
-      if (o.type !== 'tree' && o.type !== 'palm' && o.type !== 'rock' && o.type !== 'bush' && o.type !== 'ore' && o.type !== 'dig') continue;
+      if (!CLEARED.has(o.type)) continue;
       const inside = Math.abs(o.x - SITE.x) <= R && Math.abs(o.z - SITE.z) <= R && Math.hypot(o.x - SITE.x, o.z - SITE.z) <= R;
       if (inside && !(o.state && o.state.cleared)) { o.wasState = o.state; o.state = { ...o.state, gone: true, cleared: true }; changed.push(o); }
       else if (!inside && o.state && o.state.cleared) { o.state = o.wasState || WG.defaultState(o.type); delete o.wasState; changed.push(o); }

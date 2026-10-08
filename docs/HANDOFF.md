@@ -410,6 +410,17 @@ planned separately by Thaqif):
   fish). Browser `public/js/393-fishing.js`: hold the left mouse button or E to charge (ring; a rod in hand turns the click from attacking to fishing), a line and bobber hanging from a rod not cast (`dangles`), and on a bite splash rings, a "!" sprite and a pulsing tag, bobbers and lines for
   everyone, the bite tag, the reeling pose, the rod model (`UI.heldModels`) and icons. Tests:
   `tests/server/fishing.test.js` (10), `tests/browser/fishing.test.js`.
+- **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
+  (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older
+  object keeps its id; `RULES.FORAGE` counts) and on the land bridge (`t.forage`, last in
+  `spawnTables`). `server/systems/forage.js` picks them (`FORAGE.PICK`), back the next sunrise
+  (objects.js `regrow`). Mushrooms cook into `roast_mushroom` through `ITEM_INFO.cooks` (fishing's
+  `cookFish`). Food items may have `calm` (less dread) and `warm` (warmth back), applied in
+  inventory.js `eat`. Recipes (flag `forage`): forager's stew, seaweed wrap, minted coconut, berry
+  seed cake, mushroom bait; the book's Food tab is any recipe that only gives food. Browser:
+  `public/js/111-forage.js` (the models), icons in 239, held models in 114; on the Landing the
+  decorative toadstools (090) aren't drawn, so every mushroom you see can be picked. Tests:
+  `tests/server/forage.test.js`, `tests/browser/forage.test.js`.
 - **Fighting (P6, flag `combat`, on).** `server/systems/combat.js`: `attack` (the
   weapon in hand, `RULES.COMBAT.WEAPONS`; reach and arc with `LAG` slack; heavy, a sword's
   combo, the sling's stones; tags for weaknesses incl. 'light' and 'silver'; a shove, except a boss mid-attack, `mob.telegraphed`), `dodge`

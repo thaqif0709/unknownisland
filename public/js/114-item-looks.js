@@ -367,6 +367,59 @@
       P(g, rockGeo(.05, 0, 3, .2), F(0xf4fbff));
       P(g, rockGeo(.09, 1, 2, .22, [1.1, .85, 1]), F(0xbfe3ef, { transparent: true, opacity: .75 }));
     },
+    // foraging (flag forage): small things that sit in the palm
+    mushroom(g) {
+      const one = (x, z, k, cap, spots) => {
+        const t = new THREE.Group(); t.position.set(x, 0, z); t.scale.setScalar(k); g.add(t);
+        P(t, new THREE.LatheGeometry([[.022, -.05], [.026, -.03], [.02, .01], [.022, .02]].map(([r, y]) => new THREE.Vector2(r, y)), 10), M(0xefe3c8));
+        P(t, cyl(.05, .02, .008, 12), M(0xe6d2b0), 0, .02, 0);
+        P(t, new THREE.LatheGeometry([[.05, .018], [.058, .016], [.06, .026], [.052, .04], [.036, .058], [.018, .066], [.001, .068]].map(([r, y]) => new THREE.Vector2(r, y)), 14), M(cap));
+        if (spots) for (const [sx, sz, sy] of [[.012, -.01, .068], [-.026, .012, .062], [.022, .03, .056]]) S(P(t, ball(.009, 6, 4), M(0xffffff), sx, sy, sz), 1, .45, 1);
+      };
+      one(-.02, 0, 1, 0xb8504a, true); one(.045, .02, .75, 0x8a5e3e, false);
+    },
+    roast_mushroom(g) {
+      stick(g, [[0, -.09, 0], [0, .12, 0]], .004, .004, M(0xd2b48a), 2, 5);
+      for (const y of [-.02, .03, .08]) S(P(g, ball(.03, 10, 6), M(0x6e4128)), 1.2, .65, 1.2).position.y = y;
+    },
+    mint(g) {
+      for (let i = 0; i < 4; i++) {
+        const a = i / 4 * PI * 2, tx = Math.cos(a) * .025, tz = Math.sin(a) * .025;
+        stick(g, [[0, -.06, 0], [tx * .4, 0, tz * .4], [tx, .07, tz]], .0035, .003, M(0x5b7a3e), 8, 5);
+        for (let k = 0; k < 3; k++) { const t = .35 + k * .25, m = P(g, ball(.017, 8, 6), M(k % 2 ? 0x5fa84e : 0x4a8a3e), tx * t * 1.3, -.02 + t * .09, tz * t * 1.3); S(m, 1, .3, .65); m.rotation.set(.3, a + k, .5); }
+        P(g, cyl(.004, .007, .02, 6), M(0xb9a2d8), tx, .08, tz);
+      }
+      R(P(g, new THREE.TorusGeometry(.012, .004, 5, 12), M(C.cord), 0, -.03, 0), PI / 2, 0, 0);
+    },
+    seaweed(g) {
+      for (let i = 0; i < 3; i++) {
+        const a = i * 2.1, pts = []; for (let k = 0; k <= 6; k++) { const t = k / 6; pts.push([Math.cos(a) * .02 + Math.sin(t * 6 + i) * .02, .06 - t * .16, Math.sin(a) * .02]); }
+        stick(g, pts, .012, .006, M([0x5e5a2e, 0x7a6a34, 0x6a6230][i]), 16, 5);
+      }
+      for (let i = 0; i < 4; i++) S(P(g, ball(.008, 6, 4), M(0x8a7a40), Math.cos(i * 1.7) * .02, -.02 - i * .02, Math.sin(i * 1.7) * .02), 1, .7, 1.2);
+    },
+    forager_stew(g) {
+      const bowl = new THREE.LatheGeometry([[.001, -.04], [.04, -.04], [.065, -.02], [.075, .01], [.072, .012]].map(([r, y]) => new THREE.Vector2(r, y)), 18);
+      P(g, bowl, M(0xa57a55, { side: THREE.DoubleSide }));
+      R(P(g, new THREE.CircleGeometry(.068, 18), M(0xb06a3a), 0, .004, 0), -PI / 2, 0, 0);
+      for (const [x, z, c] of [[-.025, .01, 0x6e4128], [.02, -.015, 0x6e4128], [.005, .028, 0x5e5a2e], [.03, .02, 0x5fa84e]]) S(P(g, ball(.012, 6, 4), M(c), x, .008, z), 1.3, .4, 1);
+    },
+    seaweed_wrap(g) {
+      R(P(g, cyl(.028, .028, .13, 12), M(0x3e4a2a)), 0, 0, PI / 2);
+      R(P(g, new THREE.CircleGeometry(.024, 12), M(0xd9a462), .066, 0, 0), 0, PI / 2, 0);
+    },
+    mint_coconut(g) {
+      const half = new THREE.SphereGeometry(.07, 14, 8, 0, PI * 2, PI / 2, PI / 2);
+      P(g, half, M(0x7a5238, { side: THREE.DoubleSide }));
+      R(P(g, new THREE.CircleGeometry(.066, 16), M(0xf6f2ea), 0, -.006, 0), -PI / 2, 0, 0);
+      for (const s of [-1, 1]) S(P(g, ball(.016, 8, 6), M(0x5fa84e), s * .015, 0, .01), 1, .25, .6);
+      stick(g, [[.03, -.03, 0], [.05, .09, -.01]], .004, .004, M(0xc9473f), 2, 5);
+    },
+    seed_cake(g) {
+      P(g, cyl(.06, .062, .035, 18), M(0xc9a060));
+      P(g, cyl(.058, .058, .004, 18), M(0xe0bc78), 0, .019, 0);
+      for (const [x, z] of [[-.02, .01], [.015, -.02], [.025, .02], [-.005, -.03]]) P(g, ball(.011, 8, 6), M(0xd8456a), x, .024, z);
+    },
     cooked_fish(g) { fish(g, { L: .3, H: .08, W: .065, top: 0xa86a35, belly: 0xd9a462, fin: 0x8a5228, extra: (g, o) => {
       for (const x of [-.07, 0, .07]) R(P(g, new THREE.BoxGeometry(.01, o.H * .95, o.W * 1.04), M(0x5a3418), x, 0, 0), 0, 0, .35);
       stick(g, [[o.L / 2 + .12, -.005, 0], [-o.L / 2 + .02, 0, 0]], .0045, .0045, M(0xd2b48a), 2, 5);
