@@ -783,6 +783,12 @@ ink, with a faint point light while you're in the cave), pale fungus at the bran
 Deep) and the Crawler's lair at the chamber's end (claw marks, bones, fish skeletons, a net). The
 shell's flanks are `UI.blockers` (type `cavelook`) from outside. A torch's light is 1.2 times as
 bright and reaches a quarter further underground with the flag on. `UI.caveLooks()` is for tests.
+Pearls (flag `pearls`, with caves): `server/systems/pearls.js`. The sea cave's description has
+`pools` ([s, u] along its main way; `Caves.spotAt` turns one into a spot, the same on both sides),
+137 draws a rock pool and an oyster at each, and `{ t: 'pearl', cave, pool }` (E within
+`RULES.PEARLS.REACH`, in that cave) gives a `pearl` or, one time in `BLACK`, a `black_pearl` (items,
+and journal finds under shells), once per pool per day (`pearlsOpen`, in memory, cleared at dawn);
+`{ t: 'pearls', taken }` (and the welcome's `pearls`) says which are empty. Test: `tests/server/pearls.test.js`.
 The sea cave's Crawler (C2) is a mob kind: `server/mobs/crawler.js` and
 `public/js/mobs/crawler.js`; its scream plays clips from `public/sfx/crawler/` (listed in
 `list.json` there) when there are any. Details: CONTRACTS.md section 8.
