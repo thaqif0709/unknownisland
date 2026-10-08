@@ -17,7 +17,47 @@
   // ---- the pieces on the table ----
   const pieceM = { w: softShared(0xefe0c0), b: softShared(0x3a2a20) };
   const pieceGeo = {};
+  // (flag naturalcraft) the pieces carved from what the island gives: white from bleached bone, black
+  // from dark river stone; whittled, faceted bodies on pebble feet; the rook a stack of pebbles, the
+  // knight a driftwood horse's head, the bishop a pine cone's tip, the queen a crown of shell points,
+  // the king a cross of twigs bound with a thread of vine
+  const natM = { w: softShared(0xece2c9), b: softShared(0x3b3633) }, natD = { w: softShared(0xcfc2a2), b: softShared(0x24201e) }, natVine = softShared(0x5b6a3a);
+  function pieceNatural(c) {
+    const t = c.toLowerCase(), side = c === t ? 'b' : 'w', m = natM[side], d = natD[side], g = new THREE.Group();
+    const part = (geo, y, mat = m, sx = 1, sy = 1, sz = 1) => { const mesh = new THREE.Mesh(pieceGeo['n_' + geo] || (pieceGeo['n_' + geo] = NAT_GEO[geo]()), mat); mesh.position.y = y; mesh.scale.set(sx, sy, sz); g.add(mesh); return mesh; };
+    part('pebble', .009, d);
+    const h = { p: .045, r: .05, n: .055, b: .07, q: .08, k: .09 }[t];
+    part('body', .016 + h / 2, m, 1, h / .06, 1);
+    part('band', .016 + h * .55, d);
+    const tp = .016 + h;
+    if (t === 'p') part('ball', tp + .012);
+    if (t === 'r') { part('stone1', tp + .006, d); part('stone2', tp + .019); part('stone3', tp + .03, d); }
+    if (t === 'n') { const hd = part('head', tp + .014); hd.rotation.z = -.55; hd.position.x = .009; const mu = part('muzzle', tp + .006); mu.position.x = .024; mu.rotation.z = -.9; part('mane', tp + .02, d).position.x = -.006; g.rotation.y = side === 'w' ? 0 : Math.PI; }
+    if (t === 'b') { part('cone', tp + .02); for (let i = 0; i < 3; i++) part('scale', tp + .01 + i * .009, d); }
+    if (t === 'q') { part('band', tp + .004, d, 1.2, 1, 1.2); for (let i = 0; i < 7; i++) { const s = part('point', tp + .014); s.position.x = Math.cos(i / 7 * Math.PI * 2) * .015; s.position.z = Math.sin(i / 7 * Math.PI * 2) * .015; } part('ball', tp + .016, d, .6, .6, .6); }
+    if (t === 'k') { part('band', tp + .004, d, 1.2, 1, 1.2); part('twigV', tp + .028, d); part('twigH', tp + .034, d); part('knot', tp + .034, natVine); }
+    return g;
+  }
+  const NAT_GEO = {
+    pebble: () => { const q = new THREE.SphereGeometry(.03, 9, 5); q.scale(1, .32, 1); return q; },
+    body: () => new THREE.CylinderGeometry(.012, .02, .06, 7),   // (seven facets: whittled)
+    band: () => new THREE.TorusGeometry(.016, .003, 4, 12).rotateX(Math.PI / 2),
+    ball: () => new THREE.IcosahedronGeometry(.015, 1),
+    stone1: () => { const q = new THREE.SphereGeometry(.019, 8, 5); q.scale(1, .5, 1); return q; },
+    stone2: () => { const q = new THREE.SphereGeometry(.016, 8, 5); q.scale(1, .55, 1); return q; },
+    stone3: () => { const q = new THREE.SphereGeometry(.012, 8, 5); q.scale(1, .6, 1); return q; },
+    head: () => new THREE.CylinderGeometry(.009, .014, .036, 6),
+    muzzle: () => new THREE.CylinderGeometry(.006, .009, .02, 6),
+    mane: () => new THREE.BoxGeometry(.006, .03, .012),
+    cone: () => new THREE.ConeGeometry(.012, .036, 7),
+    scale: () => new THREE.TorusGeometry(.011, .0025, 3, 8).rotateX(Math.PI / 2),
+    point: () => new THREE.ConeGeometry(.004, .016, 4),
+    twigV: () => new THREE.CylinderGeometry(.0035, .004, .03, 5),
+    twigH: () => new THREE.CylinderGeometry(.0035, .0035, .02, 5).rotateZ(Math.PI / 2),
+    knot: () => new THREE.TorusGeometry(.005, .0018, 3, 8),
+  };
   function pieceModel(c) {
+    if (WG.feature('naturalcraft')) return pieceNatural(c);
     const t = c.toLowerCase(), side = c === t ? 'b' : 'w', m = pieceM[side], g = new THREE.Group();
     const part = (geo, y, sx = 1, sy = 1, sz = 1) => { const k = geo; const mesh = new THREE.Mesh(pieceGeo[k] || (pieceGeo[k] = PIECE_GEO[k]()), m); mesh.position.y = y; mesh.scale.set(sx, sy, sz); g.add(mesh); return mesh; };
     part('foot', .008);

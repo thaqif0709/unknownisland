@@ -467,6 +467,7 @@ planned separately by Thaqif):
   table from `UI.chessTable`, built by `PROJ_MODELS.chess` in 399-settlement.js; the board panel
   `#chessPanel`, panel `chess`; E by a stool). Tests: `tests/server/chess.test.js`,
   `tests/browser/chess.test.js`.
+  With the flag `naturalcraft` (on) the piano and the table are built from natural materials instead (399's `piano`/`chess` models, and `pieceNatural` in 401-chess.js): the same sizes, seat heights and solid spots.
 - **The villagers' jobs (S4, flag `settlement`).** `server/systems/villagers.js` `villagerJob`: E
   beside Hob with something that `cooks` in hand cooks it (no fire); beside Rivet with a worn tool,
   mends it for `VILLAGERS.MEND` of `repairCost`. Every other talk to Wade gives `wadeTip()` (tide,

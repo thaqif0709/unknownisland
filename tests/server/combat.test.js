@@ -72,11 +72,14 @@ test('a heavy swing hits harder and costs energy', async () => {
   const { c, at } = await fighter('heavy');
   await spawn(c, 'dummy', at.x, at.z + 1.3);
   await c.settle();
-  const e0 = c.me.energy;
+  const e0 = c.me.energy, from = c.messages.length;
   const [h] = await swing(c, { heavy: true }, 300);
   assert.equal(h.dmg, +(W.fist.damage * K.HEAVY.MULT).toFixed(2));
   await c.settle();
-  assert.ok(c.me.energy <= e0 - K.HEAVY.ENERGY + 1, `energy ${e0} -> ${c.me.energy}`);
+  // the lowest it went (energy comes back over time, so on a slow machine what's left after
+  // settling has already regained some)
+  const low = Math.min(...c.messages.slice(from).filter(m => m.t === 'me' && typeof m.energy === 'number').map(m => m.energy), c.me.energy);
+  assert.ok(low <= e0 - K.HEAVY.ENERGY + 1, `energy ${e0} -> ${low}`);
 });
 
 test('the sling throws a stone from the bag at the first creature in line', async () => {
