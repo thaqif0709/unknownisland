@@ -63,7 +63,8 @@ Environment*). Existing players aren't affected.
   campfire, **Esc** for settings.
   Click the island and the mouse turns the camera (**Esc** frees it), the wheel picks your item,
   and **Ctrl + wheel** zooms (mouse-look, the `mouselook` flag, on). Zoom in past the nearest
-  view for first person, out again to come back (the `firstperson` flag, on).
+  view for first person, with your frog's hands and what you hold in view; out again to come back
+  (the `firstperson` flag, on).
   Walk into a tall palm or a cliff to climb it (**W**/**S**, **Space** lets go), and hold
   **Space** while falling from high up to glide with your cloak (the `travel` flag, on).
   **I** opens your 30-slot bag (phones: **Bag**): drag stacks between it and the hotbar.

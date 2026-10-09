@@ -40,7 +40,7 @@
     if (!tlOn() || !inGame()) { tLights.forEach(l => { l.intensity = 0; }); return; }
     const now = performance.now() / 1000, dark = Math.max(myCave ? 1 : 0, WG.nightFactor(t) * .9 + .25);
     const srcs = [];
-    const mine = torchOf(hero); if (mine) srcs.push(mine);
+    const fp = UI.fpFlame && UI.fpFlame(), mine = fp || torchOf(hero); if (mine) srcs.push(mine);   // (in first person, the flame in your hands: 391)
     const near = [];
     remotes.forEach(r => { const f = torchOf(r.av); if (f) near.push(f); });
     planted.forEach(p => near.push(p.flame));
@@ -49,8 +49,8 @@
     tLights.forEach((l, i) => {
       const f = srcs[i];
       if (!f) { l.intensity = 0; return; }
-      f.getWorldPosition(tV); l.position.copy(tV); l.position.y += .15;
-      l.intensity = (1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12) * dark;
+      f.getWorldPosition(tV); l.position.copy(tV); const k = f === fp ? UI.fpLight(l.position) : (l.position.y += .15, 1);   // (a flame in your hands lights the way ahead, not them: 391)
+      l.intensity = k * (1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12) * dark;
     });
     // every flame flickers, lit or not by a light of its own
     planted.forEach(p => { p.flame.scale.set(1, 1 + Math.sin(now * 17 + p.id) * .2, 1); });
