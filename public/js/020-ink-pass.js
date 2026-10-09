@@ -124,7 +124,10 @@
     fogTex.needsUpdate = true;
   }
   // Only what's near you is inked (flag inknear): lines fade out between RULES.INK.NEAR and FAR m.
-  UI.onFrame(() => { const I = WG.feature('inknear') ? RULES.INK : { NEAR: 60, FAR: 120 }; inkMat.uniforms.inkFade.value.set(I.NEAR, I.FAR); });
+  UI.onFrame(() => {
+    if (Cut.on && Cut.inkFade) { inkMat.uniforms.inkFade.value.set(Cut.inkFade[0], Cut.inkFade[1]); return; }   // (a cutscene's own: 361 at sea)
+    const I = WG.feature('inknear') ? RULES.INK : { NEAR: 60, FAR: 120 }; inkMat.uniforms.inkFade.value.set(I.NEAR, I.FAR);
+  });
   const inkScene = new THREE.Scene();
   inkScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), inkMat));
   const inkCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);

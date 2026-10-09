@@ -26,21 +26,22 @@
   }
   // Called every frame: unload far chunks, then build the nearest missing ones
   // within a small time budget so walking never stutters.
-  function updateChunks(x, z, budgetMs = 6) {
+  // (view, propView: further, for a while: the opening cinematic's view from the air, 361)
+  function updateChunks(x, z, budgetMs = 6, view = VIEW, propView = PROP_VIEW) {
     const ccx = Math.floor(x / CH), ccz = Math.floor(z / CH);
     for (const c of chunks.values()) {
       const d = Math.max(Math.abs(c.cx - ccx), Math.abs(c.cz - ccz));
-      if (d > VIEW + 1) { unloadChunk(c); continue; }
-      if (c.props && d > PROP_VIEW + 1) dropProps(c);
+      if (d > view + 1) { unloadChunk(c); continue; }
+      if (c.props && d > propView + 1) dropProps(c);
       if (c.decor && d > DECOR_VIEW + 1) dropDecor(c);
     }
     const want = [];
-    for (let i = -VIEW; i <= VIEW; i++) for (let j = -VIEW; j <= VIEW; j++) {
-      if (i * i + j * j > (VIEW + .5) ** 2) continue;
+    for (let i = -view; i <= view; i++) for (let j = -view; j <= view; j++) {
+      if (i * i + j * j > (view + .5) ** 2) continue;
       const c = chunks.get(ckey(ccx + i, ccz + j));
       const d = Math.max(Math.abs(i), Math.abs(j)), r2 = i * i + j * j;
       if (!c) want.push([r2, ccx + i, ccz + j, 'chunk']);
-      else if (!c.props && d <= PROP_VIEW) want.push([r2 + .3, ccx + i, ccz + j, 'props']);
+      else if (!c.props && d <= propView) want.push([r2 + .3, ccx + i, ccz + j, 'props']);
       else if (!c.decor && d <= DECOR_VIEW) want.push([r2 + .6, ccx + i, ccz + j, 'decor']);
     }
     want.sort((a, b) => a[0] - b[0]);

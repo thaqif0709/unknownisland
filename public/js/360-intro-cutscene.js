@@ -117,6 +117,15 @@
     const spot = rewatch ? { x: SPAWN.x, z: SPAWN.z } : { x: px, z: pz };
     const actor = makeCastaway(lookFor(me.id)); setPatches(actor, rewatch ? [] : myPatches);
     const lie = Math.PI * .85;   // lying with the head up the beach
+    if (UI.introCine && UI.introCine.on()) {   // the opening cinematic instead (flag intro2: 361-intro-cinematic.js)
+      Cut = { on: true, T: 0, rewatch, spot, actor, lie, savedEnv: env, wreck: [], focus: { x: spot.x, z: spot.z }, waves: 0, grey: 0, light: null };
+      hero.root.visible = false;
+      cutEl.root.classList.remove('gone'); cutEl.title.className = 'title'; cutEl.name.classList.remove('on');
+      UI.introCine.start(Cut);
+      Sound.init();
+      if (net) net.send({ t: 'intro' });
+      return;
+    }
     Cut = { on: true, T: 0, rewatch, spot, actor, lie, savedEnv: env, boat: makeReedBoat(), shape: makeSleeperShape(), stilled: makeStilled(7),
       wreck: [], focus: { x: spot.x, z: spot.z + 60 }, waves: 0, flashes: [.25, .55, .8], grey: 0, light: null };
     Cut.stilled.visible = false;
@@ -132,6 +141,7 @@
   function endCutscene(skipped) {
     if (!Cut.on) return;
     const C = Cut;
+    if (C.cine) UI.introCine.end(C);
     removeCastaway(C.actor); scene.remove(C.boat); scene.remove(C.shape); scene.remove(C.stilled); C.wreck.forEach(w => scene.remove(w));
     clearTimeout(C.capTimer);
     clouds.forEach(c2 => { c2.visible = true; }); mist.visible = true;
@@ -156,7 +166,8 @@
   function updateCutscene(dt) {
     const C = Cut;
     C.T += dt;
-    if (C.T >= CUT_LEN || state !== 'play') { endCutscene(false); return; }
+    if (C.T >= (C.len || CUT_LEN) || state !== 'play') { endCutscene(false); return; }
+    if (C.cine) { UI.introCine.update(C, dt); return; }
     const b = beatAt(C.T), u = b.u, sp = C.spot, bx = sp.x + 12, bz = sp.z + 75;
     const boatY = x => Math.sin(x * .25 + elapsed * 1.1) * .09 * seaAmp + Math.cos(bz * .3 + elapsed * .9) * .09 * seaAmp;
     C.under = 0; C.light = null; C.grey = 0;

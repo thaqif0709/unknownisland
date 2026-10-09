@@ -10,7 +10,7 @@
     // Everything around this point is loaded: you in the game, the title view otherwise.
     if (Cut.on) updateCutscene(Math.min(raw, .25));   // real time, so slow devices don't stretch it
     const focusX = Cut.on ? Cut.focus.x : inGame() ? px : TITLE.x, focusZ = Cut.on ? Cut.focus.z : inGame() ? pz : TITLE.z;
-    updateChunks(focusX, focusZ);
+    if (Cut.on && Cut.view) updateChunks(focusX, focusZ, 12, Cut.view, Cut.propView); else updateChunks(focusX, focusZ);
 
     // Time runs locally between server snapshots.
     if (inGame()) { t = WG.advanceT(t, dt); if (t >= 1) t -= 1; }
@@ -28,9 +28,9 @@
     if (flash > 0) { flash -= dt; skyCol.lerp(cA.setRGB(1, 1, .96), Math.max(0, flash) * 3); sunI = Math.max(sunI, flash * 3); }
     if (Cut.on) {   // under the waves: dark water closes in
       const k = Cut.under || 0; skyCol.lerp(teal, k); sunI *= 1 - k * .8;
-      scene.fog.near = lerp(50, 4, k); scene.fog.far = lerp(125, 62, k);
+      scene.fog.near = Cut.fogNear ?? lerp(50, 4, k); scene.fog.far = Cut.fogFar ?? lerp(125, 62, k);   // (or the cutscene's own haze: 361's open sea and its view from the air)
       const dry = k < .5; clouds.forEach(c2 => { c2.visible = dry; }); mist.visible = dry;
-      const far = dry ? 400 : 58;   // underwater you can't see the island at all
+      const far = Cut.far || (dry ? 400 : 58);   // underwater you can't see the island at all
       if (camera.far !== far) { camera.far = far; camera.updateProjectionMatrix(); inkMat.uniforms.far.value = far; }
     }
     scene.background = skyCol; scene.fog.color.copy(skyCol).lerp(cB.set(0xEFE6D2), .35 * sunI);
@@ -388,7 +388,7 @@
     for (const fn of UI.frameFns) {   // (one part that throws doesn't stop the frame: reported once, the rest still run)
       try { fn(dt); } catch (e) { if (!fn.failed) { fn.failed = true; console.error('[frame]', e); } }
     }
-    if (Cut.on) { camera.position.copy(cutCam); camera.lookAt(cutLook); }
+    if (Cut.on) { camera.position.copy(cutCam); camera.lookAt(cutLook); if (Cut.roll) camera.rotateZ(Cut.roll); }   // (roll: the opening cinematic's swell, 361)
     if (window.__dbg && __dbg.camOverride) { const c = __dbg.camOverride; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateMatrixWorld(); }   // debug only
     // Lights waiting unused (fires out, torches unlit) are switched off: every light in the scene costs every pixel.
     if (!pooledLights) pooledLights = scene.children.filter(o => o.isPointLight);

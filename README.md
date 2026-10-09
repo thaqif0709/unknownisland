@@ -167,7 +167,7 @@ left in a sack where you fell, until someone picks it up.
   sites (the Fishing Dock, the Cooking Shelter, the Village Piano, the Chess Table) take what you give with E, and a shared storehouse (a little
   storage hut, its chest out in front) stands by the fire. Once built, you can walk out along the dock over the sea. Villagers wash up as the quest goes on and live there, each with a day of their
   own (sleep, work, meals, evenings at the fire); press E beside one to talk.
-- **The intro** plays the first time you arrive (Settings → Rewatch the intro).
+- **The intro** plays the first time you arrive (Settings → Rewatch the intro): with `intro2`, a wordless one-minute opening from a raft at sea to an aerial view of the island.
 
 Journal entries, tide items, the carving stones' requests and the fishing trivia questions
 live in database tables (`journal_entries`, `tide_table`, `sleeper_requests`,

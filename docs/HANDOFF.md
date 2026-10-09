@@ -692,6 +692,17 @@ planned separately by Thaqif):
   arrival if `players.seen_intro` is false; Settings has "Rewatch the intro".
   While it plays the server holds the player (no hunger, cold, dread or
   Stilled; at most 150 s). Code: the "Intro cutscene" section of game.js.
+- **Opening cinematic (flag `intro2`).** Replaces the film above with a 60 s,
+  wordless one in six scenes: first person on a broken raft at sea (0-10),
+  a wide shot with a dark shape passing under, leaning over and the impact
+  (10-22), under water facing the Veil (22-34), waking on the beach and
+  standing (34-43), an aerial climb over the whole island (43-55), webbed
+  footprints and the bell, blending into the play camera (55-60). Code:
+  `public/js/361-intro-cinematic.js` (props, sounds, the scenes); 360 hands
+  over to it when the flag is on. It drives 390 through extra `Cut` fields:
+  `roll`, `fogNear`/`fogFar`/`far`, `view`/`propView` (110 builds more chunks
+  for the aerial), `inkFade` (020) and `light`; first-person hands come from
+  391's `UI.fpHandsCut`.
 
 ## Content model (added after v1)
 
