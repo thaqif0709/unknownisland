@@ -1178,7 +1178,9 @@ by `quatOf`); `SWINGS` has one per job (chop, mine, slash, dig, raise, reach), p
 `hero.swingKind` and what's held when `hero.swingT` jumps up; a middle key in each strike makes it
 arc through the front rather than the short way round. Springs give the hands their lag behind
 yaw and pitch and their lift and dip on take-off and landing; switching what's held drops it out
-of view and raises the new one. It overrides `UI.fpFlame` and `UI.fpHands` while it's on. Also in
+of view and raises the new one. It overrides `UI.fpFlame` and `UI.fpHands` while it's on. The leaf glider (386) belongs to your frog, which first
+person hides, so after posing it each frame it's lifted into the scene where it is (`scene.attach`,
+back onto the frog next frame), a little lower and further forward so its bar shows over the view. Also in
 first person (390): the eye is at the frog's own eyes (`FP_EYE`, 1.72 m, measured on the model; in
 a cave, kept under the roof) and follows `hop.y` exactly, so you see your own jumps (`fpEyeY`, eased on
 the ground over steps), and goes down wherever the model's head goes (crouching to jump, landing, sitting on the ground or a

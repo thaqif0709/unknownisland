@@ -74,6 +74,7 @@
   function pose(av, dt, t) {
     let L = av._leaf;
     if (!L) { if (!av.leafGlide) return; L = av._leaf = { G: make(), k: 0, yaw: av.root.rotation.y, bank: 0, bankV: 0 }; av.root.add(L.G.g); }
+    if (L.G.g.parent !== av.root) av.root.add(L.G.g);   // (back on the frog, posed afresh: see the end)
     L.k = Math.max(0, Math.min(1, L.k + dt * (av.leafGlide ? 1.1 : -2.2)));
     const G = L.G, k = L.k;
     G.g.visible = k > .01;
@@ -87,6 +88,7 @@
     // the leaf: folded on the back, then swung up over the head and spread
     const open = smooth(k), p = pop(k);
     G.g.position.set(0, LEAF.Y - (1 - open) * 1.15, -(1 - open) * .55);
+    if (av === hero && fpHid) { G.g.position.y -= .3 * open; G.g.position.z += .25 * open; }   // (in first person: a little lower and ahead, so its edge shows over your view, not only straight up)
     G.g.rotation.set(-1.9 * (1 - open) - av.body.rotation.x * .5, 0, L.bank * 1.3);
     G.g.scale.setScalar(.35 + .65 * Math.max(0, p));
     ripple(G, t, Math.abs(L.bankV) + (1 - open));
@@ -118,6 +120,9 @@
       G.loops[i].position.copy(_h); G.loops[i].quaternion.copy(line.quaternion); G.loops[i].rotateX(Math.PI / 2);
       line.visible = G.loops[i].visible = k > .6;
     });
+    // In first person your own frog is hidden (390), and the leaf with it: so it's lifted off into the
+    // world just where it is, and you see it open over your head, its lines coming down to your hands
+    if (av === hero && fpHid) scene.attach(G.g);
   }
   UI.leafGlider = { on, pose };
   })();
