@@ -1202,6 +1202,12 @@ swing tool, which now only appears for an empty hand. `UI.fpRodTip` gives the ro
 The rod is not held like a haft (its head out of the thumb side, square to the forearm): its poses (`PR`)
 give the way the rod itself points, and `rodAim` turns it onto that every frame, reel underneath, so with a
 line out it reaches ahead over the water instead of lying across the view.
+The strikes (chop, mine, dig) keep the forearm pointing on into the view and the tool's head out to the
+left of the fist, so the arm doesn't sweep across the screen and hide what it hits. A spear thrusts
+(`thrust`, aimed along r like the rod: a swing with `aim`), a sling is thrown overarm (`throw`), a bow is
+brought up ahead of you (`draw`). Eating or drinking (hold E: 255's `UI.eating`) lifts what you carry to
+just under your mouth, bobbing with the bites; a bucket tips towards you. `UI.fpHandsDbg({ held, swing,
+u, eat })` holds any of these still, for tests and for checking poses.
 Third person is right-handed (flag `righthand`): a frog faces +z, so the arm built at +x and named `armR`
 (the one that holds things) was its left. `rightHanded` (120) puts a group with `scale.x = -1` between
 the root and the body, so the whole frog is drawn mirrored and every pose stays as written. Two
