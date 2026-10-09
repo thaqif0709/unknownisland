@@ -152,6 +152,7 @@
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
+      jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
       bosses: true,      // C0: region bosses: summoned by a finished chain, an arena, phases, winning opens the next region
       rafts: true,       // P10: rafts on the sea and rivers (two frogs to one), zip lines anyone can ride
       fishing: true,     // P7 fishing: rods, casting, bites, P8's minigames to land them, cooking

@@ -1,7 +1,9 @@
   // ================= Climbing and gliding (P9, flag travel) =================
   const climbSpeed = () => RULES.TRAVEL.CLIMB_SPEED * (myPatches.includes('silk_patch') ? 1.5 : 1);   // (the Mother's silk patch, C4)
   // Walk into a climbable palm (the tall ones) or a cliff (ground steeper than
-  // RULES.TRAVEL.CLIFF_SLOPE, which you can't walk up) to grab it. W and S climb, A and D
+  // RULES.TRAVEL.CLIFF_SLOPE, which you can't walk up) to grab it. With the jumpclimb flag you
+  // jump at it instead (a hop, a leap or a glide into it): walking into one only stops you, with a
+  // hint, so you no longer catch on every trunk and slope you brush past. W and S climb, A and D
   // go round the trunk or along the cliff, Space lets go. Climbing uses energy; with
   // none left you slide back down. At the top of a trunk, keep climbing to pull yourself
   // onto the leaves; at the top of a cliff you step off onto the ground above.
@@ -13,6 +15,13 @@
   let glide = false;
   let climbMoving = false;
   const T = () => RULES.TRAVEL;
+  const jumpClimb = () => WG.feature('jumpclimb');
+  let grabAfter = 0, hintAt = -1e9;   // (no grabbing again just after letting go; the hint at most every 20 s)
+  function climbHint() {
+    const now = performance.now();
+    if (now - hintAt < 20000) return;
+    hintAt = now; toast(`Jump at it to climb (${keyLabel(prefs.binds.jump)})`);
+  }
 
   // Energy use this frame (sprinting is counted separately, in stepEnergy).
   const travelDrain = () => glide ? T().GLIDE_ENERGY : climb ? (climbMoving ? T().CLIMB_ENERGY : T().HANG_ENERGY) : 0;
@@ -25,23 +34,35 @@
   }
   // Walking with the input (dx, dz): grab a trunk you're walking into, or a cliff you'd walk
   // up. Returns true if you're climbing now (so the walk doesn't happen).
+  // With jumpclimb: only in the air (jumping, leaping or gliding at it); on foot, a hint instead.
   function tryGrab(dx, dz) {
-    if (!travelOn() || climb || hop.air || nrg.exhausted || nrg.energy <= 0 || state !== 'play') return false;
+    const air = jumpClimb();   // (grab from the air, not from the ground)
+    if (!travelOn() || climb || hop.air !== air || nrg.exhausted || nrg.energy <= 0 || state !== 'play' || performance.now() < grabAfter) return false;
     const t = WG.climbAt(px, hop.y, pz, climbableNear(px, pz));
     if (t && t.kind === 'trunk' && hop.y < t.top - .2) {
       const tx = t.o.x - px, tz = t.o.z - pz, d = Math.hypot(tx, tz) || 1;
       if ((dx * tx + dz * tz) / d < .6) return false;   // only when walking at it
       climb = { kind: 'trunk', o: t.o, ang: Math.atan2(px - t.o.x, pz - t.o.z) };
       if (sitting) setSitting(false);
+      if (air) { hop.v = 0; hop.fwd = 0; }   // caught hold mid-jump
       return true;
     }
     // a cliff: the step you're about to take goes up ground too steep to walk
     const ahead = WG.climbAt(px + dx * .5, 0, pz + dz * .5);
     if (ahead && ahead.kind === 'cliff' && heightAt(px + dx * .5, pz + dz * .5) > heightAt(px, pz)) {
       climb = { kind: 'cliff' };
+      if (air) { hop.v = 0; hop.fwd = 0; }
       return true;
     }
     return false;
+  }
+  // On foot with jumpclimb, walking at something you could climb: say how (from the walking step, 390).
+  function climbHintAt(dx, dz) {
+    if (!jumpClimb() || !travelOn() || climb || hop.air || state !== 'play') return;
+    const t = WG.climbAt(px, hop.y, pz, climbableNear(px, pz));
+    if (t && t.kind === 'trunk' && ((t.o.x - px) * dx + (t.o.z - pz) * dz) / (Math.hypot(t.o.x - px, t.o.z - pz) || 1) > .6) return climbHint();
+    const ahead = WG.climbAt(px + dx * .5, 0, pz + dz * .5);
+    if (ahead && ahead.kind === 'cliff' && heightAt(px + dx * .5, pz + dz * .5) > heightAt(px, pz)) climbHint();
   }
   // With travel on, you can't walk up a cliff: is the step (nx, nz) one?
   function cliffBlocks(nx, nz) {
@@ -51,6 +72,7 @@
   }
   function letGo() {
     if (!climb) return;
+    grabAfter = performance.now() + 600;   // (still holding W after Space: don't catch hold again at once)
     if (climb.kind === 'trunk') {   // push off the trunk and drop (hold Space to glide)
       const a = climb.ang;
       px += Math.sin(a) * .35; pz += Math.cos(a) * .35;

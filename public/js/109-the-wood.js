@@ -15,7 +15,7 @@
     // a giant: a trunk like a tower, roots flaring out, a roof of leaves far up, vines down its side
     giant: {
       solid: true, swing: 'chop',
-      label: () => `Hew hardwood${has('axe') ? '' : ' (needs an axe)'} · walk into it to climb its vines`,
+      label: () => `Hew hardwood${has('axe') ? '' : ' (needs an axe)'} · ${WG.feature('jumpclimb') ? 'jump at it' : 'walk into it'} to climb its vines`,
       make(rng) {
         // (with `trees2`, 101-tree-models.js: buttress roots, inked bark, arching limbs, weeping strands)
         const g = new THREE.Group(), h = rr(rng, 60, 90), r0 = rr(rng, 2.2, 2.6), T2 = UI.trees && WG.feature('trees2');

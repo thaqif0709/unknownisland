@@ -219,7 +219,11 @@ planned separately by Thaqif):
   `stepEnergy`'s new `drain`, the same number on both sides. The server allows the glide
   speed, shows the pose (the snapshot's 9th value, after W9's cave) and a height up to `MAX_HEIGHT`.
   Poses: `poseTravel` in `120-castaways.js`. Space on a trunk lets go (`startCharge`), and
-  holding it on the way down glides. Tests: `tests/server/travel.test.js`,
+  holding it on the way down glides. With `jumpclimb` (on) `tryGrab` only catches hold in the
+  air (a hop, a leap or a glide into it; 390 calls it while leaping too) and stops the jump
+  there; walking into a trunk or cliff only stops you, and `climbHintAt` toasts "Jump at it to
+  climb" (at most every 20 s). After letting go there's 0.6 s before you can grab again (still
+  holding W). Without the flag, walking into one grabs it as before. Tests: `tests/server/travel.test.js`,
   `tests/browser/travel.test.js` (runs the page small and on Low graphics: the server spends
   climbing energy by the clock, so a slow headless page would run out halfway up).
 - **Creative mode (admins, for testing; no flag, `/creative` in chat).** `setCreative` in

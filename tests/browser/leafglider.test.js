@@ -46,7 +46,7 @@ after(async () => {
 const travel = () => page.evaluate(() => window.__dbg.travel());
 const myRow = () => bot.snap && bot.snap.p.find(r => r[0] !== bot.id);   // the only other player: the browser
 
-test('walk into a tall palm, climb it, and a friend sees it', async () => {
+test('walk up to a tall palm, jump at it to climb, and a friend sees it', async () => {
   // the nearest climbable palm, and a spot just beside it
   const palm = await page.evaluate(() => {
     const p = window.__dbg.pos();
@@ -66,6 +66,10 @@ test('walk into a tall palm, climb it, and a friend sees it', async () => {
   await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), palm);   // camera behind us, facing the palm
   await page.waitForTimeout(500);
   await page.keyboard.down('KeyW');
+  // (flag jumpclimb) walking at it only stops you, with a hint; jumping at it catches hold
+  await page.waitForFunction(() => /Jump at it to climb/.test(document.getElementById('toast').textContent), null, { timeout: 30000 });
+  assert.equal((await page.evaluate(() => window.__dbg.travel())).climb, null, 'walking into it no longer grabs it');
+  await page.keyboard.press('Space');
   await page.waitForFunction(() => window.__dbg.travel().climb === 'trunk', null, { timeout: 30000 });
   await page.waitForFunction(() => window.__dbg.travel().y > 3, null, { timeout: 60000 });
   await page.keyboard.up('KeyW');
