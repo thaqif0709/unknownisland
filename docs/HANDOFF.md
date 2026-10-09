@@ -218,6 +218,9 @@ planned separately by Thaqif):
   can't be walked up and you slide down them unless holding on. Energy comes from
   `stepEnergy`'s new `drain`, the same number on both sides. The server allows the glide
   speed, shows the pose (the snapshot's 9th value, after W9's cave) and a height up to `MAX_HEIGHT`.
+  (Flag `headlook`, 124-head-look.js: your frog's head turns and tilts to look where the camera
+  does, applied last in `finishPose`; the angles go out in `pos` as `look` and come back as the
+  rows' 10th and 11th values, so friends see it.)
   Poses: `poseTravel` in `120-castaways.js`. Space on a trunk lets go (`startCharge`), and
   holding it on the way down glides. With `jumpclimb` (on) `tryGrab` only catches hold in the
   air (a hop, a leap or a glide into it; 390 calls it while leaping too) and stops the jump

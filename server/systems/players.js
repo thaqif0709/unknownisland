@@ -123,8 +123,9 @@ const methods = {
       down: p.knockedUntil > Date.now(), bites: p.bites || 0, fed: this.fedView ? this.fedView(p) : null });
   },
 
-  onPos(p, { x, z, face, moving, sprint, cam, stand, under, pose }) {
+  onPos(p, { x, z, face, moving, sprint, cam, stand, under, pose, look }) {
     if (num(cam)) p.camYaw = cam;
+    if (Array.isArray(look) && num(look[0]) && num(look[1])) p.look = [Math.max(-1.2, Math.min(1.2, look[0])), Math.max(-.5, Math.min(.5, look[1]))];   // where the head looks (flag headlook: 124)
     if (this.rideHoldsPos(p, face)) return;   // on a raft or a zip line (P10): it moves you, and says how high
     // climbing a trunk or gliding (P9, flag travel): shown to everyone, and a glide drifts faster than walking;
     // flying, in creative mode (admins, for testing: /creative in chat)

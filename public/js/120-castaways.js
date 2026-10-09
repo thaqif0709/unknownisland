@@ -291,6 +291,7 @@
   // after every other pose (poseCastaway, the jump, climbing and gliding): the frog with limbs' own detail (121)
   function finishPose(av, dt, t, moving) {
     if (av && av.limbs) UI.frog2.pose(av, dt, t, moving);
+    if (av && UI.headLook) UI.headLook.apply(av, dt);   // (the head turned to look where the camera does: 124)
     if (av && UI.leafGlider) UI.leafGlider.pose(av, dt, t);   // (the leaf glider open overhead: 386)
   }
   function removeCastaway(av) { scene.remove(av.root); sleepZs(av, 0, 0); sleepBlanket(av, 0, 0); }

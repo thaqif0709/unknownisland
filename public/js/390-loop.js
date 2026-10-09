@@ -231,11 +231,13 @@
       const now = performance.now();
       const cam = Math.atan2(px - camera.position.x, pz - camera.position.z);   // which way you're looking
       const pose = travelPose(), standNow = pose ? hop.y : (hop.floor || 0);   // how high you are, for friends
+      const look = UI.headLook && UI.headLook.on() ? UI.headLook.mine() : null;   // (where your head looks: 124)
       const changed = Math.abs(px - lastSent.x) > .01 || Math.abs(pz - lastSent.z) > .01 || Math.abs(face - lastSent.face) > .02
+        || (look && (!lastSent.look || Math.abs(look[0] - lastSent.look[0]) > .04 || Math.abs(look[1] - lastSent.look[1]) > .04))
         || moving !== lastSent.moving || wantSprint !== lastSent.sprint || Math.abs(cam - lastSent.cam) > .04 || Math.abs(standNow - (lastSent.stand || 0)) > .05 || pose !== lastSent.pose;
       if (net && net.open && !(window.__dbg && __dbg.noSend) && ((changed && now - lastSent.at > 66) || now - lastSent.at > 1000)) {
-        net.send({ t: 'pos', x: px, z: pz, face, moving, sprint: wantSprint, cam, stand: +standNow.toFixed(2), pose: pose || undefined, under: myCave ? myCave.id : undefined });
-        lastSent = { at: now, x: px, z: pz, face, moving, sprint: wantSprint, cam, stand: standNow, pose };
+        net.send({ t: 'pos', x: px, z: pz, face, moving, sprint: wantSprint, cam, stand: +standNow.toFixed(2), pose: pose || undefined, under: myCave ? myCave.id : undefined, look: look || undefined });
+        lastSent = { at: now, x: px, z: pz, face, moving, sprint: wantSprint, cam, stand: standNow, pose, look };
       }
     }
     stepHop(hop, dt);
