@@ -169,9 +169,11 @@
     }
     av.swingT = t; av.swingKind = kind || null; av.swingDur = 0;
     av.armR.rotation.y = 0; if (av.body) av.body.rotation.y = 0;   // a swing cut short by the next starts square
-    // (holding a tool for the job, P3: that one, an iron pickaxe say; else the usual)
+    // (holding a tool for the job, P3: that one, an iron pickaxe say; holding something else, that
+    // swings as it is (a cast swings the rod, a click with a pickaxe the pickaxe, never a stand-in axe);
+    // only an empty hand gets the usual tool for the job)
     const job = kind === 'chop' ? 'axe' : kind === 'mine' ? 'pick' : null, own = av.heldKey && WG.ITEM_INFO[av.heldKey];
-    setSwingTool(av, !job ? null : own && (own.tool === job || own.kind === 'weapon') ? av.heldKey : job === 'axe' ? 'axe' : 'pickaxe');   // (a weapon swings as itself, P6)
+    setSwingTool(av, !job ? null : own && (own.tool === job || own.kind === 'weapon') ? av.heldKey : av.heldKey ? null : job === 'axe' ? 'axe' : 'pickaxe');   // (a weapon swings as itself, P6)
   }
 
   // A frog castaway in a simple hooded cloak: part wizard, part wanderer.

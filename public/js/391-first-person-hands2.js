@@ -61,7 +61,11 @@
     torch: P([.28, -.27, -.6], [-.28, .55, -1], [-.12, 1, -.18]),
     sword: P([.29, -.28, -.6], [-.3, .5, -1], [-.25, 1, -.45]),
     carry: P([.27, -.3, -.6], [-.25, .6, -1], [-.5, .85, .1], .7),
+    rod: P([.28, -.27, -.6], [-.28, .55, -1], [-.15, 1, -.55]),
+    rodOut: P([.22, -.24, -.66], [-.25, .45, -1], [-.1, .45, -1]),   // (a line out: the rod held out over the water)
   };
+  // gliding: both hands up, fists round the leaf's vine lines (386 runs the lines down into them)
+  const GLIDE_R = P([.27, -.06, -.5], [-.35, .35, -1], [0, 1, 0]), GLIDE_L = P([-.27, -.06, -.5], [.35, .35, -1], [0, 1, 0]);
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
     outBack: x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
@@ -72,6 +76,8 @@
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
     dig: { dur: .66, keys: [[.28, P([.25, -.1, -.62], [-.25, .55, -1], [-.1, 1, -.1]), 'outQuad'], [.42, P([.16, -.08, -.74], [-.3, .5, -1], [-.1, .15, -1]), 'inQuad'], [.55, P([.1, -.08, -.85], [-.3, .5, -1], [-.1, -1, -.35]), 'lin', 1], [.75, P([.15, -.04, -.78], [-.3, .55, -1], [-.05, -.6, -.9]), 'inOutSine'], [1, null, 'inOutSine']] },
     raise: { dur: .55, keys: [[.45, P([.17, -.16, -.74], [-.15, .7, -1], [-.08, 1, -.42]), 'inOutSine'], [1, null, 'inOutSine']] },
+    // the rod back over your shoulder, then flicked out ahead (and held there while the line's out)
+    cast: { dur: .6, keys: [[.35, P([.3, -.06, -.56], [.15, .8, -.5], [.2, .8, .6]), 'outQuad'], [.55, P([.2, -.2, -.72], [-.2, .45, -1], [-.1, .4, -1]), 'inCubic'], [1, null, 'inOutSine']] },
     reach: { dur: .45, keys: [[.3, P([.33, -.36, -.52], [-.22, .55, -1], [-.25, 1, .1], .85), 'outQuad'], [.55, P([.1, -.2, -.82], [-.12, .3, -1], [-.6, .7, .2], .12), 'inCubic'], [1, null, 'inOutSine']] },
   };
   const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _u = new THREE.Vector3();
@@ -140,7 +146,7 @@
       g.scale.multiplyScalar(.72);
       o.rotation.z = -Math.PI / 2;   // the head out of the thumb side of the fist
       o.position.x = key === 'torch' ? .03 : .06;   // (a little of the handle shows under the fist)
-      style = key === 'torch' ? 'torch' : i.kind === 'weapon' ? 'sword' : 'fist';
+      style = key === 'torch' ? 'torch' : key === 'rod' ? 'rod' : i.kind === 'weapon' ? 'sword' : 'fist';
       grip.add(o);
     } else {
       // carried as it's built (a lamp or a bucket hangs from the hand, a stone sits in it): kept upright in view
@@ -150,11 +156,22 @@
     }
     held = o;
   }
-  // the swing that suits a job and what's in hand
-  const swingFor = kind => kind === 'sword' ? 'slash' : kind === 'mine' ? 'mine' : kind === 'chop' ? 'chop'
-    : !heldKey ? 'reach' : (WG.itemInfo(heldKey) || {}).tool === 'shovel' ? 'dig' : style === 'torch' ? 'raise' : style === 'fist' || style === 'sword' ? 'chop' : 'reach';
+  // the swing: what's in your hand decides it (an axe chops, a pickaxe picks, a shovel digs, the rod
+  // casts, a sword slashes, a torch is held up, an empty hand reaches), whatever started it (a click
+  // to attack, a cast, E on a tree); other weapons swing as an axe does
+  const swingFor = kind => {
+    if (!heldKey) return 'reach';
+    const i = WG.itemInfo(heldKey) || {};
+    if (i.tool === 'axe') return 'chop';
+    if (i.tool === 'pick') return 'mine';
+    if (i.tool === 'shovel') return 'dig';
+    if (i.tool === 'rod') return 'cast';
+    if (style === 'sword') return kind === 'sword' || (UI.swords && UI.swords.held(heldKey)) ? 'slash' : 'chop';
+    if (style === 'torch') return 'raise';
+    return style === 'fist' ? 'chop' : 'reach';
+  };
 
-  let swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
+  let glideK = 0, swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
   const cur = { p: new THREE.Vector3(), q: new THREE.Quaternion(), c: 1 }, tmpQ = new THREE.Quaternion(), extra = new THREE.Quaternion(), _e = new THREE.Euler(), off = new THREE.Vector3();
   UI.onFrame(dt => {
     const show = on() && firstPerson && state === 'play' && !!hero && !Cut.on;
@@ -162,7 +179,7 @@
     if (!show) { prevYaw = null; return; }
     const key0 = hero.look ? JSON.stringify(hero.look) : '';
     if (!arms || built !== key0) { built = key0; build(); }
-    const want = (hero.swingTool ? (hero.swingKey || hero.heldKey) : hero.heldKey) || null;
+    const want = hero.heldKey || null;   // (what you hold, never a stand-in for a swing: 120's setSwingTool)
     if (heldKey === undefined) { setHeld(want); equipK = 1; equipPhase = 0; }
     else if (want !== heldKey && equipPhase !== 1 && (equipPhase === 0 || nextKey !== want)) { nextKey = want; equipPhase = 1; }
     // switching: down out of view, swap, back up
@@ -186,24 +203,39 @@
     const charge = hop.charge >= 0 ? Math.min(1, hop.charge / CHARGE_FULL) : 0, gl = glide ? 1 : 0;
     const moving = hero.walk !== undefined && Math.abs(hero.walk - (vm.userData.lastWalk ?? hero.walk)) > .001; vm.userData.lastWalk = hero.walk;
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 5);
-    const rest = REST[style];
+    const rest = style === 'rod' && UI.fishingLine && UI.fishingLine() ? REST.rodOut : REST[style];
     if (swing) { sample(swing, swingU, rest, cur); if (cur.bite) shakeT = .09; }
     else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; }
     shakeT = Math.max(0, shakeT - dt);
     const w = hero.walk || 0, breathe = Math.sin(t * 1.7) * .004, bobX = Math.sin(w) * .016 * walkK, bobY = (Math.abs(Math.cos(w)) - .6) * -.02 * walkK;
-    const sh = shakeT > 0 ? (Math.random() - .5) * .012 : 0, crouch = -charge * .04 + gl * .16;
+    const sh = shakeT > 0 ? (Math.random() - .5) * .012 : 0, crouch = -charge * .04;
+    glideK += ((gl ? 1 : 0) - glideK) * Math.min(1, dt * 6);
     // the right hand
     const R = arms.R, Lh = arms.L;
     R.root.position.copy(cur.p).add(off.set(bobX + lx + sh, bobY + breathe - ly + lf * .6 + crouch - (1 - eK) * .5, sh * .5));
-    extra.setFromEuler(_e.set(-ly * 2.2 - (1 - eK) * .9 + lf * .5 + gl * .5, -lx * 2.5, Math.sin(w) * .05 * walkK - lx * 1.2, 'YXZ'));
+    extra.setFromEuler(_e.set(-ly * 2.2 - (1 - eK) * .9 + lf * .5, -lx * 2.5, Math.sin(w) * .05 * walkK - lx * 1.2, 'YXZ'));
     R.root.quaternion.copy(extra).multiply(cur.q);
     curl(R, style === 'empty' ? cur.c : style === 'carry' ? .7 : Math.max(cur.c, .92), t);
     // the left: low and loose beside a full right hand, otherwise resting in the corner (up for a glide)
     const lp = heldKey ? LEFT_LOW : LEFT_EMPTY;
     Lh.root.position.copy(lp.p).add(off.set(-bobX * .8 + lx, -bobY * 1.1 + breathe * .8 - ly + lf * .75 + crouch + (heldKey ? Math.sin(w + Math.PI) * .012 * walkK : 0), 0));
-    quatOf(lp, -1, tmpQ); extra.setFromEuler(_e.set(-ly * 2 + lf * .5 + gl * .5, -lx * 2.5, -Math.sin(w) * .05 * walkK, 'YXZ'));
+    quatOf(lp, -1, tmpQ); extra.setFromEuler(_e.set(-ly * 2 + lf * .5, -lx * 2.5, -Math.sin(w) * .05 * walkK, 'YXZ'));
     Lh.root.quaternion.copy(extra).multiply(tmpQ);
     curl(Lh, lp.c, t + 1.3);
+    // gliding: both up to the leaf's lines, gripping them (what was in your hand put away for it)
+    if (glideK > .001) {
+      const k = E.inOutSine(glideK);
+      for (const [H, G, s] of [[R, GLIDE_R, 1], [Lh, GLIDE_L, -1]]) {
+        H.root.position.lerp(off.copy(G.p).add(_x.set(lx, -ly + Math.sin(t * 1.6 + s) * .006, 0)), k);
+        H.root.quaternion.slerp(quatOf(G, s, tmpQ), k);
+        curl(H, 1, t);
+      }
+    }
+    if (held) held.visible = glideK < .3;
+    if (glideK > .6 && UI.leafGlider && UI.leafGlider.handsAt) {
+      vm.updateMatrixWorld(true);
+      UI.leafGlider.handsAt(hero, [R, Lh].map(H => H.root.localToWorld(new THREE.Vector3(0, .05, -.03))));
+    }
     // a carried thing: at the right palm, upright in view
     if (held && style === 'carry') {
       R.root.updateMatrix(); held.position.set(0, .06, -.07).applyMatrix4(R.root.matrix);
@@ -214,5 +246,12 @@
   const old = { flame: UI.fpFlame, hands: UI.fpHands };
   const flame = () => vm.visible && heldModelRoot ? heldModelRoot.userData.flame || null : null;
   UI.fpFlame = () => on() ? flame() : old.flame();
+  // the tip of the rod in your hand, in the world (393 runs the line, or the hanging bobber, from it)
+  UI.fpRodTip = v => {
+    if (!on() || !vm.visible || heldKey !== 'rod' || !heldModelRoot || !(held && held.visible)) return false;
+    heldModelRoot.updateWorldMatrix(true, false);
+    v.copy(heldModelRoot.userData.tip || _v.set(0, .42, 1.12)).applyMatrix4(heldModelRoot.matrixWorld);
+    return true;
+  };
   UI.fpHands = () => on() ? { shown: vm.visible, held: heldKey || null, parts: arms ? arms.R.root.children.length : 0, lit: !!flame(), style } : old.hands();
   })();

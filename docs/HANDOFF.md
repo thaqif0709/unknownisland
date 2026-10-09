@@ -1180,7 +1180,11 @@ arc through the front rather than the short way round. Springs give the hands th
 yaw and pitch and their lift and dip on take-off and landing; switching what's held drops it out
 of view and raises the new one. It overrides `UI.fpFlame` and `UI.fpHands` while it's on. The leaf glider (386) belongs to your frog, which first
 person hides, so after posing it each frame it's lifted into the scene where it is (`scene.attach`,
-back onto the frog next frame), a little lower and further forward so its bar shows over the view. Also in
+back onto the frog next frame), a little lower and further forward so its bar shows over the view. Its lines
+run down to your first-person fists (`UI.leafGlider.handsAt`), raised to grip them while you glide.
+The swing in first person is chosen by what's held, not by the swing's kind (an axe chops, a pickaxe
+mines, a shovel digs, the rod casts); the held model is always `hero.heldKey`, never 120's stand-in
+swing tool, which now only appears for an empty hand. `UI.fpRodTip` gives the rod's tip to 393's lines. Also in
 first person (390): the eye is at the frog's own eyes (`FP_EYE`, 1.72 m, measured on the model; in
 a cave, kept under the roof) and follows `hop.y` exactly, so you see your own jumps (`fpEyeY`, eased on
 the ground over steps), and goes down wherever the model's head goes (crouching to jump, landing, sitting on the ground or a
