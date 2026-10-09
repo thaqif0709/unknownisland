@@ -173,10 +173,29 @@
 
   let glideK = 0, swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
   const cur = { p: new THREE.Vector3(), q: new THREE.Quaternion(), c: 1 }, tmpQ = new THREE.Quaternion(), extra = new THREE.Quaternion(), _e = new THREE.Euler(), off = new THREE.Vector3();
+  // The opening cinematic (361) poses your hands itself, through your eyes: UI.fpHandsCut(right, left),
+  // each [wrist, forearm way, thumb way, closed] in camera space, every frame it wants them; null, none
+  let cutPose = null;
+  const cutView = new THREE.PerspectiveCamera(), UP = new THREE.Vector3(0, 1, 0);
+  UI.fpHandsCut = (r, l) => { cutPose = r && l ? [r, l] : null; };
+  function cutFrame(t) {
+    const key0 = hero.look ? JSON.stringify(hero.look) : '';
+    if (!arms || built !== key0) { built = key0; build(); }
+    cutView.position.copy(cutCam); cutView.up.copy(UP); cutView.lookAt(cutLook); if (Cut.roll) cutView.rotateZ(Cut.roll);
+    vm.position.copy(cutView.position); vm.quaternion.copy(cutView.quaternion);
+    if (held) held.visible = false;
+    [[arms.R, cutPose[0], 1], [arms.L, cutPose[1], -1]].forEach(([H, a, s]) => {
+      const pose = P(a[0], a[1], a[2], a[3]);
+      H.root.position.copy(pose.p); quatOf(pose, s, H.root.quaternion); curl(H, pose.c, t);
+    });
+  }
   UI.onFrame(dt => {
+    if (Cut.on && cutPose && hero) { vm.visible = true; cutFrame(performance.now() / 1000); cutPose = null; return; }
+    cutPose = null;
     const show = on() && firstPerson && state === 'play' && !!hero && !Cut.on;
     vm.visible = show;
     if (!show) { prevYaw = null; return; }
+    if (held) held.visible = true;
     const key0 = hero.look ? JSON.stringify(hero.look) : '';
     if (!arms || built !== key0) { built = key0; build(); }
     const want = hero.heldKey || null;   // (what you hold, never a stand-in for a swing: 120's setSwingTool)

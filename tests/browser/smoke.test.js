@@ -70,3 +70,19 @@ test('sitting down and getting up', async () => {
   assert.equal(await page.evaluate(() => window.__dbg.hero().sitting), false);
   assert.deepEqual(errors, []);
 });
+
+test('the opening film plays through every scene and hands back to play', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('intro2'))) return;
+  await page.evaluate(() => window.__dbg.startCut(true));
+  await page.waitForFunction(() => window.__dbg.cut().on && window.__dbg.cut().cine, null, { timeout: 10000 });
+  for (const T of [2, 12, 18, 26, 38, 48, 57]) {   // one moment in each scene
+    await page.evaluate(T => window.__dbg.cutJump(T), T);
+    await page.waitForTimeout(250);
+    assert.ok(await page.evaluate(() => window.__dbg.cut().on), `still playing at ${T} s`);
+  }
+  await page.evaluate(() => window.__dbg.cutJump(59.8));
+  await page.waitForFunction(() => !window.__dbg.cut().on, null, { timeout: 10000 });
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 10000 });
+  assert.equal(await page.evaluate(() => window.__dbg.hero().root.visible), true);
+  assert.deepEqual(errors, []);
+});
