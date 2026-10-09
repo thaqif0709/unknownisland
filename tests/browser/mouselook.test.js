@@ -157,7 +157,14 @@ test('the wheel steps through the hotbar; Ctrl+wheel zooms', async () => {
   await page.waitForTimeout(400);
   assert.ok(Math.abs(await page.evaluate(() => window.__dbg.hero().root.rotation.y) - Math.PI / 2) < .05, 'the frog turns with the view');
   const eye0 = await page.evaluate(() => window.__dbg.camera.position.y);
-  await page.keyboard.press('Space');
+  const ground = await page.evaluate(() => window.__dbg.hero().root.position.y);
+  assert.ok(Math.abs(eye0 - ground - 1.72) < .1, `at the frog's eyes (${(eye0 - ground).toFixed(2)} m up)`);
+  // holding Space crouches you down to jump, and the eyes go down with you
+  await page.keyboard.down('Space');
+  let low = eye0;
+  for (let i = 0; i < 8; i++) { await page.waitForTimeout(60); low = Math.min(low, await page.evaluate(() => window.__dbg.camera.position.y)); }
+  assert.ok(low < eye0 - .1, `crouching lowers the view (${eye0.toFixed(2)} to ${low.toFixed(2)})`);
+  await page.keyboard.up('Space');
   let top = eye0;
   for (let i = 0; i < 12; i++) { await page.waitForTimeout(50); top = Math.max(top, await page.evaluate(() => window.__dbg.camera.position.y)); }
   assert.ok(top > eye0 + .4, `the view goes up with a jump (${eye0.toFixed(2)} to ${top.toFixed(2)})`);
