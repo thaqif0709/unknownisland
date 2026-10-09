@@ -964,11 +964,12 @@
   // Old stone lanterns, spread across the land. The great ones stand on high
   // ground and need several frogs to light. Ids are the index in this list.
   const lanternCache = new Map();
-  function generateLanterns(seed) {
-    if (lanternCache.has(seed)) return lanternCache.get(seed);
-    const rng = mulberry32((seed ^ 0x1A7E2B) >>> 0), out = [];
+  function generateLanterns(seed, opts = {}) {
+    const levelled = !!opts.levelled && feature('settlement') && !!shelterPad, key = seed + (levelled ? ':levelled' : '');   // (opts.levelled: as generateObjects)
+    if (lanternCache.has(key)) return lanternCache.get(key);
+    const rng = mulberry32((seed ^ 0x1A7E2B) >>> 0), out = [], groundAt = levelled ? landingHeightAt : rawLandingHeightAt;
     const ok = (x, z) => {
-      const h = landingHeightAt(x, z), b = landingBiomeAt(x, z, h);
+      const h = groundAt(x, z), b = landingBiomeAt(x, z, h);   // (the natural ground, as for generateObjects)
       return h > 1.3 && b !== 'spring' && b !== 'beach' && out.every(l => Math.hypot(l.x - x, l.z - z) > 30);
     };
     // one by the south beach where everyone arrives, one at the main spring
@@ -981,10 +982,10 @@
       if (ok(x, z)) out.push({ x, z });
     }
     // the highest few become great lanterns
-    const byHeight = out.map((l, i) => [landingHeightAt(l.x, l.z), i]).filter(x => x[1] >= fixed.length).sort((a, b) => b[0] - a[0]);   // the first two stay small
+    const byHeight = out.map((l, i) => [groundAt(l.x, l.z), i]).filter(x => x[1] >= fixed.length).sort((a, b) => b[0] - a[0]);   // the first two stay small
     const big = new Set(byHeight.slice(0, 4).map(x => x[1]));
     const list = out.map((l, i) => ({ id: i, x: +l.x.toFixed(2), z: +l.z.toFixed(2), big: big.has(i) }));
-    lanternCache.set(seed, list);
+    lanternCache.set(key, list);
     return list;
   }
 
@@ -994,7 +995,7 @@
   function generateCarvings(seed) {
     if (carvingCache.has(seed)) return carvingCache.get(seed);
     const L = generateLanterns(seed), rng = mulberry32((seed ^ 0x51EE9) >>> 0);
-    const free = (x, z) => landingHeightAt(x, z) > 1.2 && L.every(l => Math.hypot(l.x - x, l.z - z) > 3.5);
+    const free = (x, z) => rawLandingHeightAt(x, z) > 1.2 && L.every(l => Math.hypot(l.x - x, l.z - z) > 3.5);
     const near = (x0, z0) => { for (let r = 0; r < 14; r += .5) { const a = rng() * Math.PI * 2, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r; if (free(x, z)) return [x, z]; } return [x0, z0]; };
     let best = [0, 0], bh = -1;   // the highest walkable point (coarse search)
     for (let x = -ISL; x <= ISL; x += 4) for (let z = -ISL; z <= ISL; z += 4) { const h = landingHeightAt(x, z); if (h > bh && h < 24) { bh = h; best = [x, z]; } }
@@ -1043,9 +1044,16 @@
   // object's id (world_objects.obj_id), so this order must never change for
   // an existing island. Visual details are not drawn from this RNG; the client
   // derives them from the object's id instead.
+  // Things are scattered on the island's natural ground (rawLandingHeightAt), never on ground
+  // levelled for a building: one try landing differently shifts every id after it, so levelling
+  // (the Cooking Shelter's, or any later) must not reach here. opts.levelled scatters on the
+  // levelled ground as the server did from 8 to 9 October 2026, only so migration 0014 can move
+  // what was saved then onto the right ids.
   const genCache = new Map();
-  function generateObjects(seed) {
-    const cacheKey = seed + (feature('forage') ? ':forage' : '');
+  function generateObjects(seed, opts = {}) {
+    const levelled = !!opts.levelled && feature('settlement') && !!shelterPad;
+    const groundAt = levelled ? landingHeightAt : rawLandingHeightAt;
+    const cacheKey = seed + (feature('forage') ? ':forage' : '') + (levelled ? ':levelled' : '');
     if (genCache.has(cacheKey)) return genCache.get(cacheKey).map(o => ({ ...o }));
     const rng = mulberry32(seed);
     const objects = [];
@@ -1063,7 +1071,7 @@
     function place(type, count, test, extra, pad = .8) {
       let tries = 0;
       while (count > 0 && tries++ < count * 400) {
-        const x = (rng() - .5) * ISL * 2.3, z = (rng() - .5) * ISL * 2.3, h = landingHeightAt(x, z);
+        const x = (rng() - .5) * ISL * 2.3, z = (rng() - .5) * ISL * 2.3, h = groundAt(x, z);
         if (!test(h, landingBiomeAt(x, z, h), x, z) || blocked(x, z, pad)) continue;
         const o = { id: objects.length, type, x: +x.toFixed(2), z: +z.toFixed(2), r: .5 };
         if (type === 'palm') o.r = .35;
@@ -1354,7 +1362,7 @@
         while (n > 0 && tries++ < 20 + n * 20 && out.length < CHUNK_MAX) {
           const x = x0 + EDGE + rng() * (CHUNK - 2 * EDGE), z = z0 + EDGE + rng() * (CHUNK - 2 * EDGE), h = heightAt(x, z);
           if (regionOf(x, z) !== (rule.region || region)) continue;   // (a rule may name its region: the land bridge's, listed last so nothing else moves)
-          if (rule.offLanding && landingHeightAt(x, z) >= .05) continue;   // (not on the Landing's own ground: it has its own things)
+          if (rule.offLanding && rawLandingHeightAt(x, z) >= .05) continue;   // (not on the Landing's own ground: it has its own things)
           if (rule.biomes && !rule.biomes.includes(biomeAt(x, z, h))) continue;
           if ((rule.minH != null && h < rule.minH) || (rule.maxH != null && h > rule.maxH)) continue;
           if (!clear(x, z, rule.pad ?? .8)) continue;

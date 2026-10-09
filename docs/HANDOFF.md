@@ -112,6 +112,15 @@ automatically from `main`. Env vars are set in Render.
   details from each object's id. The layout therefore differs from Castaway's, but
   is stable for this island. **Never change the placement order or tests for an
   existing island**, because `world_objects.obj_id` is the index in that list.
+  The tests read the island's **natural ground** (`rawLandingHeightAt`), never ground levelled
+  for a building (`landingHeightAt` with the Cooking Shelter's pad): placement is rejection
+  sampling, so one try landing differently shifts every id after it. From 8 to 9 October 2026 it
+  did read the levelled ground (with `settlement` on), which renumbered the live island's forage
+  (465 things from the first mushroom on; its trees, rocks and bushes happened not to move);
+  migration 0014 moved what was saved then onto the natural-ground ids (matched by type and
+  spot), using `generateObjects(seed, { levelled: true })`, which exists only for it. Lanterns
+  (`generateLanterns`) and carvings read the natural ground too.
+  `tests/server/layout-stable.test.js` checks that the settlement flag moves nothing.
 - **The server sends the object list** in the welcome message instead of each client
   generating it, so a floating-point difference between browsers can't make ids
   disagree.
@@ -481,8 +490,8 @@ planned separately by Thaqif):
   crates. The browser's stall faces exactly `away` (from the spot to the fire's opposite), as
   `WG.COOK_SEATS` and the levelled ground do; its side seating runs out to 5.6 model units (two
   tables, the cart at the open end), past `COOK.FOOT`'s levelled ground (each stool, table and post
-  stands on the ground under it). Don't widen `COOK.FOOT`: the levelled ground changes what the seed
-  grows, so every island's objects would be renumbered and their saved states land on the wrong ones. Tests:
+  stands on the ground under it). `COOK.FOOT` can be widened or the stall moved: the levelled ground
+  is only for walking and drawing, and what the seed grows is placed on the natural ground. Tests:
   `tests/server/villager-jobs.test.js`.
 - **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
   (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older
