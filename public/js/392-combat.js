@@ -32,7 +32,8 @@
     if (heavy) nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY);
     if (net) net.send({ t: 'attack', heavy, a: +face.toFixed(3) });
     if (UI.swords && UI.swords.on(weaponNow())) startSwing(hero, 'sword', heavy ? .76 : Math.min(.76, Math.max(.6, w.swing)), heavy);   // (flag swords2: the combo's moves, 122-sword-moves.js; the slower club takes longer)
-    else startSwing(hero, weaponNow() === 'fist' ? null : heavy ? 'mine' : 'chop', heavy ? .5 : .35);
+    else { const tool = (WG.itemInfo(weaponNow()) || {}).tool;   // (a pickaxe strikes down as it mines, an axe chops)
+      startSwing(hero, weaponNow() === 'fist' ? null : heavy || tool === 'pick' ? 'mine' : 'chop', heavy ? .5 : .35); }
   }
   function dodge() {
     if (!canFight() || roll || climb) return;

@@ -142,15 +142,17 @@
   function updateDangles(t) {
     const want = new Set();
     if (fishingOn()) {
-      const consider = (id, av) => { if (av && av.heldKey === 'rod' && av.held && av.root.visible && !fishLines.has(id)) want.add(av); };
+      const consider = (id, av) => { if (av && av.heldKey === 'rod' && av.held && (av.root.visible || (av === hero && UI.fpRodTip && UI.fpRodTip(dangleV))) && !fishLines.has(id)) want.add(av); };
       if (me) consider(me.id, hero);
       remotes.forEach((r, id) => consider(id, r.av));
     }
     dangles.forEach((d, av) => { if (!want.has(av)) { scene.remove(d.line, d.bob); d.line.geometry.dispose(); dangles.delete(av); } });
     want.forEach(av => {
       const d = dangleFor(av);
-      av.held.updateMatrixWorld();
-      dangleV.copy(av.held.userData.tip || rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld);
+      if (!(av === hero && UI.fpRodTip && UI.fpRodTip(dangleV))) {   // (first person: from the rod in your hand)
+        av.held.updateMatrixWorld();
+        dangleV.copy(av.held.userData.tip || rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld);
+      }
       const sw = Math.sin(t * 2.4 + av.root.id) * .05, pos = d.line.geometry.attributes.position;
       d.bob.position.set(dangleV.x + sw, dangleV.y - .55, dangleV.z + sw * .5);
       pos.setXYZ(0, dangleV.x, dangleV.y, dangleV.z); pos.setXYZ(1, d.bob.position.x, d.bob.position.y + .045, d.bob.position.z); pos.needsUpdate = true;
@@ -190,6 +192,7 @@
   document.body.appendChild(castRing);
   const castArc = castRing.querySelector('.fg');
   const rodTip = new THREE.Vector3();
+  UI.fishingLine = () => !!(me && fishLines.has(me.id));   // (your line is out: first person holds the rod out, 391-first-person-hands2.js)
   UI.onFrame(dt => {
     const now = performance.now();
     if (castCharge && (!rodInHand() || state !== 'play')) castCharge = 0;
@@ -210,7 +213,8 @@
       const dx = l.s === 'fight' ? Math.sin(l.t * 2.3) * .4 : 0, dz = l.s === 'fight' ? Math.cos(l.t * 1.7) * .4 : 0;
       l.bob.position.set(l.x + dx, l.y + .04 + wob, l.z + dz);
       // the line, from the rod's rodTip (or the hand) to the bobber
-      if (av.held) { av.held.updateMatrixWorld(); (av.held.userData.tip ? rodTip.copy(av.held.userData.tip) : rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld); }
+      if (av === hero && UI.fpRodTip && UI.fpRodTip(rodTip)) {}   // (in first person: the rod in your hand, 391-first-person-hands2.js)
+      else if (av.held) { av.held.updateMatrixWorld(); (av.held.userData.tip ? rodTip.copy(av.held.userData.tip) : rodTip.set(0, .42, 1.12)).applyMatrix4(av.held.matrixWorld); }
       else rodTip.set(av.root.position.x, av.root.position.y + 1.4, av.root.position.z);
       const pos = l.line.geometry.attributes.position;
       pos.setXYZ(0, rodTip.x, rodTip.y, rodTip.z); pos.setXYZ(1, l.bob.position.x, l.bob.position.y, l.bob.position.z);

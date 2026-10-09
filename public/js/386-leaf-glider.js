@@ -113,16 +113,25 @@
     av.root.updateMatrixWorld(true);
     _inv.copy(G.g.matrixWorld).invert();
     [av.armL, av.armR].forEach((arm, i) => {
-      _h.set(0, -.42, .01).applyMatrix4((arm.userData.hand || arm).matrixWorld).applyMatrix4(_inv);
-      _d.copy(G.barEnds[i]).sub(_h);
-      const len = _d.length(), line = G.lines[i];
-      line.position.copy(_h).addScaledVector(_d, .5); line.scale.set(1, len, 1); line.quaternion.setFromUnitVectors(UP, _d.normalize());
-      G.loops[i].position.copy(_h); G.loops[i].quaternion.copy(line.quaternion); G.loops[i].rotateX(Math.PI / 2);
-      line.visible = G.loops[i].visible = k > .6;
+      lineTo(G, i, _h.set(0, -.42, .01).applyMatrix4((arm.userData.hand || arm).matrixWorld).applyMatrix4(_inv));
+      G.lines[i].visible = G.loops[i].visible = k > .6;
     });
     // In first person your own frog is hidden (390), and the leaf with it: so it's lifted off into the
     // world just where it is, and you see it open over your head, its lines coming down to your hands
     if (av === hero && fpHid) scene.attach(G.g);
   }
-  UI.leafGlider = { on, pose };
+  // a line from the bar's end i down to h (in the glider's own space), with its loop there
+  function lineTo(G, i, h) {
+    _d.copy(G.barEnds[i]).sub(h);
+    const len = _d.length(), line = G.lines[i];
+    line.position.copy(h).addScaledVector(_d, .5); line.scale.set(1, len, 1); line.quaternion.setFromUnitVectors(UP, _d.normalize());
+    G.loops[i].position.copy(h); G.loops[i].quaternion.copy(line.quaternion); G.loops[i].rotateX(Math.PI / 2);
+  }
+  // In first person (391-first-person-hands2.js): the lines down to your own fists instead, [left, right] in the world
+  function handsAt(av, pts) {
+    const L = av && av._leaf; if (!L || !L.G.g.visible) return;
+    const G = L.G; G.g.updateWorldMatrix(true, false); _inv.copy(G.g.matrixWorld).invert();
+    pts.forEach((p, i) => lineTo(G, i, _h.copy(p).applyMatrix4(_inv)));
+  }
+  UI.leafGlider = { on, pose, handsAt };
   })();
