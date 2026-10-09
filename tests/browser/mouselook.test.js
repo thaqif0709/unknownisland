@@ -159,6 +159,12 @@ test('the wheel steps through the hotbar; Ctrl+wheel zooms', async () => {
   const eye0 = await page.evaluate(() => window.__dbg.camera.position.y);
   const ground = await page.evaluate(() => window.__dbg.hero().root.position.y);
   assert.ok(Math.abs(eye0 - ground - 1.72) < .1, `at the frog's eyes (${(eye0 - ground).toFixed(2)} m up)`);
+  // sitting down (V) lowers the view, getting up raises it again
+  await page.keyboard.press('KeyV'); await page.waitForTimeout(1200);
+  const sat = await page.evaluate(() => window.__dbg.camera.position.y);
+  assert.ok(sat < eye0 - .3, `sitting lowers the view (${eye0.toFixed(2)} to ${sat.toFixed(2)})`);
+  await page.keyboard.press('KeyV'); await page.waitForTimeout(2000);
+  assert.ok(Math.abs(await page.evaluate(() => window.__dbg.camera.position.y) - eye0) < .05, 'and getting up brings it back');
   // holding Space crouches you down to jump, and the eyes go down with you
   await page.keyboard.down('Space');
   let low = eye0;

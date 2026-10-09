@@ -8,7 +8,8 @@
   let px = SPAWN.x, pz = SPAWN.z, face = Math.PI, cooldown = 0, deadT = 0, deathInfo = null;
   let yaw = 0, pitch = .55, camDist = 9;
   let firstPerson = false, fpPush = 0, fpHid = false, fpEyeY = null;   // seeing through the frog's own eyes (zoomed in past the nearest view: 300's zoomBy, 390's camera; fpEyeY: the eye's height)
-  const FP_EYE = 1.72, FP_BODY = 1.18;   // the frog's eyes over its feet, and its body under the head (m; first person, 390)
+  const FP_EYE = 1.72, fpV = new THREE.Vector3();   // the frog's eyes over its feet (m; first person, 390)
+  let fpHeadRest = null;   // (where its head is, standing: 390)
   let warnedNightDay = 0, target = null;
   let hero = null;
   const remotes = new Map();        // id -> { name, remote, av, tag }

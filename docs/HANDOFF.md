@@ -1181,7 +1181,9 @@ yaw and pitch and their lift and dip on take-off and landing; switching what's h
 of view and raises the new one. It overrides `UI.fpFlame` and `UI.fpHands` while it's on. Also in
 first person (390): the eye is at the frog's own eyes (`FP_EYE`, 1.72 m, measured on the model; in
 a cave, kept under the roof) and follows `hop.y` exactly, so you see your own jumps (`fpEyeY`, eased on
-the ground over steps), and sinks with the body's squash as you crouch to jump and land (`FP_BODY`), and `face` follows the look (`yaw + PI`), so friends see you turn and
+the ground over steps), and goes down wherever the model's head goes (crouching to jump, landing, sitting on the ground or a
+seat, asleep): the head's height over the root is read off the posed model each frame and compared
+with where it is standing (`fpHeadRest`, followed gently while you stand or walk), and `face` follows the look (`yaw + PI`), so friends see you turn and
 zooming out finds you facing the way you looked. The two were tried side by side first in a
 preview page. Tests: `tests/browser/mouselook.test.js` (runs its server with `FEATURES=mouselook`).
 
