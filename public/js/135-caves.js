@@ -224,6 +224,7 @@
   // ducking under the roof, otherwise pulled in towards you.
   const camTo = new THREE.Vector3();
   function caveCamera() {
+    if (firstPerson && WG.feature('firstperson') && state === 'play') return;   // (through your own eyes, you're already inside the tunnel: 390-loop.js)
     const f = myFloor(), head = f + 1.3 + (camLift || 0);
     camTo.copy(camera.position);
     for (let k = 1; k >= 0; k -= .05) {

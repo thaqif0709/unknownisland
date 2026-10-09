@@ -214,10 +214,18 @@
     }
   });
   stage.addEventListener('pointerup', endPtr); stage.addEventListener('pointercancel', endPtr);
+  // Zooming (d in metres, + out): from 16 m in to 5 m; keep zooming in at 5 m (a notch or two) and you
+  // see through the frog's own eyes (flag firstperson); zoom out from there and you're behind it again.
+  const FP = { PUSH_IN: 1.2, PUSH_OUT: .6 };
+  function zoomBy(d) {
+    if (firstPerson) { if (d > 0 && (fpPush += d) > FP.PUSH_OUT) { firstPerson = false; fpPush = 0; camDist = 5; } else if (d < 0) fpPush = 0; return; }
+    if (d < 0 && camDist <= 5.001 && WG.feature('firstperson')) { if ((fpPush += d) < -FP.PUSH_IN) { firstPerson = true; fpPush = 0; } return; }
+    fpPush = 0; camDist = clamp(camDist + d, 5, 16);
+  }
   stage.addEventListener('wheel', e => {
-    if (!mouseLookOn()) { camDist = clamp(camDist + e.deltaY * .01, 5, 16); return; }
+    if (!mouseLookOn()) { zoomBy(e.deltaY * .01); return; }
     e.preventDefault();   // no page zoom or scrolling
-    if (e.ctrlKey) camDist = clamp(camDist + e.deltaY * .03, 5, 16);   // Ctrl+wheel, or a trackpad pinch: zoom
+    if (e.ctrlKey) zoomBy(e.deltaY * .03);   // Ctrl+wheel, or a trackpad pinch: zoom
     else wheelSlot(e.deltaY);
   }, { passive: false });
 
