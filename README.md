@@ -110,7 +110,7 @@ Environment*). Existing players aren't affected.
   past its ring to run, or slide it up into **Auto-run** to keep going hands-free), drag on
   the right side to look around, and the big buttons under your right thumb: **Act**,
   attack (the sword), jump (hold to charge) and drop. Bag, recipes, journal, map, chat,
-  call, hood and settings are the small icons along the top.
+  call, hood, **View** (first person and back) and settings are the small icons along the top.
 - **Settings (Esc):** full screen (on an iPhone: Share, then Add to Home Screen, and open it
   from the frog icon), change any key, camera sensitivity and invert. Settings are
   saved in your browser.

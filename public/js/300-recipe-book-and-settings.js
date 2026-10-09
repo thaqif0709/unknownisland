@@ -222,6 +222,17 @@
     if (d < 0 && camDist <= 5.001 && WG.feature('firstperson')) { if ((fpPush += d) < -FP.PUSH_IN) { firstPerson = true; fpPush = 0; } return; }
     fpPush = 0; camDist = clamp(camDist + d, 5, 16);
   }
+  // Phones (and anyone): the View button by the hood switches straight between your frog's own eyes
+  // and the camera behind it (flag firstperson), as pinching all the way in or out does
+  const btnView = $('btnView');
+  btnView.addEventListener('click', () => {
+    if (!WG.feature('firstperson')) return;
+    firstPerson = !firstPerson; fpPush = 0; camDist = firstPerson ? 5 : Math.max(camDist, 7);
+  });
+  UI.onFrame(() => {
+    btnView.hidden = !WG.feature('firstperson');
+    if (btnView.classList.contains('on') !== firstPerson) { btnView.classList.toggle('on', firstPerson); btnView.setAttribute('aria-pressed', String(firstPerson)); btnView.setAttribute('aria-label', firstPerson ? 'Third person' : 'First person'); }
+  });
   stage.addEventListener('wheel', e => {
     if (!mouseLookOn()) { zoomBy(e.deltaY * .01); return; }
     e.preventDefault();   // no page zoom or scrolling

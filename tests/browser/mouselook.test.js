@@ -184,3 +184,15 @@ test('the wheel steps through the hotbar; Ctrl+wheel zooms', async () => {
   assert.equal((await page.evaluate(() => window.UI.fpHands())).shown, false, 'and the hands gone');
   assert.deepEqual(errors, []);
 });
+
+test('the View button (phones) switches to first person and back', async () => {
+  const shown = () => page.evaluate(() => window.__dbg.hero().root.visible);
+  assert.equal(await shown(), true);
+  await page.evaluate(() => document.getElementById('btnView').click());
+  await page.waitForTimeout(500);
+  assert.equal(await shown(), false, 'through your own eyes');
+  assert.ok(await page.evaluate(() => document.getElementById('btnView').classList.contains('on')));
+  await page.evaluate(() => document.getElementById('btnView').click());
+  await page.waitForTimeout(500);
+  assert.equal(await shown(), true, 'and back behind your frog');
+});
