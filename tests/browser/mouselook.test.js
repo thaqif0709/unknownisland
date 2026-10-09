@@ -151,6 +151,17 @@ test('the wheel steps through the hotbar; Ctrl+wheel zooms', async () => {
   assert.equal(await shown(), false, 'your own frog hidden');
   const hands = await page.evaluate(() => window.UI.fpHands());
   assert.ok(hands.shown && hands.parts > 0, 'your hands in front of you instead');
+  // you face where you look (so zooming back out finds you facing that way), and the eye rises as you jump
+  const p0 = await page.evaluate(() => window.__dbg.pos());
+  await page.evaluate(({ x, z }) => window.__dbg.lookAt(x, z), { x: p0.x + 10, z: p0.z });
+  await page.waitForTimeout(400);
+  assert.ok(Math.abs(await page.evaluate(() => window.__dbg.hero().root.rotation.y) - Math.PI / 2) < .05, 'the frog turns with the view');
+  const eye0 = await page.evaluate(() => window.__dbg.camera.position.y);
+  await page.keyboard.press('Space');
+  let top = eye0;
+  for (let i = 0; i < 12; i++) { await page.waitForTimeout(50); top = Math.max(top, await page.evaluate(() => window.__dbg.camera.position.y)); }
+  assert.ok(top > eye0 + .4, `the view goes up with a jump (${eye0.toFixed(2)} to ${top.toFixed(2)})`);
+  await page.waitForTimeout(800);
   await page.keyboard.down('Control');
   for (let i = 0; i < 2; i++) await page.mouse.wheel(0, 100);
   await page.keyboard.up('Control');

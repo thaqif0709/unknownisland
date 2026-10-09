@@ -59,7 +59,7 @@
   }
   const _q = new THREE.Quaternion(), _e = new THREE.Euler();
   UI.onFrame(dt => {
-    const show = on() && firstPerson && state === 'play' && !!hero && !Cut.on;
+    const show = on() && !WG.feature('fphands2') && firstPerson && state === 'play' && !!hero && !Cut.on;   // (fphands2: the remade hands instead, 391-first-person-hands2.js)
     vm.visible = show;
     if (!show) return;
     const key = hero.look ? JSON.stringify(hero.look) : '';

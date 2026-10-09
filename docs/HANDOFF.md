@@ -1168,8 +1168,21 @@ inverse so it stands up in view (torch, lamp and oil as built, held out in front
 flipped up from hanging). They sway with `hero.walk`, dip on `hop.land`, rise with the jump charge
 and the glide, and the right arm swings with `hero.swingT`. The torchlight (135, 138) asks
 `UI.fpFlame()` for the flame in your hand and `UI.fpLight(pos)` puts the light 2.4 m ahead of
-you (beside your eyes it glares off the hands), dimmed by day. Tests:
-`tests/browser/mouselook.test.js` (runs its server with `FEATURES=mouselook`).
+you (beside your eyes it glares off the hands), dimmed by day. With `fphands2` (on) those hands
+step aside for 391-first-person-hands2.js, which looks held rather than floating: hands with
+two-jointed fingers that close into a fist (`curl`); a tool, weapon, torch or the rod goes through
+the fist with its head out of the thumb side (its far point turned to -y first, so the torch, built
+pointing ahead, fits too), anything else is carried upright at the palm. Poses are keyframes in
+camera space (`P(wrist, forearm direction, thumb direction, closed)`, turned into a hand rotation
+by `quatOf`); `SWINGS` has one per job (chop, mine, slash, dig, raise, reach), picked from
+`hero.swingKind` and what's held when `hero.swingT` jumps up; a middle key in each strike makes it
+arc through the front rather than the short way round. Springs give the hands their lag behind
+yaw and pitch and their lift and dip on take-off and landing; switching what's held drops it out
+of view and raises the new one. It overrides `UI.fpFlame` and `UI.fpHands` while it's on. Also in
+first person (390): the eye follows `hop.y` exactly, so you see your own jumps (`fpEyeY`, eased on
+the ground over steps), and `face` follows the look (`yaw + PI`), so friends see you turn and
+zooming out finds you facing the way you looked. The two were tried side by side first in a
+preview page. Tests: `tests/browser/mouselook.test.js` (runs its server with `FEATURES=mouselook`).
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.

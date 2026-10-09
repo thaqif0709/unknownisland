@@ -225,6 +225,9 @@
         }
       }
       if (!climb && !UI.ride) slideOffCliff(dt);   // on a cliff without holding on: down you go
+      // in first person you face where you look, so friends see you turn and zooming back out finds
+      // your frog facing the way you were looking (not where you last walked)
+      if (firstPerson && WG.feature('firstperson') && !climb && !UI.ride && !sitting && !flying) face = Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
       const now = performance.now();
       const cam = Math.atan2(px - camera.position.x, pz - camera.position.z);   // which way you're looking
       const pose = travelPose(), standNow = pose ? hop.y : (hop.floor || 0);   // how high you are, for friends
@@ -341,13 +344,19 @@
       if (firstPerson && WG.feature('firstperson') && state === 'play') {
         // through the frog's own eyes: at its head, looking where the camera faces (pitch .35, a little
         // above the third-person default, is level), the frog itself hidden so it isn't in the way
-        const a = clamp((.35 - pitch) * 1.3, -1.35, 1.35), fx = -Math.sin(yaw), fz = -Math.cos(yaw), ey = py + (myCave ? 1.0 : 1.15);
+        // The eye goes up and down with you, every jump included (the third-person camera smooths small
+        // jumps away, camLift): on the ground it eases over steps (onto a rock, down off it); in the air
+        // it's exact; a landing dips it a little
+        const want = base + hop.y + (myCave ? 1.0 : 1.15) - (hop.land || 0) * .25;
+        fpEyeY = fpEyeY == null || hop.air || climb || glide || UI.ride ? want : fpEyeY + (want - fpEyeY) * Math.min(1, dt * 18);
+        const a = clamp((.35 - pitch) * 1.3, -1.35, 1.35), fx = -Math.sin(yaw), fz = -Math.cos(yaw), ey = fpEyeY;
         camera.position.set(px + fx * .12, ey, pz + fz * .12);
         if (tremor > 0) { tremor -= dt; const k = Math.min(1, tremor) * .05; camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; }
         camera.lookAt(camera.position.x + fx * Math.cos(a), ey + Math.sin(a), camera.position.z + fz * Math.cos(a));
         if (hero && hero.root.visible) { hero.root.visible = false; fpHid = true; }
       } else {
       if (fpHid && hero) { hero.root.visible = true; fpHid = false; }
+      fpEyeY = null;
       const up = Math.max(0, LOW - pitch), orbit = Math.max(pitch, LOW - up * .12);
       const dist = camDist * (1 - Math.min(up, 1) * .45);
       const cx = px + Math.sin(yaw) * Math.cos(orbit) * dist;

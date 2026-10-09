@@ -1,0 +1,218 @@
+  // ================= Your hands in first person, remade (flag fphands2, with firstperson) =================
+  // The hands 391-first-person-hands.js draws, done again to look held rather than floating:
+  // - your right hand closes into a fist round what it holds (a tool, a weapon, a torch, the rod),
+  //   the handle through the fist and the head out of the top; what isn't held by a handle (a lamp,
+  //   a bucket, a fish, a stone) is carried in a loosely closed hand, the way it's built;
+  // - holding something, your left hand rests low in the corner; with nothing held, both rest low
+  //   and loose;
+  // - each job has its own swing, wound up, struck fast and eased back (keyframed poses in camera
+  //   space, see SWINGS): a chop comes over your shoulder and down across, a pick straight down from
+  //   overhead, a sword slash across from the right, a shovel thrust down and levered back, a torch
+  //   held up ahead, an empty hand reaches out; a jolt where it bites;
+  // - weight: the hands lag a little behind when you turn or look up and down and settle on a spring,
+  //   lag as you jump, dip when you land, bob in step as you walk; switching what you hold drops the
+  //   old thing out of view and brings the new one up.
+  // (Previewed side by side with the old hands before it was built.)
+  (() => {
+  const on = () => WG.feature('firstperson') && WG.feature('fphands2');
+  const vm = new THREE.Group(); vm.visible = false; scene.add(vm);
+  // A hand built at the wrist: +y along the fingers (the forearm runs back down -y to the elbow), the
+  // palm facing -z, the thumb on the -x side of the right hand (+x of the left). Each finger and the
+  // thumb bend at two joints, so the hand closes into a fist.
+  function arm(side, skin, cuff) {
+    const skinM = soft(skin), dark = soft(new THREE.Color(skin).multiplyScalar(.62).getHex()), pad = soft(new THREE.Color(skin).lerp(new THREE.Color(0xFFF2D8), .45).getHex()), cuffM = soft(cuff);
+    const root = new THREE.Group(), add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); return o; };
+    root.add(add(new THREE.CylinderGeometry(.048, .064, .56, 12), skinM, 0, -.27, 0));
+    for (let i = 0; i < 7; i++) {   // its spots
+      const a = i * 1.9 + side, y = -.06 - i * .065, r = .05 + (-y) * .025;
+      const s = add(new THREE.SphereGeometry(.011 + (i % 3) * .004, 6, 4), dark, Math.cos(a) * r, y, Math.sin(a) * r); s.scale.set(1, 1, .4); s.lookAt(s.position.x * 3, s.position.y, s.position.z * 3); root.add(s);
+    }
+    root.add(add(new THREE.CylinderGeometry(.076, .082, .09, 14), cuffM, 0, -.5, 0));   // your cloak's cuff
+    const palm = add(new THREE.SphereGeometry(.062, 12, 9), skinM, 0, .035, 0); palm.scale.set(1.15, .78, .55); root.add(palm);
+    const fingers = [];
+    for (let k = 0; k < 4; k++) {
+      const k1 = new THREE.Group(); k1.position.set((k - 1.5) * .029 * side, .075, -.004); k1.rotation.z = (k - 1.5) * -.07 * side; root.add(k1);
+      k1.add(add(new THREE.CylinderGeometry(.013, .0155, .046, 7), skinM, 0, .023, 0));
+      const k2 = new THREE.Group(); k2.position.y = .046; k1.add(k2);
+      k2.add(add(new THREE.CylinderGeometry(.0115, .013, .034, 7), skinM, 0, .017, 0));
+      const tip = add(new THREE.SphereGeometry(.0175, 8, 6), pad, 0, .038, 0); tip.scale.set(1, .85, 1); k2.add(tip);
+      fingers.push({ k1, k2, len: 1 - Math.abs(k - 1.4) * .08 });
+    }
+    const web = add(new THREE.CircleGeometry(.05, 10, 0, Math.PI), dark, 0, .07, .004); web.scale.set(1.1, .7, 1); web.rotation.y = Math.PI; root.add(web);
+    const t1 = new THREE.Group(); t1.position.set(-.052 * side, .018, -.012); t1.rotation.z = .85 * side; root.add(t1);
+    t1.add(add(new THREE.CylinderGeometry(.013, .016, .04, 7), skinM, 0, .02, 0));
+    const t2 = new THREE.Group(); t2.position.y = .04; t1.add(t2);
+    t2.add(add(new THREE.CylinderGeometry(.0115, .013, .03, 7), skinM, 0, .015, 0)); t2.add(add(new THREE.SphereGeometry(.0165, 8, 6), pad, 0, .033, 0));
+    root.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } });
+    return { root, fingers, t1, t2, side };
+  }
+  // close a hand: 0 open and relaxed, 1 a fist with the thumb over the fingers
+  function curl(H, c, t) {
+    H.fingers.forEach((f, i) => { const w = Math.sin(t * 1.3 + i * .7) * .03 * (1 - c); f.k1.rotation.x = -(.25 + c * 1.35 + w) * f.len; f.k2.rotation.x = -(.3 + c * 1.45 + w); });
+    H.t1.rotation.x = -(.1 + c * .75); H.t2.rotation.x = -(.15 + c * .9); H.t1.rotation.y = c * .35 * H.side;
+  }
+
+  // ---- poses in camera space: the wrist (p), the way the forearm points from elbow to wrist (f), the
+  // way the thumb, and so a tool's head, points (u), and how closed the hand is (c) ----
+  const P = (p, f, u, c = 1) => ({ p: new THREE.Vector3(...p), f: new THREE.Vector3(...f).normalize(), u: new THREE.Vector3(...u).normalize(), c });
+  const REST = {
+    empty: P([.3, -.32, -.56], [-.22, .6, -1], [-.25, 1, .1], .42),
+    fist: P([.3, -.29, -.6], [-.3, .5, -1], [-.3, 1, -.28]),
+    torch: P([.28, -.27, -.6], [-.28, .55, -1], [-.12, 1, -.18]),
+    sword: P([.29, -.28, -.6], [-.3, .5, -1], [-.25, 1, -.45]),
+    carry: P([.27, -.3, -.6], [-.25, .6, -1], [-.5, .85, .1], .7),
+  };
+  const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
+  const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
+    outBack: x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
+  // swings: keys [time 0..1, pose (null: back at rest), easing into it, 1 where it bites]
+  const SWINGS = {
+    chop: { dur: .46, keys: [[.3, P([.34, -.03, -.6], [.25, .55, -.8], [.35, .9, .3]), 'outQuad'], [.43, P([.2, -.12, -.7], [-.15, .6, -1], [-.1, .65, -1]), 'inQuad'], [.52, P([.07, -.1, -.85], [-.35, .45, -1], [-.35, -1, -.1]), 'lin', 1], [.62, P([.06, -.12, -.85], [-.35, .43, -1], [-.35, -1, -.12]), 'lin'], [1, null, 'inOutSine']] },
+    mine: { dur: .6, keys: [[.36, P([.26, 0, -.6], [.1, .6, -.8], [.1, .9, .4]), 'outQuad'], [.47, P([.15, -.08, -.72], [-.1, .65, -1], [0, .7, -.8]), 'inQuad'], [.56, P([.06, -.08, -.85], [-.2, .45, -1], [-.05, -1, -.1]), 'lin', 1], [.66, P([.05, -.1, -.85], [-.2, .43, -1], [-.05, -1, -.12]), 'lin'], [1, null, 'inOutSine']] },
+    slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
+    dig: { dur: .66, keys: [[.28, P([.25, -.1, -.62], [-.25, .55, -1], [-.1, 1, -.1]), 'outQuad'], [.42, P([.16, -.08, -.74], [-.3, .5, -1], [-.1, .15, -1]), 'inQuad'], [.55, P([.1, -.08, -.85], [-.3, .5, -1], [-.1, -1, -.35]), 'lin', 1], [.75, P([.15, -.04, -.78], [-.3, .55, -1], [-.05, -.6, -.9]), 'inOutSine'], [1, null, 'inOutSine']] },
+    raise: { dur: .55, keys: [[.45, P([.17, -.16, -.74], [-.15, .7, -1], [-.08, 1, -.42]), 'inOutSine'], [1, null, 'inOutSine']] },
+    reach: { dur: .45, keys: [[.3, P([.33, -.36, -.52], [-.22, .55, -1], [-.25, 1, .1], .85), 'outQuad'], [.55, P([.1, -.2, -.82], [-.12, .3, -1], [-.6, .7, .2], .12), 'inCubic'], [1, null, 'inOutSine']] },
+  };
+  const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _u = new THREE.Vector3();
+  function quatOf(pose, side, q) {
+    _y.copy(pose.f); _u.copy(pose.u).addScaledVector(_y, -pose.u.dot(_y)).normalize();
+    _x.copy(_u).multiplyScalar(side > 0 ? -1 : 1); _z.crossVectors(_x, _y);
+    return q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+  }
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
+  function sample(sw, u, rest, out) {
+    let prev = [0, rest], i = 0;
+    while (i < sw.keys.length && u > sw.keys[i][0]) { prev = [sw.keys[i][0], sw.keys[i][1] || rest]; i++; }
+    const k = sw.keys[Math.min(i, sw.keys.length - 1)], to = k[1] || rest, span = Math.max(1e-4, k[0] - prev[0]);
+    const e = E[k[2]](clamp((u - prev[0]) / span, 0, 1));
+    out.p.copy(prev[1].p).lerp(to.p, e);
+    quatOf(prev[1], 1, qa); quatOf(to, 1, qb); out.q.copy(qa).slerp(qb, e);
+    out.c = prev[1].c + (to.c - prev[1].c) * e;
+    out.bite = !!k[3] && e > .85;
+    return out;
+  }
+  const spring = (k, z) => ({ x: 0, v: 0, k, d: 2 * Math.sqrt(k) * z, step(dt, target) { this.v += (-(this.x - target) * this.k - this.v * this.d) * dt; this.x += this.v * dt; return this.x; }, reset() { this.x = this.v = 0; } });
+  const lagX = spring(110, .62), lagY = spring(110, .62), lift = spring(70, .5);
+
+  // ---- what's in the right hand ----
+  const FIST_KEYS = new Set(['torch', 'rod']);
+  const fistHeld = key => { const i = WG.itemInfo(key) || {}; return FIST_KEYS.has(key) || i.kind === 'tool' || i.kind === 'weapon'; };
+  let arms = null, built = '', grip = null, held = null, heldModelRoot = null, heldKey = null, style = 'empty';
+  function build() {
+    if (arms) { vm.remove(arms.R.root, arms.L.root); held = heldModelRoot = null; }
+    const L = hero.look || {}, skin = L.skin ?? 0x7DBB3C, cloak = L.cloak ?? (RULES.LOOKS && RULES.LOOKS.CLOAK ? RULES.LOOKS.CLOAK[0][0] : 0x8A6A52);
+    arms = { R: arm(1, skin, cloak), L: arm(-1, skin, cloak) };
+    vm.add(arms.R.root, arms.L.root);
+    grip = new THREE.Group(); grip.position.set(0, .05, -.03); arms.R.root.add(grip);
+    heldKey = undefined;
+  }
+  const _box = new THREE.Box3(), _v = new THREE.Vector3(), _q = new THREE.Quaternion();
+  // the point of a model furthest from where it's held (its origin): which way its head points
+  function farthest(g) {
+    let best = 0; const dir = new THREE.Vector3(0, -1, 0);
+    g.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+    g.traverse(o => {
+      if (!o.isMesh || !o.geometry) return;
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      const b = o.geometry.boundingBox;
+      for (let i = 0; i < 8; i++) {
+        _v.set(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+        const d = _v.length(); if (d > best) { best = d; dir.copy(_v).normalize(); }
+      }
+    });
+    return { d: best, dir };
+  }
+  function setHeld(key) {
+    if (held) { held.parent.remove(held); held = heldModelRoot = null; }
+    heldKey = key; style = 'empty';
+    if (!key) return;
+    const g = heldModel(key); g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+    heldModelRoot = g;
+    const o = new THREE.Group(), inner = new THREE.Group(); inner.add(g); o.add(inner);
+    if (fistHeld(key)) {
+      // the head down -y, as the tools and weapons are built; a torch is built pointing out ahead: turned to match
+      const far = farthest(g);
+      if (far.dir.y > -.6) inner.quaternion.setFromUnitVectors(far.dir, _v.set(0, -1, 0));
+      const i = WG.itemInfo(key) || {};
+      g.rotation.y = i.tool === 'pick' || i.kind === 'weapon' ? Math.PI / 2 : 0;   // (the pick's points, a blade's edge, the way it swings)
+      g.scale.multiplyScalar(.72);
+      o.rotation.z = -Math.PI / 2;   // the head out of the thumb side of the fist
+      o.position.x = key === 'torch' ? .03 : .06;   // (a little of the handle shows under the fist)
+      style = key === 'torch' ? 'torch' : i.kind === 'weapon' ? 'sword' : 'fist';
+      grip.add(o);
+    } else {
+      // carried as it's built (a lamp or a bucket hangs from the hand, a stone sits in it): kept upright in view
+      g.scale.multiplyScalar(.8);
+      style = 'carry';
+      vm.add(o);
+    }
+    held = o;
+  }
+  // the swing that suits a job and what's in hand
+  const swingFor = kind => kind === 'sword' ? 'slash' : kind === 'mine' ? 'mine' : kind === 'chop' ? 'chop'
+    : !heldKey ? 'reach' : (WG.itemInfo(heldKey) || {}).tool === 'shovel' ? 'dig' : style === 'torch' ? 'raise' : style === 'fist' || style === 'sword' ? 'chop' : 'reach';
+
+  let swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
+  const cur = { p: new THREE.Vector3(), q: new THREE.Quaternion(), c: 1 }, tmpQ = new THREE.Quaternion(), extra = new THREE.Quaternion(), _e = new THREE.Euler(), off = new THREE.Vector3();
+  UI.onFrame(dt => {
+    const show = on() && firstPerson && state === 'play' && !!hero && !Cut.on;
+    vm.visible = show;
+    if (!show) { prevYaw = null; return; }
+    const key0 = hero.look ? JSON.stringify(hero.look) : '';
+    if (!arms || built !== key0) { built = key0; build(); }
+    const want = (hero.swingTool ? (hero.swingKey || hero.heldKey) : hero.heldKey) || null;
+    if (heldKey === undefined) { setHeld(want); equipK = 1; equipPhase = 0; }
+    else if (want !== heldKey && equipPhase !== 1 && (equipPhase === 0 || nextKey !== want)) { nextKey = want; equipPhase = 1; }
+    // switching: down out of view, swap, back up
+    if (equipPhase === 1) { equipK = Math.max(0, equipK - dt / .16); if (equipK === 0) { setHeld(nextKey); equipPhase = 2; swing = null; } }
+    else if (equipPhase === 2) { equipK = Math.min(1, equipK + dt / .3); if (equipK === 1) equipPhase = 0; }
+    const eK = equipPhase === 2 ? E.outBack(equipK) : E.inCubic(equipK);
+    vm.position.copy(camera.position); vm.quaternion.copy(camera.quaternion);
+    const t = performance.now() / 1000;
+    // a new swing (startSwing, 120-castaways.js)
+    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[swingFor(hero.swingKind)]; swingU = 0; }
+    lastSwingT = hero.swingT || 0;
+    if (swing) { swingU += dt / swing.dur; if (swingU >= 1) swing = null; }
+    // weight: lag behind the look, jump and land
+    const yv = prevYaw == null ? 0 : (((yaw - prevYaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) / Math.max(dt, 1e-3), pv = prevYaw == null ? 0 : (pitch - prevPitch) / Math.max(dt, 1e-3);
+    prevYaw = yaw; prevPitch = pitch;
+    const lx = lagX.step(dt, clamp(yv * .022, -.07, .07)), ly = lagY.step(dt, clamp(-pv * .018, -.06, .06));   // (turning left they drift right; looking up, down)
+    if (hop.air && !wasAir && hop.v > 0) lift.v -= 1.1;   // took off: the hands lag behind...
+    if (!hop.air && wasAir) lift.v -= 1.6;                 // ...and dip as you land
+    wasAir = hop.air;
+    const lf = lift.step(dt, 0);
+    const charge = hop.charge >= 0 ? Math.min(1, hop.charge / CHARGE_FULL) : 0, gl = glide ? 1 : 0;
+    const moving = hero.walk !== undefined && Math.abs(hero.walk - (vm.userData.lastWalk ?? hero.walk)) > .001; vm.userData.lastWalk = hero.walk;
+    walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 5);
+    const rest = REST[style];
+    if (swing) { sample(swing, swingU, rest, cur); if (cur.bite) shakeT = .09; }
+    else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; }
+    shakeT = Math.max(0, shakeT - dt);
+    const w = hero.walk || 0, breathe = Math.sin(t * 1.7) * .004, bobX = Math.sin(w) * .016 * walkK, bobY = (Math.abs(Math.cos(w)) - .6) * -.02 * walkK;
+    const sh = shakeT > 0 ? (Math.random() - .5) * .012 : 0, crouch = -charge * .04 + gl * .16;
+    // the right hand
+    const R = arms.R, Lh = arms.L;
+    R.root.position.copy(cur.p).add(off.set(bobX + lx + sh, bobY + breathe - ly + lf * .6 + crouch - (1 - eK) * .5, sh * .5));
+    extra.setFromEuler(_e.set(-ly * 2.2 - (1 - eK) * .9 + lf * .5 + gl * .5, -lx * 2.5, Math.sin(w) * .05 * walkK - lx * 1.2, 'YXZ'));
+    R.root.quaternion.copy(extra).multiply(cur.q);
+    curl(R, style === 'empty' ? cur.c : style === 'carry' ? .7 : Math.max(cur.c, .92), t);
+    // the left: low and loose beside a full right hand, otherwise resting in the corner (up for a glide)
+    const lp = heldKey ? LEFT_LOW : LEFT_EMPTY;
+    Lh.root.position.copy(lp.p).add(off.set(-bobX * .8 + lx, -bobY * 1.1 + breathe * .8 - ly + lf * .75 + crouch + (heldKey ? Math.sin(w + Math.PI) * .012 * walkK : 0), 0));
+    quatOf(lp, -1, tmpQ); extra.setFromEuler(_e.set(-ly * 2 + lf * .5 + gl * .5, -lx * 2.5, -Math.sin(w) * .05 * walkK, 'YXZ'));
+    Lh.root.quaternion.copy(extra).multiply(tmpQ);
+    curl(Lh, lp.c, t + 1.3);
+    // a carried thing: at the right palm, upright in view
+    if (held && style === 'carry') {
+      R.root.updateMatrix(); held.position.set(0, .06, -.07).applyMatrix4(R.root.matrix);
+      held.quaternion.setFromEuler(_e.set(0, -.3, 0));
+    }
+  });
+  // the torchlight follows the flame in this hand (391's fpFlame, 135 and 138), and the tests ask about it
+  const old = { flame: UI.fpFlame, hands: UI.fpHands };
+  const flame = () => vm.visible && heldModelRoot ? heldModelRoot.userData.flame || null : null;
+  UI.fpFlame = () => on() ? flame() : old.flame();
+  UI.fpHands = () => on() ? { shown: vm.visible, held: heldKey || null, parts: arms ? arms.R.root.children.length : 0, lit: !!flame(), style } : old.hands();
+  })();
