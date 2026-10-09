@@ -1199,9 +1199,10 @@ run down to your first-person fists (`UI.leafGlider.handsAt`), raised to grip th
 The swing in first person is chosen by what's held, not by the swing's kind (an axe chops, a pickaxe
 mines, a shovel digs, the rod casts); the held model is always `hero.heldKey`, never 120's stand-in
 swing tool, which now only appears for an empty hand. `UI.fpRodTip` gives the rod's tip to 393's lines.
-The rod is not held like a haft (its head out of the thumb side, square to the forearm): its poses (`PR`)
-give the way the rod itself points, and `rodAim` turns it onto that every frame, reel underneath, so with a
-line out it reaches ahead over the water instead of lying across the view.
+A rod (and a spear's thrust, and the shovel's dig) is posed with `PR`: given the way the tool points, the
+fist's grip is turned to run along it and the forearm is squared to it (as a bent wrist holds a rod out
+ahead), so it stays in the fist. Tools come back from a strike through a key in front of you, never by
+the short way round, which rolls them over sideways.
 The strikes (chop, mine, dig) keep the forearm pointing on into the view and the tool's head out to the
 left of the fist, so the arm doesn't sweep across the screen and hide what it hits. A spear thrusts
 (`thrust`, aimed along r like the rod: a swing with `aim`), a sling is thrown overarm (`throw`), a bow is

@@ -55,17 +55,18 @@
   // ---- poses in camera space: the wrist (p), the way the forearm points from elbow to wrist (f), the
   // way the thumb, and so a tool's head, points (u), and how closed the hand is (c) ----
   const P = (p, f, u, c = 1) => ({ p: new THREE.Vector3(...p), f: new THREE.Vector3(...f).normalize(), u: new THREE.Vector3(...u).normalize(), c });
-  // the rod: given the way the rod itself points (r), the thumb turns towards it (a rod is held along the
-  // hand, not across it like an axe's haft, so it's pointed along r each frame: rodAim, below)
-  const PR = (p, f, r) => { const o = P(p, f, [0, 1, 0]), R = new THREE.Vector3(...r).normalize(); o.r = R; o.u.copy(R).addScaledVector(o.f, -R.dot(o.f)).normalize(); return o; };
+  // a rod or a spear, given the way it points (r): the fist turned so its grip runs along r (the thumb
+  // that way), and the forearm squared to it, as a wrist bends to hold a rod out ahead. (f should be
+  // well off r: what's left of it, square to r, is where the forearm points.)
+  const PR = (p, f, r) => { const o = P(p, f, r), R = o.u; o.f.addScaledVector(R, -o.f.dot(R)).normalize(); return o; };
   const REST = {
     empty: P([.3, -.32, -.56], [-.22, .6, -1], [-.25, 1, .1], .42),
     fist: P([.3, -.29, -.6], [-.3, .5, -1], [-.3, 1, -.28]),
     torch: P([.28, -.27, -.6], [-.28, .55, -1], [-.12, 1, -.18]),
     sword: P([.29, -.28, -.6], [-.3, .5, -1], [-.25, 1, -.45]),
     carry: P([.25, -.2, -.6], [-.25, .6, -1], [-.5, .85, .1], .7),
-    rod: PR([.27, -.3, -.58], [-.4, .7, -.6], [.14, .62, -.78]),        // up and a little out ahead, the butt under the wrist
-    rodOut: PR([.24, -.27, -.62], [-.5, .55, -.65], [.1, .3, -1]),         // (a line out: the rod held out low over the water)
+    rod: PR([.25, -.28, -.6], [-.7, .45, -.55], [.1, .7, -.7]),           // up and out ahead
+    rodOut: PR([.22, -.27, -.62], [-.8, .35, -.5], [.06, .3, -1]),         // (a line out: the rod held out low over the water)
   };
   // gliding: both hands up, fists round the leaf's vine lines (386 runs the lines down into them)
   const GLIDE_R = P([.27, -.06, -.5], [-.35, .35, -1], [0, 1, 0]), GLIDE_L = P([-.27, -.06, -.5], [.35, .35, -1], [0, 1, 0]);
@@ -76,19 +77,19 @@
   const SWINGS = {
     // (the strikes keep the forearm pointing on into the view, so it doesn't sweep across it, and the
     // head out ahead of the fist where you can see it bite)
-    chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [1, null, 'inOutSine']] },
-    mine: { dur: .6, keys: [[.36, P([.28, -.02, -.56], [.1, .7, -.7], [.1, .85, .5]), 'outQuad'], [.47, P([.2, -.12, -.68], [-.08, .55, -1], [-.05, .65, -.75]), 'inQuad'], [.56, P([.14, -.2, -.74], [-.6, .3, -.75], [-.25, -.35, -.9]), 'lin', 1], [.66, P([.14, -.22, -.74], [-.6, .28, -.75], [-.25, -.4, -.88]), 'lin'], [1, null, 'inOutSine']] },
+    chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [.8, P([.28, -.2, -.64], [-.3, .55, -.8], [-.2, .8, -.55]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front)
+    mine: { dur: .6, keys: [[.36, P([.28, -.02, -.56], [.1, .7, -.7], [.1, .85, .5]), 'outQuad'], [.47, P([.2, -.12, -.68], [-.08, .55, -1], [-.05, .65, -.75]), 'inQuad'], [.56, P([.14, -.2, -.74], [-.6, .3, -.75], [-.25, -.35, -.9]), 'lin', 1], [.66, P([.14, -.22, -.74], [-.6, .28, -.75], [-.25, -.4, -.88]), 'lin'], [.82, P([.22, -.22, -.66], [-.35, .5, -.8], [-.2, .55, -.8]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front, not rolled over sideways)
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
-    dig: { dur: .66, keys: [[.28, P([.26, -.12, -.6], [-.2, .6, -1], [-.05, 1, .05]), 'outQuad'], [.42, P([.18, -.18, -.7], [-.2, .35, -1], [-.05, .2, -1]), 'inQuad'], [.55, P([.15, -.2, -.74], [-.6, .3, -.75], [-.25, -.4, -.88]), 'lin', 1], [.75, P([.18, -.15, -.7], [-.55, .4, -.75], [-.2, -.1, -1]), 'inOutSine'], [1, null, 'inOutSine']] },
-    // a spear is thrust: drawn back, then straight out ahead (aimed along r, like the rod)
-    thrust: { dur: .5, aim: true, keys: [[.3, PR([.33, -.2, -.42], [-.3, .45, -1], [-.05, .12, -1]), 'outQuad'], [.48, PR([.12, -.17, -.82], [-.2, .3, -1], [-.06, .05, -1]), 'inCubic', 1], [.62, PR([.13, -.18, -.8], [-.2, .3, -1], [-.06, .04, -1]), 'lin'], [1, null, 'inOutSine']] },
+    dig: { dur: .66, keys: [[.28, P([.26, -.12, -.6], [-.2, .6, -1], [-.05, 1, .05]), 'outQuad'], [.42, PR([.2, -.16, -.68], [-.85, .4, -.35], [-.1, .2, -1]), 'inQuad'], [.55, PR([.15, -.21, -.74], [-.85, .4, -.35], [-.15, -.5, -.85]), 'lin', 1], [.68, PR([.16, -.21, -.73], [-.85, .4, -.35], [-.15, -.45, -.88]), 'lin'], [.85, PR([.24, -.22, -.63], [-.8, .45, -.4], [-.1, .75, -.65]), 'inOutSine'], [1, null, 'inOutSine']] },   // (the blade forward and down into the ground, and back up the front)
+    // a spear is thrust: drawn back, then straight out ahead
+    thrust: { dur: .5, keys: [[.3, PR([.33, -.2, -.45], [-.85, .45, -.2], [-.05, .12, -1]), 'outQuad'], [.48, PR([.14, -.18, -.8], [-.85, .45, -.2], [-.06, .05, -1]), 'inCubic', 1], [.62, PR([.15, -.19, -.78], [-.85, .45, -.2], [-.06, .04, -1]), 'lin'], [1, null, 'inOutSine']] },
     // a sling: whirled up beside your head, then thrown overarm
     throw: { dur: .55, keys: [[.35, P([.36, .02, -.42], [.15, .9, -.35], [.3, .4, .85]), 'outQuad'], [.55, P([.12, -.14, -.78], [-.2, .35, -1], [-.1, .9, .2]), 'inCubic', 1], [1, null, 'inOutSine']] },
     // a bow: brought up ahead of you, upright, held, and lowered
     draw: { dur: .6, keys: [[.3, P([.1, -.12, -.66], [-.25, .35, -1], [0, 1, .05]), 'inOutSine'], [.75, P([.1, -.13, -.66], [-.25, .35, -1], [0, 1, .05]), 'lin', 1], [1, null, 'inOutSine']] },
     raise: { dur: .55, keys: [[.45, P([.17, -.16, -.74], [-.15, .7, -1], [-.08, 1, -.42]), 'inOutSine'], [1, null, 'inOutSine']] },
     // the rod back over your shoulder, then flicked out ahead (and held there while the line's out)
-    cast: { dur: .6, keys: [[.35, PR([.3, -.1, -.52], [-.2, .9, -.3], [.1, .9, .45]), 'outQuad'], [.55, PR([.22, -.24, -.7], [-.5, .5, -.7], [.1, .2, -1]), 'inCubic'], [1, null, 'inOutSine']] },
+    cast: { dur: .6, keys: [[.35, PR([.3, -.1, -.52], [-.8, .3, -.4], [.1, .9, .45]), 'outQuad'], [.55, PR([.22, -.24, -.7], [-.85, .35, -.3], [.1, .2, -1]), 'inCubic'], [1, null, 'inOutSine']] },
     reach: { dur: .45, keys: [[.3, P([.33, -.36, -.52], [-.22, .55, -1], [-.25, 1, .1], .85), 'outQuad'], [.55, P([.1, -.2, -.82], [-.12, .3, -1], [-.6, .7, .2], .12), 'inCubic'], [1, null, 'inOutSine']] },
   };
   const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _u = new THREE.Vector3();
@@ -97,8 +98,7 @@
     _x.copy(_u).multiplyScalar(side > 0 ? -1 : 1); _z.crossVectors(_x, _y);
     return q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
   }
-  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), _ra2 = new THREE.Vector3(), _rb2 = new THREE.Vector3();
-  const rOf = (pose, v) => pose.r ? v.copy(pose.r) : v.copy(pose.u).addScaledVector(pose.f, -pose.u.dot(pose.f)).normalize();   // (no r: the way the head points, out of the thumb side)
+  const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
   function sample(sw, u, rest, out) {
     let prev = [0, rest], i = 0;
     while (i < sw.keys.length && u > sw.keys[i][0]) { prev = [sw.keys[i][0], sw.keys[i][1] || rest]; i++; }
@@ -107,7 +107,6 @@
     out.p.copy(prev[1].p).lerp(to.p, e);
     quatOf(prev[1], 1, qa); quatOf(to, 1, qb); out.q.copy(qa).slerp(qb, e);
     out.c = prev[1].c + (to.c - prev[1].c) * e;
-    if ((prev[1].r && to.r) || sw.aim) out.r = (out.r || new THREE.Vector3()).copy(rOf(prev[1], _ra2)).lerp(rOf(to, _rb2), e).normalize(); else out.r = null;
     out.bite = !!k[3] && e > .85;
     return out;
   }
@@ -167,16 +166,8 @@
       style = 'carry';
       vm.add(o);
     }
-    held = o; o.userData.q0 = o.quaternion.clone();
+    held = o;
   }
-  // the rod pointed along r (in view space, where the poses are): the fist's own turn undone, its head
-  // (down -y, as the tools are built) swung round onto r, and turned on it so the reel hangs under it
-  const _ra = new THREE.Quaternion(), _rb = new THREE.Quaternion(), DOWN = new THREE.Vector3(0, -1, 0);
-  function rodAim(o, r) {
-    _ra.setFromUnitVectors(DOWN, r); _rb.setFromAxisAngle(r, ROD_SPIN);
-    o.quaternion.copy(cur.q).invert().multiply(_rb).multiply(_ra);
-  }
-  const ROD_SPIN = Math.PI / 2;
   // the swing: what's in your hand decides it (an axe chops, a pickaxe picks, a shovel digs, the rod
   // casts, a sword slashes, a torch is held up, an empty hand reaches), whatever started it (a click
   // to attack, a cast, E on a tree); other weapons swing as an axe does
@@ -253,7 +244,7 @@
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 5);
     const rest = style === 'rod' && UI.fishingLine && UI.fishingLine() ? REST.rodOut : REST[style];
     if (swing) { sample(swing, swingU, rest, cur); if (cur.bite) shakeT = .09; }
-    else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; cur.r = rest.r || null; }
+    else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; }
     // eating or drinking (hold E: 255): what's in your hand comes up to your mouth, with a bite now and then
     const eatT = dbg && dbg.eat != null ? dbg.eat : style === 'carry' && UI.eating ? UI.eating() : -1;
     eatK += ((eatT >= 0 ? 1 : 0) - eatK) * Math.min(1, dt * 7);
@@ -287,8 +278,6 @@
       }
     }
     if (held) held.visible = glideK < .3;
-    if (held && cur.r && (style === 'rod' || (swing && swing.aim))) rodAim(held, cur.r);
-    else if (held && held.userData.q0) held.quaternion.copy(held.userData.q0);   // (back as it's held, after a thrust)
     if (glideK > .6 && UI.leafGlider && UI.leafGlider.handsAt) {
       vm.updateMatrixWorld(true);
       UI.leafGlider.handsAt(hero, [R, Lh].map(H => H.root.localToWorld(new THREE.Vector3(0, .05, -.03))));
