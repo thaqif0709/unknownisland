@@ -347,10 +347,19 @@
         // The eye goes up and down with you, every jump included (the third-person camera smooths small
         // jumps away, camLift): on the ground it eases over steps (onto a rock, down off it); in the air
         // it's exact. At the frog's own eyes (FP_EYE: 1.72 m up, measured on the model; in a cave, under
-        // its roof), and down with the body as it squashes: crouching to jump (applyHop's squat, up to
-        // 22%) and landing (up to 18%) take the eyes with it, the body under the head being FP_BODY tall
-        const crouch = hop.charge >= 0 ? Math.min(1, hop.charge / CHARGE_FULL) * .22 : 0, squash = !hop.air && hop.land > 0 ? hop.land / .18 * .18 : 0;
-        let want = base + hop.y + FP_EYE - (crouch + squash) * FP_BODY;
+        // its roof), and down wherever its head goes down: crouching to jump, landing, sitting down (V,
+        // on the ground or a seat) and getting up again. That's read off the model itself (posed just
+        // above, hidden or not): how far the head is below where it is when you stand (fpHeadRest, kept
+        // up to date whenever you're simply standing or walking, so the walk's own bob doesn't count)
+        let drop = 0;
+        if (hero && hero.head) {
+          hero.head.getWorldPosition(fpV); const rel = fpV.y - hero.root.position.y;
+          const upright = !hop.air && hop.charge < 0 && !(hop.land > 0) && !(hero.sit > .05) && !sitting && !(hero.benchK > .05) && !climb && !UI.ride && !(hero.sleepK > .05);
+          if (fpHeadRest == null) fpHeadRest = rel;
+          else if (upright) fpHeadRest += (rel - fpHeadRest) * Math.min(1, dt * 3);   // (followed gently: no step as the last of sitting settles)
+          drop = Math.max(0, fpHeadRest - rel);
+        }
+        let want = base + hop.y + FP_EYE - drop;
         const roof = myCave ? Caves.caveHit(myCave, px, pz) : null;
         if (roof) want = Math.min(want, roof.roof - .25);
         fpEyeY = fpEyeY == null || hop.air || climb || glide || UI.ride ? want : fpEyeY + (want - fpEyeY) * Math.min(1, dt * 18);
