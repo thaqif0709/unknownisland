@@ -196,3 +196,21 @@ test('the View button (phones) switches to first person and back', async () => {
   await page.waitForTimeout(500);
   assert.equal(await shown(), true, 'and back behind your frog');
 });
+
+test('in first person each thing in your hand has its own move, and food comes up to your mouth', async () => {
+  await page.evaluate(() => document.getElementById('btnView').click());
+  await page.waitForTimeout(400);
+  const moves = {};
+  for (const k of ['axe', 'pickaxe', 'shovel', 'rod', 'torch', 'spear', 'sling', 'bow', 'berries', null]) {
+    await page.evaluate(k => window.UI.fpHandsDbg({ held: k }), k);
+    await page.waitForFunction(k => window.UI.fpHands().held === k, k, { timeout: 5000 });
+    moves[k] = await page.evaluate(() => window.UI.fpSwingFor());
+  }
+  assert.deepEqual(moves, { axe: 'chop', pickaxe: 'mine', shovel: 'dig', rod: 'cast', torch: 'raise', spear: 'thrust', sling: 'throw', bow: 'draw', berries: 'reach', null: 'reach' });
+  await page.evaluate(() => window.UI.fpHandsDbg({ held: 'berries', eat: .2 }));
+  await page.waitForTimeout(500);
+  assert.equal(typeof await page.evaluate(() => window.UI.eating()), 'number');
+  await page.evaluate(() => { window.UI.fpHandsDbg(null); document.getElementById('btnView').click(); });
+  await page.waitForTimeout(400);
+  assert.deepEqual(errors, []);
+});

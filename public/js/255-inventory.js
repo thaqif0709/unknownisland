@@ -228,6 +228,7 @@
     for (const b of pending) applyBite(b);
     lastInv = ''; renderInventory(); bagKey = ''; renderBag();
   });
+  UI.eating = () => (eatFrom < 0 ? -1 : (performance.now() - eatFrom) / 1000);   // seconds into this bite (-1: not eating): first person lifts it to your mouth (391-first-person-hands2.js)
   UI.consumable = consumable;   // the E prompt says "Hold E: ..." for it (230-actions.js)
   function eatStart() {
     const c = state === 'play' && !blocksInput() ? consumable() : null;
