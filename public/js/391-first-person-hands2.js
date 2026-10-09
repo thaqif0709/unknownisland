@@ -55,7 +55,17 @@
   // ---- poses in camera space: the wrist (p), the way the forearm points from elbow to wrist (f), the
   // way the thumb, and so a tool's head, points (u), and how closed the hand is (c) ----
   const P = (p, f, u, c = 1) => ({ p: new THREE.Vector3(...p), f: new THREE.Vector3(...f).normalize(), u: new THREE.Vector3(...u).normalize(), c });
-  // a rod or a spear, given the way it points (r): the fist turned so its grip runs along r (the thumb
+  // a pose turned on the wrist-and-elbow hinge: the forearm and the haft swung together in their own
+  // plane (about the palm's axis) by a radians (-: the head back over your shoulder, +: down in front),
+  // the wrist at p. A swing made only of these never rolls the tool over sideways.
+  // (the arm turns by only part of it, arm; the wrist does the rest, tipping the tool in the fist (w), so the elbow never swings up into view)
+  const WRIST = 1;
+  const hinge = (pose, a, p, arm = .35) => {
+    const u = pose.u.clone().addScaledVector(pose.f, -pose.u.dot(pose.f)).normalize(), ax = new THREE.Vector3().crossVectors(u, pose.f).normalize();
+    const o = P(p, pose.f.clone().applyAxisAngle(ax, a * arm).toArray(), u.applyAxisAngle(ax, a * arm).toArray(), pose.c);
+    o.w = a * (1 - arm); return o;   // (the rest of the turn in the wrist: the tool tipped in the fist, w)
+  };
+  // a spear or a shovel, given the way it points (r): the fist turned so its grip runs along r (the thumb
   // that way), and the forearm squared to it, as a wrist bends to hold a rod out ahead. (f should be
   // well off r: what's left of it, square to r, is where the forearm points.)
   const PR = (p, f, r) => { const o = P(p, f, r), R = o.u; o.f.addScaledVector(R, -o.f.dot(R)).normalize(); return o; };
@@ -65,9 +75,9 @@
     torch: P([.28, -.27, -.6], [-.28, .55, -1], [-.12, 1, -.18]),
     sword: P([.29, -.28, -.6], [-.3, .5, -1], [-.25, 1, -.45]),
     carry: P([.25, -.2, -.6], [-.25, .6, -1], [-.5, .85, .1], .7),
-    rod: PR([.25, -.28, -.6], [-.7, .45, -.55], [.1, .7, -.7]),           // up and out ahead
-    rodOut: PR([.22, -.27, -.62], [-.8, .35, -.5], [.06, .3, -1]),         // (a line out: the rod held out low over the water)
+    rod: P([.29, -.28, -.6], [-.3, .5, -1], [-.25, 1, -.45]),              // held as a sword is
   };
+  REST.rodOut = hinge(REST.rod, 1.3, [.27, -.24, -.64], .15);                   // (a line out: tipped forward, out over the water)
   // gliding: both hands up, fists round the leaf's vine lines (386 runs the lines down into them)
   const GLIDE_R = P([.27, -.06, -.5], [-.35, .35, -1], [0, 1, 0]), GLIDE_L = P([-.27, -.06, -.5], [.35, .35, -1], [0, 1, 0]);
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
@@ -78,7 +88,8 @@
     // (the strikes keep the forearm pointing on into the view, so it doesn't sweep across it, and the
     // head out ahead of the fist where you can see it bite)
     chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [.8, P([.28, -.2, -.64], [-.3, .55, -.8], [-.2, .8, -.55]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front)
-    mine: { dur: .6, keys: [[.36, P([.28, -.02, -.56], [.1, .7, -.7], [.1, .85, .5]), 'outQuad'], [.47, P([.2, -.12, -.68], [-.08, .55, -1], [-.05, .65, -.75]), 'inQuad'], [.56, P([.14, -.2, -.74], [-.6, .3, -.75], [-.25, -.35, -.9]), 'lin', 1], [.66, P([.14, -.22, -.74], [-.6, .28, -.75], [-.25, -.4, -.88]), 'lin'], [.82, P([.22, -.22, -.66], [-.35, .5, -.8], [-.2, .55, -.8]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front, not rolled over sideways)
+    // like hammering a nail: up over your shoulder, down onto the stone in front, and back up the same way
+    mine: { dur: .6, keys: [[.36, hinge(REST.fist, -.75, [.3, -.06, -.55], .7), 'outQuad'], [.54, hinge(REST.fist, 2.2, [.2, -.25, -.7], .1), 'inQuad', 1], [.64, hinge(REST.fist, 2.25, [.2, -.26, -.7], .1), 'lin'], [1, null, 'inOutSine']] },
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
     dig: { dur: .66, keys: [[.28, P([.26, -.12, -.6], [-.2, .6, -1], [-.05, 1, .05]), 'outQuad'], [.42, PR([.2, -.16, -.68], [-.85, .4, -.35], [-.1, .2, -1]), 'inQuad'], [.55, PR([.15, -.21, -.74], [-.85, .4, -.35], [-.15, -.5, -.85]), 'lin', 1], [.68, PR([.16, -.21, -.73], [-.85, .4, -.35], [-.15, -.45, -.88]), 'lin'], [.85, PR([.24, -.22, -.63], [-.8, .45, -.4], [-.1, .75, -.65]), 'inOutSine'], [1, null, 'inOutSine']] },   // (the blade forward and down into the ground, and back up the front)
     // a spear is thrust: drawn back, then straight out ahead
@@ -89,7 +100,7 @@
     draw: { dur: .6, keys: [[.3, P([.1, -.12, -.66], [-.25, .35, -1], [0, 1, .05]), 'inOutSine'], [.75, P([.1, -.13, -.66], [-.25, .35, -1], [0, 1, .05]), 'lin', 1], [1, null, 'inOutSine']] },
     raise: { dur: .55, keys: [[.45, P([.17, -.16, -.74], [-.15, .7, -1], [-.08, 1, -.42]), 'inOutSine'], [1, null, 'inOutSine']] },
     // the rod back over your shoulder, then flicked out ahead (and held there while the line's out)
-    cast: { dur: .6, keys: [[.35, PR([.3, -.1, -.52], [-.8, .3, -.4], [.1, .9, .45]), 'outQuad'], [.55, PR([.22, -.24, -.7], [-.85, .35, -.3], [.1, .2, -1]), 'inCubic'], [1, null, 'inOutSine']] },
+    cast: { dur: .6, keys: [[.35, hinge(REST.rod, -.6, [.31, -.1, -.54], .7), 'outQuad'], [.55, hinge(REST.rod, 1.4, [.26, -.24, -.66], .15), 'inCubic'], [1, null, 'inOutSine']] },
     reach: { dur: .45, keys: [[.3, P([.33, -.36, -.52], [-.22, .55, -1], [-.25, 1, .1], .85), 'outQuad'], [.55, P([.1, -.2, -.82], [-.12, .3, -1], [-.6, .7, .2], .12), 'inCubic'], [1, null, 'inOutSine']] },
   };
   const _m = new THREE.Matrix4(), _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _u = new THREE.Vector3();
@@ -107,6 +118,7 @@
     out.p.copy(prev[1].p).lerp(to.p, e);
     quatOf(prev[1], 1, qa); quatOf(to, 1, qb); out.q.copy(qa).slerp(qb, e);
     out.c = prev[1].c + (to.c - prev[1].c) * e;
+    out.w = (prev[1].w || 0) + ((to.w || 0) - (prev[1].w || 0)) * e;
     out.bite = !!k[3] && e > .85;
     return out;
   }
@@ -156,7 +168,7 @@
       const i = WG.itemInfo(key) || {};
       g.rotation.y = i.tool === 'pick' || i.kind === 'weapon' ? Math.PI / 2 : 0;   // (the pick's points, a blade's edge, the way it swings)
       g.scale.multiplyScalar(.72);
-      o.rotation.z = -Math.PI / 2;   // the head out of the thumb side of the fist
+      o.rotation.z = -Math.PI / 2; o.userData.z0 = o.rotation.z;   // the head out of the thumb side of the fist
       o.position.x = key === 'torch' ? .03 : .06;   // (a little of the handle shows under the fist)
       style = key === 'torch' ? 'torch' : key === 'rod' ? 'rod' : i.kind === 'weapon' ? 'sword' : 'fist';
       grip.add(o);
@@ -244,7 +256,7 @@
     walkK += ((moving ? 1 : 0) - walkK) * Math.min(1, dt * 5);
     const rest = style === 'rod' && UI.fishingLine && UI.fishingLine() ? REST.rodOut : REST[style];
     if (swing) { sample(swing, swingU, rest, cur); if (cur.bite) shakeT = .09; }
-    else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; }
+    else { cur.p.copy(rest.p); quatOf(rest, 1, cur.q); cur.c = rest.c; cur.w = rest.w || 0; }
     // eating or drinking (hold E: 255): what's in your hand comes up to your mouth, with a bite now and then
     const eatT = dbg && dbg.eat != null ? dbg.eat : style === 'carry' && UI.eating ? UI.eating() : -1;
     eatK += ((eatT >= 0 ? 1 : 0) - eatK) * Math.min(1, dt * 7);
@@ -278,6 +290,7 @@
       }
     }
     if (held) held.visible = glideK < .3;
+    if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (cur.w || 0) * WRIST;   // the wrist's share of a hinge
     if (glideK > .6 && UI.leafGlider && UI.leafGlider.handsAt) {
       vm.updateMatrixWorld(true);
       UI.leafGlider.handsAt(hero, [R, Lh].map(H => H.root.localToWorld(new THREE.Vector3(0, .05, -.03))));
