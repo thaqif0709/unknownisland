@@ -7,6 +7,7 @@
   let running = false, runToggle = false;
   let px = SPAWN.x, pz = SPAWN.z, face = Math.PI, cooldown = 0, deadT = 0, deathInfo = null;
   let yaw = 0, pitch = .55, camDist = 9;
+  let firstPerson = false, fpPush = 0, fpHid = false;   // seeing through the frog's own eyes (zoomed in past the nearest view: 300's zoomBy, 390's camera)
   let warnedNightDay = 0, target = null;
   let hero = null;
   const remotes = new Map();        // id -> { name, remote, av, tag }

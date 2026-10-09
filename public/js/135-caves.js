@@ -224,6 +224,7 @@
   // ducking under the roof, otherwise pulled in towards you.
   const camTo = new THREE.Vector3();
   function caveCamera() {
+    if (firstPerson && WG.feature('firstperson') && state === 'play') return;   // (through your own eyes, you're already inside the tunnel: 390-loop.js)
     const f = myFloor(), head = f + 1.3 + (camLift || 0);
     camTo.copy(camera.position);
     for (let k = 1; k >= 0; k -= .05) {
@@ -297,15 +298,15 @@
     // torches: yours, then the nearest others (with the torchlight flag, 138-torches.js lights them everywhere)
     if (WG.feature('torchlight')) { torchLights.forEach(l => { l.intensity = 0; }); return; }
     const lit = [];
-    const mine = torchOf(hero); if (mine) lit.push(mine);
+    const fp = UI.fpFlame && UI.fpFlame(), mine = fp || torchOf(hero); if (mine) lit.push(mine);   // (in first person, the flame in your hands: 391)
     remotes.forEach(r => { const f = torchOf(r.av); if (f) lit.push(f); });
     const now = performance.now() / 1000, big = WG.feature('cavelooks') ? 1.2 : 1;   // (with the caves dressed, a torch throws its light further: 137-cave-looks.js)
     torchLights.forEach((l, i) => {
       const f = lit[i];
       if (!f) { l.intensity = 0; return; }
-      f.getWorldPosition(torchV); l.position.copy(torchV); l.position.y += .15;
+      f.getWorldPosition(torchV); l.position.copy(torchV); const k = f === fp ? UI.fpLight(l.position) : (l.position.y += .15, 1);   // (a flame in your hands lights the way ahead, not them: 391)
       l.distance = 13 * (big > 1 ? 1.25 : 1);
-      l.intensity = (1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12) * big;
+      l.intensity = k * (1.5 + Math.sin(now * 13 + i * 2) * .18 + Math.sin(now * 7.3 + i) * .12) * big;
       f.scale.set(1, 1 + Math.sin(now * 17 + i) * .18, 1);
     });
   });

@@ -155,6 +155,7 @@
       bosses: true,      // C0: region bosses: summoned by a finished chain, an arena, phases, winning opens the next region
       rafts: true,       // P10: rafts on the sea and rivers (two frogs to one), zip lines anyone can ride
       fishing: true,     // P7 fishing: rods, casting, bites, P8's minigames to land them, cooking
+      firstperson: true, // zoom in past the nearest view (Ctrl+wheel or a pinch with mouse-look; the wheel without) and you see through the frog's eyes; zoom out to come back
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived

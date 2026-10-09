@@ -337,6 +337,16 @@
       // so the view follows that straight (smoothing it against the ground made it bob over every bump)
       if (flying) camLift = hop.y;
       const py = base + camLift;
+      if (firstPerson && WG.feature('firstperson') && state === 'play') {
+        // through the frog's own eyes: at its head, looking where the camera faces (pitch .35, a little
+        // above the third-person default, is level), the frog itself hidden so it isn't in the way
+        const a = clamp((.35 - pitch) * 1.3, -1.35, 1.35), fx = -Math.sin(yaw), fz = -Math.cos(yaw), ey = py + (myCave ? 1.0 : 1.15);
+        camera.position.set(px + fx * .12, ey, pz + fz * .12);
+        if (tremor > 0) { tremor -= dt; const k = Math.min(1, tremor) * .05; camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; }
+        camera.lookAt(camera.position.x + fx * Math.cos(a), ey + Math.sin(a), camera.position.z + fz * Math.cos(a));
+        if (hero && hero.root.visible) { hero.root.visible = false; fpHid = true; }
+      } else {
+      if (fpHid && hero) { hero.root.visible = true; fpHid = false; }
       const up = Math.max(0, LOW - pitch), orbit = Math.max(pitch, LOW - up * .12);
       const dist = camDist * (1 - Math.min(up, 1) * .45);
       const cx = px + Math.sin(yaw) * Math.cos(orbit) * dist;
@@ -346,6 +356,7 @@
       camera.position.set(cx, cy, cz);
       if (tremor > 0) { tremor -= dt; const k = Math.min(1, tremor) * .07; camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; }
       camera.lookAt(px, py + 1.3 + Math.tan(Math.min(up * 1.1, 1.3)) * dist, pz);
+      }
     }
 
     for (const fn of UI.frameFns) {   // (one part that throws doesn't stop the frame: reported once, the rest still run)

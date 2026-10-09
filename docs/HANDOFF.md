@@ -1142,7 +1142,18 @@ keeps an Esc that closed a panel from also opening settings when the browser fre
 projected each frame onto `target` (what E would use), or 2.2 m in front of you, but stays
 hidden (players found it in the way) unless a `UI.crosshair.hittable` function says something
 you can hit is aimed at (P6). `html.inkcursor` swaps every cursor for an inked one. The wheel
-cycles the hotbar (`wheelSlot`, 40 units per step) and Ctrl + wheel zooms. Tests:
+cycles the hotbar (`wheelSlot`, 40 units per step) and Ctrl + wheel zooms. Zooming goes
+through `zoomBy` (300): at the nearest 5 m, pushing in a little more (`FP.PUSH_IN` m of zoom)
+sets `firstPerson` (flag `firstperson`), and pushing out (`PUSH_OUT`) clears it; 390 then puts the
+camera at the frog's head looking along yaw and pitch (`(.35 - pitch) * 1.3`, so .35 is level) and
+hides your own frog, and 135's cave camera leaves it alone. In its place 391-first-person-hands.js
+draws two forearms and webbed hands (skin and cloak from `hero.look`) in a group copied to the
+camera each frame, with `heldModel` in the right palm at .6 scale, turned each frame by the arm's
+inverse so it stands up in view (torch, lamp and oil as built, held out in front; tools and swords
+flipped up from hanging). They sway with `hero.walk`, dip on `hop.land`, rise with the jump charge
+and the glide, and the right arm swings with `hero.swingT`. The torchlight (135, 138) asks
+`UI.fpFlame()` for the flame in your hand and `UI.fpLight(pos)` puts the light 2.4 m ahead of
+you (beside your eyes it glares off the hands), dimmed by day. Tests:
 `tests/browser/mouselook.test.js` (runs its server with `FEATURES=mouselook`).
 
 ## Feature flags and migrations

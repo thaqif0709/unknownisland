@@ -141,5 +141,22 @@ test('the wheel steps through the hotbar; Ctrl+wheel zooms', async () => {
   await page.keyboard.up('Control');
   await page.waitForTimeout(500);
   assert.ok((await dist()) > d0 + 1, 'zoomed out');
+  // all the way in, and a little further: first person (flag firstperson), the frog hidden; out again, back behind it
+  const shown = () => page.evaluate(() => window.__dbg.hero().root.visible);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 8; i++) await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(800);
+  assert.ok((await dist()) < .5, 'the camera at the frog\'s eyes');
+  assert.equal(await shown(), false, 'your own frog hidden');
+  const hands = await page.evaluate(() => window.UI.fpHands());
+  assert.ok(hands.shown && hands.parts > 0, 'your hands in front of you instead');
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 2; i++) await page.mouse.wheel(0, 100);
+  await page.keyboard.up('Control');
+  await page.waitForTimeout(800);
+  assert.ok((await dist()) > 3, 'back behind it');
+  assert.equal(await shown(), true);
+  assert.equal((await page.evaluate(() => window.UI.fpHands())).shown, false, 'and the hands gone');
   assert.deepEqual(errors, []);
 });
