@@ -112,7 +112,7 @@
     // the lines: from each end of the bar down to the hand, in the glider's own space
     av.root.updateMatrixWorld(true);
     _inv.copy(G.g.matrixWorld).invert();
-    [av.armL, av.armR].forEach((arm, i) => {
+    (av.flip ? [av.armR, av.armL] : [av.armL, av.armR]).forEach((arm, i) => {   // (left end to left hand: a right-handed frog is drawn mirrored, 120)
       lineTo(G, i, _h.set(0, -.42, .01).applyMatrix4((arm.userData.hand || arm).matrixWorld).applyMatrix4(_inv));
       G.lines[i].visible = G.loops[i].visible = k > .6;
     });

@@ -202,6 +202,7 @@
       limbs: { chest, torso, poncho, bagPivot, sac, lids, torso0: torso.scale.clone(), mv: 0, elbow: 0, shut: 0, crouch: 1, blinkAt: 2 + Math.random() * 3, ph: 0, gm: 0, run: 0 } };
     av.armL.rotation.z = -.18; av.armR.rotation.z = .18;
     av.armR.rotation.order = 'YXZ';
+    rightHanded(av);
     shadows(root);
     scene.add(root);
     return av;
