@@ -65,7 +65,8 @@ Environment*). Existing players aren't affected.
   and **Ctrl + wheel** zooms (mouse-look, the `mouselook` flag, on). Zoom in past the nearest
   view for first person, with your frog's hands and what you hold in view; out again to come back
   (the `firstperson` flag, on).
-  Walk into a tall palm or a cliff to climb it (**W**/**S**, **Space** lets go), and hold
+  Jump at a tall palm or a cliff to climb it (**W**/**S**, **Space** lets go; the `jumpclimb` flag, on:
+  without it, walking into one grabs it), and hold
   **Space** while falling from high up to glide with your cloak (the `travel` flag, on).
   **I** opens your 30-slot bag (phones: **Bag**): drag stacks between it and the hotbar.
   Coconuts and berries go in it, and holding **E** with one in hand eats it (the `slots` flag,

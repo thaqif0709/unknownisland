@@ -179,8 +179,9 @@
         // (and none while gliding: the glide's drift carries you, steered by the keys)
         const spd = glide ? 0 : ((myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1 && !onDeck()) && !myPatches.includes('tide_shell') ? RULES.WADE_SPEED : RULES.WALK_SPEED) * WG.speedMult(running, nrg.exhausted) * Math.min(1, l) * (hop.air ? .6 : 1);
         let nx = px + dx * spd * dt, nz = pz + dz * spd * dt;
-        if (l > .08 && !leaping && tryGrab(dx / l, dz / l)) { nx = px; nz = pz; }   // walked into a climbable trunk or cliff: grab it
-        else if (cliffBlocks(nx, nz)) { nx = px; nz = pz; }   // too steep to walk up
+        if (l > .08 && (!leaping || jumpClimb()) && tryGrab(dx / l, dz / l)) { nx = px; nz = pz; }   // walked (or, with jumpclimb, jumped) into a climbable trunk or cliff: grab it
+        else if (cliffBlocks(nx, nz)) { nx = px; nz = pz; if (l > .08) climbHintAt(dx / l, dz / l); }   // too steep to walk up
+        else if (l > .08 && !hop.air) climbHintAt(dx / l, dz / l);   // (with jumpclimb: walking at a tall palm says how to climb it)
         if (leaping) { nx += hop.fx * hop.fwd * dt; nz += hop.fz * hop.fwd * dt; }   // a charged jump carries you forward
         // caves (W9): their walls, and the way in and out at the mouth; slide along walls
         let cs = caveStep(nx, nz);
