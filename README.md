@@ -65,7 +65,7 @@ Environment*). Existing players aren't affected.
   and **Ctrl + wheel** zooms (mouse-look, the `mouselook` flag, on). Zoom in past the nearest
   view for first person, with your frog's hands and what you hold in view (gripped, with a swing for
   each job: the `fphands2` flag, on); you face where you look; out again to come back (the
-  `firstperson` flag, on).
+  `firstperson` flag, on). Your frog holds things in its right hand (`righthand`).
   Jump at a tall palm or a cliff to climb it (**W**/**S**, **Space** lets go; the `jumpclimb` flag, on:
   without it, walking into one grabs it), and hold
   **Space** while falling from high up to glide with your cloak (the `travel` flag, on).

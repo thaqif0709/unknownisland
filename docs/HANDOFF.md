@@ -1198,7 +1198,14 @@ back onto the frog next frame), a little lower and further forward so its bar sh
 run down to your first-person fists (`UI.leafGlider.handsAt`), raised to grip them while you glide.
 The swing in first person is chosen by what's held, not by the swing's kind (an axe chops, a pickaxe
 mines, a shovel digs, the rod casts); the held model is always `hero.heldKey`, never 120's stand-in
-swing tool, which now only appears for an empty hand. `UI.fpRodTip` gives the rod's tip to 393's lines. Also in
+swing tool, which now only appears for an empty hand. `UI.fpRodTip` gives the rod's tip to 393's lines.
+The rod is not held like a haft (its head out of the thumb side, square to the forearm): its poses (`PR`)
+give the way the rod itself points, and `rodAim` turns it onto that every frame, reel underneath, so with a
+line out it reaches ahead over the water instead of lying across the view.
+Third person is right-handed (flag `righthand`): a frog faces +z, so the arm built at +x and named `armR`
+(the one that holds things) was its left. `rightHanded` (120) puts a group with `scale.x = -1` between
+the root and the body, so the whole frog is drawn mirrored and every pose stays as written. Two
+things allow for it through `av.flip`: the head turning to the camera (124) and the glider's lines (386). Also in
 first person (390): the eye is at the frog's own eyes (`FP_EYE`, 1.72 m, measured on the model; in
 a cave, kept under the roof) and follows `hop.y` exactly, so you see your own jumps (`fpEyeY`, eased on
 the ground over steps), and goes down wherever the model's head goes (crouching to jump, landing, sitting on the ground or a

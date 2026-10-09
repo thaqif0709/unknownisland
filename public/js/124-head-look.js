@@ -23,7 +23,7 @@
     const L = av._look || (av._look = [0, 0]), k = Math.min(1, dt * 8);
     L[0] += (want[0] - L[0]) * k; L[1] += (want[1] - L[1]) * k;
     if (av.sleeping || av.atk) return;   // (asleep, or a sword move holding the head: as posed)
-    av.head.rotation.y = (av.limbs ? av.head.rotation.y : 0) + L[0];   // (the frog with limbs sways its head each frame, 121; the first frog doesn't, so set, not added)
+    av.head.rotation.y = (av.limbs ? av.head.rotation.y : 0) + L[0] * (av.flip || 1);   // (mirrored, right-handed: 120's rightHanded) (the frog with limbs sways its head each frame, 121; the first frog doesn't, so set, not added)
     av.head.rotation.x += L[1];
   }
   UI.net.on('snap', m => { for (const e of m.p) { const r = remotes.get(e[0]); if (r) r.av.lookTo = e.length > 10 ? [e[9], e[10]] : null; } });

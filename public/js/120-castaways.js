@@ -121,6 +121,15 @@
     shadows(g);
     return g;
   }
+  // Right-handed (flag righthand). A frog faces +z, so the arm built at +x and called armR, the one that
+  // holds things, is really on its left. Rather than rebuild it the other way round, the whole body is
+  // drawn mirrored (a group with scale.x -1 between the root and the body): every pose and swing is the
+  // same, just the other way round, and what it holds is in its right hand. (Turning the head, 124,
+  // and the glider's lines, 386, allow for it: av.flip.)
+  function rightHanded(av) {
+    if (!WG.feature('righthand')) return;
+    const flip = new THREE.Group(); flip.scale.x = -1; av.root.add(flip); flip.add(av.body); av.flip = -1;
+  }
   // Put an item's model in the right hand: as before, or (flag swords2) a sword, axe or pickaxe
   // in the closed fist, pointing forward, a sword's flat side out (122-sword-moves.js).
   function holdIn(av, key) {
@@ -284,6 +293,7 @@
     const av = { root, body, head, legL, legR, armL, armR, walk: 0, swingT: 0, hoodUp, hoodDown, sit: 0, eyesOpen: eyesO, eyesShut: eyesS, cloak, look: L };
     av.armL.rotation.z = -.18; av.armR.rotation.z = .18;
     av.armR.rotation.order = 'YXZ';   // yaw applies after the pitch, so a chop can sweep sideways (same pose as before while y is 0)
+    rightHanded(av);
     shadows(root);
     scene.add(root);
     return av;
