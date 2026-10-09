@@ -158,6 +158,7 @@
       fishing: true,     // P7 fishing: rods, casting, bites, P8's minigames to land them, cooking
       firstperson: true, // zoom in past the nearest view (Ctrl+wheel or a pinch with mouse-look; the wheel without) and you see through the frog's eyes; zoom out to come back
       fphands2: true,    // first person: the right hand grips what it holds in a fist, a swing for each job (chop, pick, slash, dig) wound up and eased back, the hands lag a little behind the look and land; off: the first hands (391-first-person-hands2.js)
+      headlook: true,    // your frog's head turns to look where the camera looks (and tilts with it), and friends see it (124-head-look.js)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived

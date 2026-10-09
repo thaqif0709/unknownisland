@@ -37,6 +37,21 @@ test('walking moves you, and everyone sees it', async () => {
   assert.ok(!a.messages.some(m => m.t === 'correct' && m.x !== start.x), 'walking pace is never corrected');
 });
 
+test('where your head looks goes to everyone (flag headlook), kept within reach', async () => {
+  const a = await server.join('look'), b = await server.join('watch');
+  const at = landNear(WG.SPAWN);
+  await a.test('place', at);
+  a.send({ t: 'pos', x: at.x, z: at.z, face: 0, moving: false, sprint: false, cam: 0, look: [.8, -.3] });
+  await sleep(300);
+  let row = b.snap.p.find(q => q[0] === a.id);
+  assert.deepEqual([row[9], row[10]], [.8, -.3]);
+  a.send({ t: 'pos', x: at.x, z: at.z, face: 0, moving: false, sprint: false, cam: 0, look: [9, -9] });   // (too far round: held to what a neck does)
+  await sleep(300);
+  row = b.snap.p.find(q => q[0] === a.id);
+  assert.deepEqual([row[9], row[10]], [1.2, -.5]);
+  a.close(); b.close();
+});
+
 test('moving too far at once is pulled back', async () => {
   const a = await server.join('fast');
   const start = landNear(WG.SPAWN);

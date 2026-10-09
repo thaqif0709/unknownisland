@@ -449,7 +449,9 @@ carries you out over the drop. The server (`players.js`) takes `pose: 'climb' | 
 `pos`: a glide may drift at `TRAVEL.GLIDE_SPEED`, `stand` may go up to `TRAVEL.MAX_HEIGHT`,
 both use energy (`WG.stepEnergy(p, dt, sprint, drain)`, the same on both sides), and each
 snapshot row gets a 9th value (after W9's cave), the pose (0, 1 climbing, 2 gliding, 3 flying in creative), which the browser plays
-back with `poseTravel`.
+back with `poseTravel`. With the `headlook` flag, `pos` may carry `look: [yaw, pitch]` (the head's
+turn and tilt, held to ±1.2 and ±0.5 rad) and each row gets a 10th and 11th value, those two
+(124-head-look.js).
 
 ## 13. Minigames (P8)
 
