@@ -346,8 +346,13 @@
         // above the third-person default, is level), the frog itself hidden so it isn't in the way
         // The eye goes up and down with you, every jump included (the third-person camera smooths small
         // jumps away, camLift): on the ground it eases over steps (onto a rock, down off it); in the air
-        // it's exact; a landing dips it a little
-        const want = base + hop.y + (myCave ? 1.0 : 1.15) - (hop.land || 0) * .25;
+        // it's exact. At the frog's own eyes (FP_EYE: 1.72 m up, measured on the model; in a cave, under
+        // its roof), and down with the body as it squashes: crouching to jump (applyHop's squat, up to
+        // 22%) and landing (up to 18%) take the eyes with it, the body under the head being FP_BODY tall
+        const crouch = hop.charge >= 0 ? Math.min(1, hop.charge / CHARGE_FULL) * .22 : 0, squash = !hop.air && hop.land > 0 ? hop.land / .18 * .18 : 0;
+        let want = base + hop.y + FP_EYE - (crouch + squash) * FP_BODY;
+        const roof = myCave ? Caves.caveHit(myCave, px, pz) : null;
+        if (roof) want = Math.min(want, roof.roof - .25);
         fpEyeY = fpEyeY == null || hop.air || climb || glide || UI.ride ? want : fpEyeY + (want - fpEyeY) * Math.min(1, dt * 18);
         const a = clamp((.35 - pitch) * 1.3, -1.35, 1.35), fx = -Math.sin(yaw), fz = -Math.cos(yaw), ey = fpEyeY;
         camera.position.set(px + fx * .12, ey, pz + fz * .12);
