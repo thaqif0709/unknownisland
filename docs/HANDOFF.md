@@ -118,7 +118,9 @@ automatically from `main`. Env vars are set in Render.
   did read the levelled ground (with `settlement` on), which renumbered the live island's forage
   (465 things from the first mushroom on; its trees, rocks and bushes happened not to move);
   migration 0014 moved what was saved then onto the natural-ground ids (matched by type and
-  spot), using `generateObjects(seed, { levelled: true })`, which exists only for it. Lanterns
+  spot), using `generateObjects(seed, { levelled: true })`, which exists only for it (and 0015).
+  Only island 2 (`DEFAULT_ISLAND`) was ever played on that layout, so 0015 puts back what 0014
+  moved on any other island (island 1, kept but never loaded). Lanterns
   (`generateLanterns`) and carvings read the natural ground too.
   `tests/server/layout-stable.test.js` checks that the settlement flag moves nothing.
 - **The server sends the object list** in the welcome message instead of each client
