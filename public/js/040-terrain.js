@@ -5,13 +5,17 @@
   const C = h => new THREE.Color(h);
   const cSand = C(0xE9D7AE), cWet = C(0xD4BE92), cDeep = C(0x7E9EAE), cGrassA = C(0xA3B27E), cGrassB = C(0x7F9A64),
     cForest = C(0x6F8A5A), cHigh = C(0x9AA283), cRock = C(0xA9A193), cMoss = C(0x7C9A6B), cSnow = C(0xF1F4F6);
+  // (flag grass3: the ground under the field of blades, 092, is the blades' own deep greens, so where
+  // the field thins out far off the land carries on the same colour)
+  const cGrassA3 = C(0x6FA83A), cGrassB3 = C(0x528F2A), cForest3 = C(0x4E7A32);
   const tmp = new THREE.Color();
   function smoothT(a, b, x) { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
   function colorAt(x, z, h) {
     if (h < .05) return tmp.copy(cWet).lerp(cDeep, clamp(-h / 2.5, 0, 1));
-    if (h < .95) return tmp.copy(cSand).lerp(cGrassA, smoothT(.75, .95, h));
-    tmp.copy(cGrassA).lerp(cGrassB, fbm(x * .12 + 5, z * .12));
-    tmp.lerp(cForest, smoothT(.46, .56, WG.forestMask(x, z)) * .7);
+    const g3 = WG.feature('grass3'), gA = g3 ? cGrassA3 : cGrassA;
+    if (h < .95) return tmp.copy(cSand).lerp(gA, smoothT(.75, .95, h));
+    tmp.copy(gA).lerp(g3 ? cGrassB3 : cGrassB, fbm(x * .12 + 5, z * .12));
+    tmp.lerp(g3 ? cForest3 : cForest, smoothT(.46, .56, WG.forestMask(x, z)) * .7);
     tmp.lerp(cHigh, smoothT(8, 11, h));
     tmp.lerp(cRock, smoothT(14, 18, h) * .9);
     const sp = WG.nearestSpring(x, z); if (Math.hypot(x - sp.x, z - sp.z) < 6) tmp.lerp(cMoss, .4);

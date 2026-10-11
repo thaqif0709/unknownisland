@@ -2,6 +2,7 @@
   // Illustration look: the scene is drawn once for colour + depth and once for
   // normals; a full-screen pass then inks every silhouette and crease with a
   // thick dark line and adds a little paper grain.
+  const GRASS_ALPHA = .7;   // the field of grass blades (092) writes this alpha: no ink lines on its pixels (each blade would get one)
   const colorRT = new THREE.WebGLRenderTarget(2, 2);
   colorRT.depthTexture = new THREE.DepthTexture(2, 2);
   colorRT.depthTexture.type = THREE.UnsignedIntType;
@@ -70,7 +71,7 @@
         float bay = bayer(floor(gl_FragCoord.xy / 2.));
         // ---- ink lines (they blow out wider as dread rises) ----
         float e = 0.;
-        if (!sky) {
+        if (!sky && abs(c4.a - ${GRASS_ALPHA.toFixed(2)}) > .05) {   // (not on the grass blades: 092)
           vec3 n0 = nrm(uv);
           vec2 o = width * (1. + dread * 1.3) / res;
           for (int i = 0; i < 4; i++) {
