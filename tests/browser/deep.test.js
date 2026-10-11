@@ -14,6 +14,26 @@ const errors = [];
 const send = m => page.evaluate(m => window.__dbg.send(m), m);
 let tid = 9950;
 const test_ = (what, args = {}) => send({ t: 'test', do: what, id: tid++, ...args });
+// Put your frog at x, z (in a cave, with under) and make sure it stays there. A position the page sent
+// just before the server moved you can arrive after it, and the server, taking it for a step from
+// where it put you, pulls you most of a metre back the way you came: so place again until you stay put.
+async function placeAt(x, z, under) {
+  for (let i = 0; i < 5; i++) {
+    await test_('place', under === undefined ? { x, z } : { x, z, under });
+    await page.waitForTimeout(700);
+    const ok = await page.evaluate(([x, z]) => { const p = window.__dbg.pos(); return Math.hypot(p.x - x, p.z - z) < .1; }, [x, z]);
+    if (ok) { await page.waitForTimeout(300); if (await page.evaluate(([x, z]) => { const p = window.__dbg.pos(); return Math.hypot(p.x - x, p.z - z) < .1; }, [x, z])) return; }
+  }
+  throw new Error(`couldn't place the frog at ${x}, ${z}`);
+}
+// One step, as the page takes it (past the cave's checks), and tell the server at once. The page only
+// sends where you are once a frame, and drawn in software here a frame can take a second: the server
+// would see you several steps further in at once, not through the mouth, and put you back outside.
+const step = (x, z) => page.evaluate(([x, z]) => {
+  const k = window.__dbg.cave().walk(x, z), c = window.__dbg.cave().in;
+  if (k !== 'block') window.__dbg.send({ t: 'pos', x, z, face: 0, moving: true, sprint: false, cam: 0, under: c || undefined });
+  return k;
+}, [x, z]);
 
 before(async () => {
   server = await startServer({ env: { FEATURES: 'streaming,bigworld,caves,slots,bosses,region-stair,region-wood,deep' } });
@@ -53,12 +73,21 @@ test('the caves are dressed (flag cavelooks): rock round every mouth, and the se
 test('the tide doesn’t shut the sea cave (cavetide off): walk in at high tide, no water inside', async () => {
   await test_('time', { at: Caves.CAVE.TIDE.PHASE });   // high tide
   const N = await page.evaluate(() => window.__dbg.cave().caves.find(c => c.id === 'seacave').nodes.slice(0, 12).map(n => ({ x: n.x, z: n.z })));
-  await test_('place', { x: N[0].x, z: N[0].z });
-  await page.waitForTimeout(800);
-  let last = null;
-  for (const q of N) last = await page.evaluate(([x, z]) => window.__dbg.cave().walk(x, z), [q.x, q.z]);
+  await placeAt(N[0].x, N[0].z);
+  // walk in at walking pace, as the next test does: a jump of metres at once would be too fast for the
+  // server, which puts you back outside
+  let last = null, at = N[0];
+  for (const q of N.slice(1)) {
+    for (let i = 1; i <= 6; i++) {
+      last = await step(at.x + (q.x - at.x) * i / 6, at.z + (q.z - at.z) * i / 6);
+      await page.waitForTimeout(110);
+    }
+    at = q;
+  }
   assert.notEqual(last, 'block', 'nothing stops you on the way in');
   assert.equal(await page.evaluate(() => window.__dbg.cave().in), 'seacave');
+  await page.waitForTimeout(800);
+  assert.equal(await page.evaluate(() => window.__dbg.cave().in), 'seacave', 'and the server agreed');
   assert.equal(await page.evaluate(() => window.__dbg.cave().level), null, 'no water in it');
   assert.deepEqual(errors, []);
 });
@@ -70,14 +99,14 @@ test('from the sea cave into the Deep', async () => {
   await test_('time', { at: Caves.CAVE.TIDE.PHASE + .5 });   // low tide
   await test_('set', { health: 100, hunger: 100, thirst: 100 });
   const j = deep.joins.find(q => q.cave === 'seacave');
-  await test_('place', { x: j.x, z: j.z, under: 'seacave' });
+  await placeAt(j.x, j.z, 'seacave');
   await page.waitForFunction(() => window.__dbg.cave().in === 'seacave', null, { timeout: 5000 });
-  // walk along it at walking pace (the page sends where you are as you go)
+  // walk along it at walking pace
   let at = { x: j.x, z: j.z };
   for (const q of deep.n.slice(1)) {
     for (let i = 1; i <= 6; i++) {
       const x = at.x + (q.x - at.x) * i / 6, z = at.z + (q.z - at.z) * i / 6;
-      await page.evaluate(([x, z]) => window.__dbg.cave().walk(x, z), [x, z]);
+      await step(x, z);
       await page.waitForTimeout(110);
     }
     at = q;
