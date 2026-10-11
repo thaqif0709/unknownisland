@@ -86,16 +86,23 @@ test('the tide doesn’t shut the sea cave (cavetide off): walk in at high tide,
   await test_('time', { at: Caves.CAVE.TIDE.PHASE + .25 });
   assert.ok(Caves.tideLevel(Caves.CAVE.TIDE.PHASE + .25) >= Caves.CAVE.TIDE.HIGH - .01, 'a high tide');
   const N = await page.evaluate(() => window.__dbg.cave().caves.find(c => c.id === 'seacave').nodes.slice(0, 12).map(n => ({ x: n.x, z: n.z })));
-  await placeAt(N[0].x, N[0].z);
   // walk in at walking pace, as the next test does: a jump of metres at once would be too fast for the
-  // server, which puts you back outside
-  let last = null, at = N[0];
-  for (const q of N.slice(1)) {
-    for (let i = 1; i <= 6; i++) {
-      last = await step(at.x + (q.x - at.x) * i / 6, at.z + (q.z - at.z) * i / 6);
-      await page.waitForTimeout(110);
+  // server, which puts you back outside. Now and then (about one run in eight, drawn in software) the
+  // server still holds the frog a few metres from where the test put it, and pulls it back there
+  // before it reaches the mouth; so it's put at the mouth and walks in again, up to three times. (The
+  // tide shutting the cave would block every try: the checks below still catch that.)
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await placeAt(N[0].x, N[0].z);
+    let at = N[0];
+    for (const q of N.slice(1)) {
+      for (let i = 1; i <= 6; i++) {
+        last = await step(at.x + (q.x - at.x) * i / 6, at.z + (q.z - at.z) * i / 6);
+        await page.waitForTimeout(110);
+      }
+      at = q;
     }
-    at = q;
+    if (await page.evaluate(() => window.__dbg.cave().in) === 'seacave') break;
   }
   assert.notEqual(last, 'block', 'nothing stops you on the way in');
   assert.equal(await page.evaluate(() => window.__dbg.cave().in), 'seacave');
