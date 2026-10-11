@@ -17,7 +17,8 @@
       THIN: .28,            // thickness past NEAR (of the full count), the blades there wider
       DENSITY: 48,          // blades per square metre, close by
       HEIGHT: [.3, .62],    // m: short to tall patches
-      PUSH: .85,            // m: how far round a frog the blades lean away
+      PUSH: 1.25,           // m: how far round a frog the blades lean away
+      TRAIL: .9,            // s: behind a moving frog the blades spring back upright, swinging past it and back, for this long
     };
     const mult = () => (prefs.quality === 'high' ? 1 : prefs.quality === 'low' ? .4 : coarse ? .5 : .8);   // fewer blades on phones and Low
 
@@ -42,7 +43,7 @@
     }
 
     // ---- the material: the toon one, with the wind, the frogs pushing through and the thinning out in its vertex shader ----
-    const MAXP = 6;
+    const MAXP = 12;   // (frogs and the trail behind each moving one)
     const U = {
       gTime: { value: 0 }, gCenter: { value: new THREE.Vector2() }, gWind: { value: 1 },
       gLod: { value: new THREE.Vector3(F.NEAR - 4, F.NEAR + 3, F.THIN) }, gFar: { value: new THREE.Vector2(F.FAR - 7, F.FAR) },
@@ -74,8 +75,9 @@
         // frogs walking through: the blades lean away from them
         for (int i = 0; i < ${MAXP}; i++) {
           vec2 dd = root.xz - gPush[i].xy; float l = length(dd);
-          push += dd / max(l, .001) * (1.0 - smoothstep(0.0, gPush[i].z, l)) * gPush[i].w * t * t * H * 1.3;
+          push += dd / max(l, .001) * (1.0 - smoothstep(0.0, gPush[i].z, l)) * gPush[i].w * t * t * H * 2.4;
         }
+        push *= min(1.0, .95 * H / max(length(push), .001));   // (bent well over, never flat on the ground)
         wp.xz += push * keep;
         wp.y -= dot(push, push) * .35 / max(H, .1) * keep;   // (bent over, it reaches less high)
         vec4 mvPosition = modelViewMatrix * wp;
@@ -197,6 +199,7 @@
     }
     function clearAll() { live.clear(); if (mesh) { mesh.count = 0; mesh.visible = false; } }
 
+    const trails = new Map();   // frog id -> where it was lately
     let check = 0, lastMult = 0, dirty = false, want = new Map(), todo = [], sinceFill = 0, BUDGET = 3;
     UI.net.on('welcome', () => { cellCache.clear(); clearAll(); });   // (the ground may have changed)
     UI.onFrame(dt => tick(dt));
@@ -206,10 +209,25 @@
       // the frogs pushing through: you and the nearest others
       const cxp = Cut.on && Cut.focus ? Cut.focus.x : px, czp = Cut.on && Cut.focus ? Cut.focus.z : pz;
       U.gCenter.value.set(cxp, czp);
-      const P = U.gPush.value, near = [];
-      if (hero && hero.root.visible !== false) near.push(hero.root.position);
-      remotes.forEach(rm => { const p = rm.av && rm.av.root.position; if (p && Math.abs(p.x - px) < F.FAR && Math.abs(p.z - pz) < F.FAR) near.push(p); });
-      for (let i = 0; i < MAXP; i++) { const p = near[i]; if (p) P[i].set(p.x, p.z, F.PUSH, 1); else P[i].set(0, 0, 0, 0); }
+      // where each frog is pushes the blades away; where it just was, they spring back, swinging past
+      // upright and back a few times as it settles (a trail behind a frog walking through)
+      const P = U.gPush.value, frogs = [];
+      if (hero && hero.root.visible !== false) frogs.push(['me', hero.root.position]);
+      remotes.forEach((rm, id) => { const p = rm.av && rm.av.root.position; if (p && Math.abs(p.x - px) < F.FAR && Math.abs(p.z - pz) < F.FAR) frogs.push([id, p]); });
+      const pushes = [];
+      for (const [id, p] of frogs) {
+        let tr = trails.get(id);
+        if (!tr) trails.set(id, tr = { pts: [], at: 0 });
+        tr.pts.forEach(q => { q.age += dt; });
+        tr.pts = tr.pts.filter(q => q.age < F.TRAIL);
+        tr.at -= dt;
+        const last = tr.pts[tr.pts.length - 1];
+        if (tr.at <= 0 && (!last || Math.hypot(p.x - last.x, p.z - last.z) > .3)) { tr.pts.push({ x: p.x, z: p.z, age: 0 }); tr.at = .12; if (tr.pts.length > 3) tr.pts.shift(); }
+        pushes.push([p.x, p.z, F.PUSH, 1]);
+        for (const q of tr.pts) { const k = q.age / F.TRAIL; if (Math.hypot(q.x - p.x, q.z - p.z) > .4) pushes.push([q.x, q.z, F.PUSH * .9, (1 - k) * Math.cos(k * 11)]); }
+      }
+      for (const id of trails.keys()) if (!frogs.some(f => f[0] === id)) trails.delete(id);
+      for (let i = 0; i < MAXP; i++) { const q = pushes[i]; if (q) P[i].set(q[0], q[1], q[2], q[3]); else P[i].set(0, 0, 0, 0); }
       // which cells are round you now, near or far (the near ring a little wider than NEAR, so the
       // thinning happens inside it), looked at a few times a second
       if ((check -= dt) <= 0) {

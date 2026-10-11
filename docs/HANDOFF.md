@@ -1116,7 +1116,9 @@ only blades ranked under `F.THIN`, 1.7x wider). One `InstancedMesh` in the toon 
 copying the cells' arrays when the cells change (cells grow within 3 ms a frame); `fill()` grows the
 whole field at once (tests). The vertex shader thins blades by rank between NEAR-4 and NEAR+3 m,
 shrinks them to nothing towards FAR, and bends them: a slow fbm gust rolling one way, a flutter, and
-away from up to 6 frogs within `F.PUSH`. Normals point up (and the back face isn't flipped) so a
+away from frogs within `F.PUSH` (1.25 m, strong: capped so a blade bends to 0.95 of its height, never flat). Behind each moving frog
+the last few spots it stood on (`trails`, up to 3, kept `F.TRAIL` s) push with a decaying cosine, so the
+blades spring back upright, swing past and settle: a swishing trail. 12 pushes a frame in all (`MAXP`). Normals point up (and the back face isn't flipped) so a
 blade is lit like the ground; colour goes deep green to lime up the blade (vertex colours) times a
 per-blade, per-biome tint (`instanceColor`), lighter where a gust bends it. Blades are `noInk` and
 write alpha `GRASS_ALPHA` (0.7): the ink pass draws no depth edges on those pixels, or every blade
