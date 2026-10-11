@@ -14,6 +14,11 @@ const errors = [];
 const send = m => page.evaluate(m => window.__dbg.send(m), m);
 let tid = 9950;
 const test_ = (what, args = {}) => send({ t: 'test', do: what, id: tid++, ...args });
+// A test hook's answer (it comes back as { t: 'test', id, ... }).
+const ask = (what, args = {}) => page.evaluate(([what, args, id]) => new Promise(res => {
+  window.UI.net.on('test', m => { if (m.id === id) res(m); });
+  window.__dbg.send({ t: 'test', do: what, id, ...args });
+}), [what, args, tid++]);
 // Put your frog at x, z (in a cave, with under) and make sure it stays there. A position the page sent
 // just before the server moved you can arrive after it, and the server, taking it for a step from
 // where it put you, pulls you most of a metre back the way you came: so place again until you stay put.
@@ -52,6 +57,11 @@ before(async () => {
   await page.click('#goIsland');
   await page.click('#cutSkip', { timeout: 90000 });
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 90000 });
+  // The Crawler lives in the sea cave (server/mobs/crawler.js): where it happens to be lurking, it can
+  // hear the frog and knock it down, dragging it off the way these tests walk. Killed, it stays gone
+  // until the next day, so the walks below go the same way every time.
+  for (const m of (await ask('mobs')).mobs.filter(m => m.kind === 'crawler')) await ask('mobHit', { mob: m.id, amount: 99999, source: ['fire'] });
+  assert.equal((await ask('mobs')).mobs.filter(m => m.kind === 'crawler' && m.hp > 0).length, 0, 'the Crawler is gone for now');
 });
 after(async () => {
   if (browser) await browser.close();
@@ -71,7 +81,10 @@ test('the caves are dressed (flag cavelooks): rock round every mouth, and the se
 });
 
 test('the tide doesn’t shut the sea cave (cavetide off): walk in at high tide, no water inside', async () => {
-  await test_('time', { at: Caves.CAVE.TIDE.PHASE });   // high tide
+  // High tide, by day. (TIDE.PHASE itself is a low tide, and at night: the Stilled come out in the fog
+  // then and can knock the frog down on its way to the mouth. The tide is high a quarter of a day on.)
+  await test_('time', { at: Caves.CAVE.TIDE.PHASE + .25 });
+  assert.ok(Caves.tideLevel(Caves.CAVE.TIDE.PHASE + .25) >= Caves.CAVE.TIDE.HIGH - .01, 'a high tide');
   const N = await page.evaluate(() => window.__dbg.cave().caves.find(c => c.id === 'seacave').nodes.slice(0, 12).map(n => ({ x: n.x, z: n.z })));
   await placeAt(N[0].x, N[0].z);
   // walk in at walking pace, as the next test does: a jump of metres at once would be too fast for the
