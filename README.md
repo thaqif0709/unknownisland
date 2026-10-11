@@ -244,9 +244,9 @@ Trees of many heights are the `treeheights` flag, on: each tree's height comes f
 `RULES.TREES` (most small, about a third tall); every trunk stands taller than a frog before
 the leaves start, and a tree 2.5 frogs tall or more can't be cut down.
 
-The grass (crown tufts, blade fans, meadow stalks, ferns, moss and clover, in the trees' style,
-growing in patches of random thickness and swaying in the wind) is the `grass2` flag, on; it
-replaces the old cone tufts.
+The grass is one field of single blades over all the grassy ground, deep green to lime, swaying in
+gusts of wind and pushed aside where frogs walk (`grass3`, on). Before it, `grass2` grew clumps in the
+trees' style (crown tufts, blade fans, meadow stalks, ferns, moss and clover).
 
 The Weeping Wood (`region-wood`) also has rope-bridge walkways high between its giants, drizzle and
 mist under the trees, and waterfalls over its western cliff.

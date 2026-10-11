@@ -47,7 +47,7 @@
   function buildDecor(cx, cz) {
     const out = [], r = mulberry32((cx * 92821) ^ (cz * 68917) ^ 0x51f1), byMat = new Map(), white = new THREE.Color(1, 1, 1);
     DECOR.forEach(sp => {
-      if (sp.oldGrass && WG.feature('grass2')) return;
+      if (sp.oldGrass && (WG.feature('grass2') || WG.feature('grass3'))) return;
       const spots = [];
       for (let i = 0; i < sp.n * 2 && spots.length < sp.n; i++) {
         const x = cx * CH + r() * CH, z = cz * CH + r() * CH, h = heightAt(x, z);

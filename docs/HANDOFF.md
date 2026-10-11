@@ -1106,6 +1106,23 @@ blobs and stalks are inked, cards are `noInk`. The old cone tufts in 090 skip th
 the flag is on.
 Heights: each kind has a `tall` range (a y scale); `tallness` (fbm at ~20 m) makes patches of
 short and tall grass, each clump jittered off it; clumps grow taller, never wider.
+The grass field (flag `grass3`, on; 091's clumps and 090's tufts skip themselves while it's on):
+`public/js/092-grass-field.js` covers all the grassy ground with single blades, not clumps. Cells
+of `F.CELL` (4 m) round you (or the cutscene's focus) out to `F.FAR` (34 m), each grown once from its
+own seed (`grow`: heights on the 1 m grid, blades on the ground's own triangles as `groundAt`;
+none on sand below ~0.9 m, on slopes steeper than the cliff rock, above ~15 m, in the Teeth's snow,
+round springs or in cave mouths) and packed ready to copy, a near and a far version (the far keeps
+only blades ranked under `F.THIN`, 1.7x wider). One `InstancedMesh` in the toon material, filled by
+copying the cells' arrays when the cells change (cells grow within 3 ms a frame); `fill()` grows the
+whole field at once (tests). The vertex shader thins blades by rank between NEAR-4 and NEAR+3 m,
+shrinks them to nothing towards FAR, and bends them: a slow fbm gust rolling one way, a flutter, and
+away from up to 6 frogs within `F.PUSH`. Normals point up (and the back face isn't flipped) so a
+blade is lit like the ground; colour goes deep green to lime up the blade (vertex colours) times a
+per-blade, per-biome tint (`instanceColor`), lighter where a gust bends it. Blades are `noInk` and
+write alpha `GRASS_ALPHA` (0.7): the ink pass draws no depth edges on those pixels, or every blade
+would be outlined. `F.DENSITY` 48/m² near, times 1 on High, 0.8 Auto, 0.5 phones, 0.4 Low. With the
+flag, 040's ground greens are the blades' own deeper greens (`cGrassA3`...), so the field's far edge
+doesn't show.
 Ink distance (flag `inknear`, on): the ink pass's lines fade out between `RULES.INK.NEAR` and `FAR`
 (22-34 m) of the pixel's depth (`inkFade` uniform in `020-ink-pass.js`, set each frame); off, the
 old 60-120 m.

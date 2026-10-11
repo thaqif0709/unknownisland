@@ -231,7 +231,7 @@
     UI.net.on('welcome', () => clearAll());   // (the ground may have changed: the big world)
     UI.onFrame(dt => {
       wind.time.value += dt;
-      if (!WG.feature('grass2')) { if (live.size) clearAll(); return; }
+      if (!WG.feature('grass2') || WG.feature('grass3')) { if (live.size) clearAll(); return; }   // (grass3: the field of blades instead, 092)
       if ((check -= dt) > 0) return;
       check = .4;
       const ccx = Math.floor(px / CH), ccz = Math.floor(pz / CH), want = new Set();

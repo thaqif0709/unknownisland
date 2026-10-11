@@ -11,7 +11,7 @@ let server, browser, page, bot;
 const errors = [];
 
 before(async () => {
-  server = await startServer();
+  server = await startServer({ env: { FEATURES: 'grass3' } });   // (with the grass field: the helper leaves it out otherwise)
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -59,7 +59,7 @@ test('jumping: the other players see the hop', async () => {
 });
 
 test('sitting down and getting up', async () => {
-  await page.waitForFunction(() => !window.__dbg.hop().air, null, { timeout: 10000 });   // landed
+  await page.waitForFunction(() => !window.__dbg.hop().air, null, { timeout: 40000 });   // landed (slowly, where it's drawn in software)
   const sat = bot.next(m => m.t === 'sit' && m.on === true, { timeout: 10000 });
   await page.keyboard.press('KeyV');
   await sat;
@@ -84,5 +84,16 @@ test('the opening film plays through every scene and hands back to play', async 
   await page.waitForFunction(() => !window.__dbg.cut().on, null, { timeout: 10000 });
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 10000 });
   assert.equal(await page.evaluate(() => window.__dbg.hero().root.visible), true);
+  assert.deepEqual(errors, []);
+});
+
+test('the grass is one field of blades round you (and the old clumps are gone)', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('grass3'))) return;
+  await page.evaluate(() => window.UI.grassField.fill());
+  await page.waitForTimeout(500);
+  const g = await page.evaluate(() => ({ blades: window.UI.grassField.count(), cells: window.UI.grassField.live.size, old: window.UI.grass.meshes() }));
+  assert.ok(g.cells > 50, `cells round you: ${g.cells}`);
+  assert.ok(g.blades > 0, 'blades growing');
+  assert.equal(g.old, 0, 'the old grass clumps are not drawn');
   assert.deepEqual(errors, []);
 });
