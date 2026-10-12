@@ -120,7 +120,7 @@
   // The moon is opposite, so it rises in the east as the sun sets.
   const SUN_TILT = .3;
   const sunDir = new THREE.Vector3(), moonDir = new THREE.Vector3();
-  function discTexture(kind) {
+  function discTexture(kind, soft) {   // (soft: the painted style's moon, 051: no ink ring, a soft edge)
     const c = document.createElement('canvas'); c.width = c.height = 256;
     const g = c.getContext('2d');
     if (kind === 'sun') {
@@ -135,8 +135,8 @@
       g.fillStyle = '#E8A640'; g.beginPath(); g.arc(140, 140, 48, 0, Math.PI * 2); g.fill();
     } else {
       // kind is 'moon' + phase (0-7). 0 is the Drowning Moon: dark, rimmed in sea-green.
-      const ph = +kind.slice(4) || 0, R = 73, lit = '#F3EAD6', dark = ph === 0 ? '#27403F' : '#4A4658';
-      g.fillStyle = '#2B211F'; g.beginPath(); g.arc(128, 128, 80, 0, Math.PI * 2); g.fill();
+      const ph = +kind.slice(4) || 0, R = 73, lit = '#F3EAD6', dark = ph === 0 ? '#27403F' : soft ? 'rgba(74,70,88,.35)' : '#4A4658';
+      if (soft) { g.shadowColor = 'rgba(243,234,214,.8)'; g.shadowBlur = 18; } else { g.fillStyle = '#2B211F'; g.beginPath(); g.arc(128, 128, 80, 0, Math.PI * 2); g.fill(); }
       g.fillStyle = dark; g.beginPath(); g.arc(128, 128, R, 0, Math.PI * 2); g.fill();
       if (ph === 0) { g.strokeStyle = '#6FA39A'; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, R - 4, 0, Math.PI * 2); g.stroke(); }
       else {
@@ -144,13 +144,14 @@
         const waxing = ph < 4, k = Math.cos(ph / 8 * Math.PI * 2);   // 1 new, -1 full
         g.fillStyle = lit; g.beginPath(); g.arc(128, 128, R, -Math.PI / 2, Math.PI / 2, !waxing); g.closePath(); g.fill();
         g.fillStyle = k > 0 ? dark : lit; g.beginPath(); g.ellipse(128, 128, Math.max(.5, R * Math.abs(k)), R, 0, 0, Math.PI * 2); g.fill();
+        g.shadowBlur = 0;
         g.fillStyle = 'rgba(160,150,130,.5)'; [[106, 150, 10], [150, 104, 8], [140, 160, 6]].forEach(([x, y, rr]) => { g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill(); });
       }
     }
     return new THREE.CanvasTexture(c);
   }
   const moonTex = [];
-  const moonTexture = ph => moonTex[ph] || (moonTex[ph] = discTexture('moon' + ph));
+  const moonTexture = (ph, soft) => { const k = ph + (soft ? 's' : ''); return moonTex[k] || (moonTex[k] = discTexture('moon' + ph, soft)); };
   const skyDisc = kind => {
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: discTexture(kind), transparent: true, fog: false, depthWrite: false }));
     sp.scale.set(kind === 'sun' ? 46 : 34, kind === 'sun' ? 46 : 34, 1); sp.renderOrder = -2;

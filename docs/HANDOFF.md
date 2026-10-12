@@ -1138,6 +1138,14 @@ uniform in 020, off on Low) adds a 5x5 Kuwahara brushstroke filter (`kStep` = pi
 marched over the depth buffer's open sky towards the sun, a colour grade (richer, cool shadows, warm
 lights) and a vignette (all at `paint` 2; Low is 1). At `paint` 1 or 2 no ink lines are drawn and 390 skips the
 normal pass, unless dread is above 0.3: then the lines fade back in with it (`smoothstep(.3, .8, dread)`).
+The sky (`public/js/051-painted-sky.js`, same flag and pref): a dome (sphere scaled to half of
+`camera.far`, following the camera, drawn first with no depth test or write, so the ink pass still
+sees open sky) graded top/mid/low from 320's `skyCol` and `sunCol` each frame (HSL: deeper and more
+saturated overhead, the horizon toward the sun's colour, peach round t .27 and .73), with the sun
+as a glow in it (050's inked sun disc and rays hidden). 050's 14 swirl clouds swap to the gallery's
+painted cumulus (`paintCloud`, 512x384, five pictures painted one a frame once the style is on; the
+sprite grows 1.6-2.1x and sits on its base, `center` .5,.2), tinted warm at sunrise and sunset. The
+moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
 Browser tests leave the flag off unless they ask (like `grass3`); the smoke test asks.
 Ink distance (flag `inknear`, on): the ink pass's lines fade out between `RULES.INK.NEAR` and `FAR`
 (22-34 m) of the pixel's depth (`inkFade` uniform in `020-ink-pass.js`, set each frame); off, the
