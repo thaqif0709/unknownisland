@@ -19,12 +19,24 @@
 
   // ---- the synth ----
   const freq = midi => 440 * Math.pow(2, (midi - 69) / 12);
+  // all the music goes through one limiter on its way out, so a big chord (or two players at once)
+  // gets louder without distorting
+  let musicBus = null;
+  function bus() {
+    const c = Sound.ctx;
+    if (!musicBus || musicBus.context !== c) {
+      musicBus = c.createDynamicsCompressor();
+      musicBus.threshold.value = -14; musicBus.knee.value = 10; musicBus.ratio.value = 6; musicBus.attack.value = .003; musicBus.release.value = .25;
+      musicBus.connect(c.destination);
+    }
+    return musicBus;
+  }
   function out(vol, x, z) {   // a gain (by distance), panned toward where the sound is, into the speakers
     const c = Sound.ctx, g = c.createGain(); g.gain.value = vol;
     if (x != null && c.createStereoPanner) {
       const p = c.createStereoPanner(), a = Math.atan2(x - camera.position.x, z - camera.position.z) - Math.atan2(-Math.sin(yaw), -Math.cos(yaw));
-      p.pan.value = Math.max(-.8, Math.min(.8, -Math.sin(a))); g.connect(p); p.connect(c.destination);
-    } else g.connect(c.destination);
+      p.pan.value = Math.max(-.8, Math.min(.8, -Math.sin(a))); g.connect(p); p.connect(bus());
+    } else g.connect(bus());
     return g;
   }
   const loud = (x, z) => (x == null ? 1 : Math.max(0, 1 - Math.hypot(x - px, z - pz) / MU().HEAR) ** 1.4);
@@ -269,6 +281,7 @@ body.pianoOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     piano.down.set(e.code, n); pianoPlay(n);
   }, true);
   window.addEventListener('keyup', e => { piano.down.delete(e.code); }, true);
+  window.addEventListener('blur', () => piano.down.clear());   // (a key let go while the game wasn't looking would stay held, and never play again)
   UI.onFrame(() => {   // your hands on the keys while you play
     if (!piano.open || !hero || !hero.armL) return;
     const t = elapsed, busy = piano.down.size ? 1 : .4;

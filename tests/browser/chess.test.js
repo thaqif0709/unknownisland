@@ -39,10 +39,11 @@ after(async () => {
   if (server) await server.stop();
 });
 
-async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay)
-  for (let i = 0; i < 5; i++) {
+async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay: there, and still there a moment later)
+  const there = () => page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at);
+  for (let i = 0; i < 6; i++) {
     await test_('place', at); await page.waitForTimeout(700);
-    if (await page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at)) return;
+    if (await there()) { await page.waitForTimeout(1500); if (await there()) return; }
   }
   assert.fail('could not get there');
 }

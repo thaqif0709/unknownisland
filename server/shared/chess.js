@@ -139,6 +139,11 @@
     return check ? 'check' : 'play';
   }
 
+  // The same position again (the same side to move, castling and en passant the same): three times
+  // and it's a draw. key(pos) is what's compared; the caller keeps the list of the game's keys.
+  const key = pos => pos.b + pos.turn + pos.castle + pos.ep;
+  const threefold = (keys, pos) => keys.filter(k => k === key(pos)).length >= 3;
+
   // ---- a villager's move ----
   const VALUE = { p: 100, n: 300, b: 320, r: 500, q: 900, k: 0 };
   function score(pos) {   // from white's side
@@ -172,7 +177,7 @@
     return near[Math.floor(rand() * near.length)].m;
   }
 
-  const Chess = { START, newGame, moves, play, status, inCheck, attacked, ai, name, sideOf };
+  const Chess = { START, newGame, moves, play, status, inCheck, attacked, ai, name, sideOf, key, threefold };
   if (typeof module !== 'undefined' && module.exports) module.exports = Chess;
   else root.Chess = Chess;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -40,10 +40,11 @@ after(async () => {
   if (server) await server.stop();
 });
 
-async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay)
-  for (let i = 0; i < 5; i++) {
+async function goTo(at) {   // (a position sent just before can pull you back, so try until you stay: there, and still there a moment later)
+  const there = () => page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at);
+  for (let i = 0; i < 6; i++) {
     await test_('place', at); await page.waitForTimeout(700);
-    if (await page.evaluate(s => { const q = window.__dbg.pos(); return Math.hypot(q.x - s.x, q.z - s.z) < .5; }, at)) return;
+    if (await there()) { await page.waitForTimeout(1500); if (await there()) return; }
   }
   assert.fail('could not get there');
 }
@@ -53,7 +54,7 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   await test_('projectFill', { project: 'piano', build: true });
   await test_('set', { time: .3, weather: 'clear', health: 100, hunger: 100, thirst: 100, energy: 100 });
   await page.waitForFunction(() => window.__dbg.music() && window.__dbg.music().view && window.__dbg.music().view.piano, null, { timeout: 10000 });
-  await goTo({ x: P.bench.x + Math.sin(P.bench.face) * .8, z: P.bench.z + Math.cos(P.bench.face) * .8 });
+  await goTo({ x: P.bench.x + Math.sin(P.face) * .8, z: P.bench.z + Math.cos(P.face) * .8 });   // (on the fire side of the bench: the way it faces is into the piano, which is solid)
   await page.waitForFunction(() => [...document.querySelectorAll('.revivetag')].some(t => !t.classList.contains('hidden') && /play the piano/.test(t.textContent)), null, { timeout: 5000 });
   for (let i = 0; i < 3 && !(await mu()).piano; i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(400); }
   assert.equal((await mu()).piano, true, 'the keyboard is open');
@@ -67,6 +68,10 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   assert.equal((await mu()).played, before + 5, 'four keys and a click, five notes');
   const pos = await page.evaluate(() => window.__dbg.pos());
   assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
+  // a key let go while the game window wasn't looking (alt-tab): it isn't stuck, it plays again
+  const b0 = (await mu()).played;
+  await page.evaluate(() => { const k = type => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyD', key: 'd', bubbles: true })); k('keydown'); window.dispatchEvent(new Event('blur')); k('keydown'); });
+  assert.equal((await mu()).played, b0 + 2, 'the key plays again after the window lost focus');
   // X up to the top: the letters reach C7 (K is the C an octave above A)
   for (let i = 0; i < 4; i++) await page.keyboard.press('KeyX');
   assert.equal(await page.textContent('#pianoOct'), 'Letters: C6 to C7');

@@ -124,6 +124,14 @@ const COMMANDS = {
     for (let i = 0; i < steps; i++) this.villagersStep(dt, true);
     return { arrived: [...this.settlement.arrived], list: [...this.villagers.values()].map(v => ({ id: v.id, x: v.x, z: v.z, pose: v.pose, goal: this.villagerGoal(v) })) };
   },
+  // The chess table's game as a given position (b: 64 squares, a1 first; turn 'w' or 'b'), mid-game
+  chessPos(p, { b, turn = 'w', castle = '' }) {
+    const g = this.chessGame();
+    const pos = { b, turn, castle, ep: -1, half: 0, full: 20 };
+    Object.assign(g, { pos, keys: [require(path.join(SERVER, 'shared', 'chess')).key(pos)], over: null, last: null, moves: 10 });
+    this.chessSend();
+    return { ok: true };
+  },
   bossForget(p, { boss }) { return { ok: this.bossForget(boss) }; },
   // Every bucket on a fire is done boiling.
   boil() {

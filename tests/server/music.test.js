@@ -92,3 +92,30 @@ test('a celebration: Reed plays and Hob sets out a free feast', async () => {
     await c.test('villagers', { celebrate: false });
   } finally { c.close(); }
 });
+
+test('a pianist playing fast is heard note for note; leaving the island frees the bench', async () => {
+  const a = await server.join('fastfingers'), b = await server.join('earwitness');
+  try {
+    await a.test('village', { stage: 'settlement' });
+    await a.test('projectFill', { project: 'piano', build: true });
+    await a.test('set', { time: .5, weather: 'clear' });
+    await a.test('place', { x: P.bench.x, z: P.bench.z });
+    await b.test('place', { x: P.bench.x + 3, z: P.bench.z + 1 });
+    const sat = a.next(m => m.t === 'village' && m.music && m.music.pianist === a.id);
+    a.send({ t: 'piano', on: true }); await sat;
+    // a fast run with chords: 30 notes inside a second, all of them passed on
+    let heard = 0;
+    const counting = b.next(m => { if (m.t === 'note' && m.id === a.id) heard++; return heard >= 30; }, { timeout: 3000 }).then(() => true, () => false);
+    for (let i = 0; i < 30; i++) a.send({ t: 'note', i: 'piano', n: 20 + (i % 12) });
+    assert.equal(await counting, true, `heard ${heard} of 30`);
+    // but not a flood: past MUSIC.RATE in a second, the rest are dropped
+    await sleep(1100); heard = 0;
+    b.next(m => { if (m.t === 'note' && m.id === a.id) heard++; return false; }, { timeout: 1500 }).catch(() => {});
+    for (let i = 0; i < MU.RATE + 20; i++) a.send({ t: 'note', i: 'piano', n: 24 });
+    await sleep(800);
+    assert.equal(heard, MU.RATE, 'no more than RATE a second');
+    // the pianist goes: the bench is free for someone else
+    const freed = b.next(m => m.t === 'village' && m.music && !m.music.pianist, { timeout: 6000 });
+    a.close(); await freed;
+  } finally { a.close(); b.close(); }
+});

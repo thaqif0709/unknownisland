@@ -98,3 +98,54 @@ test('on your own, ask a villager over: they come, sit, and play their moves', a
     a.send({ t: 'chess-leave' }); await m;
   } finally { a.close(); }
 });
+
+const board = rows => rows.slice().reverse().join('').replace(/\d/g, d => '.'.repeat(+d));   // (rank 8 first, as written)
+
+test('more of the table: a full house, a pawn promoted, three times the same position, and leaving the island', async () => {
+  const a = await server.join('promoter'), b = await server.join('opponent'), c = await server.join('latecomer');
+  try {
+    await a.test('village', { stage: 'settlement' });
+    await a.test('projectFill', { project: 'chess', build: true });
+    await a.test('place', { x: T.seats[0].x, z: T.seats[0].z });
+    await b.test('place', { x: T.seats[1].x, z: T.seats[1].z });
+    let m = chessMsg(a, m => m.seats[0] && m.seats[0].p === a.id); a.send({ t: 'chess-sit' }); await m;
+    m = chessMsg(a, m => m.seats[1] && m.seats[1].p === b.id); b.send({ t: 'chess-sit' }); await m;
+    // a third player can't sit, and can't move anyone's pieces
+    await c.test('place', { x: T.seats[0].x + .3, z: T.seats[0].z });
+    const full = c.next(m => m.t === 'toast' && /Both stools are taken/.test(m.msg));
+    c.send({ t: 'chess-sit' }); await full;
+    const none = chessMsg(a, m => m.moves > 0, 600).then(() => true, () => false);
+    c.send({ t: 'chess-move', ...mv('e2', 'e4') });
+    assert.equal(await none, false, 'a watcher’s move counts for nothing');
+    // a pawn reaches the far rank and becomes a knight (as asked), not a queen
+    await a.test('chessPos', { b: board(['7k', '1P6', '8', '8', '8', '8', '8', '4K3']), turn: 'w' });
+    m = chessMsg(a, m => m.moves === 11); a.send({ t: 'chess-move', ...mv('b7', 'b8', 'n') });
+    assert.equal((await m).b[sq('b8')], 'N');
+    // knights back and forth: the third time the same position comes round, it's a draw
+    await a.test('chessPos', { b: board(['6nk', '8', '8', '8', '8', '8', '8', 'KN6']), turn: 'w' });
+    const dance = [[a, 'b1', 'c3'], [b, 'g8', 'f6'], [a, 'c3', 'b1'], [b, 'f6', 'g8'], [a, 'b1', 'c3'], [b, 'g8', 'f6'], [a, 'c3', 'b1'], [b, 'f6', 'g8']];
+    let last;
+    for (const [who, x, y] of dance) { m = chessMsg(a, m => m.last && m.last.from === sq(x) && m.last.to === sq(y)); who.send({ t: 'chess-move', ...mv(x, y) }); last = await m; if (last.over) break; }
+    assert.match(last.over || '', /three times/, 'a draw by repetition');
+    // the white player leaves the island altogether: the stool is free again
+    m = chessMsg(b, m => !m.seats[0], 6000);
+    a.close(); await m;
+  } finally { a.close(); b.close(); c.close(); }
+});
+
+test('on the black stool, ask a villager over: they take white, and make the first move', async () => {
+  const a = await server.join('blackalone');
+  try {
+    await a.test('village', { stage: 'settlement' });
+    await a.test('projectFill', { project: 'chess', build: true });
+    await a.test('set', { time: .35, weather: 'clear' });
+    await a.test('villagers', { come: 'all', steps: 300, celebrate: false });
+    await a.test('place', { x: T.seats[1].x, z: T.seats[1].z });
+    let m = chessMsg(a, m => m.seats[1] && m.seats[1].p === a.id); a.send({ t: 'chess-sit', seat: 1 }); await m;
+    m = chessMsg(a, m => m.seats[0] && m.seats[0].v); a.send({ t: 'chess-ask' }); await m;
+    await a.test('villagers', { steps: 300, celebrate: false });
+    const first = await chessMsg(a, m => m.moves === 1, 8000);
+    assert.equal(first.turn, 'b', 'white (the villager) moved first; now it’s black’s turn');
+    m = chessMsg(a, m => !m.seats[0] && !m.seats[1]); a.send({ t: 'chess-leave' }); await m;
+  } finally { a.close(); }
+});

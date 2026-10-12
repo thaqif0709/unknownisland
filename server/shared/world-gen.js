@@ -433,8 +433,9 @@
       MEAL: { COST: 5, PORTIONS: 4, REACH: 2.6, MAX: 8, TOGETHER: 6, FED: 300 },
       // music (S9): played within RADIUS m (Reed at his lute or the piano, or anyone playing) calms
       // you CALM a second more; notes are heard out to HEAR m; at most RATE notes a second from one
-      // player; the bench is within BENCH m of where you stand to sit at the piano
-      MUSIC: { RADIUS: 14, CALM: -2.5, HEAR: 45, RATE: 16, BENCH: 1.4, HEARD: 4 },
+      // player (enough for a pianist's fast runs with chords: it only stops a stuck key or a flood); the
+      // bench is within BENCH m of where you stand to sit at the piano
+      MUSIC: { RADIUS: 14, CALM: -2.5, HEAR: 45, RATE: 40, BENCH: 1.4, HEARD: 4 },
       // the chess table (flag settlement): REACH m from a stool to sit at it; a villager playing you
       // thinks THINK s a move (and looks DEPTH half-moves ahead); everyone within SEE m is sent the game
       CHESS: { REACH: 1.4, THINK: [1.5, 4], DEPTH: 2, SEE: 60 },

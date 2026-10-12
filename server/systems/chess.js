@@ -57,7 +57,7 @@ const methods = {
   chessStart() {
     const g = this.chessGame();
     if (!g.seats[0] || !g.seats[1]) return;
-    Object.assign(g, { pos: Chess.newGame(), over: null, last: null, moves: 0, thinkAt: Date.now() + this.chessThink() });
+    Object.assign(g, { pos: Chess.newGame(), keys: [Chess.key(Chess.newGame())], over: null, last: null, moves: 0, thinkAt: Date.now() + this.chessThink() });
   },
   chessThink() { const [a, b] = C().THINK; return (a + Math.random() * (b - a)) * 1000; },
   // a seat empties (someone got up): the game is over, and a villager goes back to their day
@@ -72,7 +72,7 @@ const methods = {
       g.seats[1 - i] = null;
       if (v && s.p) this.chessSay(v, 'Off already? Another time, then.');
     }
-    if (!g.seats[0] && !g.seats[1]) Object.assign(g, { pos: Chess.newGame(), over: null, last: null, moves: 0 });
+    if (!g.seats[0] && !g.seats[1]) Object.assign(g, { pos: Chess.newGame(), keys: [Chess.key(Chess.newGame())], over: null, last: null, moves: 0 });
   },
   // stools held by players who've left the island are free again
   chessClean() { const g = this.chessGame(); for (let i = 0; i < 2; i++) { const s = g.seats[i]; if (s && s.p && !this.players.has(s.p)) this.chessFree(i, 'A player left the game.'); } },
@@ -92,7 +92,7 @@ const methods = {
     const S = SITE.chess.seats[i];
     if (Math.hypot(S.x - p.x, S.z - p.z) > C().REACH + REACH_SLACK + .3) return;
     g.seats[i] = { p: p.id };
-    if (g.seats[1 - i]) this.chessStart(); else Object.assign(g, { pos: Chess.newGame(), over: null, last: null, moves: 0 });
+    if (g.seats[1 - i]) this.chessStart(); else Object.assign(g, { pos: Chess.newGame(), keys: [Chess.key(Chess.newGame())], over: null, last: null, moves: 0 });
     this.chessSend();
   },
   chessLeave(p) {
@@ -111,6 +111,7 @@ const methods = {
   chessMoved(pos, last) {
     const g = this.chessGame();
     g.pos = pos; g.last = last; g.moves++;
+    g.keys = g.keys || []; g.keys.push(Chess.key(pos));
     g.thinkAt = Date.now() + this.chessThink();
     const st = Chess.status(pos);
     if (st === 'mate') {
@@ -119,6 +120,7 @@ const methods = {
       for (const [s, line] of [[winner, 'win'], [loser, 'lose']]) if (s && s.v) { const v = this.villagers && this.villagers.get(s.v); if (v) this.chessSay(v, style(v.id)[line]); }
     } else if (st === 'stalemate') g.over = 'Stalemate: a draw.';
     else if (st === 'draw') g.over = pos.half >= 100 ? 'Fifty moves without a capture: a draw.' : 'Not enough left to win: a draw.';
+    else if (Chess.threefold(g.keys, pos)) g.over = 'The same position three times: a draw.';
     this.chessSend();
   },
   chessResign(p) {

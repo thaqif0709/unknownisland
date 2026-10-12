@@ -458,7 +458,9 @@ planned separately by Thaqif):
   `MUSIC.BENCH` of the bench; `onTick` frees it when you walk off); `{ t: 'note', i, n }` (i: piano,
   lute, seed_shaker or log_drum, the piano only for the pianist, the others only held; at most
   `MUSIC.RATE` a second) is passed on as `{ t: 'note', id, i, n, x, z }` to everyone within
-  `MUSIC.HEAR`. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
+  `MUSIC.HEAR` (`MUSIC.RATE` is 40 a second: enough for fast runs with chords, it only stops a flood).
+  The browser sends every sound through one limiter (`bus()` in 400: a DynamicsCompressor) so chords
+  don't distort, and clears held keys on window blur. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
   played in the last `MUSIC.HEARD` s, dread changes by `MUSIC.CALM` a second more.
   `villagersCelebrate` also calls meals.js `mealFeast()` (free bowls); the dancing round the fire (and Reed
   playing for it, and the sparks) is behind the flag `dance`, off since 2026-10-08. Near the piano being
@@ -484,7 +486,8 @@ planned separately by Thaqif):
   `server/systems/chess.js`: `chess-sit` (beside a stool), `chess-leave`, `chess-move` (only legal,
   only in turn), `chess-resign`, `chess-new`, `chess-ask` (the nearest awake villager takes the other
   stool: villagers.js asks `chessVillagerGoal` before anything else, and their moves come from `ai`
-  after `CHESS.THINK` s once they're sat; at bedtime they leave). Getting up or walking off ends the
+  after `CHESS.THINK` s once they're sat; at bedtime they leave). The same position a third time
+  (`g.keys`, `Chess.key` and `Chess.threefold`) is a draw. Getting up or walking off ends the
   game; stools held by players who've left are freed. Everyone within `CHESS.SEE` m gets `{ t: 'chess' }`
   (and whoever walks into range). Not saved. Browser: `public/js/401-chess.js` (the pieces on the
   table from `UI.chessTable`, built by `PROJ_MODELS.chess` in 399-settlement.js; the board panel
