@@ -16,7 +16,7 @@ How it's split into tasks: [README.md](README.md). How the pieces talk to each o
 - **Heights:** up to about 600 m in the Teeth, snow above 260 m (C6: above about 300 m the
   Teeth are nearly all cliff, so the snowfields had to come lower than the 400 m first planned).
 - **Today's island is kept** as **The Landing**, same shape, everything built on it stays.
-- **Day length:** 20 min, of which 15 min day and 5 min night (confirmed; W6 done).
+- **Day length:** 15 min, of which 10 min day and 5 min night (was 20 = 15 + 5; shortened for playtesting).
 - **Log in** where you logged out (as now).
 - **Phones:** quality picks itself (shorter far view, thinner leaves). No setting.
 - **Objects** (trees, rocks...) come from the world seed. Only changes are saved.

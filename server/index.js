@@ -42,14 +42,17 @@ const auth = createAuth(store, { inviteCode, sessionSecret });
 
 // Islands are loaded on first use and kept in memory.
 const islands = new Map();
+// An admin's /worldreset hands over the wipe in progress (onReset): the island is loaded again once
+// that's done, so nobody joining in the meantime gets the old one.
+function loadIsland(id, after = Promise.resolve()) {
+  const loading = after.then(() => Island.load(store, id)).then(isl => {
+    isl.onReset = wipe => { if (islands.get(id) === loading) islands.set(id, loadIsland(id, wipe.catch(() => {}))); };
+    return isl;
+  });
+  return loading;
+}
 async function getIsland(id) {
-  if (!islands.has(id)) {
-    const loading = Island.load(store, id).then(isl => {
-      isl.onReset = () => { if (islands.get(id) === loading) islands.delete(id); };   // (an admin's /worldreset: the next join loads it afresh)
-      return isl;
-    });
-    islands.set(id, loading);
-  }
+  if (!islands.has(id)) islands.set(id, loadIsland(id));
   try { return await islands.get(id); } catch (e) { islands.delete(id); throw e; }
 }
 

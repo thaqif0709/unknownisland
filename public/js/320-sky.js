@@ -1,6 +1,6 @@
   // ================= Sky =================
   const skyKeys = [
-    // dawn and dusk are short (about a minute and a half each at 20 minutes a day)
+    // dawn and dusk are short (about a minute each at 15 minutes a day)
     // a clear blue by day, warm at sunrise and sunset, deep blue at night
     [0, 0x283450, 0x7E8AAE, .1], [.21, 0x34425E, 0x8E9AB8, .12], [.25, 0xF0B9A0, 0xFFD2A8, .5], [.29, 0xA9D0EA, 0xFFF1DC, .9],
     [.5, 0x8EC3EA, 0xFFF6E6, 1], [.71, 0xA7CDE8, 0xFFE9C8, .85], [.75, 0xE89A7E, 0xFFB38A, .5], [.79, 0x3E4868, 0x9CA3C4, .12], [1, 0x283450, 0x7E8AAE, .1]

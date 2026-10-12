@@ -7,12 +7,12 @@
   // ================= Tuning =================
   let activeFeatures = null;   // feature flags once the server has said (see setFeatures)
   const RULES = {
-    // Real seconds per in-game day: 20 minutes, 15 of daylight (sunrise to sunset,
+    // Real seconds per in-game day: 15 minutes, 10 of daylight (sunrise to sunset,
     // including both) and 5 of night.
     // Time simply runs faster through the night. DAY_LEN is the whole cycle.
-    DAYLIGHT_LEN: 900,       // 15 min
+    DAYLIGHT_LEN: 600,       // 10 min
     NIGHT_LEN: 300,          // 5 min
-    DAY_LEN: 1200,           // 20 min
+    DAY_LEN: 900,            // 15 min
     HUNGER_DRAIN: 0.28,      // per second while moving (standing still costs no hunger or thirst)
     THIRST_DRAIN: 0.42,
     STARVE_DMG: 1.6,         // per second each, when hunger or thirst is 0
