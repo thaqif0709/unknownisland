@@ -6,8 +6,9 @@
   //    brush noise in world space, the shade a cool blue-violet, the light warm;
   //  - a little paint grain over every colour;
   //  - a faint rim of sunlight round the silhouettes, stronger in the golden hours.
-  // The ink pass (020) then smooths the picture into brushstrokes (a Kuwahara filter), draws the
-  // lines in coloured pencil instead of black ink, adds sun rays through gaps in what's in front of
+  // The ink pass (020) then draws no ink lines at all, like the gallery (and so the normal pass is
+  // skipped, 390), until dread above 0.3 brings them creeping back; smooths the picture into
+  // brushstrokes (a Kuwahara filter), adds sun rays through gaps in what's in front of
   // the sun, and grades the colour. Low quality keeps the painted shading but skips that filter.
   // Off (flag, or the Settings box), everything is exactly as before: the shader's switch is a uniform.
   const PAINT = {
@@ -71,7 +72,7 @@
   UI.onFrame(() => {
     const on = paintOn(), U = inkMat.uniforms;
     PAINT.on.x = on ? 1 : 0;
-    U.paint.value = on && !lowGfx ? 1 : 0;
+    U.paint.value = !on ? 0 : lowGfx ? 1 : 2;   // (Low: no lines, but no brushstroke filter either)
     if (!on) return;
     // the golden hours: round sunrise (t .25) and sunset (.75)
     const g = clamp(1 - Math.min(Math.abs(t - .28), Math.abs(t - .72)) / .07, 0, 1) * clamp(sunDir.y * 6 + .4, 0, 1);
@@ -90,4 +91,4 @@
     U.rayCol.value.copy(sun.color).lerp(_rayWarm, .5);
   });
   const _rayWarm = new THREE.Color(0xFFD9A0);
-  UI.painted = { on: () => PAINT.on.x === 1, post: () => inkMat.uniforms.paint.value === 1 };   // (for the tests)
+  UI.painted = { on: () => PAINT.on.x === 1, post: () => inkMat.uniforms.paint.value === 2 };   // (for the tests)

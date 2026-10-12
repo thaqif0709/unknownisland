@@ -26,7 +26,7 @@
       night: { value: 0 }, time: { value: 0 }, dread: { value: 0 }, seeFar: { value: 1 },
       farFog: { value: 0 }, fogFrontU: { value: -2 },   // far view (W3): fog beyond the fog map from height
       inkFade: { value: new THREE.Vector2(60, 120) },
-      // the painted style (flag painted, 031): brushstrokes, pencil lines, sun rays, a colour grade
+      // the painted style (flag painted, 031): 1 no ink lines; 2 also brushstrokes, sun rays, a colour grade
       paint: { value: 0 }, kStep: { value: 1 }, sunUv: { value: new THREE.Vector2(.5, .5) }, sunVis: { value: 0 }, rays: { value: 0 }, rayCol: { value: new THREE.Color(0xFFD9A0) },   // lines fade out between these distances (m): near ones only with the inknear flag (RULES.INK)
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
@@ -60,7 +60,7 @@
         float raw = texture2D(tDepth, uv).x;
         float d0 = lin(uv);
         bool sky = d0 >= far * .98;
-        if (paint > .5) {
+        if (paint > 1.5) {
           // ---- painted: brushstrokes (a Kuwahara filter: each pixel takes the calmest of the four
           // squares round it, so flat patches of colour with crisp edges between them) ----
           if (!sky) {
@@ -105,7 +105,8 @@
         float bay = bayer(floor(gl_FragCoord.xy / 2.));
         // ---- ink lines (they blow out wider as dread rises) ----
         float e = 0.;
-        if (!sky && abs(c4.a - ${GRASS_ALPHA.toFixed(2)}) > .05) {   // (not on the grass blades: 092)
+        // (painted: no ink lines, like the gallery; only as dread rises do they creep back in)
+        if (!sky && abs(c4.a - ${GRASS_ALPHA.toFixed(2)}) > .05 && (paint < .5 || dread > .3)) {   // (not on the grass blades: 092)
           vec3 n0 = nrm(uv);
           vec2 o = width * (1. + dread * 1.3) / res;
           for (int i = 0; i < 4; i++) {
@@ -116,10 +117,10 @@
             if (useNormals > .5) e = max(e, smoothstep(.45, .7, 1. - dot(n0, nrm(suv))));
           }
           e *= 1. - smoothstep(inkFade.x, inkFade.y, d0);   // far off, no lines
+          if (paint > .5) e *= smoothstep(.3, .8, dread);
           e *= mix(1., step(fog * .95, bay), fog);   // in fog, the linework dissolves into dots
         }
-        // (painted: coloured pencil, a darker shade of what's under it, a touch lighter)
-        col = mix(col, mix(ink, col * vec3(.36, .3, .34), paint * .6), e * (.92 - paint * .12));
+        col = mix(col, ink, e * .92);
         // ---- fog is drawn as stipple and cross-hatching that swallows the design ----
         vec3 fogTint = mix(vec3(.66, .63, .58), vec3(.22, .2, .21), night);
         col = mix(col, fogTint, fog * .62);   // the fog itself: a soft haze
@@ -141,7 +142,7 @@
         // a little of the fog's stipple nibbling at them so they're half seen.
         if (c4.a < .5) col = mix(c4.rgb, vec3(.55, .52, .48), mark * .35);
         col *= .96 + hash(floor(gl_FragCoord.xy / 2.)) * .06;           // paper grain
-        if (paint > .5) { vec2 vq = vUv - .5; col *= 1. - dot(vq, vq) * .32; }   // (painted: a soft vignette)
+        if (paint > 1.5) { vec2 vq = vUv - .5; col *= 1. - dot(vq, vq) * .32; }   // (painted: a soft vignette)
         gl_FragColor = vec4(col, 1.);
       }`,
     depthTest: false, depthWrite: false,

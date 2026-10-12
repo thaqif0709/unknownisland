@@ -402,7 +402,9 @@
     const seaHide = !!(myCave && myCave.deep);
     if (seaHide) { sea.visible = false; seaWasHidden = true; } else if (seaWasHidden) { sea.visible = true; seaWasHidden = false; }
     renderer.setRenderTarget(colorRT); renderer.render(scene, camera);
-    if (lowGfx) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); requestAnimationFrame(tick); return; }
+    // (the painted style draws no ink lines, 031: no normal pass, until dread brings the lines back)
+    const noLines = inkMat.uniforms.paint.value > .5 && inkMat.uniforms.dread.value <= .3;
+    if (lowGfx || noLines) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); requestAnimationFrame(tick); return; }
     const bg = scene.background, fog = scene.fog;
     scene.background = null; scene.fog = null; scene.overrideMaterial = normalMat;
     noInk.forEach(o => { o.visible = false; });
