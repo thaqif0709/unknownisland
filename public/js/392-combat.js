@@ -10,7 +10,29 @@
   const K = () => RULES.COMBAT;
   const aimFace = () => Math.atan2(-Math.sin(yaw), -Math.cos(yaw));   // where the camera (and the crosshair) look
   const weaponNow = () => { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return s && K().WEAPONS[s.k] ? s.k : 'fist'; };
-  let attackAt = -1, lastSwingAt = 0;
+  let attackAt = -1, lastSwingAt = 0, heavyJolt = 0;
+  // Charging a heavy blow (holding attack): a ring by the crosshair fills over HEAVY.HOLD s and turns
+  // gold when it's ready (let go to strike; held on, it strikes by itself after HEAVY_AUTO s); the frog
+  // draws its arm back over its shoulder and trembles at full (here in third person, 391 in first).
+  const HEAVY_AUTO = 1.2;
+  const heavyRing = document.createElement('div');
+  heavyRing.className = 'heavyring hidden'; heavyRing.setAttribute('aria-hidden', 'true');
+  heavyRing.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="19" class="fg" pathLength="100"/></svg><span>Heavy</span>';
+  document.body.appendChild(heavyRing);
+  const heavyCss = document.createElement('style');
+  heavyCss.textContent = `.heavyring{position:fixed;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 34px;pointer-events:none;z-index:6;display:grid;place-items:center}
+  .heavyring.hidden{display:none}
+  .heavyring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .heavyring circle{fill:none;stroke:rgba(43,33,31,.25);stroke-width:5}
+  .heavyring circle.fg{stroke:#F3EAD6;stroke-dasharray:0 100;stroke-linecap:round}
+  .heavyring span{font:700 10px Fredoka,sans-serif;color:#2B211F;opacity:0;-webkit-text-stroke:3px #F3EAD6;paint-order:stroke fill}
+  .heavyring.ready circle.fg{stroke:#F2BB43} .heavyring.ready span{opacity:1}
+  .heavyring.ready{animation:heavyPulse .35s ease-in-out infinite alternate}
+  @keyframes heavyPulse{to{transform:scale(1.12)}}
+  @media (prefers-reduced-motion: reduce){.heavyring.ready{animation:none}}`;
+  document.head.appendChild(heavyCss);
+  const heavyArc = heavyRing.querySelector('.fg');
+  UI.heavyCharge = () => (attackAt < 0 ? 0 : Math.min(1, Math.max(0, ((performance.now() - attackAt) / 1000 - .12) / (K().HEAVY.HOLD - .12))));
   let roll = null;          // { t, dx, dz } while rolling
   let lastSprintTap = 0, lastRollAt = -1e9;
   let downedEnd = 0;        // performance.now() when I come to, 0 when I'm not down
@@ -28,12 +50,14 @@
     const w = K().WEAPONS[weaponNow()], heavy = held >= K().HEAVY.HOLD && nrg.energy >= K().HEAVY.ENERGY && !nrg.exhausted;
     const now = performance.now(), gap = w.swing * (heavy ? K().HEAVY.SWING : 1) * 1000;
     if (now - lastSwingAt < gap - 50) return;
+    if (held >= K().HEAVY.HOLD && !heavy) toast('Too tired for a heavy blow.');
     lastSwingAt = now;
-    if (heavy) nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY);
+    if (heavy) { nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY); heavyJolt = .3; }
+    if (hero) hero.swingHeavy = heavy;   // (the first-person hands' slam, 391-first-person-hands2.js)
     if (net) net.send({ t: 'attack', heavy, a: +face.toFixed(3) });
     if (UI.swords && UI.swords.on(weaponNow())) startSwing(hero, 'sword', heavy ? .76 : Math.min(.76, Math.max(.6, w.swing)), heavy);   // (flag swords2: the combo's moves, 122-sword-moves.js; the slower club takes longer)
-    else { const tool = (WG.itemInfo(weaponNow()) || {}).tool;   // (a pickaxe strikes down as it mines, an axe chops)
-      startSwing(hero, weaponNow() === 'fist' ? null : heavy || tool === 'pick' ? 'mine' : 'chop', heavy ? .5 : .35); }
+    else { const tool = (WG.itemInfo(weaponNow()) || {}).tool;   // (a pickaxe strikes down as it mines, an axe chops; a heavy blow comes down overhead, fists too)
+      startSwing(hero, heavy || tool === 'pick' ? 'mine' : weaponNow() === 'fist' ? null : 'chop', heavy ? .55 : .35); }
   }
   function dodge() {
     if (!canFight() || roll || climb) return;
@@ -144,6 +168,21 @@
   document.body.appendChild(downTag);
   UI.onFrame(dt => {
     const now = performance.now();
+    // charging a heavy blow: the ring, the arm drawn back, a tremble at full; held on, it strikes
+    const ch = combatOn() ? UI.heavyCharge() : 0;
+    if (attackAt >= 0 && (now - attackAt) / 1000 > HEAVY_AUTO) attackRelease();
+    heavyRing.classList.toggle('hidden', !(ch > 0) || state !== 'play');
+    if (ch > 0) { heavyArc.style.strokeDasharray = `${(ch * 100).toFixed(1)} 100`; heavyRing.classList.toggle('ready', ch >= 1); }
+    if (ch > 0 && hero && !(hero.swingT > 0) && !firstPerson) {
+      const k = ch * ch * (3 - 2 * ch), tremble = ch >= 1 ? Math.sin(now / 28) * .05 : 0;
+      hero.armR.rotation.x += (-2.7 + tremble - hero.armR.rotation.x) * k;   // drawn back over the shoulder
+      hero.armR.rotation.z += (.35 - hero.armR.rotation.z) * k;
+      hero.armL.rotation.x += (-.9 - hero.armL.rotation.x) * k * .7;          // the other arm out for balance
+      hero.body.rotation.x -= .16 * k; hero.body.rotation.y = .3 * k;          // leaning back into it, shoulders turned
+      if (hero.armR.userData.elbow) hero.armR.userData.elbow.rotation.x = -.6 * k;
+    }
+    // the heavy blow lands: a jolt of the camera
+    if (heavyJolt > 0) { heavyJolt -= dt; const j = Math.max(0, heavyJolt - .18) * 1.4; if (j > 0) { camera.position.y -= j * .25; camera.position.x += (Math.random() - .5) * j * .3; } }
     // rolling: moved along, tumbling
     if (roll) {
       const D = K().DODGE, sp = D.DIST / D.TIME;

@@ -99,6 +99,17 @@
     quatOf(a, side, outQ); quatOf(b, side, swimQ2); outQ.slerp(swimQ2, k);
     return a.c + (b.c - a.c) * k;
   }
+  // A heavy blow: wound up while you hold attack (the fist drawn back up over your shoulder,
+  // trembling once it's ready: UI.heavyCharge, 392-combat.js), then brought down overhead hard.
+  const HEAVY_WIND = hinge(REST.fist, -.7, [.33, -.12, -.56], .6);
+  // Read the Tide (flag combat2, 392-combat2.js): the guard, both forearms up in front of you with the
+  // fists closed (a held weapon comes up across them); a parry snaps them out and forward; a broken
+  // guard throws them up and out of the way; the lantern burst flings both open hands up overhead.
+  const GUARD_R = P([.12, -.05, -.52], [-.22, 1, .12], [-.9, 0, .45], .92), GUARD_L = mirror(GUARD_R);
+  const PARRY_R = P([.2, -.08, -.68], [.15, .45, -1], [-.8, .3, -.2], .2), PARRY_L = mirror(PARRY_R);
+  const BREAK_R = P([.52, .16, -.34], [.65, 1, .3], [-.5, .3, .8], .3), BREAK_L = mirror(BREAK_R);
+  const LANTERN_R = P([.2, .14, -.5], [.15, 1, -.3], [-1, 0, .2], .08), LANTERN_L = mirror(LANTERN_R);
+  const c2Q = new THREE.Quaternion(), c2P = new THREE.Vector3();
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
     outBack: x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
@@ -108,6 +119,7 @@
     // head out ahead of the fist where you can see it bite)
     chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [.8, P([.28, -.2, -.64], [-.3, .55, -.8], [-.2, .8, -.55]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front)
     // like hammering a nail: up over your shoulder, down onto the stone in front, and back up the same way
+    heavy: { dur: .55, keys: [[.1, HEAVY_WIND, 'lin'], [.3, hinge(REST.fist, 2.35, [.16, -.27, -.72], .1), 'inCubic', 1], [.46, hinge(REST.fist, 2.4, [.16, -.28, -.72], .1), 'lin'], [1, null, 'inOutSine']] },
     mine: { dur: .6, keys: [[.36, hinge(REST.fist, -.75, [.3, -.06, -.55], .7), 'outQuad'], [.54, hinge(REST.fist, 2.2, [.2, -.25, -.7], .1), 'inQuad', 1], [.64, hinge(REST.fist, 2.25, [.2, -.26, -.7], .1), 'lin'], [1, null, 'inOutSine']] },
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
     dig: { dur: .66, keys: [[.28, P([.26, -.12, -.6], [-.2, .6, -1], [-.05, 1, .05]), 'outQuad'], [.42, PR([.2, -.16, -.68], [-.85, .4, -.35], [-.1, .2, -1]), 'inQuad'], [.55, PR([.15, -.21, -.74], [-.85, .4, -.35], [-.15, -.5, -.85]), 'lin', 1], [.68, PR([.16, -.21, -.73], [-.85, .4, -.35], [-.15, -.45, -.88]), 'lin'], [.85, PR([.24, -.22, -.63], [-.8, .45, -.4], [-.1, .75, -.65]), 'inOutSine'], [1, null, 'inOutSine']] },   // (the blade forward and down into the ground, and back up the front)
@@ -258,7 +270,7 @@
     vm.position.copy(camera.position); vm.quaternion.copy(camera.quaternion);
     const t = performance.now() / 1000;
     // a new swing (startSwing, 120-castaways.js)
-    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[swingFor(hero.swingKind)]; swingU = 0; }
+    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[hero.swingHeavy && !['cast', 'throw', 'draw'].includes(swingFor(hero.swingKind)) ? 'heavy' : swingFor(hero.swingKind)]; swingU = 0; hero.swingHeavy = false; }
     lastSwingT = hero.swingT || 0;
     if (swing) { swingU += dt / swing.dur; if (swingU >= 1) swing = null; }
     if (dbg && dbg.swing) { swing = SWINGS[dbg.swing]; swingU = dbg.u; }
@@ -324,6 +336,29 @@
         H.root.position.lerp(off.copy(swimPos).add(_x.set(lx, -ly, 0)), k);
         H.root.quaternion.slerp(swimQ, k);
         curl(H, c, t);
+      }
+    }
+    // a heavy blow wound up: the fist drawn back over the shoulder, trembling when it's ready
+    const hc = UI.heavyCharge && !swing ? UI.heavyCharge() : 0;
+    if (hc > 0) {
+      const k = E.inOutSine(hc), tr = hc >= 1 ? Math.sin(t * 36) * .008 : 0;
+      R.root.position.lerp(c2P.copy(HEAVY_WIND.p).add(_x.set(lx + tr, -ly + tr, 0)), k);
+      R.root.quaternion.slerp(quatOf(HEAVY_WIND, 1, c2Q), k);
+      if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (HEAVY_WIND.w || 0) * WRIST * k;
+    }
+    // Read the Tide (392-combat2.js): the guard, a parry, a broken guard, the lantern burst
+    const cp = UI.c2Pose && WG.feature('combat2') ? UI.c2Pose() : null;
+    if (cp && swimK < .3 && glideK < .3) {
+      const bumpT = (s, a, b) => s < 0 ? 0 : s < a ? E.inOutSine(s / a) : s < b ? 1 - E.inOutSine((s - a) / (b - a)) : 0;
+      const pk = bumpT(cp.parry, .07, .32), bk = bumpT(cp.break, .1, .65), lk = bumpT(cp.lantern, .14, .8), gk = cp.guard;
+      for (const [H, s, G, Pa, B, L] of [[R, 1, GUARD_R, PARRY_R, BREAK_R, LANTERN_R], [Lh, -1, GUARD_L, PARRY_L, BREAK_L, LANTERN_L]]) {
+        let c = null;
+        const blend = (pose, k) => { if (k < .002) return; H.root.position.lerp(c2P.copy(pose.p).add(_x.set(lx, -ly, 0)), k); H.root.quaternion.slerp(quatOf(pose, s, c2Q), k); c = c == null ? pose.c : c + (pose.c - c) * k; };
+        blend(G, E.inOutSine(gk));
+        blend(Pa, pk);
+        blend(B, bk);
+        blend(L, lk);
+        if (c != null) curl(H, Math.max(0, Math.min(1, c)), t);
       }
     }
     if (held) held.visible = glideK < .3 && swimK < .3;

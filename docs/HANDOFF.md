@@ -550,7 +550,7 @@ planned separately by Thaqif):
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or
   beach). The Stilled get `STILLED_HP` and `weak: { light, silver }`, break into fog
   (`fogburst`) and re-form after `REFORM` s at night. Browser `public/js/392-combat.js`: click
-  (pointer locked), R or the Attack button; hold for heavy; double-tap Shift to roll; the down
+  (pointer locked), R or the Attack button; hold for heavy (the wind-up: `UI.heavyCharge()` 0..1, the `.heavyring` by the crosshair, gold when ready, auto-release at `HEAVY_AUTO`; a third-person draw-back in its onFrame, first person `HEAVY_WIND` and the `heavy` swing in 391 via `hero.swingHeavy`; a camera jolt on release); double-tap Shift to roll; the down
   countdown and the hold-E ring to pick a friend up; sling stones; weapon models (120) and
   icons (240). A torch is a weapon too (`WEAPONS.torch`, fire): a heavy swing with one
   throws it (`throwTorch`: the first creature in line within `THROW.RANGE`, `shot` with
@@ -1342,6 +1342,10 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
 - Feedback: `{ t: 'cfx', k: parry | perfect | block | break | crack | finish | riposte, p, id, x, z }`:
   words over the spot, a camera jolt, a teal wash on a perfect roll, a gold ring under a cracked
   mob, the boss bar's poise strip (396, from `mobhit`'s `poise`/`pmax`).
+- Hands: 392-combat2 `handsPose` lays the guard (eased `guardK`), parry snap, guard break and lantern
+  raise over the frog's pose each frame (mine and friends', from `guard`/`cfx`/`burst` messages);
+  391-first-person-hands2 blends `GUARD_R`/`PARRY_R`/`BREAK_R`/`LANTERN_R` (mirrored left) from
+  `UI.c2Pose()`. `__dbg.c2hold` holds a pose still for checking.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
