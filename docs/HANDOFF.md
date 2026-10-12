@@ -1355,7 +1355,7 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
 Tests: `tests/server/combat2.test.js`.
 
 ## Creatures that fight back (flag `mobfight`, with `combat`)
-- `server/mobs/fight.js` is the shared attack (not a kind): `Fight.begin(island, mob, p)` draws a
+- `server/mobs/fight.js` is the shared attack (the Stilled, the Frozen, the Crawler, the Hung, the Leaning) (not a kind): `Fight.begin(island, mob, p)` draws a
   white cone (`REACH`, `ARC`) or, every `GRAB_EVERY`-th attack, a red line, and returns
   `'windup'`; the kind's `windup` state calls `Fight.windup(mob, island, onHurt)`, which after
   `WIND` (`GRAB_WIND`) s runs `damagePlayer(p, DMG, { mob, knock: grab })` for everyone in the
@@ -1367,8 +1367,20 @@ Tests: `tests/server/combat2.test.js`.
   Browser: `public/js/mobs/stilled.js` hangs the arms from shoulder pivots, and `poseStilled`
   raises them overhead in `windup` and brings them down in `recover`.
 - The Frozen (`mobs/frozen.js`): within `RANGE` they swipe; a hit also takes `TEETH.FROZEN.DRAIN` warmth.
-- Off (`FEATURES=-mobfight`), both behave as before. Tests: `tests/server/mobfight.test.js`
-  (`mobs.test.js` runs with the flag off, for the old behaviour).
+- The Crawler (`mobs/crawler.js`): within `CRAWLER.RANGE` on the floor it claws (state `claw`,
+  then `recover`); its lunge's line is `tell: 'red'` and goes through `damagePlayer(..., { mob,
+  knock: true })` (`LUNGE_DMG`), dragging you only if that comes back 'knocked'.
+- The Hung (`mobs/hung.js`): the drop's ring is red and lands through `damagePlayer` (`DROP_DMG`,
+  knocking once per the knock cooldown); down (`fallen`, timed from `mob.downAt`, `GROUND` s) it
+  swipes at a frog within `RANGE` (`swipe`, then `recover` back to `fallen`).
+- The Leaning (`mobs/leaning.js`): in `stand` (between gusts) it strikes at a frog within `RANGE`
+  (`windup`, `recover` back to `stand`). Its gust shove is unchanged.
+- Browser: the Crawler rears for `claw` as for its lunge (crawler2.js), the Hung rears up and
+  throws itself forward (hung.js), the Leaning draws back and snaps forward (leaning.js).
+- `Fight.open(island, p, mob)` matches the frog's cave to the mob's (`mob.cave`), and
+  `Fight.nearest` picks the closest frog it can hit.
+- Off (`FEATURES=-mobfight`), all of them behave as before. Tests: `tests/server/mobfight.test.js`,
+  and a `(mobfight)` test each in crawler, wood and stair (`mobs.test.js` runs with the flag off).
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.

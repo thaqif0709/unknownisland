@@ -153,7 +153,8 @@ left in a sack where you fell, until someone picks it up.
 - **The Stilled** stand in the fog at night and only move when no frog is facing them.
   If one reaches you, you're knocked down and drop half of what you carry. With `mobfight`
   (on), up close they fight instead: they come on even while watched, and strike (guard, parry
-  or roll), now and then grabbing to knock you down.
+  or roll), now and then grabbing to knock you down. The Crawler, the Hung and the Leaning
+  fight the same way.
 - **Stone lanterns** push the fog back while they burn lamp oil (pressed from
   seeds). When they run dry, the fog slowly takes the ground back.
 - **Tides, bugs and the journal (J).** Every morning the sea washes things up.

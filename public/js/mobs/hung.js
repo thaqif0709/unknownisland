@@ -17,10 +17,12 @@
     },
     pose(m, dt, now) {
       const { body, arms } = m.mesh.userData, up = m.extra === 1, climbing = m.extra === 2;
-      const target = up ? 9 : climbing ? 4.5 : .6;
+      const target = up ? 9 : climbing ? 4.5 : m.state === 'swipe' ? .85 : .6;   // (rising a little to swipe, flag mobfight)
       body.position.y += (target - body.position.y) * Math.min(1, dt * (up ? 3 : 8));
       arms.forEach(a => { a.visible = up || climbing; });
       body.rotation.z = up ? Math.sin(now / 900 + m.id) * .08 + (m.state === 'creak' ? Math.sin(now / 40) * .05 : 0) : 0;
-      body.rotation.x = up ? 0 : .5;
+      // (flag mobfight, down on the ground: rearing up for a swipe, then thrown forward at you)
+      const s = (now - m.stateAt) / 1000, rx = up ? 0 : m.state === 'swipe' ? .5 - Math.min(1, s / .6) * .95 : m.state === 'recover' ? (s < .15 ? 1.1 : .5 + .6 * Math.max(0, 1 - (s - .15) / .6)) : .5;
+      body.rotation.x += (rx - body.rotation.x) * Math.min(1, dt * (m.state === 'recover' ? 30 : 10));
     },
   });

@@ -9,6 +9,7 @@
 const WG = require('../shared/world-gen');
 const Caves = require('../shared/caves');
 const { r2 } = require('../systems/util');
+const Fight = require('./fight');   // (flag mobfight: a claw up close, and the lunge a red blow; server/mobs/fight.js)
 
 const C = {
   ROAM: 1.4, HUNT: 4.2, RECOIL: 5,   // metres a second (walking is 4.6, sprinting about 7.6)
@@ -175,9 +176,10 @@ module.exports = {
       if (heard) { mob.heard = heard; mob.heardAt = now; if (!mob.path.length || mob.t % .5 < dt) goTo(mob, cave, island, heard.x, heard.z); }
       const near = players.filter(p => inCave(p, cave)).reduce((b, p) => { const d = Math.hypot(p.x - mob.x, p.z - mob.z); return d < b.d ? { p, d } : b; }, { p: null, d: 1e9 });
       setSurface(mob, island, cave, near.d < 9 ? 'f' : 'c');
+      if (Fight.on() && near.p && near.d < Fight.R('crawler').RANGE && mob.surf === 'f' && Fight.open(island, near.p, mob)) return Fight.begin(island, mob, near.p, 'claw');
       if (near.p && near.d < C.REACH && mob.surf === 'f') {
         mob.face = Math.atan2(near.p.x - mob.x, near.p.z - mob.z);
-        island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a: mob.face, len: C.LUNGE + .6, w: 1.6, ms: C.TELL_MS });
+        island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a: mob.face, len: C.LUNGE + .6, w: 1.6, ms: C.TELL_MS, tell: 'red' });
         return 'windup';
       }
       const arrived = follow(mob, cave, C.HUNT, dt);
@@ -196,8 +198,12 @@ module.exports = {
         scream(mob, island, cave);
         for (const p of players) {
           if (!inCave(p, cave) || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
-          if (island.dodging(p)) { island.send(p, { t: 'toast', msg: 'You roll clear.' }); continue; }   // (P6)
-          island.knock(p);
+          if (Fight.on()) {   // (mobfight) a red blow: a roll (a perfect one) gets you clear, a guard breaks
+            if (island.damagePlayer(p, Fight.R('crawler').LUNGE_DMG, { mob, knock: true }) !== 'knocked') continue;
+          } else {
+            if (island.dodging(p)) { island.send(p, { t: 'toast', msg: 'You roll clear.' }); continue; }   // (P6)
+            island.knock(p);
+          }
           // dragged: to a dry spot further from the mouth
           const lv = level(island, cave), here = nearestNode(cave, p.x, p.z), s0 = cave.nodes[here].s;
           const to = nearestNode(cave, p.x, p.z, i => cave.nodes[i].s >= s0 + C.DRAG * .6 && cave.nodes[i].s <= s0 + C.DRAG * 1.6 && !flooded(cave, i, lv) && route(cave, here, i, lv));
@@ -218,7 +224,15 @@ module.exports = {
       mob.telegraphed = null;
       return 'recover';
     },
-    recover(mob) { if (mob.t >= 1.6) return 'hunt'; },
+    recover(mob) { if (mob.t >= (mob.clawed ? Fight.R('crawler').RECOVER : 1.6)) { mob.clawed = false; return 'hunt'; } },
+    // (mobfight) up close, a raking claw: reared back (a white wedge), then it lands
+    claw(mob, island, dt, { players }) {
+      const cave = caveOf(island, mob);
+      if (cave && light(mob, island, cave, players)) { mob.telegraphed = null; return 'recoil'; }
+      const next = Fight.windup(mob, island);
+      if (next) mob.clawed = true;
+      return next;
+    },
     // Light: back off, away from it, then lurk.
     recoil(mob, island, dt, { players }) {
       const cave = caveOf(island, mob); if (!cave) return 'lurk';

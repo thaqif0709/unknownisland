@@ -201,7 +201,7 @@
     g.rotation.y = WG.hash2(id, 9) * 6;
     return g;
   }
-  // states from the server (server/mobs/crawler.js): lurk (up on the roof), roam, hunt, windup
+  // states from the server (server/mobs/crawler.js): lurk (up on the roof), roam, hunt, windup, claw (flag mobfight)
   // (the lunge's warning), strike, recover, recoil (from light); and a scream now and then
   function pose(m, dt, now) {
     const u = m.mesh.userData, A = u.A, [surf, y] = m.extra || ['f', m.mesh.position.y], t = now / 1000, s = (now - m.stateAt) / 1000, k = a => smooth(dt, a);
@@ -210,7 +210,7 @@
     u.lastX = p.x; u.lastZ = p.z; p.y = y;
     u.inner.rotation.z += ((surf === 'c' ? Math.PI : 0) - u.inner.rotation.z) * Math.min(1, dt * 5);   // on the floor, or upside down along the roof
     const st = m.state, speed = Math.min(4.5, u.speed), lurk = st === 'lurk' && speed < .3, hunt = st === 'hunt';
-    const rear = st === 'windup' ? Math.min(1, s / .8) : 0, strike = st === 'strike' || (st === 'recover' && s < .3) ? 1 : 0, cower = st === 'recoil' ? 1 : 0;
+    const rear = st === 'windup' ? Math.min(1, s / .8) : st === 'claw' ? Math.min(1, s / .55) : 0, strike = st === 'strike' || (st === 'recover' && s < .3) ? 1 : 0, cower = st === 'recoil' ? 1 : 0;
     const sc = (now - u.screamAt) / 1000, scream = sc < 1.6 ? Math.min(1, Math.sin(Math.min(1, sc / 1.6) * Math.PI) * 1.4) : 0;
     u.walk += dt * (1.4 + speed * 1.6);
     A.body.rotation.x = lerp(A.body.rotation.x, -rear * .55 + strike * .35 + (hunt ? .08 : 0) + cower * .1, k(.15));

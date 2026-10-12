@@ -34,6 +34,10 @@
       u.gust = (u.gust || 0) + (gust - (u.gust || 0)) * Math.min(1, dt * 4);
       // leaning back into the wind when still; nearly upright, trembling, when it's carried
       u.inner.rotation.x = -.38 * (1 - u.gust) - .08 + Math.sin(t * 9) * .05 * u.gust;
+      // (flag mobfight) drawing back further for a blow, trembling, then snapping forward at you
+      const s = (now - m.stateAt) / 1000;
+      if (m.state === 'windup') u.inner.rotation.x += -.2 * Math.min(1, s / .8) + (s > .5 ? Math.sin(now / 25) * .04 : 0);
+      else if (m.state === 'recover') u.inner.rotation.x += s < .12 ? .6 * (s / .12) : .6 * Math.max(0, 1 - (s - .12) / .8);
       u.inner.rotation.z = Math.sin(t * .7) * .04;
       u.strips.forEach((s, i) => {
         s.rotation.x = Math.sin(t * (1.5 + u.gust * 9) + i) * (.15 + u.gust * .35) - .1;
