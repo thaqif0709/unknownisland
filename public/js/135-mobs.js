@@ -4,7 +4,7 @@
   // right after this part):
   //   UI.mobs.register('stilled', { make(id) -> Object3D, pose(mob, dt, now) })
   // mob = { id, kind, mesh, state, stateAt, extra, hitAt } is played back from the snapshot
-  // ('m': [id, kind, x, z, face, state, extra]). Telegraphs (the warning before an attack)
+  // ('m': [id, kind, x, z, face, state, extra, health?]). Telegraphs (the warning before an attack)
   // are drawn here as ink shapes on the ground.
   const MOB_KINDS = {};
   UI.mobs = { register(kind, def) { MOB_KINDS[kind] = def; }, all: () => mobs };
@@ -15,7 +15,7 @@
   }
   function syncMobs(list) {
     const seen = new Set(), now = performance.now();
-    for (const [id, kind, x, z, f, st, extra] of list || []) {
+    for (const [id, kind, x, z, f, st, extra, health] of list || []) {
       seen.add(id);
       let m = mobs.get(id);
       if (!m) {
@@ -26,6 +26,7 @@
       } else m.remote.push(x, z, f, 0, 0);
       if (m.state !== st) { m.state = st; m.stateAt = now; }
       m.extra = extra;
+      m.health = health;   // (0-1, ordinary creatures only, flag mobbars: 136-mob-bars.js)
     }
     for (const [id, m] of mobs) if (!seen.has(id)) { scene.remove(m.mesh); mobs.delete(id); }
   }

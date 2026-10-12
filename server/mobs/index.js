@@ -35,7 +35,8 @@ for (const name of ['stilled', 'dummy', 'crawler', 'leaning', 'hung', 'frozen'])
   KINDS[def.kind] = def;
 }
 // and every boss (C0): a boss file is a mob definition too (server/bosses/)
-for (const b of Object.values(require('../bosses').BOSSES)) { KINDS[b.kind] = b; for (const k of b.kinds || []) KINDS[k.kind] = k; }
+const BOSSY = new Set();   // a boss and the parts it brings (they have the boss's own bar, not one over their heads)
+for (const b of Object.values(require('../bosses').BOSSES)) { KINDS[b.kind] = b; BOSSY.add(b.kind); for (const k of b.kinds || []) { KINDS[k.kind] = k; BOSSY.add(k.kind); } }
 
 class Mobs {
   constructor(island) {
@@ -160,11 +161,14 @@ class Mobs {
     this.list = this.list.filter(m => !m.gone);
   }
 
-  // For the snapshot: [id, kind, x, z, face, state, extra?]
+  // For the snapshot: [id, kind, x, z, face, state, extra?, health?]. health (flag mobbars): an
+  // ordinary creature's health, 0-1, for the bar over its head (extra is then null if it has none).
   snap() {
+    const bars = WG.feature('mobbars');
     return this.list.map(m => {
       const def = KINDS[m.kind], row = [m.id, m.kind, r2(m.x), r2(m.z), r2(m.face), m.state];
       if (def.view) row.push(def.view(m));
+      if (bars && !BOSSY.has(m.kind) && m.maxHp > 0 && m.maxHp < 1e5) { if (row.length === 6) row.push(null); row.push(r2(m.hp / m.maxHp)); }
       return row;
     });
   }

@@ -90,3 +90,17 @@ test('without the flag, a watched Stilled holds still', async () => {
     c.close();
   } finally { await s2.stop(); }
 });
+
+test('(mobbars) the snapshot carries an ordinary creature’s health, for the bar over its head', async () => {
+  const c = await server.join('bars');
+  await c.test('set', { time: .5 });
+  await c.test('place', { x: WG.SPAWN.x, z: WG.SPAWN.z });
+  const { mob } = await c.test('spawn', { kind: 'dummy', x: WG.SPAWN.x + 30, z: WG.SPAWN.z });   // (out of its reach: it just stands)
+  const row = () => (c.snap && c.snap.m || []).find(r => r[0] === mob.id);
+  await until(() => row(), 3000, 'the dummy in the snapshot');
+  assert.equal(row()[6], null, 'no extra of its own');
+  assert.equal(row()[7], 1, 'full health');
+  await c.test('mobHit', { mob: mob.id, amount: 15 });
+  await until(() => row() && row()[7] === .5, 3000, 'half health in the snapshot');
+  c.close();
+});
