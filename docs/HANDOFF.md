@@ -1136,7 +1136,8 @@ silhouettes (stronger in the golden hours round t .28 and .72). Its uniforms (`p
 at run time with no recompile (off = the old three-step gradient, unchanged). The ink pass (`paint`
 uniform in 020, off on Low) adds a 5x5 Kuwahara brushstroke filter (`kStep` = pixel ratio), sun rays
 marched over the depth buffer's open sky towards the sun, a colour grade (richer, cool shadows, warm
-lights), a vignette, and draws the lines in coloured pencil (a dark shade of what's under them).
+lights) and a vignette (all at `paint` 2; Low is 1). At `paint` 1 or 2 no ink lines are drawn and 390 skips the
+normal pass, unless dread is above 0.3: then the lines fade back in with it (`smoothstep(.3, .8, dread)`).
 Browser tests leave the flag off unless they ask (like `grass3`); the smoke test asks.
 Ink distance (flag `inknear`, on): the ink pass's lines fade out between `RULES.INK.NEAR` and `FAR`
 (22-34 m) of the pixel's depth (`inkFade` uniform in `020-ink-pass.js`, set each frame); off, the
