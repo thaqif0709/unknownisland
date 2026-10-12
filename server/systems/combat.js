@@ -61,7 +61,8 @@ const methods = {
     const tags = [typeOf(w.key), ...(w.tags || [])];
     if (this.inLight(p)) tags.push('light');
     if (heavy) tags.push('heavy');
-    const amount = w.damage * (heavy ? K.HEAVY.MULT : 1) * (combo ? K.COMBO.MULT : 1);
+    let amount = w.damage * (heavy ? K.HEAVY.MULT : 1) * (combo ? K.COMBO.MULT : 1);
+    if (this.c2on && this.c2on() && (p.riposteUntil || 0) > now) { amount *= RULES.COMBAT2.PARRY.RIPOSTE; p.riposteUntil = 0; tags.push('riposte'); }   // the blow after a parry (combat2.js)
     const knock = w.knock * (combo ? K.COMBO.KNOCK : 1) * (heavy ? 1.5 : 1);
     this.fx(p, heavy ? 'heavy' : 'attack');
     // the sling: a stone from the bag, at the first creature in line
@@ -116,7 +117,12 @@ const methods = {
   },
   // One blow on a creature: damage (its weaknesses multiply it), and a shove away from you.
   strike(p, m, amount, tags, knock) {
+    const finish = this.c2on && this.c2on() && tags.includes('heavy') && this.mobs.cracked(m);   // a heavy blow on a cracked creature: a finisher (combat2.js)
+    if (finish) { amount *= RULES.COMBAT2.CRACK.FINISH; m.crackUntil = Date.now() - 1; m.poise = 0; }
     const dealt = this.mobs.hit(m, { amount, source: tags, from: p });
+    if (this.c2on && this.c2on() && dealt > 0) this.glowAdd(p, finish ? RULES.COMBAT2.GLOW.FINISH : tags.includes('heavy') ? RULES.COMBAT2.GLOW.HEAVY : RULES.COMBAT2.GLOW.HIT);
+    if (finish) this.broadcast({ t: 'cfx', k: 'finish', id: m.id, p: p.id, x: r2(m.x), z: r2(m.z) });
+    else if (tags.includes('riposte') && dealt > 0) this.broadcast({ t: 'cfx', k: 'riposte', id: m.id, p: p.id, x: r2(m.x), z: r2(m.z) });
     if (m.gone || m.dead || !knock || m.cave || m.under) return dealt;   // (nothing is shoved through a cave's rock)
     if (m.bossId && m.telegraphed) return dealt;   // a boss in the middle of an attack (its blow marked on the ground) holds its ground (UI-8)
     const a = Math.atan2(m.x - p.x, m.z - p.z), x = m.x + Math.sin(a) * knock, z = m.z + Math.cos(a) * knock;
@@ -144,17 +150,20 @@ const methods = {
   // Before a blow lands (the Stilled, the Crawler, anything that knocks you down): a roll
   // dodges it ('dodged'), and one that would kill you leaves you down instead ('downed').
   // Returns null when the blow should land as usual. Contract section 9.
-  combatGuard(p, amount) {
+  combatGuard(p, amount, { mob = null } = {}) {
     if (p.creative && !p.dead) return 'immune';   // creative mode (admins, for testing): nothing hurts you
     if (!on() || p.dead) return null;
+    const answered = mob && this.answerBlow ? this.answerBlow(p, amount, mob) : null;   // guarded, parried, a perfect roll (combat2.js)
+    if (answered) return answered;
     if (this.dodging(p)) { this.send(p, { t: 'toast', msg: 'You roll clear.' }); return 'dodged'; }
     if (this.downed(p)) return 'downed';
     if (p.health - amount <= 0) { this.goDown(p); return 'downed'; }
     return null;
   },
-  // Damage from a creature: { from, knock }. Returns 'dodged', 'downed', 'knocked', 'hurt' or 'immune' (creative mode).
-  damagePlayer(p, amount, { knock = false } = {}) {
-    const g = this.combatGuard(p, amount);
+  // Damage from a creature: { knock, mob }. Returns 'dodged', 'downed', 'knocked', 'hurt' or 'immune' (creative mode);
+  // with `mob` (the creature whose telegraphed blow it is) and flag combat2 also 'perfect', 'parried' or 'blocked'.
+  damagePlayer(p, amount, { knock = false, mob = null } = {}) {
+    const g = this.combatGuard(p, amount, { mob });
     if (g) return g;
     if (knock) { this.knock(p); return 'knocked'; }
     p.health = Math.max(1, p.health - amount);

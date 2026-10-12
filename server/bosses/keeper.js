@@ -10,16 +10,20 @@
 //   and it sinks to its knees: then blows land full. Strike the wrong one and the ground bucks
 //   under you. Each time it rises, its mark changes. (The carving stones' ripple memory game
 //   teaches the marks.)
-// - Below half its health it grinds up to its full height: it stamps sooner and kneels less long.
+// - Below half its health it grinds up to its full height: it stamps sooner and twice (the second
+//   where you've gone), its sweep carries on into a stamp, and it kneels less long. Rising from its
+//   knees, the ground bucks all round it (red: get clear before it stands).
 const WG = require('../shared/world-gen');
 const { r2 } = require('../systems/util');
 
 const MARKS = 4;                 // marks on the stones (and the one on its back)
 const STONE_R = 12;              // the carved stones stand this far from the middle
-const STOMP = { R: 4, MS: [1500, 1050], DMG: 28 };
-const SWEEP = { R: 5.5, W: .9, MS: [1100, 850], DMG: 22 };
-const KNEEL = [9, 6];            // seconds on its knees
-const STONE = .25;               // share of a blow that gets through, standing
+const STOMP = { R: 4, MS: [1150, 850], DMG: 30 };               // red: its foot comes down where you stand
+const SWEEP = { R: 5.5, W: .95, MS: [900, 700], DMG: 24 };       // white: a stone arm swept through whoever is close (parry it)
+const QUAKE = { R: 7, MS: 900, DMG: 20 };                        // red: rising from its knees, the ground bucks all round it
+const KNEEL = [7, 4.5];          // seconds on its knees
+const STONE = .2;                // share of a blow that gets through, standing
+const GAP = [2, 1.3];            // seconds between attacks
 const WRONG = 15;                // the wrong stone: what the ground bucking takes from you
 const STRIDE = [2, 2.6];         // m/s
 
@@ -72,7 +76,9 @@ module.exports = {
   kinds: [stoneDef],
   radius: 1.8,
   start: 'stride',
-  tune: { MARKS, STONE_R, STOMP, SWEEP, KNEEL, STONE, WRONG },
+  tune: { MARKS, STONE_R, STOMP, SWEEP, QUAKE, KNEEL, STONE, WRONG, GAP },
+  poise: 160,
+  open: ['kneel'],   // (on its knees it's open already: no cracking it there, flag combat2)
   onAppear(island, b, mob) { raiseStones(island, b); if (mob) mob.mark = newMark(-1); },
   onGone(island, b) { sinkStones(island, b); },
   // stone takes most of a blow, unless it's on its knees
@@ -90,12 +96,13 @@ module.exports = {
       const a = Math.atan2(prey.x - mob.x, prey.z - mob.z), d = Math.hypot(prey.x - mob.x, prey.z - mob.z), ph = mob.phase ? 1 : 0;
       mob.face = a;
       if (d > 3) island.bossStep(b, mob, a, Math.min(d - 3, STRIDE[ph] * dt));
-      if (mob.t < (ph ? 2 : 2.8)) return;
+      if (mob.t < GAP[ph]) return;
       if (d < SWEEP.R - .5) {
-        island.mobs.telegraph(mob, { shape: 'cone', x: mob.x, z: mob.z, a, r: SWEEP.R, w: SWEEP.W, ms: SWEEP.MS[ph] });
+        island.mobs.telegraph(mob, { shape: 'cone', x: mob.x, z: mob.z, a, r: SWEEP.R, w: SWEEP.W, ms: SWEEP.MS[ph], tell: 'white' });
         return 'sweep';
       }
-      island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: STOMP.MS[ph] });
+      island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: STOMP.MS[ph], tell: 'red' });
+      mob.stamps = ph ? 2 : 1;   // full height: two stamps, the second where you've gone
       return 'stamp';
     },
     stamp(mob, island) {
@@ -103,26 +110,45 @@ module.exports = {
       const g = mob.telegraphed;
       for (const p of island.players.values()) {
         if (p.dead || p.under || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
-        if (island.damagePlayer(p, STOMP.DMG) === 'hurt') island.send(p, { t: 'toast', msg: 'The Keeper’s foot comes down on you like a falling wall.' });
+        if (island.damagePlayer(p, STOMP.DMG, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'The Keeper’s foot comes down on you like a falling wall.' });
       }
       if (g) island.broadcast({ t: 'bossfx', id: mob.id, k: 'slam', x: g.x, z: g.z });
       mob.telegraphed = null;
+      if (--mob.stamps > 0) {   // the other foot, where you are now
+        const b = island.bossOf(mob), prey = b && island.bossTarget(b, [...island.players.values()].filter(p => !p.dead));
+        if (prey) { mob.face = Math.atan2(prey.x - mob.x, prey.z - mob.z); island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: 750, tell: 'red' }); mob.t = (STOMP.MS[1] - 750) / 1000; return; }
+      }
       return 'stride';
     },
     sweep(mob, island) {
       if (mob.t * 1000 < SWEEP.MS[mob.phase ? 1 : 0]) return;
       for (const p of island.players.values()) {
         if (p.dead || p.under || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
-        if (island.damagePlayer(p, SWEEP.DMG) === 'hurt') island.send(p, { t: 'toast', msg: 'A stone arm sweeps you off your feet.' });
+        if (island.damagePlayer(p, SWEEP.DMG, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'A stone arm sweeps you off your feet.' });
       }
       mob.telegraphed = null;
+      if (mob.phase) {   // full height: the sweep carries on into a stamp where you are
+        const b = island.bossOf(mob), prey = b && island.bossTarget(b, [...island.players.values()].filter(p => !p.dead));
+        if (prey) { island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: STOMP.MS[1], tell: 'red' }); mob.stamps = 1; return 'stamp'; }
+      }
       return 'stride';
     },
     // on its knees: blows land full, until it rises with a new mark
     kneel(mob, island) {
       if (mob.t < KNEEL[mob.phase ? 1 : 0]) return;
       mob.mark = newMark(mob.mark);
-      island.broadcast({ t: 'toast', msg: 'The Keeper of Steps rises. A different mark burns on its back.' });
+      island.broadcast({ t: 'toast', msg: 'The Keeper of Steps rises. A different mark burns on its back, and the ground bucks.' });
+      island.mobs.telegraph(mob, { shape: 'circle', x: mob.x, z: mob.z, r: QUAKE.R, ms: QUAKE.MS, tell: 'red' });   // rising: the ground bucks all round it
+      return 'quake';
+    },
+    quake(mob, island) {
+      if (mob.t * 1000 < QUAKE.MS) return;
+      for (const p of island.players.values()) {
+        if (p.dead || p.under || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
+        if (island.damagePlayer(p, QUAKE.DMG, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'The ground bucks under you as the Keeper rises.' });
+      }
+      island.broadcast({ t: 'bossfx', id: mob.id, k: 'slam', x: mob.x, z: mob.z });
+      mob.telegraphed = null;
       return 'stride';
     },
   },

@@ -149,6 +149,9 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="settlement"><td><kbd>E</kbd> by a stool at the Chess Table</td><td>Sit and play chess: click a piece, then where it goes. <kbd>Esc</kbd> to get up</td></tr>
         <tr data-feature="settlement"><td>Click / right click, an instrument in hand</td><td>Play it (a lute, a seed shaker or a log drum)</td></tr>
         <tr data-feature="combat"><td>Click (mouse-look) or <kbd>R</kbd></td><td>Attack the way your frog faces; hold, then let go, for a heavy swing</td></tr>
+        <tr data-feature="combat2"><td>Right-click (mouse-look) or <kbd>X</kbd></td><td>Guard (hold). Raised just before a white blow lands: a parry</td></tr>
+        <tr data-feature="combat"><td><kbd>Shift</kbd> twice</td><td>Roll<span data-feature="combat2">. Just before a blow lands: a perfect roll</span></td></tr>
+        <tr data-feature="combat2"><td><kbd>L</kbd></td><td>Lantern burst (once your Glow is at half)</td></tr>
         <tr data-feature="combat"><td><kbd>Shift</kbd> twice, quickly</td><td>Roll out of the way</td></tr>
         <tr data-feature="combat"><td><kbd>E</kbd> (hold) beside a friend who's down</td><td>Pick them up</td></tr>
         <tr data-feature="bosses"><td><kbd>E</kbd> at a beaten boss's echo</td><td>Earn its trophy, if you missed the fight</td></tr>
@@ -443,6 +446,30 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Throw a torch:</b> with a torch in hand, a heavy swing throws it. It flies up to <span data-r="COMBAT.THROW.RANGE"></span> m, stops at the first thing in its way, and bursts into fire: <span data-r="COMBAT.THROW.DAMAGE"></span> damage (fire and light) to everything within <span data-r="COMBAT.THROW.RADIUS"></span> m. The torch is gone.</li>
         <li><b>Down, not dead:</b> a blow that would kill you leaves you down instead. A friend can pick you up by holding <kbd>E</kbd> beside you within <span data-r="COMBAT.DOWNED.TIME"></span> s. Otherwise you come to at your hearth (or on the beach), aching.</li>
       </ul>
+      <div data-feature="combat2">
+      <h3>Read the tide: answering a blow</h3>
+      <p>Every creature shows what it's about to do. Its blow is marked on the ground, and in the last moments a <b>glint</b> flashes over it:</p>
+      <ul>
+        <li><b>White glint</b> (a white mark on the ground): it can be met. <b>Guard</b> (hold the right mouse button, <kbd>X</kbd>, or the Guard button) and it costs you energy instead of health (<span data-r="COMBAT2.GUARD.COST"></span> a point of the blow). Run out of energy and your guard breaks: you're stunned for <span data-r="COMBAT2.GUARD.BREAK"></span> s. You walk slowly behind your guard.</li>
+        <li><b>Parry:</b> raise your guard within <span data-r="COMBAT2.PARRY.WINDOW"></span> s of a white blow landing. No damage; the creature <b>reels</b> for <span data-r="COMBAT2.PARRY.REEL"></span> s and loses a good share of its poise, and your next blow is a <b>riposte</b> (<span data-r="COMBAT2.PARRY.RIPOSTE"></span>&times;).</li>
+        <li><b>Red glint</b> (a red mark): it can't be blocked. It breaks your guard and lands. <b>Roll</b> out of it.</li>
+        <li><b>Perfect roll:</b> a roll started within <span data-r="COMBAT2.PERFECT.WINDOW"></span> s of any blow landing. You gain Glow, and the screen's edges wash teal.</li>
+      </ul>
+      <h3>Poise, cracks and finishers</h3>
+      <ul>
+        <li>Under a boss's health bar is its <b>poise</b>. Every blow fills it, heavy swings <span data-r="COMBAT2.POISE.HEAVY"></span>&times; as much, and a parry fills it fast. Stop hitting and it ebbs.</li>
+        <li>Full, the creature <b>cracks</b>: it stands there for <span data-r="COMBAT2.CRACK.TIME"></span> s with a gold ring at its feet. A <b>heavy swing</b> on it then is a <b>finisher</b>: <span data-r="COMBAT2.CRACK.FINISH"></span>&times; damage.</li>
+        <li>Small creatures crack too. A boss doesn't crack while it's already open (the Keeper on its knees, the Ram dazed, the Mother fallen).</li>
+      </ul>
+      <h3>Glow and the lantern burst</h3>
+      <ul>
+        <li><b>Glow</b> (the gold bar under Energy) fills as you fight well: <span data-r="COMBAT2.GLOW.HIT"></span> a hit, <span data-r="COMBAT2.GLOW.HEAVY"></span> a heavy hit, <span data-r="COMBAT2.PARRY.GLOW"></span> a parry, <span data-r="COMBAT2.PERFECT.GLOW"></span> a perfect roll, <span data-r="COMBAT2.GLOW.FINISH"></span> a finisher. Out of a fight it slowly fades.</li>
+        <li>At <span data-r="COMBAT2.GLOW.BURST"></span> the bar shines: press <kbd>L</kbd> (or the Lantern button) for a <b>lantern burst</b>, a ring of light <span data-r="COMBAT2.GLOW.BURST_R"></span> m round you. Everything in it reels for <span data-r="COMBAT2.GLOW.STUN"></span> s and takes light and fire damage.</li>
+      </ul>
+      <details class="spoiler"><summary><span class="warn">Spoiler</span> What the lantern does to some of them <span class="muted">(click to show)</span></summary>
+        <p>The burst is light and fire at once: it hurts the Stilled and their kin badly, and it <b>burns the Tidewife's kelp away</b> in one go.</p>
+      </details>
+      </div>
       <h3>Weapons</h3>
       <p>Made from the recipe book, held like a tool (<kbd>1</kbd>&ndash;<kbd>8</kbd>), and worn down with use<span data-feature="tools"> (mend them at a lit hearth, like tools)</span>.</p>
       <div class="scroll"><table>
@@ -474,7 +501,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <ul>
         <li><b>Everyone within <span data-r="BOSSES.ARENA"></span> m</b> takes part. Each extra frog makes it tougher (<span data-r="BOSSES.PER_FROG"></span>&times; its health more each), so bring friends, but not just for the numbers.</li>
         <li>A bar at the top shows its health. The notches are where it changes: each boss fights harder as it weakens.</li>
-        <li>Every blow is marked on the ground before it lands (<span data-feature="combat">roll out of it, or </span>step out of it). Its heaviest shake the ground.<span data-feature="combat"> While it's attacking, your hits don't push it back: it holds its ground until the blow has landed.</span></li>
+        <li>Every blow is marked on the ground before it lands (<span data-feature="combat">roll out of it, or </span>step out of it).<span data-feature="combat2"> White marks can be parried, red ones only rolled through (see <a href="#fighting">Fighting</a>). Bosses come in combinations now: one blow straight after another, and the second aimed where you went.</span> Its heaviest shake the ground.<span data-feature="combat"> While it's attacking, your hits don't push it back: it holds its ground until the blow has landed.</span></li>
         <li><b>If nobody is left standing</b> for <span data-r="BOSSES.WIPE"></span> s, it leaves, whole again, and comes back at its next time.</li>
         <li><b>Beaten:</b> everyone who fought it keeps a trophy (for the journal, and for a cloak patch). The way to the next region opens at dawn, and its stone falls quiet.</li>
         <li>Missed it? An <b>echo</b> stays where it fell. Press <kbd>E</kbd> beside it to earn the same trophy.</li>
@@ -488,7 +515,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li data-feature="settlement">Before the last quest, nothing will light her lanterns. When the last carving asks for them, <b>pour lamp oil into her lanterns</b> (E beside the wreck) and she wakes. The tide doesn't matter: the fight goes on until she's beaten, in the sand around where she lay. If everyone leaves or is knocked down, she sinks back into the sand, lanterns dark, and has to be woken again. At night, now and then, one of her lanterns flickers in its sleep.</li>
         <li><b>Her kelp</b> soaks up most of every blow. <b>Fire burns it off</b>: swing a torch at her, or better, throw one (a heavy swing with a torch in hand).</li>
         <li>Her wreck of a shell still takes part of each blow. <b>When she rears up</b>, her barnacle eyes are open: hit them then, hard, and get clear before she crashes down.</li>
-        <li>She swipes her claw at whoever is close and heaves beams of the wreck at whoever isn't. Torn free (below half her health) she's quicker and throws at anyone.</li>
+        <li>She snaps her pincer at whoever is close (white: parry it) and heaves beams of the wreck at whoever isn't (red). Close in, she'd rather rear up and crash down on you (red). Torn free (below half her health) she's quicker: <span data-feature="combat2">her pincer comes twice in a row, beams fall on everyone in the arena and round them, and every crash throws out a wider wave after it.</span><span data-feature-off="combat2">she throws at anyone.</span></li>
         <li>Beaten, she leaves her <b>eye</b> (a relic) and a <b>piece of her shell</b>, which makes the Tidewife shell patch: you wade as fast as you walk, but the Stilled notice you more easily. The way to the Stairs opens at the next dawn.</li>
       </ul>
       <div data-feature="region-stair">
@@ -499,7 +526,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Its stone</b> takes most of every blow.</li>
         <li>It strides after a frog and <b>stamps</b> (a ring on the ground: get out of it), or <b>sweeps its arm</b> through whoever is close in front of it (a wedge on the ground).</li>
         <li><b>Four carved stones</b> stand round the village, each with one of its marks: a spiral, three steps, an eye, the wind. One of those marks <b>burns on its back</b>. Strike the stone with the same mark and it <b>sinks to its knees</b>: then every blow lands full. Strike the wrong one and the ground bucks under you. Each time it rises, the mark on its back changes, so keep looking.</li>
-        <li>Below half its health it grinds up to its full height: it stamps sooner and kneels less long.</li>
+        <li>Below half its health it grinds up to its full height: it stamps sooner<span data-feature="combat2"> and twice, the second where you've gone, and its sweep carries on into a stamp</span>, and kneels less long.</li>
+        <li data-feature="combat2">Its stamp is red (roll); its sweep is white (parry it). <b>Rising from its knees</b>, the ground bucks all round it: get clear before it stands.</li>
         <li>Beaten, it leaves a <b>carved mark</b> from its back (a relic) and a <b>chip of its stone</b>, which makes the Keeper's stone patch: a standing stone or old wall shelters you from the Leaning from twice as far, but the Leaning steer harder towards you. The way to the Weeping Wood opens.</li>
       </ul></div>
       <div data-feature="region-wood">
@@ -510,7 +538,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>Up in the branches she's <b>out of reach</b>. Her shadow slides over the frog she's after; when it stops, she drops on it. Get out of the shadow.</li>
         <li><b>Light blinds her</b>: she won't go after a frog in light (a torch in hand, a fire or a lantern close by).</li>
         <li><b>Cut her three vines</b>, on the ground around her, and she falls. On the ground she can be hit, and light hurts her twice over, until she climbs back up and her vines grow down again.</li>
-        <li>Below half her health she drops quicker and stays down less long.</li>
+        <li data-feature="combat2">Her drop is red: get out of the shadow. On the ground she <b>thrashes</b> every few seconds (white: parry it, and she reels).</li>
+        <li>Below half her health she drops quicker<span data-feature="combat2"> and twice in a row, the second where you've run,</span> and stays down less long.</li>
         <li>Beaten, she leaves her <b>eye</b> (a relic) and a <b>skein of her silk</b>, which makes the Mother's silk patch: you climb half again as fast, but the Hung reach for you from further off. The way to the Mire opens at the next dawn.</li>
       </ul></div>
       <div data-feature="region-teeth">
@@ -522,7 +551,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>It <b>paws the snow</b> (a line appears on the ground) and then <b>charges</b> straight along it, trampling whoever is in the way. Step out of the line.</li>
         <li><b>Bait its charges into rock</b>: stand with a cliff or a boulder behind you, and step aside. If it runs into rock it staggers, dazed, and then every blow lands on its skull, twice over.</li>
         <li><b>Fire keeps it back</b>: it won't charge a frog by a fire, a lantern or with a torch in hand.</li>
-        <li>Below half its health it bellows, the blizzard thickens, and it paws for less long.</li>
+        <li data-feature="combat2">Its charge is red. Get too close and it <b>hooks you with its horns</b> (white: parry it).</li>
+        <li>Below half its health it bellows, the blizzard thickens, and it paws for less long<span data-feature="combat2">; a charge that doesn't end in rock wheels round and comes straight back at you</span>.</li>
         <li>Beaten, it leaves a <b>horn</b> (a relic) and a <b>hank of its fleece</b>, which makes the Ram's fleece patch: the cold takes your warmth half as fast, but the Frozen notice you from further off. The way to the Ashen Shore opens at the next dawn.</li>
       </ul></div>
       <p class="muted">(Admins can also try the boss system on a practice boss, the Straw Giant: <code>/boss practice</code>. Fire hurts it twice over.)</p></details>
@@ -940,6 +970,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="combat2"><b>Read the tide:</b> fighting is new. Creatures flash a white or red glint before a blow: guard (right-click or X) to block white blows, raise it at the last moment to <b>parry</b>, roll through red ones (a roll at the last moment is a <b>perfect roll</b>). Blows fill a creature's poise until it <b>cracks</b>, and a heavy swing then is a <b>finisher</b>. Fighting well fills your <b>Glow</b>; at half, <kbd>L</kbd> sets off a lantern burst. And the bosses fight much harder: faster, in combinations, with new moves below half health.</li>
         <li data-feature="bosses"><b>The Tidewife moves:</b> she walks on her eight legs like a crab, two sets of four at a time; her pincers open and snap (watch for the claw drawn back with its pincer gaping wide: then it slams shut across in front of her); rearing, both claws go up with the pincers open; heaving wreckage, her other claw hauls it back first.<span data-feature="settlement"> Woken on her shore, she gets up: her lanterns sputter and flare, she heaves up out of the sand, her legs unfold and stamp down, and her claws burst up out of the sand and snap, before she comes for you.</span></li>
         <li data-feature="settlement"><b>Chess and the piano, checked over:</b> a chess game is now drawn when the same position comes round three times (no more endless shuffling against a villager). The piano keeps up with fast playing (more notes a second reach everyone nearby), a big chord no longer distorts, and a key you let go while the game window wasn't in front no longer stays stuck. The Cooking Shelter's ground is levelled under its new side seating too.</li>
         <li data-feature="swim"><b>Swimming, redrawn:</b> your frog swims a proper breaststroke (reach, sweep out, pull in, frog kick), lying flat with its head out of the water, treads water upright when you stop, and glides longer strokes under the water. In first person you see your own hands do the stroke, and scull at your sides while you tread water.</li>

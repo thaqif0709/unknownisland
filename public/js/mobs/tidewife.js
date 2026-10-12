@@ -291,7 +291,7 @@
         kelp.visible = m.extra !== 0;
         kelp.children.forEach((k, i) => { k.rotation.x = Math.sin(now / 500 + i) * .15; });
 
-        const rear = m.state === 'rear' ? Math.min(1, s / .5) : m.state === 'recover' && s < .3 ? 1 - s / .3 : 0;
+        const rear = m.state === 'rear' ? Math.min(1, s / .5) : (m.state === 'recover' || m.state === 'surge') && s < .3 ? 1 - s / .3 : 0;
         body.rotation.x += (-.65 * rear - body.rotation.x) * Math.min(1, dt * 12);
         // the lanterns flicker; rearing up, they blaze and their stalks stretch
         const lf = .78 + Math.sin(t * 8.7 + 1.3) * .12 + Math.sin(t * 17.3 + 2.73) * .07 + Math.sin(t * 31.1 + .91) * .035;
@@ -321,7 +321,12 @@
         const ez = x => x * x * (3 - 2 * x), cl = x => Math.min(1, Math.max(0, x));
         let rY = 0, rX = 0, lY = Math.sin(t * .8) * .05, lX = 0;
         let rO = .14 + Math.max(0, Math.sin(t * 2.3)) ** 6 * .35, lO = .12 + Math.max(0, Math.sin(t * 1.9 + 2)) ** 6 * .35;   // clicking now and then
-        if (m.state === 'claw') {   // wind up: drawn out and back, the pincer gaping... then snapped shut across in front of her
+        if (m.state === 'claw2') {   // torn free: the other pincer, straight after (quicker)
+          const k = ez(cl(s / .32)), q = cl((s - .32) / .2);
+          lY = -.5 * k + 1.45 * q * q; lX = -.38 * k + .38 * q;
+          lO = s < .32 ? .2 + .8 * k : 1 - ez(cl((q - .55) / .3));
+          rY = -.95; rO = .3;
+        } else if (m.state === 'claw') {   // wind up: drawn out and back, the pincer gaping... then snapped shut across in front of her
           const k = ez(cl(s / .6)), q = cl((s - .6) / .3);
           rY = .5 * k - 1.45 * q * q; rX = -.38 * k + .38 * q;
           rO = s < .6 ? .2 + .8 * k : 1 - ez(cl((q - .55) / .3));

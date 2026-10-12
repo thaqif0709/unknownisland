@@ -24,6 +24,9 @@
 // get [id, kind, x, z, face, state, extra] for each mob in the snapshot ('m'), plus
 // { t: 'telegraph' } and { t: 'mobhit' } messages. Docs: docs/roadmap/CONTRACTS.md section 8.
 const { r2 } = require('../systems/util');
+const WG = require('../shared/world-gen');
+const RULES = () => WG.RULES.COMBAT2;
+const c2 = () => WG.feature('combat2') && WG.feature('combat');   // ("Read the Tide": poise, cracks, reeling; systems/combat2.js)
 
 const KINDS = {};
 for (const name of ['stilled', 'dummy', 'crawler', 'leaning', 'hung', 'frozen']) {
@@ -69,7 +72,8 @@ class Mobs {
     mob.hp = Math.max(0, mob.hp - dmg);
     const hit = { amount: dmg, source: tags, from };
     if (def.onHit) def.onHit(this.island, mob, hit);
-    this.island.broadcast({ t: 'mobhit', id: mob.id, hp: r2(mob.hp), max: mob.maxHp ?? def.hp, dmg: r2(dmg) });
+    if (c2() && from && dmg > 0 && mob.hp > 0) this.poise(mob, dmg * (tags.includes('heavy') ? RULES().POISE.HEAVY : 1) * RULES().POISE.HIT);
+    this.island.broadcast({ t: 'mobhit', id: mob.id, hp: r2(mob.hp), max: mob.maxHp ?? def.hp, dmg: r2(dmg), ...(c2() ? { poise: r2(mob.poise || 0), pmax: r2(this.poiseMax(mob)), crack: this.cracked(mob) ? 1 : 0 } : {}) });
     if (mob.hp <= 0) {
       mob.dead = true;
       if (def.onDeath) def.onDeath(this.island, mob, hit);
@@ -78,9 +82,30 @@ class Mobs {
     return dmg;
   }
 
-  // A warning drawn on the ground before an attack lands: a circle, a line or a cone.
-  telegraph(mob, { shape = 'circle', x = mob.x, z = mob.z, r = 2, ms = 800, a = mob.face, len = 0, w = 0 } = {}) {
-    const tg = { shape, x: r2(x), z: r2(z), r: r2(r), ms, a: r2(a), len: r2(len), w: r2(w) };
+  // ---- poise, cracks and reeling ("Read the Tide", flag combat2) ----
+  // How much poise a creature has (a boss's own `poise`, else a share of its health).
+  poiseMax(mob) { const def = KINDS[mob.kind], P = RULES().POISE; return def.poise || (mob.maxHp ?? def.hp ?? 10) * (def.id ? P.BOSS : P.MOB); }
+  cracked(mob) { return (mob.crackUntil || 0) > Date.now(); }
+  reeling(mob) { return (mob.reelUntil || 0) > Date.now() || this.cracked(mob); }
+  // Poise taken off a creature (a blow, a parry); full, it cracks. Not in a state it's already
+  // open in (the Keeper kneeling, the Ram dazed...: its kind's `open` states), nor helpers (hp 1e6 stones).
+  poise(mob, amount) {
+    const def = KINDS[mob.kind];
+    if (def.noPoise || (def.open || []).includes(mob.state) || this.cracked(mob) || mob.hp <= 0) return;
+    mob.poise = (mob.poise || 0) + amount; mob.poiseAt = Date.now();
+    if (mob.poise < this.poiseMax(mob)) return;
+    mob.poise = this.poiseMax(mob);
+    mob.crackUntil = Date.now() + RULES().CRACK.TIME * 1000;
+    mob.telegraphed = null;
+    this.island.broadcast({ t: 'cfx', k: 'crack', id: mob.id, x: r2(mob.x), z: r2(mob.z), ms: RULES().CRACK.TIME * 1000 });
+  }
+  // A parry or the lantern: it reels for `s` seconds, its attack lost.
+  reel(mob, s) { mob.reelUntil = Math.max(mob.reelUntil || 0, Date.now() + s * 1000); mob.telegraphed = null; }
+
+  // A warning drawn on the ground before an attack lands: a circle, a line or a cone. `tell`:
+  // 'white' (it can be guarded and parried) or 'red' (it can't: roll), flag combat2.
+  telegraph(mob, { shape = 'circle', x = mob.x, z = mob.z, r = 2, ms = 800, a = mob.face, len = 0, w = 0, tell = 'white' } = {}) {
+    const tg = { shape, x: r2(x), z: r2(z), r: r2(r), ms, a: r2(a), len: r2(len), w: r2(w), tell };
     mob.telegraphed = { ...tg, until: Date.now() + ms };
     this.island.broadcast({ t: 'telegraph', id: mob.id, ...tg });
     return mob.telegraphed;
@@ -97,6 +122,21 @@ class Mobs {
     return false;
   }
 
+  // While it reels or is cracked it does nothing; when that ends it picks up again from its kind's
+  // `recover` state (or its first), its poise empty after a crack. Poise ebbs when you stop hitting.
+  reelHold(mob, def, dt) {
+    const now = Date.now();
+    if (mob.poise && now - (mob.poiseAt || 0) > RULES().POISE.REST * 1000) mob.poise = Math.max(0, mob.poise - RULES().POISE.DECAY * dt);
+    if ((mob.reelUntil || 0) > now || (mob.crackUntil || 0) > now) return true;
+    if (mob.reelUntil || mob.crackUntil) {
+      if (mob.crackUntil) mob.poise = 0;
+      mob.reelUntil = mob.crackUntil = 0;
+      const back = def.states.recover ? 'recover' : def.start || 'idle';
+      if (def.states[back] && !(def.open || []).includes(mob.state)) this.setState(mob, back);
+    }
+    return false;
+  }
+
   setState(mob, state) {
     if (!KINDS[mob.kind].states[state]) throw new Error(`mob kind ${mob.kind} has no state "${state}"`);
     mob.state = state; mob.t = 0;
@@ -109,6 +149,7 @@ class Mobs {
     for (const mob of this.list) {
       if (mob.gone) continue;
       const def = KINDS[mob.kind];
+      if (c2() && this.reelHold(mob, def, dt)) continue;   // reeling from a parry, stunned by the lantern, or cracked: it stands there
       mob.t += dt;
       const next = def.states[mob.state](mob, isl, dt, ctx);
       if (next && next !== mob.state && !mob.gone) this.setState(mob, next);

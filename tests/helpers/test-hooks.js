@@ -173,6 +173,15 @@ const COMMANDS = {
     return this.minigames.solution(p) || { error: 'did not start' };
   },
   // A mob into a state now ({ mob: its id, state }), to test what happens in it.
+  // A mob's warning turned red (or white) after it's drawn: { mob, tell } (combat2: what can be blocked)
+  mobTell(p, { mob, tell }) {
+    const m = this.mobs.byId(mob);
+    if (!m || !m.telegraphed) return { error: `no telegraph on ${mob}` };
+    m.telegraphed.tell = tell;
+    return { tell };
+  },
+  // Your Glow (combat2): { v }
+  glow(p, { v }) { p.glow = v; return { glow: p.glow }; },
   mobState(p, { mob, state }) {
     const m = this.mobs.byId(mob);
     if (!m) return { error: `no mob ${mob}` };
@@ -197,7 +206,7 @@ const COMMANDS = {
   // An avalanche above p now, whatever the slope (server/systems/teeth.js).
   avalanche(p) { const av = this.startAvalanche(p, true); return { avalanche: av && { id: av.id, x: av.x, z: av.z, dx: av.dx, dz: av.dz, len: av.len, w: av.w } }; },
   solve(p) { return this.minigames.solution(p) || { error: 'no game' }; },
-  mobs() { return { mobs: this.mobs.list.map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp })) }; },
+  mobs() { return { mobs: this.mobs.list.map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp, t: m.t })) }; },
   // A sunrise's own changes now (the systems' onDawn hooks: crab pots filling, regions ...).
   dawn() { this.dawnHooks(1); return { ok: true }; },
   // Set the time of day (0-1), e.g. for the tide in a sea cave.

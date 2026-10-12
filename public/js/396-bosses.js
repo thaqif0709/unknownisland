@@ -14,11 +14,19 @@
   .bossbar.hidden{display:none}
   .bossbar .track{position:relative;height:12px;margin-top:5px;border:2px solid #2B211F;border-radius:7px;background:rgba(43,33,31,.45);overflow:hidden}
   .bossbar .fill{position:absolute;inset:0 auto 0 0;background:#C4574F;transition:width .2s}
-  .bossbar .mark{position:absolute;top:0;bottom:0;width:2px;background:#2B211F}`;
+  .bossbar .mark{position:absolute;top:0;bottom:0;width:2px;background:#2B211F}
+  .bossbar .poise{position:relative;height:6px;margin:3px auto 0;width:92%;border:1.5px solid #2B211F;border-radius:5px;background:rgba(43,33,31,.35);overflow:hidden}
+  .bossbar .poise i{position:absolute;inset:0 auto 0 0;background:#2F7F86;transition:width .15s}
+  .bossbar .poise.cracked i{background:#F2BB43;width:100% !important}
+  .bossbar .poise[hidden]{display:none}`;
   document.head.appendChild(bossCss);
   const bossBar = document.createElement('div');
   bossBar.className = 'bossbar hidden'; bossBar.setAttribute('role', 'status');
-  bossBar.innerHTML = '<span class="name"></span><div class="track"><i class="fill"></i></div>';
+  bossBar.innerHTML = '<span class="name"></span><div class="track"><i class="fill"></i></div><div class="poise" hidden title="Poise: fill it to crack the boss, then land a heavy blow"><i></i></div>';
+  // its poise (flag combat2): from each hit's mobhit, and the cracks (cfx)
+  const bossPoise = new Map();   // mob id -> { v, max, crackUntil }
+  UI.net.on('mobhit', m => { if (m.pmax) { const q = bossPoise.get(m.id) || {}; Object.assign(q, { v: m.poise, max: m.pmax }); bossPoise.set(m.id, q); } });
+  UI.net.on('cfx', m => { const q = m.id && bossPoise.get(m.id); if (!q) return; if (m.k === 'crack') q.crackUntil = performance.now() + (m.ms || 2500); if (m.k === 'finish') { q.crackUntil = 0; q.v = 0; } });
   document.body.appendChild(bossBar);
 
   // ---- the echo where a beaten boss fell: a pale, slowly turning flame ----
@@ -84,6 +92,9 @@
     if (near) {
       bossBar.querySelector('.name').textContent = near.name;
       bossBar.querySelector('.fill').style.width = `${Math.max(0, Math.min(100, near.hp / near.max * 100)).toFixed(1)}%`;
+      const pz = bossBar.querySelector('.poise'), q = bossPoise.get(near.mob);
+      pz.hidden = !(q && WG.feature('combat2'));
+      if (q) { const cracked = performance.now() < (q.crackUntil || 0); pz.classList.toggle('cracked', cracked); if (!cracked && q.crackUntil) { q.v = 0; q.crackUntil = 0; } pz.firstChild.style.width = `${Math.min(100, q.v / q.max * 100).toFixed(1)}%`; }
       const track = bossBar.querySelector('.track'), def = near.phases || 1;
       if (track.dataset.phases !== String(def)) {   // a notch where each phase begins (evenly, as the server's are near enough)
         track.querySelectorAll('.mark').forEach(e => e.remove());

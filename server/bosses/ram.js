@@ -8,13 +8,17 @@
 // - Bait its charges into rock: if it runs into a cliff or a boulder it staggers, dazed, and
 //   then a blow lands full (twice over, on its skull).
 // - Fire keeps it back: it won't charge a frog by a fire, a lantern or with a torch in hand.
-// - Below half its health it bellows, the blizzard thickens, and it paws less long.
+// - Too close to charge, it hooks you with its horns (white: parry it).
+// - Below half its health it bellows, the blizzard thickens, it paws less long, and every charge
+//   that doesn't end in rock wheels round and comes straight back at you.
 const WG = require('../shared/world-gen');
 const { heightAt } = WG;
 
-const CHARGE = { LEN: 22, W: 2.6, MS: [1400, 950], SPEED: 15, DMG: 32, HIT: 1.8 };
-const DAZED = [6, 4.5];   // seconds staggered after hitting rock
-const FLEECE = .3;        // share of a blow that gets through the fleece
+const CHARGE = { LEN: 22, W: 2.6, MS: [1100, 750], SPEED: 17, DMG: 34, HIT: 1.8 };   // red: it can't be blocked, only dodged
+const HOOK = { R: 4.5, W: .9, MS: 700, DMG: 22, NEAR: 5 };   // white: too close, it hooks you with its horns (parry it)
+const DAZED = [4.5, 3.2]; // seconds staggered after hitting rock
+const FLEECE = .25;       // share of a blow that gets through the fleece
+const GAP = [2, 1.3];     // seconds it circles between charges
 const SKULL = 2;          // times a blow while it's dazed
 
 // Is the way ahead (a step from x, z towards a) rock it would run into?
@@ -37,7 +41,9 @@ module.exports = {
   radius: 2.5,   // (as wide as its body: the mountain-ram model, public/js/mobs/ram.js)
   weak: { fire: 1.5, silver: 1.5 },
   start: 'stalk',
-  tune: { CHARGE, DAZED, FLEECE, SKULL },
+  tune: { CHARGE, HOOK, DAZED, FLEECE, SKULL, GAP },
+  poise: 170,
+  open: ['dazed'],
   rockAhead,
   // the fleece soaks a blow up, unless it's dazed (then its skull rings)
   adjust(island, mob, dmg) { return mob.state === 'dazed' ? dmg * SKULL : dmg * FLEECE; },
@@ -53,10 +59,14 @@ module.exports = {
       const a = Math.atan2(prey.x - mob.x, prey.z - mob.z), d = Math.hypot(prey.x - mob.x, prey.z - mob.z);
       mob.face = a;
       if (d > 14) island.bossStep(b, mob, a, Math.min(d - 14, 3.5 * dt));
-      else if (d < 8) island.bossStep(b, mob, a + Math.PI, 2.5 * dt);
-      if (mob.t < (mob.phase ? 1.8 : 2.6)) return;
-      island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a, len: CHARGE.LEN, w: CHARGE.W, ms: CHARGE.MS[mob.phase ? 1 : 0] });
-      mob.charge = { a, left: CHARGE.LEN, hit: [] };
+      else if (d < 8 && d >= HOOK.NEAR) island.bossStep(b, mob, a + Math.PI, 2.5 * dt);
+      if (d < HOOK.NEAR && mob.t > .6) {   // too close to charge: a hook of the horns
+        island.mobs.telegraph(mob, { shape: 'cone', x: mob.x, z: mob.z, a, r: HOOK.R, w: HOOK.W, ms: HOOK.MS, tell: 'white' });
+        return 'hook';
+      }
+      if (mob.t < GAP[mob.phase ? 1 : 0]) return;
+      island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a, len: CHARGE.LEN, w: CHARGE.W, ms: CHARGE.MS[mob.phase ? 1 : 0], tell: 'red' });
+      mob.charge = { a, left: CHARGE.LEN, hit: [], back: mob.phase ? 1 : 0 };
       return 'paw';
     },
     paw(mob) { if (mob.t * 1000 >= CHARGE.MS[mob.phase ? 1 : 0]) return 'charge'; },
@@ -78,16 +88,33 @@ module.exports = {
         for (const p of island.players.values()) {
           if (p.dead || p.under || c.hit.includes(p.id) || Math.hypot(p.x - mob.x, p.z - mob.z) > CHARGE.HIT) continue;
           c.hit.push(p.id);
-          const r = island.damagePlayer(p, CHARGE.DMG);
+          const r = island.damagePlayer(p, CHARGE.DMG, { mob });
           if (r === 'hurt') island.send(p, { t: 'toast', msg: 'The White Ram tramples you into the snow.' });
         }
       }
       if (c.left > 0) return;
+      if (c.back > 0) {   // bellowing: it wheels round and charges straight back
+        const prey = island.bossTarget(b, [...island.players.values()].filter(p => !p.dead && !p.warm && !island.inLight(p)));
+        const a = prey ? Math.atan2(prey.x - mob.x, prey.z - mob.z) : c.a + Math.PI;
+        mob.face = a;
+        island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a, len: CHARGE.LEN, w: CHARGE.W, ms: CHARGE.MS[1], tell: 'red' });
+        mob.charge = { a, left: CHARGE.LEN, hit: [], back: 0 };
+        return 'paw';
+      }
       mob.telegraphed = null; mob.charge = null;
       if (Math.hypot(mob.x - b.x, mob.z - b.z) > island.bossArena() * .8) {   // (run out of its snowfield: it trots back)
         const a = Math.atan2(b.x - mob.x, b.z - mob.z);
         mob.x += Math.sin(a) * 4; mob.z += Math.cos(a) * 4;
       }
+      return 'stalk';
+    },
+    hook(mob, island) {
+      if (mob.t * 1000 < HOOK.MS) return;
+      for (const p of island.players.values()) {
+        if (p.dead || p.under || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
+        if (island.damagePlayer(p, HOOK.DMG, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'The White Ram hooks you with its horns and flings you aside.' });
+      }
+      mob.telegraphed = null;
       return 'stalk';
     },
     dazed(mob) { if (mob.t >= DAZED[mob.phase ? 1 : 0]) return 'stalk'; },
