@@ -341,7 +341,7 @@
     }
   }
   function poseCastaway(av, x, z, face, moving, dead, dt, elapsed) {
-    if (av._travel) { av.armL.rotation.z = -.18; av.armR.rotation.z = .18; av.body.rotation.x = 0; av.legL.rotation.z = av.legR.rotation.z = 0; av._travel = null; }   // back from climbing, gliding or swimming
+    if (av._travel) { av.armL.rotation.z = -.18; av.armR.rotation.z = .18; av.body.rotation.x = 0; av.legL.rotation.z = av.legR.rotation.z = 0; av.sTilt = null; av._travel = null; }   // back from climbing, gliding or swimming
     const gh = av.under ? caveFloorAt(av.under, x, z) : groundAt(x, z), y = av.under ? gh : Math.max(gh, -.75);   // in a cave: its floor (W9)
     av.root.position.set(x, y, z);
     av.root.rotation.y = face; av.root.rotation.z = 0;

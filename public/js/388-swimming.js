@@ -33,23 +33,54 @@
   function leaveWater(h) { if (!swim.on) return; swim.on = false; h.y = 0; h.v = 0; h.air = false; }
 
   // ---- the swimming and diving pose (120's poseTravel calls this) ----
-  // Breaststroke at the surface, head up; diving, tipped down further, a slower, longer stroke.
+  // One stroke cycle, 0..1 (shared with the first-person hands, 391): a breaststroke when you're
+  // swimming (reach ahead, sweep out wide, pull in to the chest, slide the hands forward again, the legs
+  // drawn up and kicked back as the hands go out), slower and longer under water; treading water when
+  // you're still (upright, the hands sculling, the legs slowly kicking).
+  const swimCycle = (t, moving, dive) => (t * (moving ? (dive ? .55 : .75) : .45)) % 1;
+  const sEase = x => x * x * (3 - 2 * x), mixA = (a, b, k) => a + (b - a) * k;
+  // the arm's stroke at u: [forward swing (rotation.x, - is up and ahead), out to the side (rotation.z)]
+  function armStroke(u) {
+    if (u < .3) { const k = sEase(u / .3); return [-3.05, mixA(.12, 1.25, k)]; }              // out: arms ahead, sweeping wide
+    if (u < .55) { const k = sEase((u - .3) / .25); return [mixA(-3.05, -1.25, k), mixA(1.25, .45, k)]; }   // pull: round and back to the chest
+    const k = sEase((u - .55) / .45); return [mixA(-1.25, -3.05, k), mixA(.45, .12, k)];     // slide forward again
+  }
+  // the legs: drawn up (thigh forward, shin folded, knees out) then kicked back straight together
+  function legStroke(u) {
+    const draw = u < .35 ? sEase(u / .35) : u < .5 ? 1 - sEase((u - .35) / .15) : 0;   // drawn up as the hands go out, kicked back as they pull
+    return [mixA(.05, -.75, draw), mixA(0, 1.6, draw), mixA(.06, .45, draw)];   // thigh x, knee x, spread z
+  }
   function poseSwim(av, kind, t, moving) {
-    const dive = kind === 'dive', rate = moving ? (dive ? 3.4 : 4.4) : 1.4, ph = t * rate;
-    const s = Math.sin(ph), c = Math.cos(ph);
-    av.root.rotation.x = dive ? 1.35 : 1.05;   // lying forward in the water
-    av.root.position.y += dive ? .15 : .2;   // (pivoting at the feet: the head just out of the water at the surface)
-    av.head.rotation.x = dive ? -.55 : -.9;   // looking ahead, not down
-    // arms: out in front overhead, then swept round and back to the chest
-    const sweep = s * .5 + .5;
-    av.armL.rotation.x = av.armR.rotation.x = -2.9 + sweep * 1.5;
-    av.armL.rotation.z = -.35 - c * .55; av.armR.rotation.z = .35 + c * .55;
-    // legs: a frog kick, out and back together
-    const kick = Math.sin(ph + 1.2) * .5 + .5;
-    av.legL.rotation.x = av.legR.rotation.x = .25 + kick * .55;
-    av.legL.rotation.z = -.15 - kick * .35; av.legR.rotation.z = .15 + kick * .35;
-    if (!moving) { av.armL.rotation.x = av.armR.rotation.x = -1.6 + s * .25; av.legL.rotation.x = av.legR.rotation.x = .4 + s * .2; }   // treading water
-    if (av === hero && hop.y < 0) av.root.position.y += hop.y;   // (applyHop only lifts: your own frog's depth)
+    const dive = kind === 'dive', u = swimCycle(t, moving, dive);
+    // the water line, from where the frog is put (own: -0.75 plus how far up or down it is; others: the same, from what they send)
+    const base = av.root.position.y + (av === hero ? Math.min(0, hop.y) : 0), water = base + .55;
+    const tread = !moving && !dive;
+    const tilt = tread ? .3 : dive ? 1.42 : 1.25;   // lying forward in the water; upright treading water
+    av.sTilt = av.sTilt == null ? tilt : av.sTilt + (tilt - av.sTilt) * .12;
+    const th = av.sTilt;
+    av.root.rotation.x = th;
+    // the head just out of the water at the surface (it's 1.6 m up the body), the body under it, centred where you are
+    const fwd = 1.6 * Math.sin(th) * .5, f = av.root.rotation.y;
+    av.root.position.y = water + .12 - 1.6 * Math.cos(th) - (dive ? .3 : 0) + Math.sin(t * 2.2) * .03;
+    av.root.position.x -= Math.sin(f) * fwd; av.root.position.z -= Math.cos(f) * fwd;
+    av.head.rotation.x = -Math.max(0, th - .3) * .85;   // looking ahead, not down
+    const kL = av.legL.userData.knee, kR = av.legR.userData.knee;
+    if (tread) {   // upright: hands sculling out to the sides, legs kicking slowly
+      const s = Math.sin(t * 3.2), c = Math.sin(t * 2.1);
+      av.armL.rotation.x = av.armR.rotation.x = -.55 + s * .15;
+      av.armL.rotation.z = -1.05 - s * .25; av.armR.rotation.z = 1.05 + s * .25;
+      av.legL.rotation.x = .1 + c * .35; av.legR.rotation.x = .1 - c * .35;
+      if (kL) { kL.rotation.x = .35 + c * .25; kR.rotation.x = .35 - c * .25; }
+      av.legL.rotation.z = -.1; av.legR.rotation.z = .1;
+    } else {
+      const [ax, az] = armStroke(u), [lx, kx, lz] = legStroke(u);
+      av.armL.rotation.x = av.armR.rotation.x = ax;
+      av.armL.rotation.z = -az; av.armR.rotation.z = az;
+      av.legL.rotation.x = av.legR.rotation.x = lx;
+      if (kL) kL.rotation.x = kR.rotation.x = kx;
+      av.legL.rotation.z = -lz; av.legR.rotation.z = lz;
+    }
+    av.armR.rotation.y = 0; av.body.rotation.x = 0;
     av.body.position.y = 0; av.body.scale.set(1, 1, 1);
   }
 
@@ -101,6 +132,7 @@
   let fogSaved = null;
   UI.onFrame(dt => {
     const on = WG.feature('swim');
+    if (hero) { swim.moving = swim.on && Math.abs(hero.walk - (swim.lastWalk ?? hero.walk)) > .001; swim.lastWalk = hero.walk; }   // (for the energy it costs: travelDrain)
     // the Dive button, while you're in the water
     if (diveBtn) diveBtn.hidden = !(on && swim.on);
     // the breath: shown while it's short of full (or you're under)
@@ -126,4 +158,4 @@
     }
     swim.under = camUnder;
   });
-  UI.swim = { active: swimActive, water: swimWater, state: swim, pose: swimPose };   // (for the tests)
+  UI.swim = { active: swimActive, water: swimWater, state: swim, pose: swimPose, cycle: swimCycle };   // (for the tests)

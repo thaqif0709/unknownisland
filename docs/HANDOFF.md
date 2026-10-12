@@ -1286,7 +1286,7 @@ water, not riding, flying, climbing or up on the dock) takes over the jump physi
 floating, below it under water; Z / the Dive button down, Space up, else floating up); 390 moves
 you at `swimSpeed` and lets you into `swimWater`; 385's `travelPose()` is `'swim'` or `'dive'` (more
 than 0.35 m under), sent as the pose with `stand` = `hop.y`, and `travelDrain()` uses `SWIM.ENERGY`
-/ `TREAD`; 120's `poseTravel` draws both (`poseSwim`: breaststroke, frog kick, tipped forward). The
+/ `TREAD`; 120's `poseTravel` draws both (`poseSwim`: one stroke cycle `swimCycle(t, moving, dive)` 0..1, `armStroke` reach / sweep out / pull in / slide forward and `legStroke` drawn up then kicked; lying flat at 1.25 rad with the head just out of the water and the body centred on you, 1.42 under water, upright treading water when still). In first person 391's hands2 plays the same cycle in camera space (`SWIM_KEYS`, mirrored for the left hand; sculling when still), the held item put away. The
 camera may go under the water when you dive; while it's under, the fog and background go sea-green,
 the sea is drawn double-sided, the sky, clouds and the island's own fog (`seeFar`) are put away.
 Bubbles rise from your head; the breath shows as ten bubbles (`.breath`). Server,
