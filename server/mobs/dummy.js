@@ -18,14 +18,14 @@ module.exports = {
       if (!near || nd > 7) return;
       mob.face = Math.atan2(near.x - mob.x, near.z - mob.z);
       if (nd > 5 || mob.t < 1) return;   // a breath between attacks
-      island.mobs.telegraph(mob, { shape: 'circle', x: near.x, z: near.z, r: 2.2, ms: TELL_MS });
+      island.mobs.telegraph(mob, { shape: 'circle', x: near.x, z: near.z, r: 2.2, ms: TELL_MS, tell: 'white' });
       return 'windup';
     },
     windup(mob) { if (mob.t * 1000 >= TELL_MS) return 'strike'; },
     strike(mob, island, dt, { players }) {
       for (const p of players) {
         if (!island.mobs.inTelegraph(mob, p.x, p.z)) continue;
-        if (island.damagePlayer(p, 10) === 'hurt') island.send(p, { t: 'toast', msg: 'The straw dummy slams the ground where you stood.' });   // (dodged or downed with combat, P6)
+        if (island.damagePlayer(p, 10, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'The straw dummy slams the ground where you stood.' });   // (dodged or downed with combat, P6)
       }
       mob.telegraphed = null;
       return 'recover';

@@ -35,7 +35,17 @@
   // The shapes are draped over the terrain vertex by vertex, so hills don't swallow half of them.
   const telegraphs = [];
   const tgInk = new THREE.MeshBasicMaterial({ color: 0x2B211F, side: THREE.DoubleSide, depthWrite: false });
-  const tgFillMat = () => new THREE.MeshBasicMaterial({ color: 0xC4574F, transparent: true, opacity: .15, side: THREE.DoubleSide, depthWrite: false });
+  const tgFillMat = tell => new THREE.MeshBasicMaterial({ color: tell === 'white' ? 0xFBF8EF : 0xC4574F, transparent: true, opacity: .15, side: THREE.DoubleSide, depthWrite: false });
+  const tgRedInk = new THREE.MeshBasicMaterial({ color: 0xB3392A, side: THREE.DoubleSide, depthWrite: false });
+  // (flag combat2: a white tell can be guarded and parried, a red one only rolled through. In the
+  // last moments before it lands a glint flashes over the creature, white or red: the cue to answer.)
+  const glintTex = tell => {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    g.translate(32, 32); g.fillStyle = tell === 'white' ? '#FFFDF6' : '#D2432F'; g.strokeStyle = '#2B211F'; g.lineWidth = 4;
+    g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 9 : 28; g.lineTo(Math.cos(i * Math.PI / 4) * r, Math.sin(i * Math.PI / 4) * r); } g.closePath(); g.stroke(); g.fill();
+    return new THREE.CanvasTexture(c);
+  };
+  const glintMats = { white: new THREE.SpriteMaterial({ map: glintTex('white'), depthTest: false, transparent: true }), red: new THREE.SpriteMaterial({ map: glintTex('red'), depthTest: false, transparent: true }) };
   // A shape built in its own plane (x across, y forward) laid on the ground at (cx, cz), turned by a.
   function drape(geo, cx, cz, a, lift) {
     const pos = geo.attributes.position, ca = Math.cos(a), sa = Math.sin(a);
@@ -47,26 +57,29 @@
     return geo;
   }
   function addTelegraph(m) {
-    const g = new THREE.Group(), fill = new THREE.Mesh(undefined, tgFillMat()), a = m.a || 0;
+    const c2 = WG.feature('combat2') && WG.feature('combat'), tell = c2 ? (m.tell || 'white') : 'red';
+    const g = new THREE.Group(), fill = new THREE.Mesh(undefined, tgFillMat(tell)), a = m.a || 0, edgeInk = tell === 'red' && c2 ? tgRedInk : tgInk;
     const put = (geo, mat, lift) => { const mesh = new THREE.Mesh(drape(geo, m.x, m.z, a, lift), mat); mesh.renderOrder = 5; g.add(mesh); return mesh; };
     if (m.shape === 'line') {
       const len = m.len || 4, w = m.w || 1;
       fill.geometry = drape(new THREE.PlaneGeometry(w, len, 2, Math.ceil(len * 2)).translate(0, len / 2, 0), m.x, m.z, a, .1);
       const edge = t => new THREE.PlaneGeometry(t === 'side' ? .09 : w, t === 'side' ? len : .09, 1, t === 'side' ? Math.ceil(len * 2) : 1);
-      put(edge('side').translate(-w / 2, len / 2, 0), tgInk, .12); put(edge('side').translate(w / 2, len / 2, 0), tgInk, .12);
-      put(edge('end').translate(0, 0, 0), tgInk, .12); put(edge('end').translate(0, len, 0), tgInk, .12);
+      put(edge('side').translate(-w / 2, len / 2, 0), edgeInk, .12); put(edge('side').translate(w / 2, len / 2, 0), edgeInk, .12);
+      put(edge('end').translate(0, 0, 0), edgeInk, .12); put(edge('end').translate(0, len, 0), edgeInk, .12);
     } else {
       const r = m.r || 2, cone = m.shape === 'cone', half = cone ? (m.w || .6) : Math.PI;
       const start = cone ? Math.PI / 2 - half : 0, arc = cone ? half * 2 : Math.PI * 2;   // a wedge centred on +y: forward
       fill.geometry = drape(new THREE.RingGeometry(.01, r, 48, 6, start, arc), m.x, m.z, a, .1);
-      put(new THREE.RingGeometry(r - .09, r, 48, 1, start, arc), tgInk, .12);
+      put(new THREE.RingGeometry(r - .09, r, 48, 1, start, arc), edgeInk, .12);
     }
     fill.renderOrder = 5;
     g.add(fill);
     scene.add(g);
-    telegraphs.push({ g, fill, start: performance.now(), ms: m.ms || 800 });
+    let glint = null;
+    if (c2) { glint = new THREE.Sprite(glintMats[tell]); glint.visible = false; glint.renderOrder = 8; scene.add(glint); }
+    telegraphs.push({ g, fill, start: performance.now(), ms: m.ms || 800, glint, mob: m.id });
   }
-  function clearTelegraphs() { telegraphs.forEach(t => scene.remove(t.g)); telegraphs.length = 0; }
+  function clearTelegraphs() { telegraphs.forEach(t => { scene.remove(t.g); if (t.glint) scene.remove(t.glint); }); telegraphs.length = 0; }
   UI.net.on('telegraph', addTelegraph);
   UI.net.on('mobhit', m => { const mob = mobs.get(m.id); if (mob) mob.hitAt = performance.now(); });
 
@@ -83,7 +96,17 @@
     });
     for (let i = telegraphs.length - 1; i >= 0; i--) {
       const t = telegraphs[i], k = (now - t.start) / t.ms;
-      if (k >= 1.25) { scene.remove(t.g); telegraphs.splice(i, 1); continue; }
+      if (k >= 1.25) { scene.remove(t.g); if (t.glint) scene.remove(t.glint); telegraphs.splice(i, 1); continue; }
       t.fill.material.opacity = k < 1 ? .15 + k * .4 : .55 * (1.25 - k) * 4;   // darkens to the moment it lands, then fades
+      if (t.glint) {   // the glint over the creature: the last moments before it lands
+        const mob = mobs.get(t.mob), on = mob && k > .55 && k < 1.02;
+        t.glint.visible = !!on;
+        if (on) {
+          if (!mob.top) { const b = new THREE.Box3().setFromObject(mob.mesh); mob.top = Math.min(8, b.max.y - mob.mesh.position.y); }
+          const q = (k - .55) / .45, s = .5 + q * .9 + Math.sin(now / 40) * .06;
+          t.glint.position.set(mob.mesh.position.x, mob.mesh.position.y + mob.top + .6, mob.mesh.position.z); t.glint.scale.set(s, s, 1);
+          t.glint.material.rotation = q * 2;
+        }
+      }
     }
   });

@@ -164,6 +164,7 @@
       intro2: true,      // the opening cinematic (60 s, no words): waking on a raft at sea, something beneath, the Veil underwater, waking on the beach, the island from the air, footprints and the bell (361-intro-cinematic.js); off: the first intro (360)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
+      combat2: true,     // "Read the Tide" (needs combat): guard and parry white-tell blows, perfect rolls, creatures' poise cracking for heavy finishers, Glow and the lantern burst (systems/combat2.js, 392-combat.js); bosses that fight harder
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived
       torchlight: false, // torches burn above ground too: light, fog pushed back, warmth; G plants one (E takes it back)
       fasttravel: false, // W10: travel between lit lanterns you've stood by, paying lamp oil
@@ -221,6 +222,20 @@
     // combo (swords: the third hit in a row hits harder and knocks back), ammo (the sling throws
     // a stone from your bag), tags (damage types a creature can be weak to, e.g. silver).
     // Axes and pickaxes count; bare hands are 'fist'.
+    // "Read the Tide" (flag combat2, with combat): every blow a creature telegraphs is white (guard
+    // it, or parry it: guard within PARRY.WINDOW s before it lands) or red (it can't be blocked:
+    // roll). A roll started within PERFECT.WINDOW s of a blow is a perfect roll. Blows build a
+    // creature's poise (POISE.HIT a point of damage, heavy blows HEAVY times); full, it cracks for
+    // CRACK.TIME s and a heavy blow then is a finisher (CRACK.FINISH times). Glow (0-100) comes
+    // from hits, parries, perfect rolls and finishers; BURST of it lights the lantern burst.
+    COMBAT2: {
+      PARRY: { WINDOW: .2, REEL: 1.3, POISE: .4, GLOW: 22, RIPOSTE: 1.6, RIPOSTE_TIME: 2.5 },
+      PERFECT: { WINDOW: .2, GLOW: 18 },
+      GUARD: { COST: 1.1, BREAK: .9 },   // energy a point of damage blocked; stunned this long when it breaks
+      POISE: { HIT: 1, HEAVY: 3, MOB: .7, BOSS: .3, DECAY: 5, REST: 3 },   // poise max: MOB (BOSS) times its health; it ebbs DECAY a second once you've stopped hitting for REST s
+      CRACK: { TIME: 2.5, FINISH: 3 },
+      GLOW: { HIT: 3, HEAVY: 5, FINISH: 30, BURST: 50, BURST_R: 4.5, STUN: 1.6, BURST_DMG: 14, DRAIN: 1.5 },
+    },
     COMBAT: {
       WEAPONS: {
         fist: { damage: 3, reach: 1.5, arc: .8, swing: .5, knock: .3 },

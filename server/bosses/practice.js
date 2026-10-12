@@ -26,10 +26,10 @@ module.exports = {
       if (d > 5) island.bossStep(b, mob, mob.face, (mob.phase ? 2.4 : 1.6) * dt);
       if (mob.t < (mob.phase ? 1.6 : 2.8)) return;
       if (mob.phase && (mob.sweeps = (mob.sweeps || 0) + 1) % 2 === 0) {   // angry: every other blow a sweep
-        island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a: mob.face, len: SWEEP.LEN, w: SWEEP.W, ms: SWEEP.MS });
+        island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a: mob.face, len: SWEEP.LEN, w: SWEEP.W, ms: SWEEP.MS, tell: 'red' });
         return 'sweep';
       }
-      island.mobs.telegraph(mob, { shape: 'circle', x: near.x, z: near.z, r: SLAM.R, ms: SLAM.MS });
+      island.mobs.telegraph(mob, { shape: 'circle', x: near.x, z: near.z, r: SLAM.R, ms: SLAM.MS, tell: 'white' });   // (white: practise parrying on it)
       return 'slam';
     },
     slam(mob, island) { if (mob.t * 1000 >= SLAM.MS) { strike(mob, island, SLAM.DMG); return 'recover'; } },
@@ -44,7 +44,7 @@ module.exports = {
 function strike(mob, island, dmg) {
   for (const p of island.players.values()) {
     if (p.dead || p.under || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
-    if (island.damagePlayer(p, dmg) === 'hurt') island.send(p, { t: 'toast', msg: 'The Straw Giant’s blow knocks the wind out of you.' });
+    if (island.damagePlayer(p, dmg, { mob }) === 'hurt') island.send(p, { t: 'toast', msg: 'The Straw Giant’s blow knocks the wind out of you.' });
   }
   const g = mob.telegraphed;
   island.broadcast({ t: 'bossfx', id: mob.id, k: 'slam', x: g ? g.x : mob.x, z: g ? g.z : mob.z });

@@ -95,6 +95,12 @@ module.exports = {
   // Reaching you knocks you down (once per cooldown), and it is gone. Called by stalk, only
   // for the player it was after (so there's no `touch` radius for the engine to use).
   onTouch(island, s, p, now = Date.now()) {
-    if (now - p.lastKnockAt > RULES.STILLED.KNOCK_COOLDOWN_MS) { p.lastKnockAt = now; island.knock(p); island.mobs.remove(s); }
+    if (now - p.lastKnockAt > RULES.STILLED.KNOCK_COOLDOWN_MS) {
+      // (flag combat2: its reach is a white blow; guarded it costs energy, parried it reels, rolled through at the last moment it misses)
+      const ans = island.answerBlow ? island.answerBlow(p, RULES.KNOCK.HEALTH, s) : null;
+      if (ans === 'parried' || ans === 'blocked') { p.lastKnockAt = now; return; }
+      if (ans === 'perfect') return;
+      p.lastKnockAt = now; island.knock(p); island.mobs.remove(s);
+    }
   },
 };

@@ -1309,6 +1309,35 @@ server/bosses/tidewife.js) and `wakePose` plays it: lanterns sputter and flare, 
 sand (from 398's DORM_SINK), legs unfold and stamp, claws burst up and snap twice. The creature
 viewer (`/?mobview=boss_tidewife`) can hold a state at a moment: `__mobview.hold(state, s, walk, turn)`.
 
+## Read the Tide: the fighting revamp (flag `combat2`, with `combat`)
+Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/392-combat2.js`.
+- Tells: `island.mobs.telegraph(mob, { ..., tell })` carries `'white'` (default) or `'red'`; the client
+  colours the mark and flashes a glint over the creature for the last 45% of the wind-up (135).
+- A blow on a player goes through `damagePlayer(p, amount, { mob })` (or `combatGuard(p, amount, { mob })`):
+  with a `mob`, `answerBlow` first gives `'perfect'` (a roll started within PERFECT.WINDOW + LAG),
+  `'parried'` (guard raised within PARRY.WINDOW + LAG of a white blow: `mobs.reel`, poise, riposte),
+  `'blocked'` (white on a guard: energy), or null (a red blow breaks the guard, `guardBreak`).
+  Bosses, the dummy and the Stilled's touch pass their mob; knocks from the Crawler, Hung and
+  Leaning don't (yet), so they're dodge-only. `{ t: 'guard', on }` raises it (broadcast to others).
+- Poise (server/mobs/index.js): `mobs.hit` from a player adds dealt damage x POISE.HIT (heavy x
+  HEAVY) up to `poiseMax` (a boss's own `poise`, else MOB/BOSS x its health); full: `crackUntil`.
+  `reelHold` freezes a reeling or cracked mob (no state function) and, when it ends, sends it to
+  its `recover` state (or start). A kind's `open` states (keeper kneel, ram dazed, mother fallen)
+  never crack. combat.js `strike`: a heavy blow on a cracked mob is a finisher (CRACK.FINISH x);
+  a hit after a parry gets RIPOSTE x. Hits, parries, perfect rolls, finishers add Glow (`glowAdd`,
+  `{ t: 'glow', v }`), which ebbs out of a fight; `{ t: 'lantern' }` spends GLOW.BURST on a burst
+  (light, fire, `lantern` tags; the Tidewife's adjust burns all her kelp on `lantern`).
+- Feedback: `{ t: 'cfx', k: parry | perfect | block | break | crack | finish | riposte, p, id, x, z }`:
+  words over the spot, a camera jolt, a teal wash on a perfect roll, a gold ring under a cracked
+  mob, the boss bar's poise strip (396, from `mobhit`'s `poise`/`pmax`).
+- Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
+  double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
+- Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
+  blows mixed, follow-ups aimed where you went (Tidewife claw2 and surge, Keeper double stamp,
+  sweep into stamp and the rising quake, Mother's double drop and her thrash while fallen, Ram's
+  hook and charge-back), more health on the Tidewife (520), shorter open windows.
+Tests: `tests/server/combat2.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server
