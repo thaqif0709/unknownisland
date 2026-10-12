@@ -97,7 +97,9 @@ const methods = {
   bossAppear(b) {
     const def = BOSSES[b.id], resume = b.resume && b.hp > 0;
     const rest = dormantOf(b.id), face = num(b.face) ? b.face : rest ? rest.face : 0;
-    const mob = this.mobs.spawn(def.kind, b.x, b.z, { hp: resume ? b.hp : def.hp, bossId: b.id, phase: resume ? b.phase : 0, face });
+    const waking = !resume && b.woken && def.states && def.states.wake;   // (woken where it lay: it gets up first)
+    const mob = this.mobs.spawn(def.kind, b.x, b.z, { hp: resume ? b.hp : def.hp, bossId: b.id, phase: resume ? b.phase : 0, face, ...(waking ? { state: 'wake' } : {}) });
+    b.woken = false;
     if (resume && b.maxHp) mob.maxHp = b.maxHp;
     Object.assign(b, { state: 'fighting', mob, present: new Set(), emptySince: null, resume: false });
     if (!resume) { b.frogs = 1; b.phase = 0; }

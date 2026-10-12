@@ -58,7 +58,8 @@
       }
     }
     const def = MOB_KINDS[cur.kind];
-    if (def.pose) { try { def.pose(cur, dt, now); } catch (e) { /* a pose that needs the live game: shown still */ } }
+    if (cur.holdS != null) cur.stateAt = now - cur.holdS * 1000;   // (held still at that moment: hold)
+    if (def.pose) { try { def.pose(cur, dt, now); cur.poseError = null; } catch (e) { cur.poseError = e.message; /* a pose that needs the live game: shown still */ } }
     // frame what shows of it, while its pose settles (the first second or so)
     if (framed < 90) { fit(cur.mesh); box.getCenter(mid); box.getSize(dims); size = Math.max(dims.x, dims.y, dims.z, 1); framed++; }
     if (drag == null && now - idleAt > 3000) spin += dt * .35;
@@ -67,5 +68,7 @@
     camera.lookAt(mid.x, mid.y, mid.z);
   });
   layoutReady.then(() => { if (!show(q.get('mobview')) && !cur) show('stilled'); });
-  window.__mobview = { kind: () => cur && cur.kind, kinds: () => Object.keys(MOB_KINDS), size: () => size };
+  // (checking animations: hold it in a state, `s` seconds in, walking at `walk` m/s, seen from `turn`)
+  const hold = (state, s = 0, walk = null, turn = null) => { if (!cur) return; cur.state = state; cur.holdS = s; cur.stateAt = performance.now() - s * 1000; cur.walkSpeed = walk; if (turn != null) { spin = turn; idleAt = Infinity; } };
+  window.__mobview = { kind: () => cur && cur.kind, kinds: () => Object.keys(MOB_KINDS), size: () => size, hold, error: () => cur && cur.poseError, info: () => cur && { state: cur.state, s: (performance.now() - cur.stateAt) / 1000, y: cur.mesh.userData.body ? cur.mesh.userData.body.position.y : null } };
   })();
