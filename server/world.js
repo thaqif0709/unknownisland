@@ -16,7 +16,7 @@ const { Minigames } = require('./minigames');
 // optional hooks onTick(dt), onDawn(sunrises) and onJoin(p) (extra welcome fields) run
 // alongside the core loop. See docs/roadmap/CONTRACTS.md section 2.
 const SYSTEMS = ['journal', 'tides', 'bugs', 'weather', 'time', 'chat', 'board', 'patches', 'players',
-  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls', 'forage', 'meals', 'music', 'chess', 'worldreset'];
+  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls', 'forage', 'meals', 'music', 'chess', 'worldreset', 'swimming'];
 
 class Island {
   constructor(store, data) {
@@ -140,7 +140,7 @@ class Island {
     // Everyone's position, in one shared message.
     const snap = JSON.stringify({
       t: 'snap', time: this.time, day: this.day,
-      p: [...this.players.values()].map(p => [p.id, r2(p.x), r2(p.z), r2(p.face), p.moving ? (p.running ? 2 : 1) : 0, p.dead ? 1 : 0, p.stand ? r2(p.stand) : 0, p.under || 0, p.pose === 'climb' ? 1 : p.pose === 'glide' ? 2 : p.pose === 'fly' ? 3 : 0, ...(WG.feature('headlook') ? [r2(p.look ? p.look[0] : 0), r2(p.look ? p.look[1] : 0)] : [])]),   // (9, 10: where the head looks, 124)
+      p: [...this.players.values()].map(p => [p.id, r2(p.x), r2(p.z), r2(p.face), p.moving ? (p.running ? 2 : 1) : 0, p.dead ? 1 : 0, p.stand ? r2(p.stand) : 0, p.under || 0, p.pose === 'climb' ? 1 : p.pose === 'glide' ? 2 : p.pose === 'fly' ? 3 : p.pose === 'swim' ? 4 : p.pose === 'dive' ? 5 : 0, ...(WG.feature('headlook') ? [r2(p.look ? p.look[0] : 0), r2(p.look ? p.look[1] : 0)] : [])]),   // (9, 10: where the head looks, 124)
       m: this.mobs.snap(),
     });
     for (const p of this.players.values()) this.sendRaw(p, snap);

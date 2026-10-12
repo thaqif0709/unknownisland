@@ -5,7 +5,7 @@ const { startServer } = require('../helpers/server');
 const { WG, landNear } = require('../helpers/world');
 
 let server;
-before(async () => { server = await startServer(); });
+before(async () => { server = await startServer({ env: { FEATURES: '-swim' } }); });   // (deep water as the wall it is without swimming: swimming.test.js has the sea swum in)
 after(async () => { if (server) await server.stop(); });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

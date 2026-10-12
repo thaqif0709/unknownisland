@@ -24,8 +24,8 @@
   }
 
   // Energy use this frame (sprinting is counted separately, in stepEnergy).
-  const travelDrain = () => glide ? T().GLIDE_ENERGY : climb ? (climbMoving ? T().CLIMB_ENERGY : T().HANG_ENERGY) : 0;
-  const travelPose = () => (flying ? 'fly' : climb ? 'climb' : glide ? 'glide' : null);   // (flying: creative mode, 387)
+  const travelDrain = () => glide ? T().GLIDE_ENERGY : climb ? (climbMoving ? T().CLIMB_ENERGY : T().HANG_ENERGY) : swimDrain();   // (swimming: 388)
+  const travelPose = () => (flying ? 'fly' : climb ? 'climb' : glide ? 'glide' : swimPose());   // (flying: creative mode, 387; swimming or under water, 388)
 
   function climbableNear(x, z) {
     const list = [];

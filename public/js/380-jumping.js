@@ -114,6 +114,7 @@
   function stepHopInner(h, dt) {
     if (flying || UI.ride) { h.floor = 0; h.air = true; h.charge = -1; h.land = 0; return; }   // flying, or riding a raft or a line, moves you (387, 394)
     if (climb) { h.floor = 0; h.air = false; h.charge = -1; h.abs = null; glide = false; return; }   // climbing moves you (385-climbing.js)
+    if (swimActive()) { if (!h.air || h.y <= SW().SURFACE + .05 || h.v < 0) { stepSwim(h, dt); return; } } else leaveWater(h);   // in deep water: swimming and diving (388), once you've come down into it
     if (h.charge >= 0) { h.charge += dt; if (!canJump()) h.charge = -1; }
     else if ((keys[prefs.binds.jump] || jumpBtnHeld) && canJump()) h.charge = 0;   // pressed just before landing: start charging now
     h.floor = floorAt(px, pz, h.y);

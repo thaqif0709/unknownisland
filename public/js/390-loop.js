@@ -177,7 +177,7 @@
         const dx = rx * ix + fx * iz, dz = rz * ix + fz * iz;
         // a bit slower through the air, so you can land on the rock you jumped at instead of sailing past it
         // (and none while gliding: the glide's drift carries you, steered by the keys)
-        const spd = glide ? 0 : ((myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1 && !onDeck()) && !myPatches.includes('tide_shell') ? RULES.WADE_SPEED : RULES.WALK_SPEED) * WG.speedMult(running, nrg.exhausted) * Math.min(1, l) * (hop.air ? .6 : 1);
+        const spd = glide ? 0 : swim.on ? swimSpeed(running) * Math.min(1, l) : ((myCave ? caveDepth() > CAVE.WADE : heightAt(px, pz) < .1 && !onDeck()) && !myPatches.includes('tide_shell') ? RULES.WADE_SPEED : RULES.WALK_SPEED) * WG.speedMult(running, nrg.exhausted) * Math.min(1, l) * (hop.air ? .6 : 1);
         let nx = px + dx * spd * dt, nz = pz + dz * spd * dt;
         if (l > .08 && (!leaping || jumpClimb()) && tryGrab(dx / l, dz / l)) { nx = px; nz = pz; }   // walked (or, with jumpclimb, jumped) into a climbable trunk or cliff: grab it
         else if (cliffBlocks(nx, nz)) { nx = px; nz = pz; if (l > .08) climbHintAt(dx / l, dz / l); }   // too steep to walk up
@@ -189,7 +189,7 @@
         // the Veil: you can't walk into land that isn't open yet; it turns you around
         const veiled = cs.k === 'surface' && veilBlocks(nx, nz) && !veilBlocks(px, pz);
         if (veiled) veilTurn();
-        if (cs.k !== 'block' && (cs.k === 'in' || heightAt(nx, nz) > -1 || (dockTop(nx, nz) != null && hop.y >= dockTop(nx, nz) - RULES.SETTLEMENT.DOCK_DECK.STEP)) && !veiled) {
+        if (cs.k !== 'block' && (cs.k === 'in' || heightAt(nx, nz) > -1 || swimWater(nx, nz) || (dockTop(nx, nz) != null && hop.y >= dockTop(nx, nz) - RULES.SETTLEMENT.DOCK_DECK.STEP)) && !veiled) {
           const under = cs.k === 'in';   // in a cave, the things up on the ground aren't in your way
           const push = o => {
             if (o.state.gone || o.type === 'dig' || (UI.things[o.type] && UI.things[o.type].solid === false)) return;
@@ -265,7 +265,7 @@
       poseCastaway(r.av, s.x, s.z, s.face, s.moving, !!s.dead || r.knockT > 0, dt, elapsed);
       r.standS = (r.standS || 0) + ((r.stand || 0) - (r.standS || 0)) * Math.min(1, dt * 8);   // standing on a rock
       r.av.root.position.y += r.standS;
-      if (r.pose) poseTravel(r.av, r.pose === 1 ? 'climb' : 'glide', elapsed, s.moving);   // climbing or gliding (P9)
+      if (r.pose) poseTravel(r.av, r.pose === 1 ? 'climb' : r.pose === 4 ? 'swim' : r.pose === 5 ? 'dive' : 'glide', elapsed, s.moving);   // climbing or gliding (P9); swimming or under water (388)
       if (r.chargeAt && !r.hop) applyHop(r.av, 0, false, 0, Math.min(1, (performance.now() - r.chargeAt) / 1000 / CHARGE_FULL));   // crouching to jump
       if (r.hop) { r.chargeAt = 0; const A = airTime(r.hop.mul); r.hop.t += dt; const air = r.hop.t < A; applyHop(r.av, air ? hopHeight(r.hop.t, r.hop.mul) : 0, air, air ? 0 : .18 - (r.hop.t - A)); if (r.hop.t > A + .18) r.hop = null; }
       r.av.leafGlide = r.pose === 2 && UI.leafGlider && UI.leafGlider.on();   // (gliding: the leaf opens overhead)
@@ -336,7 +336,7 @@
       // behind the frog and tilts up, so you can look at the sky and treetops.
       // follow you up onto a rock (or a trunk, or a glide), smoothly; and down a long fall (higher
       // above the ground than any jump goes), so the view stays on you instead of the ground below
-      const liftTo = (climb || glide || flying || UI.ride) ? hop.y : hop.air ? Math.max(hop.floor || 0, hop.y - JUMP_TOP) : (hop.floor || 0);
+      const liftTo = (climb || glide || flying || UI.ride || swim.on) ? hop.y : hop.air ? Math.max(hop.floor || 0, hop.y - JUMP_TOP) : (hop.floor || 0);
       camLift += (liftTo - camLift) * Math.min(1, dt * (hop.air && hop.y > JUMP_TOP ? 12 : 6));
       const base = myCave ? myFloor() : Math.max(heightAt(px, pz), -.75), LOW = .18;   // in a cave: its floor (W9)
       // flying (creative mode) keeps your height against the sea, not the ground racing by below,
@@ -378,7 +378,7 @@
       const cx = px + Math.sin(yaw) * Math.cos(orbit) * dist;
       const cz = pz + Math.cos(yaw) * Math.cos(orbit) * dist;
       let cy = py + 1.2 + Math.sin(orbit) * dist;
-      cy = Math.max(cy, heightAt(cx, cz) + .8, .8);
+      cy = Math.max(cy, heightAt(cx, cz) + .8, swim.on && hop.y < SW().SURFACE - .6 ? -99 : .8);   // (diving: the camera comes under the water with you)
       camera.position.set(cx, cy, cz);
       if (tremor > 0) { tremor -= dt; const k = Math.min(1, tremor) * .07; camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; }
       camera.lookAt(px, py + 1.3 + Math.tan(Math.min(up * 1.1, 1.3)) * dist, pz);
