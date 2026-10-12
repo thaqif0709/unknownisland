@@ -80,6 +80,25 @@
   REST.rodOut = hinge(REST.rod, 1.3, [.27, -.24, -.64], .15);                   // (a line out: tipped forward, out over the water)
   // gliding: both hands up, fists round the leaf's vine lines (386 runs the lines down into them)
   const GLIDE_R = P([.27, -.06, -.5], [-.35, .35, -1], [0, 1, 0]), GLIDE_L = P([-.27, -.06, -.5], [.35, .35, -1], [0, 1, 0]);
+  // swimming (388): a breaststroke seen from inside it, both hands in step with the frog's own stroke
+  // (UI.swim.cycle): reach out ahead together, sweep out wide palms turned out, pull in under your chin,
+  // slide forward again; still, the hands scull low out to the sides
+  const SWIM_KEYS = [
+    [0, P([.11, -.07, -.7], [.05, .4, -1], [-1, -.2, 0], .12)],
+    [.3, P([.42, -.08, -.6], [.6, .45, -.7], [-.3, -1, 0], .15)],
+    [.55, P([.2, -.2, -.6], [-.15, .85, -.55], [-1, -.3, .2], .3)],
+    [1, P([.11, -.07, -.7], [.05, .4, -1], [-1, -.2, 0], .12)],
+  ];
+  const mirror = pose => P([-pose.p.x, pose.p.y, pose.p.z], [-pose.f.x, pose.f.y, pose.f.z], [-pose.u.x, pose.u.y, pose.u.z], pose.c);
+  const SWIM_KEYS_L = SWIM_KEYS.map(([u, pose]) => [u, mirror(pose)]);
+  const swimPos = new THREE.Vector3(), swimQ = new THREE.Quaternion(), swimQ2 = new THREE.Quaternion();
+  function swimHand(keys, side, u, outP, outQ) {   // the stroke's pose at u (0..1), eased between its keys
+    let i = 0; while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
+    const [u0, a] = keys[i], [u1, b] = keys[i + 1], k = E.inOutSine(clamp((u - u0) / (u1 - u0), 0, 1));
+    outP.copy(a.p).lerp(b.p, k);
+    quatOf(a, side, outQ); quatOf(b, side, swimQ2); outQ.slerp(swimQ2, k);
+    return a.c + (b.c - a.c) * k;
+  }
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
     outBack: x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
@@ -202,7 +221,7 @@
   let dbg = null, eatK = 0;
   const MOUTH = P([.12, -.32, -.55], [-.45, .6, -.65], [-.6, .5, .4], .7);   // the hand up under your chin   // (for tests and checking poses: UI.fpHandsDbg({ held, swing, u }) holds a pose still)
   UI.fpHandsDbg = o => { dbg = o || null; if (dbg && dbg.held !== undefined) equipPhase = 0; };
-  let glideK = 0, swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
+  let swimK = 0, glideK = 0, swing = null, swingU = 0, lastSwingT = 0, equipK = 1, equipPhase = 0, nextKey = null, shakeT = 0, walkK = 0, wasAir = false, prevYaw = null, prevPitch = 0;
   const cur = { p: new THREE.Vector3(), q: new THREE.Quaternion(), c: 1 }, tmpQ = new THREE.Quaternion(), extra = new THREE.Quaternion(), _e = new THREE.Euler(), off = new THREE.Vector3();
   // The opening cinematic (361) poses your hands itself, through your eyes: UI.fpHandsCut(right, left),
   // each [wrist, forearm way, thumb way, closed] in camera space, every frame it wants them; null, none
@@ -289,7 +308,25 @@
         curl(H, 1, t);
       }
     }
-    if (held) held.visible = glideK < .3;
+    // swimming (388): both hands stroke, what was in your hand put away for it
+    swimK += ((UI.swim && UI.swim.state.on ? 1 : 0) - swimK) * Math.min(1, dt * 6);
+    if (swimK > .001) {
+      const k = E.inOutSine(swimK), dive = UI.swim.pose() === 'dive';
+      const u = UI.swim.cycle(t, moving, dive);
+      for (const [H, keys, s] of [[R, SWIM_KEYS, 1], [Lh, SWIM_KEYS_L, -1]]) {
+        let c;
+        if (moving || dive) c = swimHand(keys, s, u, swimPos, swimQ);
+        else {   // treading water: sculling low out to the sides
+          const sc = Math.sin(t * 3.2);
+          const tread = P([s * (.3 + sc * .05), -.14, -.55], [s * (.4 + sc * .3), .6, -1], [-s, -.4, 0], .2);
+          swimPos.copy(tread.p); quatOf(tread, s, swimQ); c = tread.c;
+        }
+        H.root.position.lerp(off.copy(swimPos).add(_x.set(lx, -ly, 0)), k);
+        H.root.quaternion.slerp(swimQ, k);
+        curl(H, c, t);
+      }
+    }
+    if (held) held.visible = glideK < .3 && swimK < .3;
     if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (cur.w || 0) * WRIST;   // the wrist's share of a hinge
     if (glideK > .6 && UI.leafGlider && UI.leafGlider.handsAt) {
       vm.updateMatrixWorld(true);
