@@ -51,6 +51,11 @@ test('asleep on the west shore: cold until the last quest, then lamp oil wakes h
     assert.ok(Math.hypot(m.x - REST.x, m.z - REST.z) < .01, 'where she lay');
     assert.equal(m.dormant, true);
     assert.equal((await a.test('state')).inv.oil, 1, 'one oil spent');
+    // she gets up out of the sand first, then comes for you
+    const mob = () => a.test('mobs').then(r => r.mobs.find(x => x.kind === 'boss_tidewife'));
+    assert.equal((await mob()).state, 'wake');
+    await sleep(require('../../server/bosses/tidewife').tune.WAKE_S * 1000 + 400);
+    assert.notEqual((await mob()).state, 'wake');
     // the tide doesn't send her away
     await a.test('set', { time: HIGH + .02 });
     await sleep(600);

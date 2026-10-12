@@ -1301,6 +1301,19 @@ while diving deeper than `UNDER`, back `REFILL` times as fast otherwise, sent as
 at 0 health goes at `DROWN`/s, cause `'drown'`. Tests: `tests/server/swimming.test.js`; `move` and
 `projects` run with `-swim` to keep checking deep water as a wall and the dock's edges.
 
+## The Tidewife's animation
+`public/js/mobs/tidewife.js`: her eight legs are each a group pivoting at the hip (`legs`), each
+claw's pincer two halves hinging at its base (`arm.userData.top` / `jaw`); moss, rot and barnacles
+grown on a leg, claw or pincer half are moved onto it before baking, so they go with it. `pose`:
+the walk is two alternating sets of four (lift and swing from her speed, measured from where she's
+drawn: `m._spd`); the claw attack winds up (drawn out and back, pincer gaping) for 0.6 s then snaps
+shut across in 0.3 s (CLAW.MS 900), eased back in `recover`; rearing, both claws up with pincers
+snapping; throwing, the left claw hauls back and heaves. Waking (flag settlement): `bossAppear`
+spawns a woken dormant boss in its `wake` state if it has one; the Tidewife's lasts `WAKE_S` (4.2 s,
+server/bosses/tidewife.js) and `wakePose` plays it: lanterns sputter and flare, she rises out of the
+sand (from 398's DORM_SINK), legs unfold and stamp, claws burst up and snap twice. The creature
+viewer (`/?mobview=boss_tidewife`) can hold a state at a moment: `__mobview.hold(state, s, walk, turn)`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

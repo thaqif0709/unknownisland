@@ -151,12 +151,16 @@
       for (let i = -5; i <= 5; i++) plank(crab, [i * .25, 1.78 + Math.abs(i) * .025, 2.52], [.2, .16, .82], [.06 * (i % 2), -.05 * i, 0], i % 3 ? M.wood : M.wood2);
       for (let i = 0; i < 9; i++) { const q = add(crab, new THREE.ConeGeometry(.055, .5 + (i % 3) * .15, 6), M.wood2, [-.92 + i * .23, 1.42, 2.87]); q.rotation.x = Math.PI / 2; q.rotation.z = (i % 2 - .5) * .18; }
 
-      // four pairs of walking legs, three jointed segments each, iron bands at the joints
+      // four pairs of walking legs, three jointed segments each, iron bands at the joints (each its own
+      // group turning at the hip, so she walks: see pose)
+      const legs = [];
       for (const sx of [-1, 1]) for (let j = 0; j < 4; j++) {
         const z = 1.18 - j * .82, hip = V(sx * 2.18, 1.55, z), knee = V(sx * (3.45 + j * .18), 1.12, z + .12), ankle = V(sx * (4.25 + j * .28), .55, z + .42), foot = V(sx * (4.85 + j * .34), .12, z + .82);
-        add(crab, def(.32, .3, .34, 820 + j + (sx > 0 ? 10 : 0), 2), M.wood2, [hip.x, hip.y, hip.z]);
-        jointChain(crab, [hip, knee, ankle, foot], .24, .055, j % 2 ? M.wood : M.wood2);
-        for (const p of [knee, ankle]) add(crab, new THREE.TorusGeometry(.18, .028, 6, 12), M.black, [p.x, p.y, p.z]).rotation.y = Math.PI / 2;
+        const leg = new THREE.Group();
+        add(leg, def(.32, .3, .34, 820 + j + (sx > 0 ? 10 : 0), 2), M.wood2, [hip.x, hip.y, hip.z]);
+        jointChain(leg, [hip, knee, ankle, foot], .24, .055, j % 2 ? M.wood : M.wood2);
+        for (const p of [knee, ankle]) add(leg, new THREE.TorusGeometry(.18, .028, 6, 12), M.black, [p.x, p.y, p.z]).rotation.y = Math.PI / 2;
+        crab.add(pivot(leg, hip)); legs.push({ leg, sx, j, pts: [hip, knee, ankle, foot] });
       }
 
       // two massive claws: a palm of hull and planks, pincers of long curved wreck beams (each turns about its shoulder)
@@ -167,9 +171,14 @@
         add(arm, def(1.05, .72, 1.28, 850 + (sx > 0 ? 1 : 0), 3), M.wood, [sx * 4.35, 1.75, 3.38]);
         for (let k = -3; k <= 3; k++) plank(arm, [sx * (4.28 + k * .08), 1.78 + k * .055, 3.38], [.18, .13, 2.05], [0, sx * .08 * k, .04 * k], k % 2 ? M.wood2 : M.wood);
         const base = V(sx * 4.45, 1.8, 4.15);
-        taperTube(arm, [base, V(sx * 4.75, 2.35, 4.85), V(sx * 4.55, 2.7, 5.55), V(sx * 4.12, 2.52, 6.05)], .30, .045, M.wood2);
-        taperTube(arm, [base, V(sx * 4.82, 1.45, 4.88), V(sx * 4.72, 1.18, 5.58), V(sx * 4.28, 1.38, 6.0)], .32, .045, M.wood);
+        // the pincer: its two halves each hinge at its base, so it opens and snaps shut (see pose)
+        const topPts = [base, V(sx * 4.75, 2.35, 4.85), V(sx * 4.55, 2.7, 5.55), V(sx * 4.12, 2.52, 6.05)], jawPts = [base, V(sx * 4.82, 1.45, 4.88), V(sx * 4.72, 1.18, 5.58), V(sx * 4.28, 1.38, 6.0)];
+        const top = new THREE.Group(), jaw = new THREE.Group();
+        taperTube(top, topPts, .30, .045, M.wood2);
+        taperTube(jaw, jawPts, .32, .045, M.wood);
+        arm.add(pivot(top, base), pivot(jaw, base));
         crab.add(pivot(arm, shoulder)); arms.push(arm);
+        arm.userData = { top, jaw, sx, pts: [shoulder, V(sx * 3.25, 1.85, 2.0), V(sx * 3.9, 1.62, 2.75), V(sx * 4.35, 1.75, 3.38), base], topPts, jawPts };
       }
 
       // lantern eyes: ship's lanterns on crab eyestalks (the stalk stretches when she rears)
@@ -212,25 +221,73 @@
       for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2, q = add(kelp, new THREE.PlaneGeometry(.12 + (i % 5) * .045, 1.2 + (i % 9) * .18, 1, 6), M.kelp, [Math.sin(a) * 2.55, .58, Math.cos(a) * 1.85]); q.rotation.y = a; q.rotation.z = Math.sin(i * .9) * .16; }
       rotAndMoss(crab);
       clawBarnacles(crab);
+      // moss, rot and barnacles grown on a leg, a claw or a pincer half go with it when it moves
+      {
+        crab.updateMatrixWorld(true);
+        const near = (p, pts, r) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], ab = b.clone().sub(a), t = clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1); if (a.clone().addScaledVector(ab, t).distanceTo(p) < r) return true; } return false; };
+        for (const c of crab.children.slice()) {
+          if (!c.isMesh) continue;
+          const p = c.position, owner = arms.map(a => near(p, a.userData.topPts, .42) ? a.userData.top : near(p, a.userData.jawPts, .42) ? a.userData.jaw : near(p, a.userData.pts, .75) ? a : null).find(Boolean)
+            || (legs.find(l => near(p, l.pts, .38)) || {}).leg;
+          if (owner) owner.attach(c);
+        }
+      }
       const sail = sailRig(crab);
       // her shore's air: dripping seawater, salt mist, shore flies
       const fxs = [fx.drips(crab, 105, 4.5, .1, 3.5, 0x9eb7b0), fx.pointCloud(crab, 150, 5, .1, 2.8, 0xc5d2ca, .022, .22), fx.fireflies(crab, 22, 4.2, .3, 2.6, 0x8c826d)];
       const light = new THREE.PointLight(0xffad45, 3, 7.5, 2); light.position.set(0, 3.08, 2.55); crab.add(light);   // (both lanterns)
 
       // about two thousand parts: bake what doesn't move into one mesh per material
-      bake(crab, [...arms, ...eyes.map(e => e.stalk), ...eyes.map(e => e.lamp), kelp, sail, ...fxs]);
-      arms.forEach(a => bake(a));
+      bake(crab, [...arms, ...legs.map(l => l.leg), ...eyes.map(e => e.stalk), ...eyes.map(e => e.lamp), kelp, sail, ...fxs]);
+      arms.forEach(a => { bake(a, [a.userData.top, a.userData.jaw]); bake(a.userData.top); bake(a.userData.jaw); });
+      legs.forEach(l => bake(l.leg));
       eyes.forEach(e => { bake(e.stalk); bake(e.lamp, [e.glass, e.flame, e.halo]); });
       BK.solidShadows(crab); sail.castShadow = true;
       crab.position.y = TW_Y;
-      g.userData = { body: crab, eyes, arms, kelp, sail, light, glow };
+      g.userData = { body: crab, eyes, arms, legs, kelp, sail, light, glow };
       return g;
+    }
+
+    // Waking (state 'wake', on her shore when her lanterns are lit: the server holds her still for
+    // RULES' TIDEWIFE wake time). Her lanterns catch and flare; her eyestalks rise; she heaves up
+    // out of the sand she lay buried in (as 398 drew her), shaking it off; her legs unfold and plant;
+    // her claws burst out of the sand either side and snap twice; then she comes for you.
+    const WAKE = 4.2, DORM_Y = -1.55;
+    function wakePose(m, s, t) {
+      const { body, eyes, arms, legs, light, glow } = m.mesh.userData, cl = x => Math.min(1, Math.max(0, x)), ez = x => x * x * (3 - 2 * x);
+      const lit = cl(s / .6), rise = ez(cl((s - .7) / 2)), legsK = ez(cl((s - 1.2) / 1.6)), clawK = ez(cl((s - 2.2) / .9)), shake = (1 - cl((s - 1) / 2.6)) * cl(s / .8);
+      // the lanterns: a sputter, then the flare (lit with the oil), settling to her usual glow
+      const sputter = s < .6 ? (Math.sin(s * 47) > .2 ? 1 : .2) : 1, flare = 1 + Math.max(0, 1 - Math.abs(s - .8) / .5) * 1.4;
+      glow.emissiveIntensity *= lit * sputter * flare; light.intensity *= lit * sputter * flare;
+      eyes.forEach(e => { e.flame.visible = lit > .1; const k = .55 + .45 * ez(cl((s - .3) / 1.1)); e.stalk.scale.y = k; e.lamp.position.set(e.tip.x, e.tip.y * k, e.tip.z); });
+      // up out of the sand, crooked at first, shaking
+      body.position.y = DORM_Y + (body.position.y - DORM_Y) * rise;
+      body.rotation.x = .04 * (1 - rise) - .12 * Math.sin(rise * Math.PI) + Math.sin(t * 21) * .02 * shake;
+      body.rotation.z = .1 * (1 - rise) + Math.sin(t * 17) * .035 * shake;
+      // legs: folded in under her, then unfolding and stamping down one by one
+      legs.forEach(({ leg, sx, j }) => {
+        const k = ez(cl((legsK * 1.6) - j * .15)), stamp = Math.max(0, Math.sin(cl((s - 1.4 - j * .22) / .35) * Math.PI)) * .25;
+        leg.rotation.set(0, sx * -.35 * (1 - k), sx * (.55 * (1 - k) + stamp));
+      });
+      // claws: down under the sand, then bursting up and out, pincers snapping twice
+      arms.forEach((a, i) => {
+        a.visible = clawK > 0 || s > 2;
+        a.rotation.set(.9 * (1 - clawK) - .35 * Math.sin(clawK * Math.PI), (i ? 1 : -1) * .25 * Math.sin(clawK * Math.PI), 0);
+        const snaps = s > 3 ? Math.max(0, Math.sin((s - 3) * 2 * Math.PI * 1.6)) : 0;
+        a.userData.top.rotation.x = -.42 * (clawK * .3 + snaps * .7); a.userData.jaw.rotation.x = .38 * (clawK * .3 + snaps * .7);
+      });
     }
 
     UI.mobs.register('boss_tidewife', {
       make: makeTidewife,
       pose(m, dt, now) {
-        const { body, eyes, arms, kelp, sail, light, glow } = m.mesh.userData, s = (now - m.stateAt) / 1000, t = now / 1000;
+        const { body, eyes, arms, legs, kelp, sail, light, glow } = m.mesh.userData, s = (now - m.stateAt) / 1000, t = now / 1000;
+        if (m._st !== m.state) { m._prev = m._st; m._st = m.state; }
+        // how fast she's going (from where she's drawn), for her walk
+        const mp = m.mesh.position;
+        if (m.walkSpeed != null) m._spd = m.walkSpeed;   // (the creature viewer, 397: shown walking where it stands)
+        else if (m._lx != null && dt > 0) m._spd = (m._spd || 0) + (Math.min(4, Math.hypot(mp.x - m._lx, mp.z - m._lz) / dt) - (m._spd || 0)) * Math.min(1, dt * 6);
+        m._lx = mp.x; m._lz = mp.z;
         kelp.visible = m.extra !== 0;
         kelp.children.forEach((k, i) => { k.rotation.x = Math.sin(now / 500 + i) * .15; });
 
@@ -249,8 +306,39 @@
           halo.material.opacity = (.07 + h * .055) * (1 + rear); halo.scale.setScalar(.92 + h * .13);
         });
 
-        const swipe = m.state === 'claw' ? Math.sin(Math.min(1, s / .9) * Math.PI) : 0, heave = m.state === 'throw' ? Math.min(1, s / .6) : 0;
-        arms[1].rotation.y = -swipe * .9; arms[0].rotation.x = -heave * 1.2;
+        // ---- walking: a crab's gait, the legs in two alternating sets of four, each lifted as it swings forward ----
+        const walkK = Math.min(1, Math.max(0, ((m._spd || 0) - .15) / .6));
+        m._wp = (m._wp || 0) + dt * (2.2 + (m._spd || 0) * 2.6) * (walkK > .01 ? 1 : 0);
+        legs.forEach(({ leg, sx, j }) => {
+          const ph = m._wp + ((j % 2) ^ (sx > 0 ? 1 : 0) ? Math.PI : 0);
+          const lift = Math.max(0, Math.sin(ph)) * .3 * walkK, swing = Math.cos(ph) * .24 * walkK;
+          const idle = Math.sin(t * 1.3 + j * 1.7 + sx) * .025 * (1 - walkK);   // (a restless shuffle while she stands)
+          leg.rotation.set(0, sx * swing, sx * (lift + idle));
+        });
+        // ---- the claws and their pincers ----
+        // pincer: 0 shut, 1 wide open; each half turns at the pincer's base
+        const pincer = (arm, o) => { const u = arm.userData; u.top.rotation.x = -o * .42; u.jaw.rotation.x = o * .38; };
+        const ez = x => x * x * (3 - 2 * x), cl = x => Math.min(1, Math.max(0, x));
+        let rY = 0, rX = 0, lY = Math.sin(t * .8) * .05, lX = 0;
+        let rO = .14 + Math.max(0, Math.sin(t * 2.3)) ** 6 * .35, lO = .12 + Math.max(0, Math.sin(t * 1.9 + 2)) ** 6 * .35;   // clicking now and then
+        if (m.state === 'claw') {   // wind up: drawn out and back, the pincer gaping... then snapped shut across in front of her
+          const k = ez(cl(s / .6)), q = cl((s - .6) / .3);
+          rY = .5 * k - 1.45 * q * q; rX = -.38 * k + .38 * q;
+          rO = s < .6 ? .2 + .8 * k : 1 - ez(cl((q - .55) / .3));
+          lO = .3; lY = -.15 * k;
+        } else if (m.state === 'recover' && m._prev === 'claw') {   // eased back, the pincer working
+          const k = ez(cl(s / .7)); rY = -.95 * (1 - k); rO = .1 + .25 * Math.max(0, Math.sin(s * 9)) * (1 - k);
+        }
+        if (m.state === 'throw') {   // the left claw grips a beam, hauls it back and heaves it up and over
+          const k = cl(s / .9), r = cl((s - .9) / .4);
+          lX = -1.2 * ez(k) + .6 * r; lY = .2 * k; lO = r > 0 ? .9 * r : .05;
+        }
+        if (rear > 0) {   // rearing: both claws up and out, pincers gaping and snapping
+          const snap = .75 + Math.sin(t * 11) * .2;
+          rX = -.55 * rear; lX = Math.min(lX, -.55 * rear); rY = .35 * rear; lY = -.35 * rear; rO = Math.max(rO, snap * rear); lO = Math.max(lO, snap * rear);
+        }
+        arms[1].rotation.set(rX, rY, 0); arms[0].rotation.set(lX, lY, 0);
+        pincer(arms[1], rO); pincer(arms[0], lO);
 
         // the torn sail: its top stays rigged, the lower cloth moves more
         const a = sail.geometry.attributes.position.array, b = sail.userData.base;
@@ -259,7 +347,10 @@
           a[i] = b[i] + Math.sin(t * 1.35 + v * 3.8 + u * 5.5) * (.025 + .12 * v); a[i + 2] = b[i + 2] + Math.sin(t * 1.7 + u * 4.2 + v * 2.3) * (.035 + .16 * v);
         }
         sail.geometry.attributes.position.needsUpdate = true; sail.geometry.computeVertexNormals();
-        body.position.y = TW_Y + Math.sin(now / 400) * .04 + (UI.bosses && UI.bosses.phaseOf(m.id) ? Math.sin(now / 90) * .02 : 0);
+        body.position.y = TW_Y + Math.sin(now / 400) * .04 + (UI.bosses && UI.bosses.phaseOf(m.id) ? Math.sin(now / 90) * .02 : 0)
+          + Math.abs(Math.sin(m._wp * 2)) * .05 * walkK;   // (a heave with each step)
+        body.rotation.z = Math.sin(m._wp) * .025 * walkK;
+        if (m.state === 'wake') wakePose(m, s, t);
       },
     });
   }
