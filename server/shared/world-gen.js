@@ -425,7 +425,7 @@
       DOCK_DECK: { FROM: -3.2, TO: 10.2, HALF_W: 1.7, TOP: .6, STEP: .35 },
       // The Cooking Shelter as drawn (399-settlement.js): SCALE times its model, facing the fire, slid SHIFT
       // model units along its length; FOOT [a0, a1, b0, b1] is the model's footprint, whose ground is levelled.
-      COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 4.7, -2.0, 2.2] },
+      COOK: { SCALE: 1.35, SHIFT: -.9, FOOT: [-3.0, 5.9, -2.0, 2.4] },
       // shared meals (S5): COST food handed to Hob makes a meal of PORTIONS bowls, set out at the next
       // meal time (the villagers' eat or fire); one bowl each per meal, taken within REACH of it, up to
       // MAX bowls out at once; eaten with a friend or a villager within TOGETHER m, it leaves you well fed
@@ -814,8 +814,13 @@
   // footprint flat, easing back into the slope over PAD_EASE m round it. Set once the site is known.
   let shelterPad = null;
   const PAD_EASE = 3;
-  function landingHeightAt(x, z) {
-    const h = rawLandingHeightAt(x, z), P = shelterPad;
+  // The levelled ground the server scattered things on from 8 to 9 October 2026 (opts.levelled in
+  // generateObjects and generateLanterns, for migrations 0014 and 0015): the Cooking Shelter's as it
+  // was then, its numbers kept here so the shelter's own levelled ground can change without moving it.
+  const SHELTER_PAD_1008 = { x: 101.635, z: -75.9325, ax: 6.123233995736766e-17, az: -1, bx: 1, bz: 6.123233995736766e-17, hw: 5.1975, hd: 2.835, level: 1.183 };
+  const levelledAt = (x, z) => landingHeightAt(x, z, SHELTER_PAD_1008);
+  function landingHeightAt(x, z, P = shelterPad) {
+    const h = rawLandingHeightAt(x, z);
     if (!P || !(activeFeatures || RULES.FEATURES).settlement) return h;
     const dx = x - P.x, dz = z - P.z, a = Math.abs(dx * P.ax + dz * P.az) - P.hw, b = Math.abs(dx * P.bx + dz * P.bz) - P.hd;
     const out = Math.hypot(Math.max(0, a), Math.max(0, b));   // how far outside the footprint
@@ -986,7 +991,7 @@
   function generateLanterns(seed, opts = {}) {
     const levelled = !!opts.levelled && feature('settlement') && !!shelterPad, key = seed + (levelled ? ':levelled' : '');   // (opts.levelled: as generateObjects)
     if (lanternCache.has(key)) return lanternCache.get(key);
-    const rng = mulberry32((seed ^ 0x1A7E2B) >>> 0), out = [], groundAt = levelled ? landingHeightAt : rawLandingHeightAt;
+    const rng = mulberry32((seed ^ 0x1A7E2B) >>> 0), out = [], groundAt = levelled ? levelledAt : rawLandingHeightAt;
     const ok = (x, z) => {
       const h = groundAt(x, z), b = landingBiomeAt(x, z, h);   // (the natural ground, as for generateObjects)
       return h > 1.3 && b !== 'spring' && b !== 'beach' && out.every(l => Math.hypot(l.x - x, l.z - z) > 30);
@@ -1071,7 +1076,7 @@
   const genCache = new Map();
   function generateObjects(seed, opts = {}) {
     const levelled = !!opts.levelled && feature('settlement') && !!shelterPad;
-    const groundAt = levelled ? landingHeightAt : rawLandingHeightAt;
+    const groundAt = levelled ? levelledAt : rawLandingHeightAt;
     const cacheKey = seed + (feature('forage') ? ':forage' : '') + (levelled ? ':levelled' : '');
     if (genCache.has(cacheKey)) return genCache.get(cacheKey).map(o => ({ ...o }));
     const rng = mulberry32(seed);

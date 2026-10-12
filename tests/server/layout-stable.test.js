@@ -91,3 +91,12 @@ test('migration 0015: an island nobody played on the levelled layout (island 1) 
     for (const r of island2) assert.equal(where(WG.generateObjects(11)[r.obj_id]), r.state.was);
   });
 });
+
+test('the levelled layout of 8 to 9 October stays as it was, whatever the Cooking Shelter’s levelled ground is now', async () => {
+  // (migrations 0014 and 0015 need it exactly: world-gen.js keeps that levelled ground's numbers apart
+  // from RULES.SETTLEMENT.COOK, which the shelter's levelled ground today is made from)
+  await withFeatures({ settlement: true, forage: true }, () => {
+    const print = require('crypto').createHash('sha1').update(WG.generateObjects(11, { levelled: true }).map(where).join(';')).digest('hex');
+    assert.equal(print, '563afe5ce412f7f6fa2790fc6f99d60af0f6ee1b');
+  });
+});

@@ -503,9 +503,11 @@ planned separately by Thaqif):
   (`K.seat`, stand or V to sit) and blocks the stall's counter, cooking line, posts, tables, cart and
   crates. The browser's stall faces exactly `away` (from the spot to the fire's opposite), as
   `WG.COOK_SEATS` and the levelled ground do; its side seating runs out to 5.6 model units (two
-  tables, the cart at the open end), past `COOK.FOOT`'s levelled ground (each stool, table and post
-  stands on the ground under it). `COOK.FOOT` can be widened or the stall moved: the levelled ground
-  is only for walking and drawing, and what the seed grows is placed on the natural ground. Tests:
+  tables, the cart at the open end), all on `COOK.FOOT`'s levelled ground. `COOK.FOOT` can be widened
+  or the stall moved: the levelled ground is only for walking and drawing, what the seed grows is
+  placed on the natural ground, and the levelled layout 0014 and 0015 need keeps its own copy of the
+  old levelled ground (`SHELTER_PAD_1008` in world-gen.js; `tests/server/layout-stable.test.js`
+  checks it never moves). Tests:
   `tests/server/villager-jobs.test.js`.
 - **Foraging (flag `forage`, on).** Mushrooms (forest), wild mint (meadow, springs) and seaweed
   (beach, 0.3-0.75 m) are `WG.THINGS` placed at the end of `generateObjects` (so every older
