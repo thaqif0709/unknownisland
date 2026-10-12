@@ -7,6 +7,7 @@
 const WG = require('../shared/world-gen');
 const { RULES, heightAt } = WG;
 const { r2 } = require('../systems/util');
+const Fight = require('./fight');   // (flag mobfight: its drop a red blow, and down it fights; server/mobs/fight.js)
 
 const H = () => RULES.WOOD.HUNG;
 const on = () => WG.feature('region-wood') && WG.feature('bigworld');
@@ -54,7 +55,7 @@ module.exports = {
       for (const p of players) {
         if (!inWood(p) || island.downed(p) || island.inLight(p)) continue;
         if (Math.hypot(p.x - mob.x, p.z - mob.z) > H().REACH + (island.has(p, 'silk_patch') ? 1.5 : 0)) continue;   // (the Mother's silk draws them)
-        island.mobs.telegraph(mob, { shape: 'circle', x: p.x, z: p.z, r: 1.6, ms: H().DROP_MS });
+        island.mobs.telegraph(mob, { shape: 'circle', x: p.x, z: p.z, r: 1.6, ms: H().DROP_MS, tell: 'red' });
         return 'creak';
       }
     },
@@ -65,21 +66,39 @@ module.exports = {
       for (const p of island.players.values()) {
         if (p.dead || p.under || Math.hypot(p.x - mob.x, p.z - mob.z) > 12) continue;
         island.discover && island.discover(p, 'hung_seen');
-        if (!g || !island.mobs.inTelegraph(mob, p.x, p.z) || island.dodging(p)) continue;
-        if (now - (p.lastKnockAt || 0) < RULES.STILLED.KNOCK_COOLDOWN_MS) continue;
+        if (!g || !island.mobs.inTelegraph(mob, p.x, p.z)) continue;
+        const cool = now - (p.lastKnockAt || 0) < RULES.STILLED.KNOCK_COOLDOWN_MS;
+        if (Fight.on()) {   // (mobfight) a red blow: roll out of the ring; it hurts, and knocks you down (once per cooldown)
+          const res = island.damagePlayer(p, Fight.R('hung').DROP_DMG, { mob, knock: !cool });
+          if (res === 'knocked') p.lastKnockAt = now;
+          if (res === 'knocked' || res === 'hurt') island.send(p, { t: 'toast', msg: 'Something drops out of the branches onto you.' });
+          continue;
+        }
+        if (island.dodging(p) || cool) continue;
         p.lastKnockAt = now;
         island.knock(p);
         island.send(p, { t: 'toast', msg: 'Something drops out of the branches onto you.' });
       }
       if (g) { mob.x = g.x; mob.z = g.z; }
       mob.telegraphed = null;
+      mob.downAt = now;
       return 'fallen';
     },
-    // On the ground a moment (now it can be hit), then back up the trunk.
-    fallen(mob) { if (mob.t >= 3) return 'climb'; },
+    // On the ground a moment (now it can be hit), then back up the trunk. (mobfight: it stays
+    // down longer, GROUND s, and swipes at whoever is beside it)
+    fallen(mob, island, dt, { players }) {
+      if (!mob.downAt) mob.downAt = Date.now();
+      const fight = Fight.on(), s = (Date.now() - mob.downAt) / 1000;
+      if (s >= (fight ? Fight.R('hung').GROUND : 3)) return 'climb';
+      const p = fight && mob.t > .4 && Fight.nearest(island, mob, players.filter(inWood), Fight.R('hung').RANGE);
+      if (p) return Fight.begin(island, mob, p, 'swipe');
+    },
+    swipe(mob, island) { return Fight.windup(mob, island); },
+    recover(mob) { if (mob.t >= Fight.R('hung').RECOVER) return 'fallen'; },
     climb(mob) {
       if (mob.t < H().CLIMB) return;
       if (mob.home) { mob.x = mob.home.x; mob.z = mob.home.z; }
+      mob.downAt = 0;
       return 'hang';
     },
   },

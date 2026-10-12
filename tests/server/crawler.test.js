@@ -57,6 +57,26 @@ test('it hears you run, screams and comes; standing close in the dark, it lunges
   a.close();
 });
 
+test('(mobfight) right beside you it claws (a white blow); its lunge is a red one', async () => {
+  const a = await server.join('crf');
+  await a.test('time', { at: LOW });
+  await a.test('set', { health: 100, energy: 100 });
+  const m = await until(() => crawler(a), 3000, 'the crawler');
+  const F = WG.RULES.MOBFIGHT.CRAWLER;
+  // a spot a couple of metres from it: close enough that it knows you're there
+  const at = N.map((n, i) => i).filter(i => { const d = Math.hypot(N[i].x - m[2], N[i].z - m[3]); return d > 1 && d < 4; })[0];
+  assert.ok(at != null, 'a spot beside it');
+  await into(a, at);
+  a.send({ t: 'pos', x: N[at].x, z: N[at].z, face: 0, moving: false, sprint: false, cam: 0, under: cave.id });
+  const tg = await a.next(x => x.t === 'telegraph', { timeout: 8000 });
+  if (tg.shape === 'line') assert.equal(tg.tell, 'red', 'the lunge is red');
+  else {
+    assert.deepEqual([tg.shape, tg.tell], ['cone', 'white']);
+    await until(() => a.me && (a.me.health <= 100 - F.DMG + 3 || a.messages.some(x => x.t === 'knocked')), 3000, 'the claw to land');
+  }
+  a.close();
+});
+
 test('a lit torch drives it back', async () => {
   const a = await server.join('crt');
   await a.test('time', { at: LOW });

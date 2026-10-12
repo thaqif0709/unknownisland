@@ -128,6 +128,18 @@ test('the Hung drop on a frog in the dark beneath them, not on one with a torch'
   a.close(); b.close();
 });
 
+test('(mobfight) once it has dropped, a Hung swipes at whoever is beside it (a white blow)', async () => {
+  const a = await server.join('hungf');
+  await inWood(a, 1460, -1440);
+  await a.test('set', { time: 0, weather: 'clear', health: 100, energy: 100 });
+  const F = WG.RULES.MOBFIGHT.HUNG;
+  const { mob } = await a.test('spawn', { kind: 'hung', x: 1460, z: -1438.8, opts: { state: 'fallen', home: { x: 1460, z: -1438.8 } } });
+  const tg = await a.next(m => m.t === 'telegraph' && m.id === mob.id, { timeout: 4000 });
+  assert.deepEqual([tg.shape, tg.tell], ['cone', 'white']);
+  await until(() => a.me && a.me.health <= 100 - F.DMG + 3, 3000, 'the swipe to land');
+  a.close();
+});
+
 test('the Wood’s chain has five steps, one in the root hollow; three bugs of its own', () => {
   assert.equal(wood.requests.length, 5);
   for (const k of wood.requests) assert.ok(CONTENT.SLEEPER.some(r => r.key === k && r.pool === false), `${k} is a chain step`);

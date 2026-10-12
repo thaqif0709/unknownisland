@@ -7,6 +7,7 @@
 const WG = require('../shared/world-gen');
 const { RULES, heightAt } = WG;
 const { r2 } = require('../systems/util');
+const Fight = require('./fight');   // (flag mobfight: between gusts it strikes at a frog beside it; server/mobs/fight.js)
 
 const L = {
   PER_PLAYER: 2, ALONE_EXTRA: 1, MAX: 8,
@@ -75,8 +76,14 @@ module.exports = {
   },
 
   states: {
-    // Still, leaning into the wind, until it gusts.
-    stand(mob) { if (wind(Date.now()).gust) return 'drift'; },
+    // Still, leaning into the wind, until it gusts. (mobfight: a frog right beside it, it strikes)
+    stand(mob, island, dt, { players }) {
+      if (wind(Date.now()).gust) return 'drift';
+      const p = Fight.on() && Fight.nearest(island, mob, players.filter(onStairs), Fight.R('leaning').RANGE);
+      if (p) return Fight.begin(island, mob, p);
+    },
+    windup(mob, island) { return Fight.windup(mob, island); },
+    recover(mob) { if (mob.t >= Fight.R('leaning').RECOVER) return 'stand'; },
     // Carried on the gust, steering a little towards the nearest frog it can reach.
     drift(mob, island, dt, { players }) {
       const now = Date.now(), w = wind(now);

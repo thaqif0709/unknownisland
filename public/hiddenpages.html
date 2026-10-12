@@ -828,6 +828,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>Before it lunges, a strip is marked on the ground in front of it. Get out of the strip. Caught, you're knocked down and <b>dragged deeper into the dark</b>.</li>
         <li>It hates <b>light</b>: come near it with a lit torch and it shrinks back and slinks away. It won't cross water<span data-feature="cavetide">, so when the tide comes in it clings to the roof and waits</span>.</li>
         <li>Being near it frightens you, even when it's quiet.</li>
+        <li data-feature="mobfight">Right beside it, it <b>claws</b> instead: it rears back over a white wedge on the ground (guard, parry or roll), then rakes you for <span data-r="MOBFIGHT.CRAWLER.DMG"></span>. Its lunge is a <b>red</b> blow: only a roll gets you out, and caught you also lose <span data-r="MOBFIGHT.CRAWLER.LUNGE_DMG"></span> health.</li>
       </ul></details>
       <div data-feature="deep">
       <h3>The Deep</h3>
@@ -883,6 +884,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>They come out at night, upwind of whoever is on the Stairs (more of them for someone alone), and are gone by morning.</li>
         <li>Being near one frightens you.</li>
         <li><b>Shelter</b> is the answer: with a standing stone or an old wall right beside you, on the side the wind comes from, they can't touch you, and go on past.</li>
+        <li data-feature="mobfight">Between gusts, stand right beside one and it <b>strikes</b>: it draws back further over a white wedge on the ground (guard, parry or roll), then snaps forward for <span data-r="MOBFIGHT.LEANING.DMG"></span>.</li>
       </ul></details>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> The old mine <span class="muted">(click to show)</span></summary>
       <p>Somebody dug into one of the terrace walls on the east side of the Stairs: a narrow shaft that slopes gently down into a wider chamber, with a side gallery. It's dark (bring a torch), and dry.</p></details>
@@ -915,6 +917,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>They come out at night, under the giants near whoever is in the Wood, and are gone by morning. Being near one frightens you.</li>
         <li><b>Light</b> is the answer: they won't drop on a frog with a torch in hand, or by a fire or a lantern.</li>
         <li>Once one has dropped it's on the ground for a moment and can be hit (light hurts it more), then it climbs back up.</li>
+        <li data-feature="mobfight">The drop is a <b>red</b> blow (<span data-r="MOBFIGHT.HUNG.DROP_DMG"></span> damage; roll out of the ring). Down, it stays <span data-r="MOBFIGHT.HUNG.GROUND"></span> s and <b>swipes</b> at whoever is beside it: a white wedge (guard, parry or roll), <span data-r="MOBFIGHT.HUNG.DMG"></span> damage.</li>
       </ul></details>
       <details class="spoiler"><summary><span class="warn">Spoiler</span> The root hollow <span class="muted">(click to show)</span></summary>
       <p>Under the roots of a giant on a rising slope in the east of the Wood, a narrow way leads down between the roots into a wider, damp hollow, with a side passage. Bring a torch.</p></details>
@@ -982,6 +985,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="mobfight"><b>More things fight back:</b> the Crawler rakes you with a claw when you're right beside it, and its lunge is a red blow now (roll it; a guard won't hold). A Hung that has dropped stays down longer and swipes at you. And a Leaning you stand beside between gusts strikes at you. Every one of them warns you with a mark on the ground first.</li>
         <li data-feature="sleepskip"><b>Sleep through the night:</b> hold <kbd>V</kbd> by any lit fire to sleep. When everyone on the island is asleep at night, the night passes to morning in a few seconds, and it costs nothing.</li>
         <li><b>Volume sliders:</b> Settings &rarr; Sound now has four: everything, the background, music (Reed, the piano, instruments) and other sounds. Turn each to suit you; they're remembered.</li>
         <li data-feature="mobfight"><b>The Stilled fight back:</b> get close to one and looking at it no longer holds it: it creeps on, raises its long arms over its head (a white mark on the ground: guard, parry or roll) and brings them down on you, and it stays to keep fighting. Every third time it reaches for you instead (a red mark: only a roll gets you out), and that knocks you down. The Frozen swipe at you too, and their blow takes your warmth.</li>

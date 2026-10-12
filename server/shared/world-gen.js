@@ -165,7 +165,7 @@
       intro2: true,      // the opening cinematic (60 s, no words): waking on a raft at sea, something beneath, the Veil underwater, waking on the beach, the island from the air, footprints and the bell (361-intro-cinematic.js); off: the first intro (360)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
-      mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down (server/mobs/fight.js, public/js/mobs/stilled.js)
+      mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down; the Crawler claws up close and its lunge is a red blow; the Hung's drop is red and once down it swipes; the Leaning strike between gusts (server/mobs/fight.js)
       combat2: true,     // "Read the Tide" (needs combat): guard and parry white-tell blows, perfect rolls, creatures' poise cracking for heavy finishers, Glow and the lantern burst (systems/combat2.js, 392-combat.js); bosses that fight harder
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived
       torchlight: false, // torches burn above ground too: light, fog pushed back, warmth; G plants one (E takes it back)
@@ -249,6 +249,9 @@
     // creep at CREEP m/s once within NEAR m: in a fight, looking at them no longer holds them.
     MOBFIGHT: {
       STILLED: { RANGE: 2, NEAR: 7, CREEP: 1.1, WIND: .75, REACH: 2.4, ARC: .75, DMG: 12, RECOVER: 1.1, GRAB_EVERY: 3, GRAB_WIND: 1 },
+      CRAWLER: { RANGE: 2.2, WIND: .6, REACH: 2.8, ARC: .8, DMG: 14, RECOVER: .9, GRAB_EVERY: 0, GRAB_WIND: 1, LUNGE_DMG: 10 },   // a claw up close; its lunge (red) hurts LUNGE_DMG too
+      HUNG: { RANGE: 2, WIND: .7, REACH: 2.3, ARC: .7, DMG: 10, RECOVER: 1, GRAB_EVERY: 0, GRAB_WIND: 1, DROP_DMG: 8, GROUND: 6 },   // its drop (red) hurts DROP_DMG; down, it fights for GROUND s
+      LEANING: { RANGE: 2, WIND: .8, REACH: 2.6, ARC: .6, DMG: 11, RECOVER: 1.2, GRAB_EVERY: 0, GRAB_WIND: 1 },   // between gusts, it strikes at a frog beside it
       FROZEN: { RANGE: 1.8, WIND: .9, REACH: 2.2, ARC: .65, DMG: 8, RECOVER: 1.4, GRAB_EVERY: 0, GRAB_WIND: 1 },   // (its blow takes your warmth too: TEETH.FROZEN.DRAIN)
     },
     COMBAT: {
