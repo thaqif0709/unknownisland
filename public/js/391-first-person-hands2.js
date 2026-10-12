@@ -99,6 +99,9 @@
     quatOf(a, side, outQ); quatOf(b, side, swimQ2); outQ.slerp(swimQ2, k);
     return a.c + (b.c - a.c) * k;
   }
+  // A heavy blow: wound up while you hold attack (the fist drawn back up over your shoulder,
+  // trembling once it's ready: UI.heavyCharge, 392-combat.js), then brought down overhead hard.
+  const HEAVY_WIND = hinge(REST.fist, -.7, [.33, -.12, -.56], .6);
   // Read the Tide (flag combat2, 392-combat2.js): the guard, both forearms up in front of you with the
   // fists closed (a held weapon comes up across them); a parry snaps them out and forward; a broken
   // guard throws them up and out of the way; the lantern burst flings both open hands up overhead.
@@ -116,6 +119,7 @@
     // head out ahead of the fist where you can see it bite)
     chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [.8, P([.28, -.2, -.64], [-.3, .55, -.8], [-.2, .8, -.55]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front)
     // like hammering a nail: up over your shoulder, down onto the stone in front, and back up the same way
+    heavy: { dur: .55, keys: [[.1, HEAVY_WIND, 'lin'], [.3, hinge(REST.fist, 2.35, [.16, -.27, -.72], .1), 'inCubic', 1], [.46, hinge(REST.fist, 2.4, [.16, -.28, -.72], .1), 'lin'], [1, null, 'inOutSine']] },
     mine: { dur: .6, keys: [[.36, hinge(REST.fist, -.75, [.3, -.06, -.55], .7), 'outQuad'], [.54, hinge(REST.fist, 2.2, [.2, -.25, -.7], .1), 'inQuad', 1], [.64, hinge(REST.fist, 2.25, [.2, -.26, -.7], .1), 'lin'], [1, null, 'inOutSine']] },
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
     dig: { dur: .66, keys: [[.28, P([.26, -.12, -.6], [-.2, .6, -1], [-.05, 1, .05]), 'outQuad'], [.42, PR([.2, -.16, -.68], [-.85, .4, -.35], [-.1, .2, -1]), 'inQuad'], [.55, PR([.15, -.21, -.74], [-.85, .4, -.35], [-.15, -.5, -.85]), 'lin', 1], [.68, PR([.16, -.21, -.73], [-.85, .4, -.35], [-.15, -.45, -.88]), 'lin'], [.85, PR([.24, -.22, -.63], [-.8, .45, -.4], [-.1, .75, -.65]), 'inOutSine'], [1, null, 'inOutSine']] },   // (the blade forward and down into the ground, and back up the front)
@@ -266,7 +270,7 @@
     vm.position.copy(camera.position); vm.quaternion.copy(camera.quaternion);
     const t = performance.now() / 1000;
     // a new swing (startSwing, 120-castaways.js)
-    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[swingFor(hero.swingKind)]; swingU = 0; }
+    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[hero.swingHeavy && !['cast', 'throw', 'draw'].includes(swingFor(hero.swingKind)) ? 'heavy' : swingFor(hero.swingKind)]; swingU = 0; hero.swingHeavy = false; }
     lastSwingT = hero.swingT || 0;
     if (swing) { swingU += dt / swing.dur; if (swingU >= 1) swing = null; }
     if (dbg && dbg.swing) { swing = SWINGS[dbg.swing]; swingU = dbg.u; }
@@ -333,6 +337,14 @@
         H.root.quaternion.slerp(swimQ, k);
         curl(H, c, t);
       }
+    }
+    // a heavy blow wound up: the fist drawn back over the shoulder, trembling when it's ready
+    const hc = UI.heavyCharge && !swing ? UI.heavyCharge() : 0;
+    if (hc > 0) {
+      const k = E.inOutSine(hc), tr = hc >= 1 ? Math.sin(t * 36) * .008 : 0;
+      R.root.position.lerp(c2P.copy(HEAVY_WIND.p).add(_x.set(lx + tr, -ly + tr, 0)), k);
+      R.root.quaternion.slerp(quatOf(HEAVY_WIND, 1, c2Q), k);
+      if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (HEAVY_WIND.w || 0) * WRIST * k;
     }
     // Read the Tide (392-combat2.js): the guard, a parry, a broken guard, the lantern burst
     const cp = UI.c2Pose && WG.feature('combat2') ? UI.c2Pose() : null;
