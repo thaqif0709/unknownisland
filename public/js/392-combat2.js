@@ -32,6 +32,12 @@
     if (net) net.send({ t: 'guard', on: guardUp });
   }
   UI.guarding = () => guardUp;   // (390 walks you slowly behind it)
+  // the moments the hands act out (mine, and per friend): performance.now() of the last parry, guard
+  // break and lantern burst (third person below, first person in 391-first-person-hands2.js)
+  const acts = { parry: -1e9, break: -1e9, lantern: -1e9 }, actsOthers = new Map();   // id -> { parry, break, lantern, guardK }
+  const actsOf = id => { let a = actsOthers.get(id); if (!a) actsOthers.set(id, a = { parry: -1e9, break: -1e9, lantern: -1e9, guardK: 0 }); return a; };
+  let guardK = 0;   // my guard, eased 0..1
+  UI.c2Pose = () => (window.__dbg && __dbg.c2hold) || ({ guard: guardK, parry: (performance.now() - acts.parry) / 1000, break: (performance.now() - acts.break) / 1000, lantern: (performance.now() - acts.lantern) / 1000 });
   window.addEventListener('keydown', e => {
     if (e.repeat || !c2On()) return;
     if (e.code === prefs.binds.guard && state === 'play' && !blocksInput()) { guardKey = true; setGuard(); }
@@ -91,6 +97,7 @@
     else word(w[0], m.x, m.z, null, w[1] + (mine ? '' : ' faint'));
     if (m.k === 'crack') cracks.set(m.id, performance.now() + (m.ms || 2500));
     if (m.k === 'finish') cracks.delete(m.id);
+    if ((m.k === 'parry' || m.k === 'break') && m.p) { if (mine) acts[m.k] = performance.now(); else actsOf(m.p)[m.k] = performance.now(); }
     if (mine) {
       if (m.k === 'parry') c2Shake = .22;
       if (m.k === 'perfect') c2Wash = .7;
@@ -103,6 +110,38 @@
   const crackGeo = new THREE.RingGeometry(.9, 1.15, 40), crackMat = new THREE.MeshBasicMaterial({ color: 0xF2BB43, transparent: true, opacity: .85, side: THREE.DoubleSide, depthWrite: false });
   const crackRings = new Map();
 
+  UI.net.on('burst', m => { if (m.k !== 'lantern' || !m.p) return; if (me && m.p === me.id) acts.lantern = performance.now(); else actsOf(m.p).lantern = performance.now(); });
+
+  // ---- the arms in third person: laid over the frog's pose (after 120/121, before drawing) ----
+  // Guard: fists up by the chin, elbows bent and tucked, the body braced a little forward. Parry:
+  // from the guard, both arms snap out and forward (0.35 s), then back. Guard broken: arms thrown up
+  // and back, the body rocked back (0.7 s). Lantern burst: both arms flung up and out (0.8 s).
+  // (__dbg.c2hold = { guard, parry, break, lantern } holds a pose still, for checking it.)
+  const ez = x => x * x * (3 - 2 * x), cl01 = x => Math.max(0, Math.min(1, x)), bump = (s, a, b) => s < a ? ez(s / a) : 1 - ez(cl01((s - a) / (b - a)));
+  function handsPose(av, gk, st) {
+    const pk = st.parry < .35 ? bump(st.parry, .08, .35) : 0, bk = st.break < .7 ? bump(st.break, .12, .7) : 0, lk = st.lantern < .8 ? bump(st.lantern, .15, .8) : 0;
+    if (gk < .01 && pk < .01 && bk < .01 && lk < .01) return;
+    const eL = av.armL.userData.elbow, eR = av.armR.userData.elbow;
+    const mix = (o, k, x, z, e) => { o.rotation.x += (x - o.rotation.x) * k; o.rotation.z += (z - o.rotation.z) * k; if (o.userData.elbow) o.userData.elbow.rotation.x += (e - o.userData.elbow.rotation.x) * k; };
+    // the guard (and the parry snapping out of it)
+    if (gk > .01) {
+      const out = pk * .55;
+      mix(av.armL, gk, -1.3 - pk * .35, .48 - out, -1.7 + pk * 1.3);
+      mix(av.armR, gk, -1.3 - pk * .35, -.48 + out, -1.7 + pk * 1.3);
+      av.armR.rotation.y *= 1 - gk;
+      if (!eL) { av.armL.rotation.x -= .3 * gk; av.armR.rotation.x -= .3 * gk; }   // (the robed frog has no elbows: higher arms instead)
+      av.body.rotation.x += .1 * gk; av.head.rotation.x += .08 * gk;
+    } else if (pk > .01) { mix(av.armL, pk, -1.6, -.1, -.4); mix(av.armR, pk, -1.6, .1, -.4); }
+    if (bk > .01) {   // knocked through it: arms flung up and back, the body rocked back
+      mix(av.armL, bk, -2.4, -.9, -.2); mix(av.armR, bk, -2.4, .9, -.2);
+      av.body.rotation.x -= .35 * bk; av.head.rotation.x -= .25 * bk;
+    }
+    if (lk > .01) {   // the lantern burst: both arms straight up, hands open
+      mix(av.armL, lk, -2.7, -.8, 0); mix(av.armR, lk, -2.7, .8, 0);
+      av.head.rotation.x -= .2 * lk;
+    }
+  }
+
   // ---- every frame ----
   const washEl = document.createElement('div'); washEl.className = 'c2wash'; document.body.appendChild(washEl);
   UI.onFrame(dt => {
@@ -110,9 +149,13 @@
     if (!c2On()) { if (guardUp) { guardUp = false; } return; }
     if (guardUp && (!canFight() || roll)) setGuard();
     // guard pose: forearms up and crossed in front (mine, and friends')
-    const guardPose = av => { av.armL.rotation.x = av.armR.rotation.x = -1.55; av.armL.rotation.z = .55; av.armR.rotation.z = -.55; av.armR.rotation.y = 0; };
-    if (guardUp && hero && !(hero.swingT > 0)) guardPose(hero);
-    guardsOthers.forEach(id => { const r = remotes.get(id); if (r && !(r.av.swingT > 0)) guardPose(r.av); });
+    guardK += ((guardUp ? 1 : 0) - guardK) * Math.min(1, dt * 16);
+    if (hero && !(hero.swingT > 0)) { const st = UI.c2Pose(); handsPose(hero, st.guard, st); }
+    remotes.forEach((r, id) => {
+      const a = actsOthers.get(id); if (!a && !guardsOthers.has(id)) return;
+      const q = actsOf(id); q.guardK += ((guardsOthers.has(id) ? 1 : 0) - q.guardK) * Math.min(1, dt * 16);
+      if (!(r.av.swingT > 0)) handsPose(r.av, q.guardK, { guard: q.guardK, parry: (now - q.parry) / 1000, break: (now - q.break) / 1000, lantern: (now - q.lantern) / 1000 });
+    });
     // the words rise and fade over where they happened
     for (let i = words.length - 1; i >= 0; i--) {
       const w = words[i]; w.t += dt;

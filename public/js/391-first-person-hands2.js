@@ -99,6 +99,14 @@
     quatOf(a, side, outQ); quatOf(b, side, swimQ2); outQ.slerp(swimQ2, k);
     return a.c + (b.c - a.c) * k;
   }
+  // Read the Tide (flag combat2, 392-combat2.js): the guard, both forearms up in front of you with the
+  // fists closed (a held weapon comes up across them); a parry snaps them out and forward; a broken
+  // guard throws them up and out of the way; the lantern burst flings both open hands up overhead.
+  const GUARD_R = P([.12, -.05, -.52], [-.22, 1, .12], [-.9, 0, .45], .92), GUARD_L = mirror(GUARD_R);
+  const PARRY_R = P([.2, -.08, -.68], [.15, .45, -1], [-.8, .3, -.2], .2), PARRY_L = mirror(PARRY_R);
+  const BREAK_R = P([.52, .16, -.34], [.65, 1, .3], [-.5, .3, .8], .3), BREAK_L = mirror(BREAK_R);
+  const LANTERN_R = P([.2, .14, -.5], [.15, 1, -.3], [-1, 0, .2], .08), LANTERN_L = mirror(LANTERN_R);
+  const c2Q = new THREE.Quaternion(), c2P = new THREE.Vector3();
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
     outBack: x => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); } };
@@ -324,6 +332,21 @@
         H.root.position.lerp(off.copy(swimPos).add(_x.set(lx, -ly, 0)), k);
         H.root.quaternion.slerp(swimQ, k);
         curl(H, c, t);
+      }
+    }
+    // Read the Tide (392-combat2.js): the guard, a parry, a broken guard, the lantern burst
+    const cp = UI.c2Pose && WG.feature('combat2') ? UI.c2Pose() : null;
+    if (cp && swimK < .3 && glideK < .3) {
+      const bumpT = (s, a, b) => s < 0 ? 0 : s < a ? E.inOutSine(s / a) : s < b ? 1 - E.inOutSine((s - a) / (b - a)) : 0;
+      const pk = bumpT(cp.parry, .07, .32), bk = bumpT(cp.break, .1, .65), lk = bumpT(cp.lantern, .14, .8), gk = cp.guard;
+      for (const [H, s, G, Pa, B, L] of [[R, 1, GUARD_R, PARRY_R, BREAK_R, LANTERN_R], [Lh, -1, GUARD_L, PARRY_L, BREAK_L, LANTERN_L]]) {
+        let c = null;
+        const blend = (pose, k) => { if (k < .002) return; H.root.position.lerp(c2P.copy(pose.p).add(_x.set(lx, -ly, 0)), k); H.root.quaternion.slerp(quatOf(pose, s, c2Q), k); c = c == null ? pose.c : c + (pose.c - c) * k; };
+        blend(G, E.inOutSine(gk));
+        blend(Pa, pk);
+        blend(B, bk);
+        blend(L, lk);
+        if (c != null) curl(H, Math.max(0, Math.min(1, c)), t);
       }
     }
     if (held) held.visible = glideK < .3 && swimK < .3;
