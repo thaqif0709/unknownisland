@@ -543,7 +543,7 @@ planned separately by Thaqif):
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or
   beach). The Stilled get `STILLED_HP` and `weak: { light, silver }`, break into fog
   (`fogburst`) and re-form after `REFORM` s at night. Browser `public/js/392-combat.js`: click
-  (pointer locked), R or the Attack button; hold for heavy; double-tap Shift to roll; the down
+  (pointer locked), R or the Attack button; hold for heavy (the wind-up: `UI.heavyCharge()` 0..1, the `.heavyring` by the crosshair, gold when ready, auto-release at `HEAVY_AUTO`; a third-person draw-back in its onFrame, first person `HEAVY_WIND` and the `heavy` swing in 391 via `hero.swingHeavy`; a camera jolt on release); double-tap Shift to roll; the down
   countdown and the hold-E ring to pick a friend up; sling stones; weapon models (120) and
   icons (240). A torch is a weapon too (`WEAPONS.torch`, fire): a heavy swing with one
   throws it (`throwTorch`: the first creature in line within `THROW.RANGE`, `shot` with
