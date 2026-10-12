@@ -94,7 +94,7 @@ Environment*). Existing players aren't affected.
   the pot and he sets out a shared meal at mealtime; eaten together, it leaves you well fed. Fish off
   the built Fishing Dock for its own catches, sit on its edge, or launch a raft from its end.
   Music: build the Village Piano by the fire and sit at it (E) to play, live, for everyone nearby
-  (all 61 keys, typed in a music app's layout or virtualpiano.net's, Tab to switch); make a seed shaker or log drum to join in, and give Reed
+  (all 61 keys, typed two octaves at a time as in FL Studio or virtualpiano.net's way, Tab to switch, Space the sustain pedal); make a seed shaker or log drum to join in, and give Reed
   the lute Rivet can make. Every sound is made in the browser as it plays, no recordings.
   The Chess Table: build it by the fire, sit on a stool (E) and play a friend with every rule kept,
   or ask a villager over for a game when nobody's around.

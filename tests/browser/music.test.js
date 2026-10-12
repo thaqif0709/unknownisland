@@ -62,24 +62,46 @@ test('E by the piano bench sits you at the keyboard; keys play, Esc gets you up'
   assert.equal(await page.locator('#pianoPanel [data-n]').count(), 61, 'a 61-key keyboard');
   assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('inv')).opacity < .5), true, 'the hotbar fades back');
   await page.waitForFunction(() => { const m = window.__dbg.music(); return m.view.pianist === m.me; }, null, { timeout: 5000 });
+  // the music-app layout: two octaves on four rows, Z the C below middle C, Q middle C
+  assert.equal(await page.textContent('#pianoPanel [data-n="12"] b'), 'Z');
+  assert.equal(await page.textContent('#pianoPanel [data-n="24"] b'), 'Q');
+  assert.equal(await page.textContent('#pianoPanel [data-n="25"] b'), '2');
   const before = (await mu()).played;
-  for (const k of ['KeyA', 'KeyD', 'KeyG', 'KeyW']) { await page.keyboard.press(k); await page.waitForTimeout(60); }
+  for (const k of ['KeyZ', 'KeyS', 'KeyQ', 'Digit2']) { await page.keyboard.press(k); await page.waitForTimeout(60); }
   await page.click('#pianoPanel .pw[data-n="12"]');
   assert.equal((await mu()).played, before + 5, 'four keys and a click, five notes');
+  // a note rings while its key is held, and stops (the damper) when it's let go
+  await page.keyboard.down('KeyX'); await page.waitForTimeout(80);
+  assert.deepEqual((await mu()).ringing.filter(n => n === 14), [14], 'held: ringing');
+  await page.keyboard.up('KeyX'); await page.waitForTimeout(80);
+  assert.equal((await mu()).ringing.includes(14), false, 'let go: damped');
+  // the sustain pedal (Space): let go of, it rings on, until the pedal comes up
+  await page.keyboard.down('Space'); await page.keyboard.down('KeyC'); await page.keyboard.up('KeyC'); await page.waitForTimeout(80);
+  assert.equal((await mu()).pedal, true);
+  assert.equal((await mu()).ringing.includes(16), true, 'with the pedal down it rings on');
+  await page.keyboard.up('Space'); await page.waitForTimeout(80);
+  assert.equal((await mu()).ringing.includes(16), false, 'pedal up: damped');
+  // a chord with both hands, across the rows
+  for (const k of ['KeyZ', 'KeyB', 'KeyQ', 'KeyE', 'Digit5']) await page.keyboard.down(k);
+  await page.waitForTimeout(80);
+  assert.deepEqual((await mu()).ringing, [12, 19, 24, 28, 30]);
+  for (const k of ['KeyZ', 'KeyB', 'KeyQ', 'KeyE', 'Digit5']) await page.keyboard.up(k);
+  await page.waitForTimeout(80);
+  assert.deepEqual((await mu()).ringing, []);
   const pos = await page.evaluate(() => window.__dbg.pos());
   assert.ok(Math.hypot(pos.x - P.bench.x, pos.z - P.bench.z) < .3, 'the piano keys did not walk you off the bench');
   // a key let go while the game window wasn't looking (alt-tab): it isn't stuck, it plays again
   const b0 = (await mu()).played;
-  await page.evaluate(() => { const k = type => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyD', key: 'd', bubbles: true })); k('keydown'); window.dispatchEvent(new Event('blur')); k('keydown'); });
+  await page.evaluate(() => { const k = type => window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyD', key: 'd', bubbles: true })); k('keydown'); window.dispatchEvent(new Event('blur')); k('keydown'); k('keyup'); });
   assert.equal((await mu()).played, b0 + 2, 'the key plays again after the window lost focus');
-  // X up to the top: the letters reach C7 (K is the C an octave above A)
-  for (let i = 0; i < 4; i++) await page.keyboard.press('KeyX');
-  assert.equal(await page.textContent('#pianoOct'), 'Letters: C6 to C7');
-  assert.equal(await page.textContent('#pianoPanel [data-n="60"] b'), 'K');
+  // the arrow keys up to the top: the letters reach C7 (I, the upper row's C)
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  assert.equal(await page.textContent('#pianoOct'), 'Letters: C5 to C7');
+  assert.equal(await page.textContent('#pianoPanel [data-n="60"] b'), 'I');
   const b1 = (await mu()).played;
-  await page.keyboard.press('KeyK');
+  await page.keyboard.press('KeyI');
   assert.equal((await mu()).played, b1 + 1, 'the top C plays');
-  for (let i = 0; i < 2; i++) await page.keyboard.press('KeyZ');
+  for (let i = 0; i < 2; i++) await page.keyboard.press('ArrowLeft');
   // Tab: the virtual piano layout, every key one of the 61 (1 is the lowest C, Shift+1 the C sharp
   // above it), and V, a key now, doesn't get you up
   await page.keyboard.press('Tab');

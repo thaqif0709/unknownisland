@@ -119,3 +119,19 @@ test('a pianist playing fast is heard note for note; leaving the island frees th
     a.close(); await freed;
   } finally { a.close(); b.close(); }
 });
+
+test('letting go of a piano key is passed on too (the damper), so everyone near hears the note stop', async () => {
+  const a = await server.join('damper'), b = await server.join('nearear');
+  try {
+    await a.test('village', { stage: 'settlement' });
+    await a.test('projectFill', { project: 'piano', build: true });
+    await a.test('place', { x: P.bench.x, z: P.bench.z });
+    await b.test('place', { x: P.bench.x + 3, z: P.bench.z + 1 });
+    const sat = a.next(m => m.t === 'village' && m.music && m.music.pianist === a.id);
+    a.send({ t: 'piano', on: true }); await sat;
+    const on = b.next(m => m.t === 'note' && m.id === a.id && m.n === 30 && !m.off);
+    a.send({ t: 'note', i: 'piano', n: 30 }); await on;
+    const off = b.next(m => m.t === 'note' && m.id === a.id && m.n === 30 && m.off === 1);
+    a.send({ t: 'note', i: 'piano', n: 30, off: 1 }); await off;
+  } finally { a.close(); b.close(); }
+});

@@ -45,3 +45,4 @@ Design: DESIGN.md section 13. Questions marked (Q*n*) are listed there, with a p
 2026-10-08 thaqif: taken over from edvin (all open tasks are thaqif's now).
 2026-10-08 thaqif: done: the lute, the Village Piano, instruments, music calms, celebrations.
 2026-10-08 thaqif: the piano's 61 keys and two typing layouts; the Chess Table (a project, real chess, a villager to play when you're alone).
+2026-10-12 thaqif: Discord UI-20 and UI-21: a real piano (damper, sustain pedal), two octaves on four rows, Reed's real pieces; solid chess pieces, villagers at level 2 and Rivet at 3 (on a thread of their own), the board on phones; the repetition draw.

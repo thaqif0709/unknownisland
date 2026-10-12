@@ -56,18 +56,19 @@ const methods = {
     this.villageChanged();
   },
   // { t: 'note', i, n }: a note played (n 0-60: the piano's 61 keys, C2 to C7) (the piano if you're at it, else the instrument in your hand)
-  playNote(p, { i, n }) {
+  // { t: 'note', i, n, off }: off, the key let go of (the piano's damper), passed on the same way
+  playNote(p, { i, n, off }) {
     if (!on() || p.dead || !INSTRUMENTS[i] || !Number.isInteger(n) || n < 0 || n > 60) return;
     if (i === 'piano') {
       if (this.pianist !== p.id) return;
       const B = SITE.piano.bench;
       if (Math.hypot(B.x - p.x, B.z - p.z) > MU().BENCH + 1 + REACH_SLACK) { this.pianist = null; this.villageChanged(); return; }
     } else { const h = this.held(p); if (!h || h.key !== i) return; }
-    const now = Date.now();   // (not too many at once: a held key or a stuck finger)
-    p.noteTimes = (p.noteTimes || []).filter(t => now - t < 1000);
-    if (p.noteTimes.length >= MU().RATE) return;
-    p.noteTimes.push(now); p.lastNoteAt = now;
-    const x = i === 'piano' ? SITE.piano.x : p.x, z = i === 'piano' ? SITE.piano.z : p.z, msg = JSON.stringify({ t: 'note', id: p.id, i, n, x, z });
+    const now = Date.now(), key = off ? 'offTimes' : 'noteTimes';   // (not too many at once: a held key or a stuck finger; notes and lets-go each)
+    p[key] = (p[key] || []).filter(t => now - t < 1000);
+    if (p[key].length >= MU().RATE) return;
+    p[key].push(now); if (!off) p.lastNoteAt = now;
+    const x = i === 'piano' ? SITE.piano.x : p.x, z = i === 'piano' ? SITE.piano.z : p.z, msg = JSON.stringify(off ? { t: 'note', id: p.id, i, n, x, z, off: 1 } : { t: 'note', id: p.id, i, n, x, z });
     for (const q of this.players.values()) if (q !== p && Math.hypot(q.x - x, q.z - z) < MU().HEAR) this.sendRaw(q, msg);
   },
   // Is there music close enough to p to calm them? (players.js)

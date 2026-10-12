@@ -470,9 +470,16 @@ planned separately by Thaqif):
   plucked lute, a piano, a shaker, a drum; Web Audio on 350's `Sound.ctx`, panned and quieter with
   distance), Reed's song book (`SONGS`, played at his seat: the lute across his lap on his body, or
   both hands on the piano's keys), the keyboard panel (`#pianoPanel`, panel `piano`: 61 keys, n 0-60 = C2-C7; two typing layouts, Tab
-  switches, saved as `prefs.pianoLayout`: 'daw', the letters an octave and a half from `piano.oct * 12`,
-  Z / X move it; 'vp', virtualpiano.net's, `VP` the 36 white keys and Shift the black one above; its keys are caught in the capture phase
-  so they don't walk you; `body.pianoOn` fades the hotbar), E by the bench (`UI.acts`), held instruments
+  switches, saved as `prefs.pianoLayout`: 'daw', FL Studio's two octaves on four rows (`PIANO_LOW`,
+  `PIANO_HIGH`) from `piano.oct * 12`, the arrow keys move it; 'vp', virtualpiano.net's, `VP` the 36
+  white keys and Shift the black one above; its keys are caught in the capture phase so they don't
+  walk you. A piano note is a voice (`SYN.piano` returns `{ stop }`, its damper): it rings while its
+  key or finger is held (`piano.down`, `piano.voices`), and letting go damps it unless the sustain
+  pedal is down (Space, or the Pedal button held: `piano.sustained` until it comes up); each damper is
+  sent as `{ t: 'note', i, n, off: 1 }`, which music.js passes on like a note, so others hear it stop
+  too (`heldFar`). Reed plays real pieces at the piano (`PIANO_SONGS` in 400-music-songs.js, read from
+  the Mutopia Project's public-domain MIDI: The Entertainer, Für Elise, Gymnopédie No. 1), each note
+  stopped where the score ends it, and his own little tunes on the lute; `body.pianoOn` fades the hotbar), E by the bench (`UI.acts`), held instruments
   on click (`UI.music.held`, which 392-combat.js checks before attacking), and sparks off the fire
   while the villagers dance. The piano's model is `PROJ_MODELS.piano` in 399-settlement.js (its
   bench a `K.seat`; villagers don't block it). Tests: `tests/server/music.test.js`,
