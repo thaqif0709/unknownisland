@@ -241,7 +241,7 @@ buttresses and strands), are the `trees3` flag, on; it takes over from `trees2`,
 `FEATURES=-trees3` goes back to the `trees2` models. Low graphics skips their closest, fullest level.
 
 The painted art style is the `painted` flag, on: soft brushed light and shade, paint grain, a
-rim of sunlight, a brushstroke filter and sun rays, and no ink outlines (031-painted-style.js and
+rim of sunlight, a brushstroke filter and sun rays, no ink outlines, and a painted sky with soft cumulus clouds (031-painted-style.js and
 the ink pass). Players can turn it off under Settings > Graphics; Low quality skips the filter.
 
 Trees of many heights are the `treeheights` flag, on: each tree's height comes from
