@@ -17,15 +17,16 @@ const { REACH_SLACK } = require('./util');
 const on = () => WG.feature('settlement');
 const C = () => RULES.SETTLEMENT.CHESS;
 const SIDE = ['w', 'b'];
-// how each villager plays (how far they look ahead), and what they say
+// how each villager plays (how far they look ahead: everyone 2 half-moves, Rivet, who built the
+// table, 3), and what they say
 const STYLE = {
-  hob: { depth: 1, hello: 'A game? Go on then. Mind, I play like I cook: a bit of everything.', win: 'Ha! Checkmate. Fancy a snack after?', lose: 'Beaten fair and square. I’ll make you something nice.' },
-  rivet: { depth: 2, hello: 'Chess! Every piece has its place, like a good hinge. Let’s see what you’ve got.', win: 'Checkmate. Everything fit together, see?', lose: 'Well I never. I’ll have to take that game apart and look at it.' },
-  wade: { depth: 1, hello: 'Patience is all it is. Same as fishing. Your move first if you’re white.', win: 'Hooked. That’s mate.', lose: 'The big one got away. Good game.' },
-  reed: { depth: 1, hello: 'Oh, I love this. The pieces move like a little dance, don’t they?', win: 'And... the final chord! Checkmate.', lose: 'What a finish! Like a song that ends just right.' },
+  hob: { depth: 2, hello: 'A game? Go on then. Mind, I play like I cook: a bit of everything.', win: 'Ha! Checkmate. Fancy a snack after?', lose: 'Beaten fair and square. I’ll make you something nice.' },
+  rivet: { depth: 3, hello: 'Chess! Every piece has its place, like a good hinge. Let’s see what you’ve got.', win: 'Checkmate. Everything fit together, see?', lose: 'Well I never. I’ll have to take that game apart and look at it.' },
+  wade: { depth: 2, hello: 'Patience is all it is. Same as fishing. Your move first if you’re white.', win: 'Hooked. That’s mate.', lose: 'The big one got away. Good game.' },
+  reed: { depth: 2, hello: 'Oh, I love this. The pieces move like a little dance, don’t they?', win: 'And... the final chord! Checkmate.', lose: 'What a finish! Like a song that ends just right.' },
   fen: { depth: 2, hello: 'I learned this in a place far from here. Sit; we’ll play.', win: 'Checkmate. The board always tells you where to go, if you look.', lose: 'You found the way through. Well played.' },
 };
-const style = id => STYLE[id] || { depth: 1, hello: 'A game? All right.', win: 'Checkmate!', lose: 'Good game.' };
+const style = id => STYLE[id] || { depth: 2, hello: 'A game? All right.', win: 'Checkmate!', lose: 'Good game.' };
 
 const methods = {
   chessGame() {
@@ -196,16 +197,45 @@ function onTick() {
       }
     }
   }
-  // the villager's move
+  // the villager's move: worked out on the AI thread (chessThinkFor), played if the game is still
+  // where it was when they started thinking
   const i = SIDE.indexOf(g.pos.turn), s = g.seats[i];
-  if (s && s.v && g.seats[1 - i] && !g.over && Date.now() >= g.thinkAt) {
+  if (s && s.v && g.seats[1 - i] && !g.over && Date.now() >= g.thinkAt && !g.thinking) {
     const v = this.villagers && this.villagers.get(s.v), S = SITE.chess.seats[i];
     if (v && Math.hypot(v.x - S.x, v.z - S.z) < .6) {
-      const m = Chess.ai(g.pos, Math.min(C().DEPTH, style(v.id).depth));
-      if (m) { this.chessMoved(Chess.play(g.pos, m), { from: m.from, to: m.to }); changed = false; }
+      const key = Chess.key(g.pos), who = s.v, ticket = g.thinking = { key };
+      chessThinkFor(g.pos, Math.min(C().DEPTH, style(v.id).depth)).then(m => {
+        if (g.thinking === ticket) g.thinking = null;
+        const now = g.seats[i];
+        if (!m || g.over || !now || now.v !== who || Chess.key(g.pos) !== key) return;   // (the game moved on, or ended, meanwhile)
+        const next = Chess.play(g.pos, m);
+        if (next) this.chessMoved(next, { from: m.from, to: m.to });
+      });
     }
   }
   if (changed) this.chessSend();
+}
+// The AI thread: one for the server, started when first needed; if it can't start (or dies), the
+// move is worked out here instead, at the shallower level so the island isn't held up long.
+let aiWorker = null, aiNext = 1;
+const aiWaiting = new Map();
+function chessThinkFor(pos, depth) {
+  if (!aiWorker) {
+    try {
+      const { Worker } = require('worker_threads');
+      aiWorker = new Worker(require('path').join(__dirname, 'chess-ai-worker.js'));
+      aiWorker.unref();   // (it never keeps the server from stopping)
+      aiWorker.on('message', ({ id, m }) => { const done = aiWaiting.get(id); aiWaiting.delete(id); if (done) done(m); });
+      const fail = () => { aiWorker = null; for (const [id, done] of aiWaiting) { aiWaiting.delete(id); done(undefined); } };
+      aiWorker.on('error', fail); aiWorker.on('exit', fail);
+    } catch (e) { aiWorker = null; }
+  }
+  if (!aiWorker) return Promise.resolve(Chess.ai(pos, Math.min(depth, 2)));
+  const id = aiNext++;
+  return new Promise(resolve => {
+    aiWaiting.set(id, m => resolve(m === undefined ? Chess.ai(pos, Math.min(depth, 2)) : m));
+    aiWorker.postMessage({ id, pos, depth });
+  });
 }
 function onJoin() { const view = this.chessView && this.chessView(); return view ? { chess: view } : {}; }
 

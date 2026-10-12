@@ -452,8 +452,9 @@
       // bench is within BENCH m of where you stand to sit at the piano
       MUSIC: { RADIUS: 14, CALM: -2.5, HEAR: 45, RATE: 40, BENCH: 1.4, HEARD: 4 },
       // the chess table (flag settlement): REACH m from a stool to sit at it; a villager playing you
-      // thinks THINK s a move (and looks DEPTH half-moves ahead); everyone within SEE m is sent the game
-      CHESS: { REACH: 1.4, THINK: [1.5, 4], DEPTH: 2, SEE: 60 },
+      // thinks THINK s a move (and looks at most DEPTH half-moves ahead: villagers.js STYLE has each one's,
+      // worked out on a thread of its own, chess-ai-worker.js); everyone within SEE m is sent the game
+      CHESS: { REACH: 1.4, THINK: [1.5, 4], DEPTH: 3, SEE: 60 },
     },
     // Pearls (flag pearls, with caves): an oyster in each rock pool of the sea cave
     // (server/regions/landing.js `pools`). E within REACH m opens it: a pearl, or one time in

@@ -9,7 +9,10 @@
   const chessOn = () => WG.feature('settlement');
   const C3 = () => RULES.SETTLEMENT.CHESS, CSITE = WG.SETTLEMENT.chess;
   const chess = { view: null, open: false, sel: -1, promo: null };
-  const GLYPH = { K: '♔', Q: '♕', R: '♖', B: '♗', N: '♘', P: '♙', k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+  // the solid chess symbols for both sides (white ones coloured cream with a dark edge, so they read
+  // as filled pieces, not outlines), each forced to plain text: some phones draw the pawn as an emoji
+  const SOLID = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' }, TEXT = '\uFE0E';
+  const GLYPH = new Proxy({}, { get: (_, c) => (SOLID[String(c).toLowerCase()] || '') + TEXT });
   const sqName = i => 'abcdefgh'[i % 8] + (Math.floor(i / 8) + 1);
   const chessBuilt = () => UI.villageProjects ? UI.villageProjects().some(p => p.id === 'chess' && p.built) : false;
   const mySeat = () => (chess.view && me ? chess.view.seats.findIndex(s => s && s.p === me.id) : -1);
@@ -120,8 +123,9 @@
 #chessPanel .cboard div.to::after{content:'';position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(43,33,31,.35)}
 #chessPanel .cboard div.to.cap::after{width:84%;height:84%;background:none;border:4px solid rgba(43,33,31,.35)}
 #chessPanel .cboard .pc{pointer-events:none}
-#chessPanel .cboard .pc.w{color:#fff8ea;text-shadow:0 0 2px #2B211F,0 0 2px #2B211F,0 1px 0 #2B211F}
-#chessPanel .cboard .pc.b{color:#2B211F;text-shadow:0 0 1px #fff8ea}
+#chessPanel .pc{font-family:'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols 2',sans-serif}
+#chessPanel .pc.w{color:#fbf1dc;-webkit-text-stroke:1.2px #2B211F;paint-order:stroke fill;text-shadow:0 2px 0 rgba(43,33,31,.35)}
+#chessPanel .pc.b{color:#2B211F;-webkit-text-stroke:.6px #fbf1dc;paint-order:stroke fill;text-shadow:0 2px 0 rgba(43,33,31,.25)}
 #chessPanel .cboard small{position:absolute;left:2px;bottom:1px;font:700 9px sans-serif;color:rgba(43,33,31,.55)}
 #chessPanel .cmsg{font:700 13px sans-serif;color:#5A3E2C;text-align:center;min-height:17px}
 #chessPanel .cbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -130,7 +134,15 @@
 #chessPanel .cpromo{display:flex;gap:6px;justify-content:center}#chessPanel .cpromo.hide{display:none}
 #chessPanel .cpromo button{font-size:30px;width:52px;height:52px;border:2px solid #2B211F;border-radius:10px;background:#fff;cursor:pointer}
 body.chessOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
-@media (max-width:760px){#chessPanel.panel{place-items:end center;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 10px)}}`;
+@media (max-width:760px){#chessPanel.panel{place-items:end center;padding:0 0 calc(env(safe-area-inset-bottom,0px) + 10px)}}
+@media (max-height:560px){#chessPanel.panel{place-items:center;padding:6px}
+#chessPanel .cwrap{display:grid;grid-template-columns:min(calc(100vh - 36px),62vw) minmax(140px,230px);grid-template-rows:auto auto auto 1fr auto;gap:6px 12px;width:auto;max-width:98vw;padding:8px}
+#chessPanel .cboard{grid-column:1;grid-row:1/6;width:100%}
+#chessPanel .cboard div{font-size:min(30px,calc((100vh - 60px) / 10))}
+#chessPanel .cwho{grid-column:2;flex-direction:column;align-items:flex-start;gap:4px}
+#chessPanel .cpromo{grid-column:2;flex-wrap:wrap}
+#chessPanel .cmsg{grid-column:2;text-align:left}
+#chessPanel .cbtns{grid-column:2;flex-direction:column;align-items:stretch;align-self:end}}`;
   document.head.appendChild(chessCss);
   chessEl.innerHTML = `<div class="cwrap"><div class="cwho" id="chessWho"></div><div class="cboard" id="chessBoard"></div>
     <div class="cpromo hide" id="chessPromo"></div><div class="cmsg" id="chessMsg"></div>
@@ -143,7 +155,7 @@ body.chessOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
   function chessRender() {
     const v = chess.view; if (!v) return;
     const seat = mySeat(), side = seat === 1 ? 'b' : 'w', flip = side === 'b';
-    const nameOf = (s, c) => `<span${v.turn === c && !v.over && v.seats[0] && v.seats[1] ? ' class="turn"' : ''}><i>${c === 'w' ? '♔' : '♚'}</i>${s ? esc(s.name) + (me && s.p === me.id ? ' (you)' : '') : '<em>empty stool</em>'}</span>`;
+    const nameOf = (s, c) => `<span${v.turn === c && !v.over && v.seats[0] && v.seats[1] ? ' class="turn"' : ''}><i class="pc ${c}">${GLYPH.k}</i>${s ? esc(s.name) + (me && s.p === me.id ? ' (you)' : '') : '<em>empty stool</em>'}</span>`;
     $c('chessWho').innerHTML = nameOf(v.seats[0], 'w') + nameOf(v.seats[1], 'b');
     const moves = chess.sel >= 0 ? legalFrom(chess.sel) : [], to = new Set(moves.map(m => m.to));
     const check = (v.status === 'check' || v.status === 'mate') ? v.b.indexOf(v.turn === 'w' ? 'K' : 'k') : -1;
@@ -166,7 +178,7 @@ body.chessOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     $c('chessResign').classList.toggle('hide', !(seat >= 0 && both && !v.over && v.moves > 0));
     $c('chessNew').classList.toggle('hide', !(seat >= 0 && both && v.over));
     $c('chessPromo').classList.toggle('hide', !chess.promo);
-    if (chess.promo) $c('chessPromo').innerHTML = 'qrbn'.split('').map(k => `<button type="button" data-promo="${k}" aria-label="${{ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[k]}">${GLYPH[side === 'w' ? k.toUpperCase() : k]}</button>`).join('');
+    if (chess.promo) $c('chessPromo').innerHTML = 'qrbn'.split('').map(k => `<button type="button" data-promo="${k}" aria-label="${{ q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[k]}"><span class="pc ${side}">${GLYPH[k]}</span></button>`).join('');
   }
   chessEl.addEventListener('pointerdown', e => {
     const v = chess.view, seat = mySeat(); if (!v) return;
