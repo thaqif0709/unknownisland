@@ -68,6 +68,12 @@ const methods = {
         const key = this.questReset();
         return sys(`The Landing's quest starts again from the first step${key ? ` (${key})` : ''}, and the Tidewife sleeps.`);
       }
+      // ...and wipe the whole island back to day 1 for a fresh playthrough: /worldreset confirm
+      if (cmd === 'worldreset' && isAdmin(p)) {
+        if (String(rest[0] || '').toLowerCase() !== 'confirm') return sys('This wipes the whole island back to day 1 for everyone: every character and bag, every fire, building and chopped tree, bosses, the quest and the village. Accounts and looks are kept. Everyone is sent back to the title. Type /worldreset confirm to do it.');
+        this.worldReset(p).catch(e => console.error(`[island ${this.id}] world reset failed:`, e.message));
+        return;
+      }
       // ...and set the village's stage by hand, to try each one (flag settlement, S1): /village camp
       if (cmd === 'village' && isAdmin(p)) {
         if (!WG.feature('settlement')) return sys('The village is switched off (the settlement flag).');

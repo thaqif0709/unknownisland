@@ -181,6 +181,26 @@ function createPgStore(url) {
         c.release();
       }
     },
+    // The whole island back to day 1 (an admin's /worldreset): everything kept for it goes, its row
+    // goes back to its defaults, and everyone sees the opening film again. Accounts, passwords and
+    // looks stay. The content tables (journal, tide, Sleeper requests, trivia) aren't the island's.
+    async resetIsland(id) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        for (const t of ['island_members', 'world_objects', 'fires', 'lanterns', 'discoveries', 'washups', 'board_notes', 'cloak_items',
+          'island_events', 'drops', 'chunk_days', 'regions_open', 'bosses']) await c.query(`DELETE FROM ${t} WHERE island_id = $1`, [id]);
+        await c.query(`UPDATE islands SET day = 1, time_of_day = 0.26, last_tick_at = now(), moon_day = NULL, weather = 'clear',
+                       chains = '{}', seen = NULL, rides = NULL, settlement = NULL, pots = NULL WHERE id = $1`, [id]);
+        await c.query('UPDATE players SET seen_intro = false');
+        await c.query('COMMIT');
+      } catch (e) {
+        await c.query('ROLLBACK').catch(() => {});
+        throw e;
+      } finally {
+        c.release();
+      }
+    },
     async insertDrop(islandId, x, z, items) {
       const r = await q('INSERT INTO drops (island_id, x, z, items) VALUES ($1, $2, $3, $4) RETURNING id', [islandId, x, z, items]);
       return r.rows[0].id;
@@ -340,6 +360,16 @@ function createMemoryStore() {
         const { playerId, ...rest } = m;
         members.set(snap.id + ':' + playerId, clone(rest));
       }
+    },
+    async resetIsland(id) {   // (as the database's: see above)
+      const i = islands.get(id);
+      Object.assign(i, { day: 1, time: 0.26, lastTickAt: Date.now(), weather: 'clear', chains: {}, rides: {}, settlement: null, pots: [], seen: null,
+        objects: new Map(), fires: [], drops: [], lanterns: new Map(), regions: new Map(), bosses: new Map(), chunkOf: new Map(), chunkDays: new Map() });
+      for (const k of [...members.keys(), ...patches.keys()]) if (k.startsWith(id + ':')) { members.delete(k); patches.delete(k); }
+      const keep = (arr, f) => { const k = arr.filter(f); arr.length = 0; arr.push(...k); };
+      keep(events, e => e.islandId !== id); keep(discoveries, d => d.islandId !== id); keep(notes, n => n.islandId !== id);
+      washups = washups.filter(w => w.islandId !== id);
+      for (const p of players.values()) p.seenIntro = false;
     },
     async insertDrop(islandId, x, z, items) {
       const id = nextDrop++;

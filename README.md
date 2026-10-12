@@ -200,6 +200,12 @@ hurt you, and `/tp name` (or `/tp #number`) takes you straight to another player
 anywhere on the big map to jump there (onto open sea only in creative mode). `/normal`
 turns it off (it's off after a rejoin anyway).
 
+To start the whole island over for a fresh playthrough, an admin types `/worldreset confirm`
+(plain `/worldreset` only explains what it does). Everyone is sent back to the title, and the
+island goes back to day 1: every character and bag, fire, building, chopped tree, boss, the quest
+and the village are wiped, and everyone sees the opening film again. Accounts and frog looks
+are kept, so nobody needs to sign up again. No need to suspend Render or touch the database.
+
 The big world is behind three flags that go together: `FEATURES=streaming,bigworld,farview`
 (chunks load around each player, the 5 km world, and the view out to 2 km).
 Caves (the Landing's sea cave, open at any tide unless `cavetide` is on, torches and the Dark, and the Crawler that lives down there)
