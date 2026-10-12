@@ -89,6 +89,7 @@
   const WORD = { parry: ['Parry', 'gold'], perfect: ['Perfect', 'tide'], block: ['Blocked', ''], break: ['Guard broken', 'red'], crack: ['Crack', 'gold'], finish: ['Finish', 'gold big'], riposte: ['Riposte', 'tide'] };
   UI.net.on('cfx', m => {
     const mine = me && m.p === me.id, w = WORD[m.k];
+    if (m.k === 'struck') { if (mine) c2Shake = Math.max(c2Shake, .25); return; }   // a creature's blow landed on you (flag mobfight)
     if (!w) return;
     const nearMe = Math.hypot(m.x - px, m.z - pz) < 30;
     if (!nearMe) return;

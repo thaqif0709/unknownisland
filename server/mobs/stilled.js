@@ -5,6 +5,7 @@
 // and knock are still island methods there.)
 const WG = require('../shared/world-gen');
 const { RULES, heightAt } = WG;
+const Fight = require('./fight');   // (flag mobfight: they fight back, server/mobs/fight.js)
 
 module.exports = {
   kind: 'stilled',
@@ -58,10 +59,12 @@ module.exports = {
 
   states: {
     // move while unwatched towards the player it has noticed
+    // (flag mobfight: close to it, watched or not, it creeps on and strikes; see fight.js)
     stalk(s, island, dt, { lights, players, now }) {
       players = players.filter(p => !p.under);   // nor reach anyone in one
-      const S = RULES.STILLED;
-      if (s.lingering || island.watched(s)) return;
+      const S = RULES.STILLED, fight = Fight.on(), watched = !s.lingering && island.watched(s);
+      if (s.lingering || (watched && !fight)) return;
+      if (fight) players = players.filter(p => Fight.open(island, p));
       let best = null, bestScore = -1e9;
       for (const p of players) {
         const d = Math.hypot(p.x - s.x, p.z - s.z);
@@ -72,15 +75,20 @@ module.exports = {
         if (score > bestScore) { bestScore = score; best = p; }
       }
       if (!best) return;
-      const dx = best.x - s.x, dz = best.z - s.z, d = Math.hypot(dx, dz);
-      if (d < S.REACH) { module.exports.onTouch(island, s, best, now); return; }
+      const dx = best.x - s.x, dz = best.z - s.z, d = Math.hypot(dx, dz), K = Fight.R('stilled');
+      if (fight && d < K.RANGE) return Fight.begin(island, s, best);
+      if (fight && watched && d > K.NEAR) return;   // looked at from further off, it still holds still
+      if (!fight && d < S.REACH) { module.exports.onTouch(island, s, best, now); return; }
       const slow = WG.feature('combat') && island.inLight && island.inLight(best) ? RULES.COMBAT.LIGHT_SLOW : 1;   // (P6) light slows them
-      const step = Math.min(d, S.SPEED * dt * slow), base = Math.atan2(dx, dz);
+      const step = Math.min(d, (watched ? K.CREEP : S.SPEED) * dt * slow), base = Math.atan2(dx, dz);
       for (const off of [0, .6, -.6, 1.2, -1.2]) {   // go round clear patches if it can
         const nx = s.x + Math.sin(base + off) * step, nz = s.z + Math.cos(base + off) * step;
         if (island.fogHere(nx, nz, lights) >= S.FOG_MIN && heightAt(nx, nz) > .2) { s.x = nx; s.z = nz; s.face = base; break; }
       }
     },
+    // (mobfight) its arms drawn up and back, the blow coming; then it stands open a moment
+    windup(s, island) { return Fight.windup(s, island); },
+    recover(s) { if (s.t >= Fight.R('stilled').RECOVER) return 'stalk'; },
   },
 
   // Broken by blows (P6): it scatters into fog, and forms again later that night (RULES.COMBAT.REFORM).

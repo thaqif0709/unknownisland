@@ -7,6 +7,7 @@
 const WG = require('../shared/world-gen');
 const { RULES, heightAt } = WG;
 const { r2 } = require('../systems/util');
+const Fight = require('./fight');   // (flag mobfight: its blow, server/mobs/fight.js)
 
 const F = () => RULES.TEETH.FROZEN;
 const on = () => WG.feature('region-teeth') && WG.feature('bigworld');
@@ -57,12 +58,25 @@ module.exports = {
       if (!best) return;
       const a = Math.atan2(best.x - mob.x, best.z - mob.z);
       mob.face = a;
+      if (Fight.on() && bd < Fight.R('frozen').RANGE && Fight.open(island, best)) return Fight.begin(island, mob, best);
       if (bd < F().REACH + .4) return module.exports.onTouch(island, mob, best);
       const step = Math.min(bd, F().SPEED * dt), nx = mob.x + Math.sin(a) * step, nz = mob.z + Math.cos(a) * step;
       if (WG.slopeAt(nx, nz).g <= 1.2 && heightAt(nx, nz) > .3) { mob.x = nx; mob.z = nz; }
     },
     // after a touch it stands a moment
     still(mob) { if (mob.t >= F().COOLDOWN) return 'walk'; },
+    // (mobfight) a frosted swipe: what it strikes is hurt, and the warmth goes out of it as at
+    // its touch; then it stands open a moment
+    windup(mob, island) {
+      return Fight.windup(mob, island, (p, res) => {
+        island.discover && island.discover(p, 'frozen_seen');
+        if (res !== 'hurt') return;
+        p.lastFrozenAt = Date.now();
+        island.chill(p, F().DRAIN);
+        island.send(p, { t: 'toast', msg: 'A frosted hand rakes your arm. The warmth goes out of you.' });
+      });
+    },
+    recover(mob) { if (mob.t >= Fight.R('frozen').RECOVER) return 'walk'; },
   },
 
   // Its touch: your warmth goes out of you (once per cooldown).
