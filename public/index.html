@@ -369,6 +369,10 @@ kbd.k{font-family:var(--hand);font-weight:600;border:2px solid var(--ink);border
 .bind button.wait{border-color:var(--blue);background:rgba(77,184,240,.12)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;padding:4px 0}
 .row input[type=range]{width:50%}
+#volumes .row{display:grid;grid-template-columns:1fr 50% 3.2em;align-items:center;gap:8px}
+#volumes .row input[type=range]{width:100%}
+#volumes.dim{opacity:.45}
+.volN{min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 .row select{font:inherit;font-size:15px;border:2px solid var(--ink);background:var(--field);color:var(--card-ink);border-radius:12px;padding:3px 8px}
 .row.check{justify-content:flex-start}
 .row.check input{width:auto}
@@ -853,7 +857,14 @@ html.inkcursor #mapCanvas.dragging{cursor:grabbing!important}
     <label class="row check"><input type="checkbox" id="invertY"> Invert up and down</label>
     <p class="note" id="mouseNote" hidden>With a mouse: click the island and the mouse turns the camera. Esc frees it again (and opens this page). The wheel picks the next or previous item; Ctrl + wheel (or a pinch on a trackpad) zooms.</p>
     <h3>Sound</h3>
-    <label class="row check"><input type="checkbox" id="sounds"> Creepy sounds (footsteps and whispers when your dread is high)</label>
+    <label class="row check"><input type="checkbox" id="sounds"> Sound on (off: the island goes quiet)</label>
+    <div id="volumes">
+      <label class="row">Everything <input type="range" data-vol="all" min="0" max="100" step="5"><span class="volN"></span></label>
+      <label class="row">Background <input type="range" data-vol="amb" min="0" max="100" step="5"><span class="volN"></span></label>
+      <label class="row">Music <input type="range" data-vol="music" min="0" max="100" step="5"><span class="volN"></span></label>
+      <label class="row">Other sounds <input type="range" data-vol="sfx" min="0" max="100" step="5"><span class="volN"></span></label>
+      <p class="note">Background: the island's own recorded sounds. Music: Reed, the piano and instruments in hand (yours and others'). Other sounds: calls, the chess pieces, dread, the intro.</p>
+    </div>
     <h3>Screen</h3>
     <label class="row check" id="fsRow"><input type="checkbox" id="fullscreen"> Full screen (no browser bars; remembered, and back on with your next tap)</label>
     <p class="note" id="fsNote" hidden>This browser can't go full screen from a page. On an iPhone, tap Share, then <b>Add to Home Screen</b>: opened from there, the island fills the whole screen.</p>

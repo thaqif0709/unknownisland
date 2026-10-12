@@ -30,7 +30,7 @@
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = muffled ? 450 : 2400 - (1 - vol) * 1200;   // far away: softer and duller
     node.connect(lp); node = lp;
     if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); node.connect(p); node = p; }
-    node.connect(c.destination);
+    node.connect(Sound.out('sfx'));
     const t0 = c.currentTime + .02;
     [[0, 520, 430, .34], [.42, 470, 360, .5]].forEach(([at, f0, f1, dur]) => {
       const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();

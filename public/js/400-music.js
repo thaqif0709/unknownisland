@@ -27,7 +27,7 @@
     if (!musicBus || musicBus.context !== c) {
       musicBus = c.createDynamicsCompressor();
       musicBus.threshold.value = -14; musicBus.knee.value = 10; musicBus.ratio.value = 6; musicBus.attack.value = .003; musicBus.release.value = .25;
-      musicBus.connect(c.destination);
+      musicBus.connect(Sound.out('music'));
     }
     return musicBus;
   }

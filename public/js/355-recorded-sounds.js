@@ -17,7 +17,7 @@
     let l = loops.get(name);
     if (l || !this.ctx) return l || null;
     const c = this.ctx, gain = c.createGain();
-    gain.gain.value = 0; gain.connect(c.destination);
+    gain.gain.value = 0; gain.connect(this.out('amb'));
     l = { gain, want: 0, src: null };
     loops.set(name, l);
     clipBuffers(name).then(bs => {
@@ -56,4 +56,5 @@
     if (l) l.want = landing ? AMB.LANDING * (1 - (1 - AMB.NIGHT) * WG.nightFactor(t)) * (1 - duck) : 0;
     easeLoops(dt);
   });
-  if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })) });
+  if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })),
+    vol: Sound.chans ? Object.fromEntries(Object.entries(Sound.chans).map(([k, g]) => [k, +g.gain.value.toFixed(3)])) : null });

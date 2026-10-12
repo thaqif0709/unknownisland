@@ -215,7 +215,7 @@ body.chessOn #inv{opacity:.22;pointer-events:none;transition:opacity .25s}
     const c = Sound.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain();
     o.type = 'triangle'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(380, t + .05);
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18 * Math.max(0, 1 - Math.hypot(x - px, z - pz) / 25), t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .09);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .1);
+    o.connect(g); g.connect(Sound.out('sfx')); o.start(t); o.stop(t + .1);
   }
   function chessGot(v) {
     const before = chess.view;

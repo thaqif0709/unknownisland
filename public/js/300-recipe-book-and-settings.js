@@ -134,7 +134,17 @@
     $('quality').value = prefs.quality;
     $('painted').checked = prefs.painted !== false; $('paintedRow').hidden = !WG.feature('painted');
     $('sounds').checked = prefs.sounds !== false;
+    renderVolumes();
   }
+  function renderVolumes() {   // the four volume sliders (350: Sound.out); dimmed while sound is off
+    document.querySelectorAll('#volumes [data-vol]').forEach(r => { r.value = prefs.vol[r.dataset.vol]; r.nextElementSibling.textContent = r.value + '%'; });
+    $('volumes').classList.toggle('dim', prefs.sounds === false);
+  }
+  $('volumes').addEventListener('input', e => {
+    const r = e.target.closest('[data-vol]'); if (!r) return;
+    prefs.vol = { ...prefs.vol, [r.dataset.vol]: +r.value }; savePrefs(); renderVolumes();
+    if (Sound.ctx) Sound.applyVol();
+  });
   $('binds').addEventListener('click', e => {
     const b = e.target.closest('[data-bind]');
     if (!b) return;
@@ -146,7 +156,7 @@
   $('invertY').addEventListener('change', e => { prefs.invertY = e.target.checked; savePrefs(); });
   $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); applyQuality(); });
   $('painted').addEventListener('change', e => { prefs.painted = e.target.checked; savePrefs(); });   // (the painted style, 031)
-  $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); });
+  $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); renderVolumes(); });
   $('resume').addEventListener('click', closePanels);
   $('galleryNote').hidden = !WG.feature('gallery');   // the model gallery page (/gallery)
   $('rewatch').addEventListener('click', () => { closePanels(); if (state === 'play') startCutscene(true); });
