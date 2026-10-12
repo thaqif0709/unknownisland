@@ -42,11 +42,14 @@ async function prepareDatabase(url) {
 }
 
 // Start a server; resolves once it's listening. `env` adds variables (FEATURES, ...).
-// The field of grass blades (flag grass3, 092) is left out unless a test asks for it: drawn in software,
-// as the browser tests' Chromium draws, it slows each frame so much that checks timed in real time
-// (a jump, a sit, a cast) run out before the game gets there. The smoke test asks for it.
+// The field of grass blades (flag grass3, 092) and the painted style's brushstroke filter (flag
+// painted, 031) are left out unless a test asks for them: drawn in software, as the browser tests'
+// Chromium draws, they slow each frame so much that checks timed in real time (a jump, a sit, a
+// cast) run out before the game gets there. The smoke test asks for both.
 async function startServer({ env = {} } = {}) {
-  if (!/(^|,)\s*\+?grass3\b/.test(env.FEATURES || '')) env = { ...env, FEATURES: env.FEATURES ? env.FEATURES + ',-grass3' : '-grass3' };
+  for (const f of ['grass3', 'painted']) {
+    if (!new RegExp(`(^|,)\\s*\\+?${f}\\b`).test(env.FEATURES || '')) env = { ...env, FEATURES: env.FEATURES ? env.FEATURES + ',-' + f : '-' + f };
+  }
   const port = await freePort();
   const db = databaseUrl();
   if (db) await prepareDatabase(db);

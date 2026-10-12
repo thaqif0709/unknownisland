@@ -11,7 +11,7 @@ let server, browser, page, bot;
 const errors = [];
 
 before(async () => {
-  server = await startServer({ env: { FEATURES: 'grass3' } });   // (with the grass field: the helper leaves it out otherwise)
+  server = await startServer({ env: { FEATURES: 'grass3,painted' } });   // (with the grass field and the painted style: the helper leaves them out otherwise)
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
   page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -85,6 +85,13 @@ test('the opening film plays through every scene and hands back to play', async 
   await page.waitForSelector('#hud:not(.hidden)', { timeout: 10000 });
   assert.equal(await page.evaluate(() => window.__dbg.hero().root.visible), true);
   assert.deepEqual(errors, []);
+});
+
+test('the painted style is on: its shading and its brushstroke filter compile and draw', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('painted'))) return;
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => window.UI.painted.on()), true);
+  assert.deepEqual(errors, []);   // (a shader that fails to compile logs an error)
 });
 
 test('the grass is one field of blades round you (and the old clumps are gone)', async () => {
