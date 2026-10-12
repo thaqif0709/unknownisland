@@ -151,6 +151,7 @@
       naturalcraft: true,   // the Village Piano and the Chess Table remade from what the island gives (399-settlement.js, 401-chess.js): driftwood, bark, vine, bone, shell, river stone, a great log's round; off: the old planks and stone
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
+      swim: true,        // the open sea is swimmable (deep water was a wall) and you can dive: hold Z to go under, Space to come up; breath runs out under water and then you drown (systems/swimming.js, 388-swimming.js)
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
       jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
       bosses: true,      // C0: region bosses: summoned by a finished chain, an arena, phases, winning opens the next region
@@ -364,6 +365,16 @@
     // Travelling between lit lanterns (W10, flag fasttravel): stand in a lit lantern's light
     // to remember it; from one you remember, travel to another, paying oil by distance.
     LANTERN_TRAVEL: { PER_OIL: 150, MIN_OIL: 1 },   // metres per oil, and at least this much
+    // Swimming and diving (flag swim). Water deeper than DEEP m is swum (shallower is waded, as
+    // before), out to RANGE m from the Landing's beach (the creative mode's own limit). At the surface
+    // you float (SURFACE: how high the frog rides, over the -0.75 the sea is drawn from), swimming at
+    // SPEED (x SPRINT with energy, which swimming uses: ENERGY a second moving, TREAD treading water).
+    // Holding dive takes you down at DIVE m/s (to MAX_DEPTH, or a little above the sea floor); Space
+    // brings you up at RISE; letting go you float up at FLOAT. Under water (deeper than UNDER) your
+    // BREATH s run down; at the surface they come back REFILL times as fast; out of breath you lose
+    // DROWN health a second.
+    SWIM: { DEEP: -1, RANGE: 6000, SURFACE: .2, SPEED: 2.4, SPRINT: 1.4, ENERGY: 2.2, TREAD: .3,
+      DIVE: 1.8, RISE: 2.4, FLOAT: .7, MAX_DEPTH: 14, UNDER: .5, BREATH: 25, REFILL: 5, DROWN: 9 },
     TRAVEL: {
       CLIMB_SPEED: 1.6,        // up or down a trunk or a cliff
       CLIMB_ENERGY: 9,         // while moving on it

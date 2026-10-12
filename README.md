@@ -254,6 +254,10 @@ Trees of many heights are the `treeheights` flag, on: each tree's height comes f
 `RULES.TREES` (most small, about a third tall); every trunk stands taller than a frog before
 the leaves start, and a tree 2.5 frogs tall or more can't be cut down.
 
+The sea is swimmable (`swim`, on): past the shallows you swim instead of being stopped, hold **Z**
+(the Dive button on phones) to dive and **Space** to come up. Under water your breath runs down,
+shown as bubbles at the top of the screen, and out of it you drown.
+
 The grass is one field of single blades over all the grassy ground, deep green to soft yellow-green
 with warm sunlit patches (the model gallery's meadow), mostly short with the odd tall blade, swaying in
 gusts of wind and pushed aside where frogs walk (`grass3`, on). Before it, `grass2` grew clumps in the

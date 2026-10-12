@@ -107,7 +107,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <div class="search" role="search"><input type="search" id="q" placeholder="Search the pages" aria-label="Search the Hidden Pages" autocomplete="off"><kbd>/</kbd><p id="qInfo" class="muted" aria-live="polite"></p></div>
     <div class="cols">
     <b>Start</b><a href="#start">Getting started</a><a href="#controls">Controls</a><a href="#hud">The screen</a>
-    <b>Surviving</b><a href="#survival">Food, water, health</a><a href="#water">Clean water &amp; buckets</a><a href="#moving">Moving, jumping, sitting</a><a href="#rafts" data-feature="rafts">Rafts &amp; zip lines</a><a href="#time">Day, night, moon, weather</a>
+    <b>Surviving</b><a href="#survival">Food, water, health</a><a href="#water">Clean water &amp; buckets</a><a href="#moving">Moving, jumping, sitting</a><a href="#swimming" data-feature="swim">Swimming &amp; diving</a><a href="#rafts" data-feature="rafts">Rafts &amp; zip lines</a><a href="#time">Day, night, moon, weather</a>
     <b>Making things</b><a href="#gather">Gathering</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#items">Inventory &amp; giving</a>
     <b>The dark</b><a href="#fog">Fog &amp; dread</a><a href="#stilled">The Stilled</a><a href="#fighting" data-feature="combat">Fighting</a><a href="#bosses" data-feature="bosses">Bosses</a><a href="#creatures">Creature viewer</a><a href="#torches" data-feature="torchlight">Torches</a><a href="#lanterns">Stone lanterns</a><a href="#sleeper">Carving stones</a><a href="#village" data-feature="settlement">The village</a>
     <b>Collecting</b><a href="#tides">Tides</a><a href="#journal">Journal &amp; rarity</a><a href="#cloak">Cloak patches</a><a href="#fishing" data-feature="fishing">Fishing</a><a href="#minigames" data-feature="fishing">Landing a fish</a>
@@ -135,7 +135,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><th>Key</th><th>What it does</th></tr>
         <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Walk</td></tr>
         <tr><td><kbd>Shift</kbd> (hold)</td><td>Sprint (uses energy)</td></tr>
-        <tr><td><kbd>Space</kbd></td><td>Jump. Hold to charge a leap: higher and forward</td></tr>
+        <tr><td><kbd>Space</kbd></td><td>Jump. Hold to charge a leap: higher and forward<span data-feature="swim">. In deep water: swim up</span></td></tr>
+        <tr data-feature="swim"><td><kbd>Z</kbd></td><td>Dive (hold, in deep water; let go and you float back up). On a phone, the Dive button that shows while you swim</td></tr>
         <tr><td><kbd>E</kbd></td><td>Use / pick up / talk to what's in front of you (the prompt at the bottom says what)</td></tr>
         <tr><td><kbd>1</kbd>&ndash;<kbd>8</kbd></td><td>Hold the item in that slot (press again to put it away; an empty slot is empty hands)</td></tr>
         <tr><td><kbd>Q</kbd> / <kbd>Shift</kbd>+<kbd>Q</kbd></td><td>Next / previous slot, empty ones too</td></tr>
@@ -236,9 +237,18 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Standing on things:</b> land on a rock, ore rock, bush or a low tree top and you stand on it; walk off the edge to drop. Jump higher than something and you pass over it. Big trees are too tall, and their leaves are solid: jump up under them and you bump your head.</li>
         <li><b>Bumping:</b> other frogs are solid; you can't walk through each other.</li>
         <li><b>Sitting</b> (<kbd>V</kbd>): sit on the ground with your knees up. Moving or jumping gets you up. Sitting by a fire calms dread twice as fast. You can't attack while sitting or asleep.</li>
-        <li>Wading in the sea is slow, and you can't jump in water.</li>
+        <li>Wading in the sea is slow, and you can't jump in water.<span data-feature="swim"> Past the shallows you swim: see <a href="#swimming">Swimming and diving</a>.</span></li>
         <li data-feature="travel"><b>Climbing:</b> <span data-feature="jumpclimb">jump at one of the tall palms, or at a cliff (ground too steep to walk up), and you grab on: a hop, a charged leap or a glide into it all catch hold. Walking into one only stops you (and reminds you to jump), so you don't catch on every trunk you brush past.</span><span data-feature-off="jumpclimb">walk into one of the tall palms, or into a cliff (ground too steep to walk up), and you grab on.</span> <kbd>W</kbd> / <kbd>S</kbd> climb up and down, <kbd>A</kbd> / <kbd>D</kbd> go round the trunk or along the cliff, <kbd>Space</kbd> lets go. It costs <span data-r="TRAVEL.CLIMB_ENERGY"></span> energy a second while you climb (<span data-r="TRAVEL.HANG_ENERGY"></span> just hanging on); run out and you slide back down. Keep climbing at the top of a palm to pull yourself up onto its leaves; at the top of a cliff you step out onto the ground above.</li>
         <li data-feature="travel"><b>Gliding:</b> falling from at least <span data-r="TRAVEL.GLIDE_MIN_HEIGHT"></span> m up (off a palm, a cliff or a tree top), hold <kbd>Space</kbd> and <span data-feature="leafglider">a giant leaf swings up from your back and opens over your head on a hardwood bar, and you hang from it by two vine lines (it banks into your turns, its edges ripple in the wind, and it folds away when you land; friends see it too)</span><span data-feature-off="leafglider">your cloak catches the air</span>: you sink slowly and drift forward, steering with the walking keys. It costs no energy, so you can glide even when you're worn out. Let go of <kbd>Space</kbd> to drop.</li>
+      </ul>
+    </section>
+
+    <section id="swimming" data-feature="swim"><h2>Swimming and diving</h2>
+      <ul>
+        <li><b>Swimming:</b> walk out past the shallows (water deeper than about a metre) and you swim instead of being stopped. You float at the surface doing a breaststroke, at <span data-r="SWIM.SPEED"></span> m a second (slower than walking), faster with <kbd>Shift</kbd> while you have energy. Swimming uses <span data-r="SWIM.ENERGY"></span> energy a second, and treading water <span data-r="SWIM.TREAD"></span>.</li>
+        <li><b>Diving:</b> hold <kbd>Z</kbd> (the <b>Dive</b> button on a phone) to go under, down to <span data-r="SWIM.MAX_DEPTH"></span> m or the sea floor. <kbd>Space</kbd> swims you back up; let go of both and you float up on your own. Under the water the view turns a deep sea-green, the surface shines overhead, and bubbles rise from you.</li>
+        <li><b>Breath:</b> you can stay under for <span data-r="SWIM.BREATH"></span> seconds. The bubbles at the top of the screen show what's left (they turn red when it's short); at the surface it comes back <span data-r="SWIM.REFILL"></span> times as fast. Out of breath, you drown: <span data-r="SWIM.DROWN"></span> health a second until you come up.</li>
+        <li>Friends see you swimming, and see you under the water.</li>
       </ul>
     </section>
 
@@ -930,6 +940,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="swim"><b>Swimming and diving:</b> the open sea isn't a wall any more. Wade out past the shallows and you swim; hold <kbd>Z</kbd> to dive (Space to come up). Watch your breath under the water.</li>
         <li><b>Shorter days:</b> a full day is now 15 minutes: 10 of daylight and 5 of night.</li>
         <li data-feature="grass3"><b>Meadow grass, as in the Model Gallery:</b> the grass blades are a deeper, softer green fading to pale yellow-green tips, with warm sunlit patches across the meadow and the odd tall blade standing up out of the short ones. They still sway in the wind and lean aside as you walk through.</li>
         <li><b>Fresh starts:</b> whoever runs the island can now start it over from day 1, so everyone can play through from the beginning again. You're sent back to the title, and joining again you wake on the beach with an empty bag and see the opening film again. Your account and your frog's look are kept.</li>

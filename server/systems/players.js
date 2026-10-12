@@ -129,10 +129,13 @@ const methods = {
     if (this.rideHoldsPos(p, face)) return;   // on a raft or a zip line (P10): it moves you, and says how high
     // climbing a trunk or gliding (P9, flag travel): shown to everyone, and a glide drifts faster than walking;
     // flying, in creative mode (admins, for testing: /creative in chat)
-    p.pose = p.dead ? null : p.creative && pose === 'fly' ? 'fly' : WG.feature('travel') && (pose === 'climb' || pose === 'glide') ? pose : null;
+    p.pose = p.dead ? null : p.creative && pose === 'fly' ? 'fly' : WG.feature('travel') && (pose === 'climb' || pose === 'glide') ? pose
+      : (pose === 'swim' || pose === 'dive') && num(x) && num(z) && this.swimOk(x, z) ? pose : null;   // swimming, or under water (flag swim: swimming.js)
     const flying = p.pose === 'fly';
     const high = WG.feature('region-wood') && WG.regionAt(p.x, p.z) === 'wood' ? RULES.WOOD.WALKWAY.MAX_STAND : 2.2;   // (up on the Wood's canopy walkways, C4)
-    if (num(stand)) p.stand = Math.min(flying ? RULES.CREATIVE.MAX_HEIGHT : p.pose ? RULES.TRAVEL.MAX_HEIGHT : high, Math.max(0, stand));   // standing on a rock, up a trunk, in the air (just for show)
+    const swimPose = p.pose === 'swim' || p.pose === 'dive';
+    if (num(stand)) p.stand = swimPose ? Math.min(RULES.SWIM.SURFACE, Math.max(-RULES.SWIM.MAX_DEPTH, stand))   // (swimming: how far under, below 0)
+      : Math.min(flying ? RULES.CREATIVE.MAX_HEIGHT : p.pose ? RULES.TRAVEL.MAX_HEIGHT : high, Math.max(0, stand));   // standing on a rock, up a trunk, in the air (just for show)
     if (p.dead || !num(x) || !num(z) || !num(face)) return;
     const now = Date.now();
     if (p.knockedUntil > now) { p.lastPosAt = now; p.moving = false; if (Math.hypot(x - p.x, z - p.z) > .3) this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }
@@ -151,7 +154,7 @@ const methods = {
     const cave = this.caveMove(p, x, z, under);   // in a cave (W9): its floor, not the ground, is what counts
     if (cave === 'block') { this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }
     if (cave === 'veil') { this.veilTurned(p); this.send(p, { t: 'veil' }); this.send(p, { t: 'correct', x: p.x, z: p.z, under: p.under || 0 }); return; }   // (the Deep, under a land that isn't open)
-    if (!cave && !flying && heightAt(x, z) <= -1 && !this.onDock(x, z)) { this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }   // (flying: over the sea too; and out along the dock)
+    if (!cave && !flying && heightAt(x, z) <= -1 && !this.onDock(x, z) && !this.swimOk(x, z)) { this.send(p, { t: 'correct', x: p.x, z: p.z }); return; }   // (flying: over the sea too; and out along the dock)
     if (!cave && !flying && this.veilAt(x, z) && !this.veilAt(p.x, p.z)) {   // (and over the Veil)   // the Veil: you're turned around, not let through
       this.veilTurned(p);
       this.send(p, { t: 'veil' });
@@ -214,7 +217,8 @@ const methods = {
       if (this.musicCalm && this.musicCalm(p)) dd += RULES.SETTLEMENT.MUSIC.CALM;   // music close by (music.js, S9)
       if (!p.under && this.atVillage && this.atVillage(p.x, p.z)) dd = Math.min(dd, D.LIGHT);   // in the village (S1): no dread, only calm, as by a fire
       p.dread = Math.max(0, Math.min(100, p.dread + dd * dt));
-      const T = RULES.TRAVEL, drain = p.pose === 'glide' ? T.GLIDE_ENERGY : p.pose === 'climb' ? (p.moving ? T.CLIMB_ENERGY : T.HANG_ENERGY) : 0;
+      const T = RULES.TRAVEL, drain = p.pose === 'glide' ? T.GLIDE_ENERGY : p.pose === 'climb' ? (p.moving ? T.CLIMB_ENERGY : T.HANG_ENERGY)
+        : p.pose === 'swim' || p.pose === 'dive' ? (p.moving ? RULES.SWIM.ENERGY : RULES.SWIM.TREAD) : 0;   // (swimming tires you: swimming.js)
       p.running = WG.stepEnergy(p, dt, p.wantSprint && p.moving, drain);
       // Hunger and thirst only go down while you're moving; standing still costs nothing.
       if (p.moving && !p.creative) {

@@ -10,7 +10,7 @@ const PROJECTS = require('../../server/content/projects');
 
 const ADMIN = 'builder' + require('crypto').randomBytes(3).toString('hex'), WALKER = 'walker' + require('crypto').randomBytes(3).toString('hex');
 let server;
-before(async () => { server = await startServer({ env: { FEATURES: 'settlement', ADMINS: `${ADMIN},${WALKER}` } }); });
+before(async () => { server = await startServer({ env: { FEATURES: 'settlement,-swim', ADMINS: `${ADMIN},${WALKER}` } }); });
 after(async () => {
   if (!server) return;
   try { const c = await server.join('tidy2'); for (const pr of PROJECTS) await c.test('projectFill', { project: pr.id, reset: true }); c.close(); } catch (e) {}
@@ -120,6 +120,7 @@ test('/build and /unbuild (an admin): every project finished at once, and back t
   } finally { b.close(); }
 });
 
+// (without swimming, flag swim off for this file: deep water off the dock is a wall, so the deck's edges show)
 test('once the dock is built you can walk out along it over the sea (and not before, nor off its side)', async () => {
   const a = await server.join(WALKER, { username: WALKER });
   const D = SITE.dock, out = (along, side = 0) => ({ x: D.x + Math.sin(D.face) * along + Math.cos(D.face) * side, z: D.z + Math.cos(D.face) * along - Math.sin(D.face) * side });

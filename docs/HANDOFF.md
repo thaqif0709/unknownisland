@@ -1278,6 +1278,24 @@ with where it is standing (`fpHeadRest`, followed gently while you stand or walk
 zooming out finds you facing the way you looked. The two were tried side by side first in a
 preview page. Tests: `tests/browser/mouselook.test.js` (runs its server with `FEATURES=mouselook`).
 
+## Swimming and diving (flag `swim`)
+Deep water (`heightAt` below `RULES.SWIM.DEEP`, -1) was a wall on both sides; now it's swum in,
+out to `SWIM.RANGE` m from the beach. Client, `public/js/388-swimming.js`: `swimActive()` (deep
+water, not riding, flying, climbing or up on the dock) takes over the jump physics in 380's
+`stepHopInner` (`stepSwim`: `hop.y` is the height from the -0.75 the sea is drawn at, `SURFACE`
+floating, below it under water; Z / the Dive button down, Space up, else floating up); 390 moves
+you at `swimSpeed` and lets you into `swimWater`; 385's `travelPose()` is `'swim'` or `'dive'` (more
+than 0.35 m under), sent as the pose with `stand` = `hop.y`, and `travelDrain()` uses `SWIM.ENERGY`
+/ `TREAD`; 120's `poseTravel` draws both (`poseSwim`: breaststroke, frog kick, tipped forward). The
+camera may go under the water when you dive; while it's under, the fog and background go sea-green,
+the sea is drawn double-sided, the sky, clouds and the island's own fog (`seeFar`) are put away.
+Bubbles rise from your head; the breath shows as ten bubbles (`.breath`). Server,
+`server/systems/swimming.js`: `swimOk(x, z)` (players.js onPos accepts deep water with it, and only
+then the poses `swim` / `dive`, snap pose 4 / 5, `stand` down to -MAX_DEPTH), `onTick`: breath down
+while diving deeper than `UNDER`, back `REFILL` times as fast otherwise, sent as `{ t: 'breath', v, max }`;
+at 0 health goes at `DROWN`/s, cause `'drown'`. Tests: `tests/server/swimming.test.js`; `move` and
+`projects` run with `-swim` to keep checking deep water as a wall and the dock's edges.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server
