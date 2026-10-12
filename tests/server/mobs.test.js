@@ -8,7 +8,7 @@ const { WG, spotNear } = require('../helpers/world');
 
 const ADMIN = 'mobadm' + crypto.randomBytes(3).toString('hex');
 let server;
-before(async () => { server = await startServer({ env: { ADMINS: ADMIN } }); });
+before(async () => { server = await startServer({ env: { ADMINS: ADMIN, FEATURES: '-mobfight' } }); });   // (the Stilled as they were: mobfight.test.js has them fighting)
 after(async () => { if (server) await server.stop(); });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

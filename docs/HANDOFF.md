@@ -1354,6 +1354,22 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   hook and charge-back), more health on the Tidewife (520), shorter open windows.
 Tests: `tests/server/combat2.test.js`.
 
+## Creatures that fight back (flag `mobfight`, with `combat`)
+- `server/mobs/fight.js` is the shared attack (not a kind): `Fight.begin(island, mob, p)` draws a
+  white cone (`REACH`, `ARC`) or, every `GRAB_EVERY`-th attack, a red line, and returns
+  `'windup'`; the kind's `windup` state calls `Fight.windup(mob, island, onHurt)`, which after
+  `WIND` (`GRAB_WIND`) s runs `damagePlayer(p, DMG, { mob, knock: grab })` for everyone in the
+  shape (so guard, parry and perfect rolls answer it) and returns `'recover'`, which the kind
+  holds for `RECOVER` s. A parry or crack clears `mob.telegraphed`, and the blow is lost.
+  Rules: `RULES.MOBFIGHT.<KIND>`. A landed blow broadcasts `cfx` `struck` (a shake for you, 392-combat2).
+- The Stilled (`mobs/stilled.js`): within `NEAR` m being watched no longer holds them (they
+  creep at `CREEP`); within `RANGE` they attack; they no longer knock and vanish on reaching you.
+  Browser: `public/js/mobs/stilled.js` hangs the arms from shoulder pivots, and `poseStilled`
+  raises them overhead in `windup` and brings them down in `recover`.
+- The Frozen (`mobs/frozen.js`): within `RANGE` they swipe; a hit also takes `TEETH.FROZEN.DRAIN` warmth.
+- Off (`FEATURES=-mobfight`), both behave as before. Tests: `tests/server/mobfight.test.js`
+  (`mobs.test.js` runs with the flag off, for the old behaviour).
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server
