@@ -1253,6 +1253,14 @@ preview page. Tests: `tests/browser/mouselook.test.js` (runs its server with `FE
   did (all idempotent). Default content is seeded separately on every start
   (`seedContent()` in `store.js`). Details: CONTRACTS.md section 14.
 
+## The model gallery (flag `gallery`)
+`/gallery` serves `public/gallery.html`: a stand-alone three.js page (with
+`/vendor/OrbitControls.js` from node_modules) showing the island's own models in the painted
+art style being tried out (toon shading, a Kuwahara paint filter, sun rays, times of day).
+The models come from `public/gallery/models.bin`, a gzipped JSON of quantized meshes made by
+`node scripts/export-models.js` (it starts the game in Playwright and reads the meshes out of
+the scene; re-run it when models change). Linked from Settings → Help (`#galleryNote`).
+
 ## Infrastructure
 
 - **Neon:** project `unknown-island` (id `proud-water-43664930`), AWS Singapore,
