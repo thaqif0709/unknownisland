@@ -240,6 +240,10 @@ ivy, fungus, the pine's boulder, palm rings and fronds, cypress knees and moss, 
 buttresses and strands), are the `trees3` flag, on; it takes over from `trees2`, and
 `FEATURES=-trees3` goes back to the `trees2` models. Low graphics skips their closest, fullest level.
 
+The painted art style is the `painted` flag, on: soft brushed light and shade, paint grain, a
+rim of sunlight, a brushstroke filter, coloured pencil lines and sun rays (031-painted-style.js and
+the ink pass). Players can turn it off under Settings > Graphics; Low quality skips the filter.
+
 Trees of many heights are the `treeheights` flag, on: each tree's height comes from
 `RULES.TREES` (most small, about a third tall); every trunk stands taller than a frog before
 the leaves start, and a tree 2.5 frogs tall or more can't be cut down.

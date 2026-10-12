@@ -1125,6 +1125,19 @@ write alpha `GRASS_ALPHA` (0.7): the ink pass draws no depth edges on those pixe
 would be outlined. `F.DENSITY` 48/m² near, times 1 on High, 0.8 Auto, 0.5 phones, 0.4 Low. With the
 flag, 040's ground greens are the blades' own deeper greens (`cGrassA3`...), so the field's far edge
 doesn't show.
+The painted style (flag `painted`, on; Settings > Graphics "Painted look", `prefs.painted`):
+`public/js/031-painted-style.js` patches three.js's own toon shader (`THREE.ShaderLib.toon` and the
+`gradientmap_pars_fragment` chunk) before anything compiles, so every toon material gets it, those
+with their own `onBeforeCompile` too (terrain, grass field, caves, far view). Light and shade become a
+soft edge wandering with a world-space brush noise (`pBrush`), between a cool shade tint and a warm
+light tint, plus a warm highlight, paint grain on every colour and a rim of sunlight round
+silhouettes (stronger in the golden hours round t .28 and .72). Its uniforms (`pOn`, `pShade`,
+`pLit`) are plain objects so the per-material uniform copy keeps them shared, and `pOn.x` switches it
+at run time with no recompile (off = the old three-step gradient, unchanged). The ink pass (`paint`
+uniform in 020, off on Low) adds a 5x5 Kuwahara brushstroke filter (`kStep` = pixel ratio), sun rays
+marched over the depth buffer's open sky towards the sun, a colour grade (richer, cool shadows, warm
+lights), a vignette, and draws the lines in coloured pencil (a dark shade of what's under them).
+Browser tests leave the flag off unless they ask (like `grass3`); the smoke test asks.
 Ink distance (flag `inknear`, on): the ink pass's lines fade out between `RULES.INK.NEAR` and `FAR`
 (22-34 m) of the pixel's depth (`inkFade` uniform in `020-ink-pass.js`, set each frame); off, the
 old 60-120 m.
