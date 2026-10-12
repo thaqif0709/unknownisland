@@ -25,6 +25,16 @@ const methods = {
     this.blocksDirty = new Set(); this.blockLog = [];
   },
   blockAt(i, k, j) { return (this.blocks && this.blocks.get(B.key(i, k, j))) || null; },
+  // The highest block top within a step of (x, z), over the ground there (0 for none): how high a
+  // frog standing on blocks may be (players.js).
+  blockTopAt(x, z) {
+    if (!on() || !this.blocks || !this.blocks.size) return 0;
+    let top = -Infinity;
+    for (let i = Math.floor(x - .5); i <= Math.floor(x + .5); i++) for (let j = Math.floor(z - .5); j <= Math.floor(z + .5); j++) {
+      for (let k = -10; k < 120; k++) { const b = this.blockAt(i, k, j); if (b) top = Math.max(top, k + Math.max(...B.boxes(b).map(x => x[4]))); }
+    }
+    return top === -Infinity ? 0 : Math.max(0, top - heightAt(x, z));
+  },
   blocksView() { return [...(this.blocks || new Map())].map(([k, b]) => wire(fromKey(k), b)); },
   // What blocks building where: the rules' world (shared/blocks.js canPlace).
   blockWorld(p) {

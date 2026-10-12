@@ -38,4 +38,5 @@ new server/shared/blocks.js, server/systems/blocks.js, server/migrations/0016-bl
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
-2026-10-12 thaqif: merged behind `building` (off). Rules `server/shared/blocks.js`, server `systems/blocks.js`, migration `0016-blocks.sql`, browser `402-blocks.js`; planks, log, stone, thatch (wood + seaweed: giant leaves only grow in the Wood) as block / slab / stairs. Tests: `tests/server/blocks.test.js` (rules, place/break, zones, saved and loaded), `tests/browser/blocks.test.js` (ghost, place, stack, stand on, walk into, break). Left before `done`: a play-test building a cabin on a slope; streaming blocks with chunks (all are sent in the welcome for now).
+2026-10-12 thaqif: merged behind `building`. Rules `server/shared/blocks.js`, server `systems/blocks.js`, migration `0016-blocks.sql`, browser `402-blocks.js`; planks, log, stone, thatch (wood + seaweed: giant leaves only grow in the Wood) as block / slab / stairs. Tests: `tests/server/blocks.test.js` (rules, place/break, zones, saved and loaded), `tests/browser/blocks.test.js` (ghost, place, stack, stand on, walk into, break). Left before `done`: a play-test building a cabin on a slope; streaming blocks with chunks (all are sent in the welcome for now).
+2026-10-12 thaqif: `building` switched on (live) for play-testing.

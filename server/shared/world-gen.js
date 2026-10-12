@@ -152,7 +152,7 @@
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       sleepskip: true,   // Z1: sleep by any lit fire (V held); once everyone active is asleep at night, the night passes in a few seconds (server/systems/sleep.js, 404-sleep.js)
-      building: false,   // B1: Minecraft-style building, 1 m blocks placed from the hotbar with a ghost first and broken back into the bag (server/shared/blocks.js, server/systems/blocks.js, 402-blocks.js; DESIGN.md section 15)
+      building: true,    // B1: Minecraft-style building, 1 m blocks placed from the hotbar with a ghost first and broken back into the bag (server/shared/blocks.js, server/systems/blocks.js, 402-blocks.js; DESIGN.md section 15)
       swim: true,        // the open sea is swimmable (deep water was a wall) and you can dive: hold Z to go under, Space to come up; breath runs out under water and then you drown (systems/swimming.js, 388-swimming.js)
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
       jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
