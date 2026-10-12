@@ -1,5 +1,6 @@
 // Recorded sounds (UI-12): on the Landing its background loop (public/sfx/amb-landing/) plays,
-// quieter at night. Needs Chromium like smoke.test.js.
+// quieter at night; and the volume sliders in Settings (all, background, music, other sounds).
+// Needs Chromium like smoke.test.js.
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
@@ -43,5 +44,24 @@ test('on the Landing its background sound plays, and softer at night', async () 
   await send({ do: 'time', at: .95 });
   await page.waitForFunction(d => { const l = window.__dbg.sound().loops.find(l => l.n === 'amb-landing'); return l.want < d * .7; }, day, { timeout: 15000 });
   assert.ok((await sound()).want > 0, 'still there at night, just softer');
+  assert.deepEqual(errors, []);
+});
+
+test('Settings: the volume sliders turn each channel down, and are remembered', async () => {
+  await page.evaluate(() => window.UI.panels.open('settings'));
+  await page.waitForSelector('#settings:not(.gone)');
+  assert.equal(await page.locator('#volumes [data-vol]').count(), 4);
+  const slide = (k, v) => page.$eval(`#volumes [data-vol="${k}"]`, (r, v) => { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, v);
+  await slide('amb', 50); await slide('music', 0); await slide('all', 80);
+  assert.equal(await page.textContent('#volumes [data-vol="amb"] + .volN'), '50%');
+  if (SHOT) { await page.$eval('#volumes', e => e.scrollIntoView()); await page.screenshot({ path: `${SHOT}/volumes.png` }); }
+  await page.waitForFunction(() => { const v = window.__dbg.sound().vol; return v && Math.abs(v.amb - .25) < .01 && v.music < .01 && Math.abs(v.all - .64) < .01 && v.sfx > .99; }, null, { timeout: 5000 });
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('unknown-island-prefs')).vol);
+  assert.deepEqual(saved, { all: 80, amb: 50, music: 0, sfx: 100 });
+  // turned off: the sliders dim (and the island goes quiet)
+  await page.click('#sounds');
+  assert.equal(await page.evaluate(() => document.getElementById('volumes').classList.contains('dim')), true);
+  await page.click('#sounds');
+  await page.evaluate(() => window.UI.panels.toggle('settings'));
   assert.deepEqual(errors, []);
 });

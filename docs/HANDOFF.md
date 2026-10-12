@@ -459,8 +459,8 @@ planned separately by Thaqif):
   lute, seed_shaker or log_drum, the piano only for the pianist, the others only held; at most
   `MUSIC.RATE` a second) is passed on as `{ t: 'note', id, i, n, x, z }` to everyone within
   `MUSIC.HEAR` (`MUSIC.RATE` is 40 a second: enough for fast runs with chords, it only stops a flood).
-  The browser sends every sound through one limiter (`bus()` in 400: a DynamicsCompressor) so chords
-  don't distort, and clears held keys on window blur. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
+  The browser sends every sound through one limiter (`bus()` in 400: a DynamicsCompressor, into the
+  music volume channel) so chords don't distort, and clears held keys on window blur. `musicCalm(p)` (players.js): within `MUSIC.RADIUS` of Reed playing or anyone who
   played in the last `MUSIC.HEARD` s, dread changes by `MUSIC.CALM` a second more.
   `villagersCelebrate` also calls meals.js `mealFeast()` (free bowls); the dancing round the fire (and Reed
   playing for it, and the sparks) is behind the flag `dance`, off since 2026-10-08. Near the piano being
@@ -1503,3 +1503,12 @@ of the right edge (`.jMarks`; on a phone, a row of tabs over the page): `jTabs` 
 then each `JCATS` category with entries. 15 flash cards a page, and
 `renderJInfo` for the card pointed at or picked (a patch's tab shows the cloak's places and
 Stitch on / Unpick, sending 'patch'). It redraws only when what it shows changes (`jKey`).
+
+## Volume channels (Settings → Sound)
+Every Web Audio sound goes out through `Sound.out(ch)` (350-dread-sounds.js): three GainNodes,
+`'amb'` (355's recorded loops), `'music'` (400's `bus()`: Reed, the piano, held instruments) and
+`'sfx'` (everything else: 350's bursts and bell, the call 285, the intro 361, the chess tok 401),
+all into a master gain `all` and then the speakers. Nothing connects to `ctx.destination` directly;
+a new sound picks its channel. `prefs.vol` = `{ all, amb, music, sfx }`, 0-100 each (the gain is the
+square, so the low end is fine-grained), set by the sliders in `#volumes` (300) and applied live with
+`Sound.applyVol()`. `prefs.sounds === false` still silences everything. `__dbg.sound().vol` shows the gains.

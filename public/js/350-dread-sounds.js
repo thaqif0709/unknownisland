@@ -1,7 +1,28 @@
   // ================= Dread: sounds =================
   // Faint footsteps behind you and whispers, made from filtered noise.
+  // Every sound goes out through one of three volume channels, all through the master (Settings,
+  // Sound): Sound.out('amb') the background (the island's recorded loops), 'music' (Reed, the piano,
+  // instruments in hand), 'sfx' everything else. prefs.vol holds the four sliders, 0..100.
+  const VOL_CH = ['amb', 'music', 'sfx'];
   const Sound = {
-    ctx: null, noise: null, next: 8,
+    ctx: null, noise: null, next: 8, chans: null,
+    out(ch) {
+      const c = this.ctx;
+      if (!this.chans || this.chans.all.context !== c) {
+        const all = c.createGain(); all.connect(c.destination);
+        this.chans = { all };
+        for (const k of VOL_CH) { this.chans[k] = c.createGain(); this.chans[k].connect(all); }
+        this.applyVol();
+      }
+      return this.chans[ch] || this.chans.sfx;
+    },
+    // a slider's 0..100 as a gain: squared, so the low end of the slider is as fine as the ears are
+    level: k => { const v = prefs.vol && prefs.vol[k] != null ? +prefs.vol[k] : 100; return Math.pow(Math.max(0, Math.min(100, v)) / 100, 2); },
+    applyVol() {
+      if (!this.chans) return;
+      const t = this.ctx.currentTime;
+      for (const k of ['all', ...VOL_CH]) this.chans[k].gain.setTargetAtTime(this.level(k), t, .03);
+    },
     init() {
       if (this.ctx) return;
       try {
@@ -17,7 +38,7 @@
       g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(gain, at + dur * .25); g.gain.linearRampToValueAtTime(0, at + dur);
       let node = g;
       if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = pan; g.connect(p); node = p; }
-      src.connect(f); f.connect(g); node.connect(c.destination);
+      src.connect(f); f.connect(g); node.connect(this.out('sfx'));
       src.start(at, Math.random() * .5, dur + .05);
       return f;
     },
@@ -27,7 +48,7 @@
       for (const [f, g] of [[523, 1], [1318, .4], [2093, .2]]) {
         const o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.value = f;
         gn.gain.setValueAtTime(vol * g, t0); gn.gain.exponentialRampToValueAtTime(.0001, t0 + 3);
-        o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + 3.1);
+        o.connect(gn); gn.connect(this.out('sfx')); o.start(t0); o.stop(t0 + 3.1);
       }
     },
     breath() {   // something enormous breathing under the ground: two slow swells of low noise

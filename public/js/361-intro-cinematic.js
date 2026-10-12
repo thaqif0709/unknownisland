@@ -98,7 +98,7 @@
     for (const [f, g] of [[392, 1], [988, .35], [1568, .18]]) {
       const o = c.createOscillator(), gn = c.createGain(); o.type = 'sine'; o.frequency.value = f;
       gn.gain.setValueAtTime(vol * g, t0); gn.gain.exponentialRampToValueAtTime(.0001, t0 + 4.5);
-      o.connect(gn); gn.connect(c.destination); o.start(t0); o.stop(t0 + 4.6);
+      o.connect(gn); gn.connect(Sound.out('sfx')); o.start(t0); o.stop(t0 + 4.6);
     }
   }
   function chirp() {
@@ -106,7 +106,7 @@
     const t0 = c.currentTime, o = c.createOscillator(), g = c.createGain(), f = 2400 + Math.random() * 1600;
     o.type = 'sine'; o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f * (1.2 + Math.random() * .4), t0 + .09);
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.05, t0 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + .14);
-    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + .16);
+    o.connect(g); g.connect(Sound.out('sfx')); o.start(t0); o.stop(t0 + .16);
   }
   function creak() { const c = S(); if (c) Sound.burst(c.currentTime, .5, 'bandpass', 500 + Math.random() * 300, 12, .12, (Math.random() - .5) * .6); }
   function wave(strength) { const c = S(); if (c) Sound.burst(c.currentTime, 3, 'lowpass', 450 + strength * 250, .6, .14 + strength * .1, (Math.random() - .5) * .6); }

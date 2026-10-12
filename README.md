@@ -112,7 +112,8 @@ Environment*). Existing players aren't affected.
   attack (the sword), jump (hold to charge) and drop. Bag, recipes, journal, map, chat,
   call, hood, **View** (first person and back) and settings are the small icons along the top.
 - **Settings (Esc):** full screen (on an iPhone: Share, then Add to Home Screen, and open it
-  from the frog icon), change any key, camera sensitivity and invert. Settings are
+  from the frog icon), change any key, camera sensitivity and invert, sound on or off and four volume sliders
+  (everything, background, music, other sounds). Settings are
   saved in your browser.
 
 **Clean water from the sea:** make a bucket (wooden: 6 wood, lasts 5 boils;
