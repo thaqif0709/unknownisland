@@ -1335,6 +1335,10 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
 - Feedback: `{ t: 'cfx', k: parry | perfect | block | break | crack | finish | riposte, p, id, x, z }`:
   words over the spot, a camera jolt, a teal wash on a perfect roll, a gold ring under a cracked
   mob, the boss bar's poise strip (396, from `mobhit`'s `poise`/`pmax`).
+- Hands: 392-combat2 `handsPose` lays the guard (eased `guardK`), parry snap, guard break and lantern
+  raise over the frog's pose each frame (mine and friends', from `guard`/`cfx`/`burst` messages);
+  391-first-person-hands2 blends `GUARD_R`/`PARRY_R`/`BREAK_R`/`LANTERN_R` (mirrored left) from
+  `UI.c2Pose()`. `__dbg.c2hold` holds a pose still for checking.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
