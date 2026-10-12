@@ -282,7 +282,13 @@ planned separately by Thaqif):
   removed, its saved row deleted (`store.deleteBoss`), clients told `state: 'gone'` (or `'dormant'` for
   one that sleeps in the world). An admin's `/questreset` (`questReset`) starts the quest over for the beta: the Landing chain back to
   step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
-  the shore again (clients get `state: 'dormant'`). Tests: `tests/server/tidewife-dormant.test.js`,
+  the shore again (clients get `state: 'dormant'`). An admin's `/worldreset confirm` (`island.worldReset`,
+  `server/systems/worldreset.js`) starts the whole island over: the loop stops, players are cleared
+  (so leaving saves nothing) and sent `kicked`, the queued save finishes, `store.resetIsland(id)` deletes
+  every island-keyed row (members, objects, fires, lanterns, finds, washups, notes, cloak, events, drops,
+  chunk days, regions, bosses), resets the `islands` row and every player's `seen_intro`, then
+  `onReset` (set in `server/index.js`'s `getIsland`) drops the cached Island so the next join loads a
+  fresh one. Test: `tests/server/worldreset.test.js`. Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
 - **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site on the
   Landing's north-east cove at (92, -76), the sea 21 m north (`sea`, the way to the water): the fire in the middle, six seats, six lantern posts placed about it (not a ring: the

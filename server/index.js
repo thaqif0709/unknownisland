@@ -43,7 +43,13 @@ const auth = createAuth(store, { inviteCode, sessionSecret });
 // Islands are loaded on first use and kept in memory.
 const islands = new Map();
 async function getIsland(id) {
-  if (!islands.has(id)) islands.set(id, Island.load(store, id));
+  if (!islands.has(id)) {
+    const loading = Island.load(store, id).then(isl => {
+      isl.onReset = () => { if (islands.get(id) === loading) islands.delete(id); };   // (an admin's /worldreset: the next join loads it afresh)
+      return isl;
+    });
+    islands.set(id, loading);
+  }
   try { return await islands.get(id); } catch (e) { islands.delete(id); throw e; }
 }
 
