@@ -1146,6 +1146,13 @@ as a glow in it (050's inked sun disc and rays hidden). 050's 14 swirl clouds sw
 painted cumulus (`paintCloud`, 512x384, five pictures painted one a frame once the style is on; the
 sprite grows 1.6-2.1x and sits on its base, `center` .5,.2), tinted warm at sunrise and sunset. The
 moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
+The sea (`public/js/139-painted-sea.js`, same flag and pref) chains onto `seaMat.onBeforeCompile`
+(after 135's cave cut-out) and, at `wOn`, repaints the toon result: colour from the water's depth
+(a 128x128 map at 3 m round the camera of `heightAt` below sea level, 0-8 m, double-buffered and
+rebuilt 16 rows a frame once you're a quarter of the way to its edge), noise ripples for a normal,
+the painted sky's horizon (`low`, 051) reflected by Fresnel, sun glints, shore foam and a wash
+band, alpha lower over the shallows. Its light is the toon light divided by its own colour, so
+shadow, night and fires carry over. 080's crests swap to a soft white curl texture.
 Browser tests leave the flag off unless they ask (like `grass3`); the smoke test asks.
 Ink distance (flag `inknear`, on): the ink pass's lines fade out between `RULES.INK.NEAR` and `FAR`
 (22-34 m) of the pixel's depth (`inkFade` uniform in `020-ink-pass.js`, set each frame); off, the
