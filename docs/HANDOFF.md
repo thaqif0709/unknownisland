@@ -284,11 +284,10 @@ planned separately by Thaqif):
   step 1 carved now, and the Tidewife's saved state deleted (`store.deleteBoss`), so a beaten one sleeps on
   the shore again (clients get `state: 'dormant'`). An admin's `/worldreset confirm` (`island.worldReset`,
   `server/systems/worldreset.js`) starts the whole island over: the loop stops, players are cleared
-  (so leaving saves nothing) and sent `kicked`, the queued save finishes, `store.resetIsland(id)` deletes
+  (so leaving saves nothing), `onReset(wipe)` (set in `server/index.js`'s `loadIsland`) swaps the cached Island
+  for one that loads after the wipe (so a join in the meantime waits for it), they're sent `kicked`, and after the queued save `store.resetIsland(id)` deletes
   every island-keyed row (members, objects, fires, lanterns, finds, washups, notes, cloak, events, drops,
-  chunk days, regions, bosses), resets the `islands` row and every player's `seen_intro`, then
-  `onReset` (set in `server/index.js`'s `getIsland`) drops the cached Island so the next join loads a
-  fresh one. Test: `tests/server/worldreset.test.js`. Tests: `tests/server/tidewife-dormant.test.js`,
+  chunk days, regions, bosses), resets the `islands` row and every player's `seen_intro`. Test: `tests/server/worldreset.test.js`. Tests: `tests/server/tidewife-dormant.test.js`,
   `tests/browser/tidewife-dormant.test.js`.
 - **The village site (S1, flag `settlement`).** `WG.SETTLEMENT` (world-gen.js) is a fixed site on the
   Landing's north-east cove at (92, -76), the sea 21 m north (`sea`, the way to the water): the fire in the middle, six seats, six lantern posts placed about it (not a ring: the
@@ -757,7 +756,7 @@ planned separately by Thaqif):
 ## Survival rules
 
 All in `RULES` in `server/shared/world-gen.js` (the server sends them to clients):
-day = 20 min: 15 min of daylight (RULES.DAYLIGHT_LEN, incl. short dawn/dusk) + 5 min night (RULES.NIGHT_LEN); the clock runs faster at night (WG.advanceT); t: 0 midnight, .25 sunrise, .5 noon, .75 sunset; night is t < .22 or
+day = 15 min: 10 min of daylight (RULES.DAYLIGHT_LEN, incl. short dawn/dusk) + 5 min night (RULES.NIGHT_LEN); the clock runs faster at night (WG.advanceT); t: 0 midnight, .25 sunrise, .5 noon, .75 sunset; night is t < .22 or
 t ≥ .8; the day counter increments at sunrise); hunger −0.28/s, thirst −0.42/s;
 start 100/80/70; −1.6/s health each when hunger or thirst is 0; −0.6/s at night
 away from a lit fire (radius 5.5); +0.8/s regen when both > 35 and unhurt; spring
@@ -1125,8 +1124,10 @@ shrinks them to nothing towards FAR, and bends them: a slow fbm gust rolling one
 away from frogs within `F.PUSH` (1.25 m, strong: capped so a blade bends to 0.95 of its height, never flat). Behind each moving frog
 the last few spots it stood on (`trails`, up to 3, kept `F.TRAIL` s) push with a decaying cosine, so the
 blades spring back upright, swing past and settle: a swishing trail. 12 pushes a frame in all (`MAXP`). Normals point up (and the back face isn't flipped) so a
-blade is lit like the ground; colour goes deep green to lime up the blade (vertex colours) times a
-per-blade, per-biome tint (`instanceColor`), lighter where a gust bends it. Blades are `noInk` and
+blade is lit like the ground; colour goes the gallery meadow's deep green to soft yellow-green up the blade
+(vertex colours, times `LIT` .74 since the gallery's are unlit and here the day's light falls on them) times a
+per-blade, per-biome tint (`instanceColor`), warmer in big sunlit patches (fixed noise at ~30 m) and lighter where a
+gust bends it. Heights are mostly short with the odd tall blade (`F.HEIGHT` .24-.84, `hv²`, more in tall patches). Blades are `noInk` and
 write alpha `GRASS_ALPHA` (0.7): the ink pass draws no depth edges on those pixels, or every blade
 would be outlined. `F.DENSITY` 48/m² near, times 1 on High, 0.8 Auto, 0.5 phones, 0.4 Low. With the
 flag, 040's ground greens are the blades' own deeper greens (`cGrassA3`...), so the field's far edge

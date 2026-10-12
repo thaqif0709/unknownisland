@@ -16,21 +16,23 @@
       NEAR: 15, FAR: 34,    // m from you: blades at full thickness out to NEAR, the field ends at FAR
       THIN: .28,            // thickness past NEAR (of the full count), the blades there wider
       DENSITY: 48,          // blades per square metre, close by
-      HEIGHT: [.3, .62],    // m: short to tall patches
+      HEIGHT: [.24, .84],   // m: mostly short, now and then a tall one (as the gallery's meadow), taller in tall patches
       PUSH: 1.25,           // m: how far round a frog the blades lean away
       TRAIL: .9,            // s: behind a moving frog the blades spring back upright, swinging past it and back, for this long
     };
     const mult = () => (prefs.quality === 'high' ? 1 : prefs.quality === 'low' ? .4 : coarse ? .5 : .8);   // fewer blades on phones and Low
 
-    // ---- one blade: a tapering strip, bent forward towards the tip, deep green at the root to bright at the tip ----
-    const SEG = 3, ROOT = new THREE.Color(0x2f7d18), MID = new THREE.Color(0x5fbe28), TIP = new THREE.Color(0xc2f064);
+    // ---- one blade: a tapering strip, bent forward towards the tip, deep green at the root to soft yellow-green at
+    // the tip (the gallery's meadow, /gallery: its colours, not the old lime) ----
+    // (the gallery's are unlit; here the day's light, about 1.35 at noon, falls on them too: LIT takes it back out)
+    const LIT = .74, SEG = 3, ROOT = new THREE.Color(.14, .32, .17), MID = new THREE.Color(.31, .56, .25), TIP = new THREE.Color(.72, .84, .40);
     function bladeGeometry() {
       const pos = [], nrm = [], col = [], idx = [], c = new THREE.Color();
       for (let i = 0; i <= SEG; i++) {
         const t = i / SEG, w = .046 * Math.pow(1 - t, .85) + .002, bend = .22 * t * t;
         pos.push(-w, t, bend, w, t, bend);
         nrm.push(0, 1, 0, 0, 1, 0);   // (lit as the ground is: blades facing away don't go dark)
-        c.copy(ROOT).lerp(MID, THREE.MathUtils.smoothstep(t, 0, .55)).lerp(TIP, THREE.MathUtils.smoothstep(t, .45, 1)).multiplyScalar(THREE.MathUtils.lerp(.6, 1, THREE.MathUtils.smoothstep(t, 0, .3)));
+        c.copy(ROOT).lerp(MID, THREE.MathUtils.smoothstep(t, 0, .5)).lerp(TIP, THREE.MathUtils.smoothstep(t, .45, 1) * .8).multiplyScalar(LIT);
         col.push(c.r, c.g, c.b, c.r, c.g, c.b);
         if (i < SEG) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
       }
@@ -90,7 +92,9 @@
               r0 = instanceMatrix[3].xz;
             #endif
             float g0 = gN(r0 * .1 - normalize(vec2(1.0, .35)) * gTime * .5) * gWind;
-            vColor.rgb = mix(vColor.rgb, vec3(.89, 1.0, .62), smoothstep(.55, .95, g0) * position.y * .35); }
+            float sunny = gN(r0 * .035 + 7.0);   // (warm sunlit patches across the meadow, as the gallery's)
+            vColor.rgb = mix(vColor.rgb, vec3(.86, .86, .45) * ${LIT}, smoothstep(.55, .8, sunny) * position.y * .35);
+            vColor.rgb = mix(vColor.rgb, vec3(.94, .98, .72) * ${LIT}, smoothstep(.55, .95, g0) * position.y * .35); }
         #endif`);
     };
     // (both faces of a blade lit as its front: two-sided, the back face's normal would point down into the ground and go dark)
@@ -141,8 +145,8 @@
         if (springNear && Math.hypot(x - sn.x, z - sn.z) < 2.9) g = 0;
         if (g <= 0 || r() > g) continue;
         if (caves && Caves.groundCut(caveList, x, z, h)) continue;
-        const tall = THREE.MathUtils.lerp(F.HEIGHT[0], F.HEIGHT[1], THREE.MathUtils.clamp(tallness(x, z) + (hv - .5) * .5, 0, 1)) * (.55 + .45 * g);
-        const shade = .82 + cv * .3, warm = (cv - .5) * .08;
+        const tall = THREE.MathUtils.lerp(F.HEIGHT[0], F.HEIGHT[1], THREE.MathUtils.clamp(hv * hv * (.7 + .6 * tallness(x, z)), 0, 1)) * (.55 + .45 * g);
+        const shade = .85 + cv * .3, warm = (cv - .5) * .08;
         list.push(x, h - .03, z, rot, tall, .8 + wv * .45, rank, tint[0] * shade + warm, tint[1] * shade, tint[2] * shade - warm);
       }
       // ready to draw: each blade's matrix, colour and rank, for the near field and (only the blades that
