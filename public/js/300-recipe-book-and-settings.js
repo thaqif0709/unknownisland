@@ -146,6 +146,7 @@
   $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); applyQuality(); });
   $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); });
   $('resume').addEventListener('click', closePanels);
+  $('galleryNote').hidden = !WG.feature('gallery');   // the model gallery page (/gallery)
   $('rewatch').addEventListener('click', () => { closePanels(); if (state === 'play') startCutscene(true); });
   $('logout2').addEventListener('click', async () => {
     closePanels();

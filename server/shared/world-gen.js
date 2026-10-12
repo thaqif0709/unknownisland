@@ -171,6 +171,7 @@
       world2: true,      // every world object you press E on remade the same way ("Unknown Island World Objects" studies, 116-world-looks.js): fires, lanterns, bushes, rocks, ores, tide finds, the regions' things
       propbatch: true,   // bushes, rocks, ores and soft soil drawn as instances, a few shapes of each (103-prop-batches.js); off: each its own model
       inknear: true,     // ink lines only on things near you (RULES.INK); farther off, the colours alone
+      gallery: true,     // /gallery: the island's own models (exported by scripts/export-models.js into public/gallery/models.bin) in the painted art style, with times of day; linked from Settings and the Hidden Pages
       grass3: true,      // one field of single grass blades over all the grassy ground, swaying in the wind and pushed aside by frogs (092-grass-field.js), and the ground a greener green under it; replaces grass2's clumps
       grass2: true,      // grass grown from the tree studies' parts (091-grass.js): crown tufts, blade fans, meadow stalks, ferns, moss & clover, in patches of random thickness; replaces the cone tufts
       treeheights: true, // trees of many heights: the small ones (trunk still taller than a frog) can be cut, ones 2.5 frogs tall or more can't (RULES.TREES)

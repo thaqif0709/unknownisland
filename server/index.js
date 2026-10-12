@@ -24,6 +24,7 @@ const PORT = +process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, '..', 'public');
 const SHARED = path.join(__dirname, 'shared');
 const THREE_JS = require.resolve('three/build/three.min.js');
+const ORBIT_JS = path.join(path.dirname(THREE_JS), '..', 'examples', 'js', 'controls', 'OrbitControls.js');   // (the model gallery's camera: public/gallery.html)
 const DEFAULT_ISLAND = 2;   // the big island
 
 const store = createStore();
@@ -78,6 +79,7 @@ function bearer(req) {
 function serveStatic(req, res) {
   let urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (urlPath === '/vendor/three.min.js') return sendFile(res, THREE_JS, 'public, max-age=86400');
+  if (urlPath === '/vendor/OrbitControls.js') return sendFile(res, ORBIT_JS, 'public, max-age=86400');
   if (urlPath === '/game.js' || urlPath === '/game.js.map') {   // joined from public/js/*.js
     const b = buildClient(), map = urlPath.endsWith('.map');
     res.writeHead(200, { 'Content-Type': map ? 'application/json; charset=utf-8' : TYPES['.js'], 'Cache-Control': 'no-cache' });
@@ -87,6 +89,10 @@ function serveStatic(req, res) {
   if (urlPath.startsWith('/shared/')) { base = SHARED; urlPath = urlPath.slice('/shared'.length); }
   if (urlPath === '/') urlPath = '/index.html';
   if (urlPath === '/hiddenpages' || urlPath === '/hiddenpages/') urlPath = '/hiddenpages.html';
+  if (urlPath === '/gallery' || urlPath === '/gallery/') {   // the island's models in the painted style (flag gallery)
+    if (!WG.feature('gallery')) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+    urlPath = '/gallery.html';
+  }
   const file = path.normalize(path.join(base, urlPath));
   if (!file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
   sendFile(res, file, 'no-cache');
