@@ -486,3 +486,27 @@ Goal: find out whether frogs gather at and come back to the village.
 - The Hollow and the ending need Thaqif's story plan.
 - Crawler scream sounds: Thaqif is finding them.
 - The settlement: still open in section 13 (Q28, Q29, the Landing's quests, player building).
+
+## 15. Building, farming and sleep (homestead lane, Z1, B1-B4, G1-G2)
+
+Planned 2026-10-12 with Thaqif in the "Building, Farming and Sleep" plan, from the Discord tickets
+UI-31 (building, with a ghost before placing; the ground isn't flat) and UI-32 (farming). Decided:
+
+- **Building is Minecraft's**, not The Forest's: 1 m blocks on one fixed grid over the whole island
+  (a frog is 1.86 m, a Minecraft player 1.8 blocks, so rooms are 2 blocks high), placed straight
+  from the hotbar with a see-through ghost block first (red with a reason when it can't go),
+  broken back into the bag. Materials in three shapes: full blocks, slabs and stairs.
+- **Uneven ground:** the ground stays as the seed made it. A block on the ground goes to the grid
+  level just below the lowest ground under it, so it sinks into the uphill side and never floats;
+  everything above it is on the grid.
+- **No owners or housemates.** Anyone places, breaks, opens or harvests anything. The safety net is
+  a log of every block placed or broken and an admin `/rollback name 30m`. One block budget for the
+  island, not per player. Nothing decays.
+- **Where:** the Landing and every open region, outside no-build zones (the village, the spawn
+  beach, carving stones, lanterns, the board, the dock); not in caves or the sea.
+- **Farming:** dug plots on gentle ground or planter blocks anywhere; water once a day (rain
+  counts); growth by island days; unwatered stops, never dies; anyone can harvest.
+- **Sleeping through the night:** everyone active (moved in the last 3 minutes, or asleep) asleep
+  at night, and the night passes in seconds. It costs nothing: no hunger or thirst, and fires
+  don't burn the skipped hours.
+- **Villagers** don't use player buildings at first; later Fen could move into an empty house.

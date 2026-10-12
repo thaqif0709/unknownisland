@@ -3,7 +3,7 @@ id: S13
 title: Player building
 lane: settlement
 owner: thaqif
-status: on-hold
+status: done
 depends: [S2]
 flag: settlement
 size: 3+ sessions
@@ -24,9 +24,10 @@ to be planned
 
 ## Done when
 
-- [ ] Planned in detail once Phase 1 has been played (DESIGN.md section 13).
+- [x] Planned in detail once Phase 1 has been played (DESIGN.md section 13).
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned from SETTLEMENT-PLAN.md.
+2026-10-12 thaqif: planned (the "Building, Farming and Sleep" plan, DESIGN.md section 15): Minecraft-style 1 m blocks, no owners. The work is now the homestead lane: B1-B4 (building), G1-G2 (farming), Z1 (sleeping through the night).

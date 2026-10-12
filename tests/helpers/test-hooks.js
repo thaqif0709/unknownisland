@@ -139,8 +139,9 @@ const COMMANDS = {
     return { pots: this.fires.filter(f => f.pot).map(f => f.id) };
   },
   // Set the clock (0 = midnight, .5 = noon; night is before .22 and from .8), the weather,
-  // and/or the player's hunger (and the like; warmth: the Teeth's, C6).
-  set(p, { time, weather, hunger, thirst, health, energy, day, warmth, dread }) {
+  // and/or the player's hunger (and the like; warmth: the Teeth's, C6; idle: seconds since they last moved).
+  set(p, { time, weather, hunger, thirst, health, energy, day, warmth, dread, idle }) {
+    if (typeof idle === 'number') p.activeAt = Date.now() - idle * 1000;   // (last moved this many seconds ago: sleep.js)
     if (typeof dread === 'number') { p.dread = dread; this.sendMe(p); }
     if (typeof warmth === 'number') { p.warmth = warmth; p.warmthSent = null; }
     if (typeof day === 'number') this.day = day;   // (the moon follows the day: WG.moonPhase)

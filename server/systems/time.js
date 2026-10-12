@@ -8,20 +8,21 @@ const methods = {
   // ================= Time =================
   // Advance the clock by `sec` real seconds. Works for one tick or for hours of
   // catch-up: sunrise effects are applied once no matter how many passed,
-  // because regrowth only depends on the final day number.
-  advance(sec) {
+  // because regrowth only depends on the final day number. { free: true } (a night slept through,
+  // sleep.js) moves only the clock: fires, pots and lanterns don't burn the skipped hours.
+  advance(sec, opts = {}) {
     if (sec <= 0) return [];
     const before = this.time, after = WG.advanceT(before, sec);
     const sunrises = Math.floor(after - 0.25) - Math.floor(before - 0.25);
     const noons = Math.floor(after - 0.5) - Math.floor(before - 0.5);
     if (noons > 0 && !sunrises) { this.rollWeather(); this.updateEnv(); }
     this.time = after - Math.floor(after);
-    for (const f of this.fires) if (f.fuel > 0) {
+    if (!opts.free) for (const f of this.fires) if (f.fuel > 0) {
       // a bucket on the fire boils only while the fire is actually burning (also during catch-up)
       if (f.pot && f.pot.left > 0) f.pot.left = Math.max(0, f.pot.left - (f.eternal ? sec : Math.min(sec, f.fuel / FIRES[f.kind].burn)));
       if (!f.eternal) f.fuel = Math.max(0, f.fuel - sec * FIRES[f.kind].burn);   // (the village fire never burns down: settlement.js)
     }
-    for (const l of this.lanterns || []) this.burnLantern(l, sec);
+    if (!opts.free) for (const l of this.lanterns || []) this.burnLantern(l, sec);
     if (sunrises > 0) {
       this.day += sunrises;
       this.stormLastNight = this.env.storm;

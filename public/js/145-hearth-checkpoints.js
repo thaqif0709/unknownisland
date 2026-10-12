@@ -7,10 +7,13 @@
   const CP_REACH = 3;
   const checkpoints = new Map();   // player id -> the hearth (fire id) they wake at (people on the island now)
   const cpOn = () => WG.feature('checkpoints');
+  // (with sleepskip, Z1, you can sleep by any lit fire, and the night passes once everyone is
+  // asleep: 404-sleep.js; only a hearth is remembered as a checkpoint)
+  const sleepOn = () => cpOn() || WG.feature('sleepskip');
   let sleepAsked = false;
   function nearLitHearth() {
     let best = null, bd = CP_REACH;
-    fires.forEach(f => { if (f.kind === 'hearth' && f.fuel > 0) { const d = Math.hypot(f.x - px, f.z - pz); if (d < bd) { bd = d; best = f; } } });
+    fires.forEach(f => { if ((f.kind === 'hearth' || WG.feature('sleepskip')) && f.fuel > 0) { const d = Math.hypot(f.x - px, f.z - pz); if (d < bd) { bd = d; best = f; } } });
     return best;
   }
   // Sleeping shows with the hood pulled down over the face; the hood goes back as it was after.
@@ -65,7 +68,7 @@
   UI.sitHold = {
     // V pressed: true if it's ours (by a lit hearth, not asleep yet)
     down() {
-      if (!cpOn() || state !== 'play' || sleepAsked || !nearLitHearth()) return false;
+      if (!sleepOn() || state !== 'play' || sleepAsked || !nearLitHearth()) return false;
       vAt = performance.now(); vWasSitting = sitting;
       if (!sitting) setSitting(true);
       return true;
@@ -77,7 +80,7 @@
     endHold();
   });
   UI.onFrame(() => {
-    if (!cpOn() || state !== 'play' || !net || !net.open) return;
+    if (!sleepOn() || state !== 'play' || !net || !net.open) return;
     if (vAt >= 0 && !sleepAsked) {
       const f = nearLitHearth();
       if (!f || !sitting) { endHold(); return; }
@@ -87,11 +90,11 @@
       if (k >= 1) {
         sleepAsked = true; endHold();
         net.send({ t: 'sleep', on: true, fire: f.id });
-        if (checkpoints.get(me.id) !== f.id) toast('You curl up by the hearth…');
+        if (checkpoints.get(me.id) !== f.id) toast(f.kind === 'hearth' ? 'You curl up by the hearth…' : 'You curl up by the fire…');
       }
     }
     // sitting by a lit hearth without sleeping: say how, once per sit
-    if (sitting && !sleepAsked && vAt < 0) { const f = nearLitHearth(); if (f && hintedFor !== f.id) { hintedFor = f.id; toast(`Hold ${keyLabel(prefs.binds.sit)} to sleep by the hearth.`); } }
+    if (sitting && !sleepAsked && vAt < 0) { const f = nearLitHearth(); if (f && hintedFor !== f.id) { hintedFor = f.id; toast(`Hold ${keyLabel(prefs.binds.sit)} to sleep by the ${f.kind === 'hearth' ? 'hearth' : 'fire'}.`); } }
     if (!sitting) hintedFor = null;
     if (!sitting && sleepAsked) { sleepAsked = false; net.send({ t: 'sleep', on: false }); }
   });

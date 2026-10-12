@@ -151,6 +151,7 @@
       naturalcraft: true,   // the Village Piano and the Chess Table remade from what the island gives (399-settlement.js, 401-chess.js): driftwood, bark, vine, bone, shell, river stone, a great log's round; off: the old planks and stone
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
+      sleepskip: true,   // Z1: sleep by any lit fire (V held); once everyone active is asleep at night, the night passes in a few seconds (server/systems/sleep.js, 404-sleep.js)
       swim: true,        // the open sea is swimmable (deep water was a wall) and you can dive: hold Z to go under, Space to come up; breath runs out under water and then you drown (systems/swimming.js, 388-swimming.js)
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
       jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
@@ -194,6 +195,10 @@
       'region-wood': false,    // C4: the Weeping Wood's own things (giant trees, resin, vines, strange fruit, giant leaves, amber), bugs, fish, the Hung, the root hollow, its chain, the Hanging Mother
       'region-stair': false,   // C3: the Stairs' own things (flint, herbs, flax, ruins, standing stones, tin), bugs, the Leaning, the old mine, its request chain
     },
+    // Sleeping through the night (flag sleepskip, Z1): once every frog that has moved in the last
+    // IDLE s is asleep at night, for WAIT s, the clock runs on to sunrise over SKIP s. It costs
+    // nothing: hunger and thirst don't move, fires and lanterns don't burn the skipped hours.
+    SLEEP: { WAIT: 3, SKIP: 6, IDLE: 180 },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
     // then double-tap Space to fly. Speeds in m/s; walking is WALK_SPEED.
     // Character looks (flag looks): what a frog can be made of, picked when you sign up. [colour,

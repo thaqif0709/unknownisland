@@ -1500,3 +1500,17 @@ all into a master gain `all` and then the speakers. Nothing connects to `ctx.des
 a new sound picks its channel. `prefs.vol` = `{ all, amb, music, sfx }`, 0-100 each (the gain is the
 square, so the low end is fine-grained), set by the sliders in `#volumes` (300) and applied live with
 `Sound.applyVol()`. `prefs.sounds === false` still silences everything. `__dbg.sound().vol` shows the gains.
+
+## Sleeping through the night (flag `sleepskip`, Z1)
+Sleep is checkpoints.js's (`sleep` message, `p.sleeping`): with `sleepskip`, any lit fire will do
+(`sleepsBy`), and only a hearth is ever saved as a checkpoint (and only with `checkpoints`).
+`server/systems/sleep.js`: `p.activeAt` is the last tick the player was moving; `sleepCount()`
+counts the living who are asleep or active within `RULES.SLEEP.IDLE` s. All of them asleep at
+night (`isNight`) for `SLEEP.WAIT` s starts `this.nightSkip`: `WG.secondsUntil(time, .25)` of clock
+spread over `SLEEP.SKIP` s, a step a tick through `skipClock(sec)` (= `advance(sec, { free: true })`,
+time.js: the clock only, no fuel, pots or lanterns; plus the `dawn` broadcast). Someone getting up
+stops it where it is. At sunrise everyone asleep is woken. Hunger and thirst only ever change with
+real seconds (players.js), so the skip is free. `{ t: 'nightsleep', asleep, of, skip }` goes out when
+it changes (and in the welcome); `public/js/404-sleep.js` shows the note. Tests:
+`tests/server/sleepskip.test.js` (`set` takes `idle` seconds), `tests/browser/sleepskip.test.js`.
+The rest of the homestead lane (building, farming): docs/roadmap/DESIGN.md section 15.

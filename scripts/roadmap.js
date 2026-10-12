@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path');
 
 const DIR = path.join(__dirname, '..', 'docs', 'roadmap', 'tasks');
 const STATUSES = ['todo', 'doing', 'review', 'done', 'on-hold'];
-const LANES = ['foundations', 'world', 'player', 'content', 'settlement'];
+const LANES = ['foundations', 'world', 'player', 'content', 'settlement', 'homestead'];
 
 function parse(file) {
   const text = fs.readFileSync(path.join(DIR, file), 'utf8');
@@ -52,7 +52,7 @@ if (args.includes('--check')) {
 const ready = t => t.status === 'todo' && (t.depends || []).every(d => (byId.get(d) || {}).status === 'done');
 const who = args.find(a => !a.startsWith('--'));
 const onlyReady = args.includes('--ready');
-const order = id => { const m = /^([A-Z])(\d+)$/.exec(id) || []; return 'FWPCS'.indexOf(m[1]) * 1000 + +m[2]; };
+const order = id => { const m = /^([A-Z])(\d+)$/.exec(id) || []; return 'FWPCSZBG'.indexOf(m[1]) * 1000 + +m[2]; };
 const mark = { todo: ' ', doing: '>', review: '?', done: 'x', 'on-hold': '-' };
 
 for (const lane of LANES) {

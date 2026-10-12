@@ -162,7 +162,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="fishing"><td><kbd>E</kbd> beside a friend landing a fish</td><td>Grab the line with them: a second more, once a catch</td></tr>
         <tr><td><kbd>E</kbd> (hold, with something to eat or drink in hand)</td><td>Eat or drink one (food in a slot, or a bucket of clean water). Keep holding for the next</td></tr>
         <tr><td><kbd>F</kbd></td><td>Quick-build a campfire</td></tr>
-        <tr><td><kbd>V</kbd></td><td>Sit down / get up<span data-feature="settlement"> (beside a log seat in the village: on it, facing the fire)</span><span data-feature="checkpoints">. <b>Hold</b> it by a lit clay hearth to sleep there, and wake there</span></td></tr>
+        <tr><td><kbd>V</kbd></td><td>Sit down / get up<span data-feature="settlement"> (beside a log seat in the village: on it, facing the fire)</span><span data-feature="checkpoints">. <b>Hold</b> it by a lit clay hearth to sleep there, and wake there</span><span data-feature="sleepskip">. <b>Hold</b> it by any lit fire to sleep; when everyone sleeps at night, the night passes</span></td></tr>
         <tr><td><kbd>C</kbd></td><td>Call out to friends (phones: the <b>Call</b> button)</td></tr>
         <tr data-feature="travel"><td><span data-feature="jumpclimb"><kbd>Space</kbd> (jump) at a tall palm, a giant tree or a cliff</span><span data-feature-off="jumpclimb">Walk into a tall palm or a cliff</span></td><td>Climb it: <kbd>W</kbd> / <kbd>S</kbd> up and down, <kbd>A</kbd> / <kbd>D</kbd> around, <kbd>Space</kbd> to let go</td></tr>
         <tr data-feature="travel"><td><kbd>Space</kbd> (hold, falling)</td><td>Glide <span data-feature="leafglider">under a giant leaf</span><span data-feature-off="leafglider">with your cloak</span></td></tr>
@@ -391,6 +391,16 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li>If it's gone altogether (the fog can take a fire), you're back on the beach where you first arrived.</li>
         <li>Your hearth shows on the map as a flag in your colour; friends' flags are fainter. A small pennant flies on the hearth itself. Friends can all sleep at one hearth and make it a camp.</li>
         <li>Without a hearth, being knocked down leaves you where you fell, as before.</li>
+      </ul>
+      </div>
+      <div data-feature="sleepskip">
+      <h3>Sleeping through the night</h3>
+      <p><b>Hold</b> <kbd>V</kbd> beside <b>any lit fire</b> (a campfire, a hearth, the village fire) and you curl up asleep. At night a small note at the top says how many are asleep: <i>"2 of 3 asleep"</i>.</p>
+      <ul>
+        <li>Once <b>everyone</b> on the island is asleep for <span class="n" data-r="SLEEP.WAIT"></span> seconds, the night passes: the sky rolls on to sunrise in about <span class="n" data-r="SLEEP.SKIP"></span> seconds and everyone wakes. <i>"The night passes. Morning."</i></li>
+        <li>Someone who hasn't moved for <span class="n" data-r="SLEEP.IDLE"></span> seconds (away from the keyboard) doesn't hold the night up.</li>
+        <li>It costs nothing: you don't get hungrier or thirstier, and fires and lanterns don't burn the skipped hours. Sunrise brings what it always does: a new day, the tide's finds, the carving stones' new requests, regrowth.</li>
+        <li>By day, sleeping is only a rest: energy comes back twice as fast.</li>
       </ul>
       </div>
     </section>
@@ -972,6 +982,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="sleepskip"><b>Sleep through the night:</b> hold <kbd>V</kbd> by any lit fire to sleep. When everyone on the island is asleep at night, the night passes to morning in a few seconds, and it costs nothing.</li>
         <li><b>Volume sliders:</b> Settings &rarr; Sound now has four: everything, the background, music (Reed, the piano, instruments) and other sounds. Turn each to suit you; they're remembered.</li>
         <li data-feature="mobfight"><b>The Stilled fight back:</b> get close to one and looking at it no longer holds it: it creeps on, raises its long arms over its head (a white mark on the ground: guard, parry or roll) and brings them down on you, and it stays to keep fighting. Every third time it reaches for you instead (a red mark: only a roll gets you out), and that knocks you down. The Frozen swipe at you too, and their blow takes your warmth.</li>
         <li data-feature="combat"><b>The heavy blow shows:</b> hold attack and your frog draws its arm back over its shoulder (in first person, your fist pulls back), while a ring fills beside the crosshair; once it turns gold the blow is ready, and it shakes with it. Let go and it comes down hard, with a jolt. Held too long, it lets fly by itself; too tired, and you're told so.</li>
