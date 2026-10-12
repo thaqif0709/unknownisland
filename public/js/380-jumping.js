@@ -13,6 +13,7 @@
       topOf(o);
       if (y < o._leafBottom && Math.hypot(o.x - x, o.z - z) < o._leafR) c = Math.min(c, o._leafBottom);
     });
+    if (!myCave && UI.blocks) c = Math.min(c, UI.blocks.ceil(x, z, y));   // (a block over your head: 402-blocks.js)
     return c;
   }
   function topOf(o) {
@@ -92,6 +93,8 @@
     if (seat != null && seat <= y + .08 && seat > f) f = seat;
     const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
     if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
+    const blk = !myCave && UI.blocks ? UI.blocks.floor(x, z, y) : null;   // the top of a block (402-blocks.js), or a slab you step up onto
+    if (blk != null && blk > f) f = blk;
     const dock = dockTop(x, z);   // the Fishing Dock (399-settlement.js): a little step up onto it from the sand
     if (dock != null && (dock <= y + RULES.SETTLEMENT.DOCK_DECK.STEP || heightAt(x, z) <= -1) && dock > f) f = dock;   // (put down over deep water, e.g. back where you left: on it, never under it)
     return f;

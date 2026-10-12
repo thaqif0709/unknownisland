@@ -44,7 +44,7 @@
     if (e.code === prefs.binds.lantern && state === 'play' && !blocksInput()) lanternBurst();
   });
   window.addEventListener('keyup', e => { if (e.code === prefs.binds.guard) { guardKey = false; setGuard(); } });
-  stage.addEventListener('pointerdown', e => { if (e.button === 2 && e.pointerType === 'mouse' && pointerLocked() && c2On() && !(UI.music && UI.music.held())) { guardMouse = true; setGuard(); } });   // (an instrument in hand: the right click plays its other sound, 400-music.js)
+  stage.addEventListener('pointerdown', e => { if (e.button === 2 && e.pointerType === 'mouse' && pointerLocked() && c2On() && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) { guardMouse = true; setGuard(); } });   // (a block in hand: the right click places it, 402-blocks.js)   // (an instrument in hand: the right click plays its other sound, 400-music.js)
   window.addEventListener('pointerup', e => { if (e.button === 2) { guardMouse = false; setGuard(); } });
   stage.addEventListener('contextmenu', e => { if (c2On() && state === 'play') e.preventDefault(); });
   window.addEventListener('blur', () => { guardKey = guardMouse = guardPad = false; setGuard(); });

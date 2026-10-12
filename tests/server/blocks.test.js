@@ -1,0 +1,124 @@
+// Building with blocks (B1, flag building): the rules (server/shared/blocks.js), and placing and
+// breaking on a running island: the ground rule, what's in the way, reach, the zones, the items
+// going and coming back, everyone told, and the blocks still there after a restart.
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { startServer } = require('../helpers/server');
+const { WG } = require('../helpers/world');
+const B = require('../../server/shared/blocks');
+
+test('the rules: shapes, the ground level, stairs facing away, rays', () => {
+  assert.deepEqual(B.boxes({ s: 'block' }), [[0, 0, 0, 1, 1, 1]]);
+  assert.deepEqual(B.boxes({ s: 'slab', u: 1 }), [[0, .5, 0, 1, 1, 1]]);
+  assert.equal(B.boxes({ s: 'stairs', r: 2 }).length, 2);
+  const slope = (x, z) => x * .6;   // a slope rising to +x
+  assert.equal(B.groundLevel(slope, 3, 0), 1, 'the lowest corner, rounded down: it sinks into the slope');
+  assert.equal(B.facing(0, 0, 3, 0), 1, 'stairs climb away from you');
+  const cells = new Map([[B.key(2, 0, 0), { m: 'stone', s: 'block' }]]);
+  const get = (i, k, j) => cells.get(B.key(i, k, j)) || null;
+  const hit = B.raycast(get, { x: .5, y: .5, z: .5 }, { x: 1, y: 0, z: 0 }, 6);
+  assert.deepEqual([hit.i, hit.k, hit.j, hit.n], [2, 0, 0, [-1, 0, 0]], 'the face you look at, and which way it faces');
+  const w = { get, heightAt: () => .2, zones: {} };
+  assert.equal(B.canPlace(w, 1, 0, 0), '', 'beside a block, on the ground');
+  assert.match(B.canPlace(w, 5, 3, 5), /against the ground or another block/);
+  assert.match(B.canPlace(w, 2, 0, 0), /already/);
+  assert.match(B.canPlace({ ...w, heightAt: () => 3.5 }, 7, 1, 7), /in the ground/);
+  assert.match(B.canPlace({ ...w, zones: { spawn: { x: 7, z: 7 } } }, 7, 0, 7), /beach/);
+});
+
+let server;
+before(async () => { server = await startServer({ env: { FEATURES: 'building,slots' } }); });
+after(async () => { if (server) await server.stop(); });
+
+const hold = async (c, item) => {
+  await c.test('give', { inv: { [item]: 10 } });
+  const has = () => c.me && c.me.slots && c.me.slots.some(s => s && s.k === item);
+  if (!has()) await c.next(m => m.t === 'me' && has());
+  c.send({ t: 'select', slot: c.me.slots.findIndex(s => s && s.k === item) });
+  await new Promise(r => setTimeout(r, 150));
+};
+const count = (c, item) => c.me.slots.filter(s => s && s.k === item).reduce((a, s) => a + s.n, 0);
+const counted = async (c, item, n) => { if (count(c, item) !== n) await c.next(m => m.t === 'me' && count(c, item) === n); };   // (the 'me' may already be in)
+
+test('place on the ground and against blocks; refused when too far, in the way or already taken; break gives it back', async () => {
+  const a = await server.join('builder'), b = await server.join('watcher');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x + 22, z: WG.SPAWN.z + 18, size: 3 });
+    assert.ok(!site.none, 'somewhere open to build');
+    const g = (i, j) => B.groundLevel(WG.heightAt, i, j);
+    const { i, j } = site;
+    await a.test('place', { x: i - 1.5, z: j + .5 });
+    await b.test('place', { x: i - 1.5, z: j + 2.5 });
+    await hold(a, 'planks_block');
+    const before = count(a, 'planks_block');
+    // on the ground: the level below the lowest ground under it
+    let told = b.next(m => m.t === 'block' && m.set);
+    a.send({ t: 'block-place', i, k: g(i, j), j });
+    assert.deepEqual((await told).set[0].slice(0, 5), [i, g(i, j), j, 'planks', 'block'], 'everyone sees it');
+    await counted(a, 'planks_block', before - 1);
+    // on top of it, against it
+    told = b.next(m => m.t === 'block' && m.set);
+    a.send({ t: 'block-place', i, k: g(i, j) + 1, j });
+    await told;
+    // floating in the air, or where one already is: no
+    let no = a.next(m => m.t === 'block-no');
+    a.send({ t: 'block-place', i: i + 2, k: g(i + 2, j) + 3, j });
+    assert.match((await no).why, /against the ground or another block/);
+    no = a.next(m => m.t === 'block-no');
+    a.send({ t: 'block-place', i, k: g(i, j), j });
+    assert.match((await no).why, /already/);
+    // too far
+    no = a.next(m => m.t === 'block-no');
+    a.send({ t: 'block-place', i: i + 30, k: g(i + 30, j), j });
+    assert.match((await no).why, /far/);
+    // the other frog standing in a cell
+    await b.test('place', { x: i + 1.5, z: j + .5 });
+    no = a.next(m => m.t === 'block-no');
+    a.send({ t: 'block-place', i: i + 1, k: g(i + 1, j), j });
+    assert.match((await no).why, /in the way/);
+    // stairs: which way, and up top
+    await hold(a, 'stone_stairs');
+    told = b.next(m => m.t === 'block' && m.set);
+    a.send({ t: 'block-place', i, k: g(i, j) + 2, j, r: 3, u: 1 });
+    assert.deepEqual((await told).set[0].slice(3), ['stone', 'stairs', 3, 1]);
+    // break: gone for everyone, and back in the bag
+    await counted(a, 'stone_stairs', 9);   // (one placed)
+    const gone = b.next(m => m.t === 'block' && m.del);
+    const stairs = 9;
+    a.send({ t: 'block-break', i, k: g(i, j) + 2, j });
+    assert.deepEqual((await gone).del, [i, g(i, j) + 2, j]);
+    await counted(a, 'stone_stairs', stairs + 1);
+    // a newcomer gets what's built
+    const c = await server.join('newcomer');
+    assert.equal(c.welcome.blocks.length, 2);
+    c.close();
+  } finally { a.close(); b.close(); }
+});
+
+test('not in the zones: the arrival beach, by a carving stone or a lantern', async () => {
+  const a = await server.join('zoner');
+  try {
+    await hold(a, 'planks_block');
+    const sx = Math.floor(WG.SPAWN.x), sz = Math.floor(WG.SPAWN.z);
+    await a.test('place', { x: WG.SPAWN.x + 1, z: WG.SPAWN.z + 1 });
+    const no = a.next(m => m.t === 'block-no');
+    a.send({ t: 'block-place', i: sx, k: B.groundLevel(WG.heightAt, sx, sz), j: sz });
+    assert.match((await no).why, /beach/);
+  } finally { a.close(); }
+});
+
+test('saved: blocks come back when the island is loaded again', async () => {
+  const { createStore } = require('../../server/store');
+  const { Island } = require('../../server/world');
+  const store = createStore();   // (no DATABASE_URL in the tests: the memory store)
+  const isl = await Island.load(store, 2);
+  isl.blocks.set(B.key(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1 });
+  isl.blockChanged({ i: 5, k: 1, j: 7 }, 'place', { m: 'log', s: 'stairs', r: 2, u: 1 }, null);
+  await isl.blocksSave();
+  const again = await Island.load(store, 2);
+  assert.deepEqual(again.blockAt(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1 });
+  // and gone again once broken
+  again.blocks.delete(B.key(5, 1, 7)); again.blockChanged({ i: 5, k: 1, j: 7 }, 'break', { m: 'log', s: 'stairs' }, null);
+  await again.blocksSave();
+  assert.equal((await Island.load(store, 2)).blockAt(5, 1, 7), null);
+});

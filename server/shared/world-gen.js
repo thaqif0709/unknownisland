@@ -152,6 +152,7 @@
       cavelooks: true,   // the caves dressed (137-cave-looks.js): a rocky outcrop round each mouth, strata and tide marks in the rock, and the sea cave's kelp, tide pools, glow-worms, stalactites and the Crawler's lair; a torch reaches further underground
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       sleepskip: true,   // Z1: sleep by any lit fire (V held); once everyone active is asleep at night, the night passes in a few seconds (server/systems/sleep.js, 404-sleep.js)
+      building: false,   // B1: Minecraft-style building, 1 m blocks placed from the hotbar with a ghost first and broken back into the bag (server/shared/blocks.js, server/systems/blocks.js, 402-blocks.js; DESIGN.md section 15)
       swim: true,        // the open sea is swimmable (deep water was a wall) and you can dive: hold Z to go under, Space to come up; breath runs out under water and then you drown (systems/swimming.js, 388-swimming.js)
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
       jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
@@ -199,6 +200,20 @@
     // IDLE s is asleep at night, for WAIT s, the clock runs on to sunrise over SKIP s. It costs
     // nothing: hunger and thirst don't move, fires and lanterns don't burn the skipped hours.
     SLEEP: { WAIT: 3, SKIP: 6, IDLE: 180 },
+    // Building with blocks (flag building, B1; the rules in server/shared/blocks.js). REACH: from
+    // your feet, m; STEP: what you walk up without a jump (a slab); MAX: blocks on one island;
+    // ZONES: no building this close to these (m), nor out where the ground is below SEA.
+    // MATS: each material comes as a block, a slab and stairs; hits to break by hand (1 with `tool`).
+    BLOCKS: {
+      REACH: 5, STEP: .55, MAX: 50000, STACK: 64,
+      ZONES: { SPAWN: 8, CARVING: 4, LANTERN: 4, BOARD: 3, SEA: -1.5 },
+      MATS: {
+        planks: { name: 'Plank', color: 0xC08A55, hits: 3, tool: 'axe' },
+        log: { name: 'Log', color: 0x8A6242, hits: 4, tool: 'axe' },
+        stone: { name: 'Stone', color: 0x9A968C, hits: 5, tool: 'pick' },
+        thatch: { name: 'Thatch', color: 0xC9A85A, hits: 1, tool: null },
+      },
+    },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
     // then double-tap Space to fly. Speeds in m/s; walking is WALK_SPEED.
     // Character looks (flag looks): what a frog can be made of, picked when you sign up. [colour,
@@ -750,6 +765,21 @@
     { id: 'puffer_sashimi', kind: 'item', name: 'Pufferfish sashimi', cost: { cooked_puffer: 1, salt: 1 }, at: 'cookhouse', gives: { puffer_sashimi: 1 }, flag: 'forage',
       desc: 'Pufferfish cut thin by someone who knows how. A brave dish: it takes a lot of dread away, and for six minutes dread rises half as fast. Made at the Cooking Shelter.' },
   ];
+  // Blocks (flag building, B1): every material as a block, a slab and stairs, stacking to 64.
+  // A block from its raw stuff; two slabs from a block; four stairs from three blocks.
+  const BLOCK_RAW = { planks: [{ wood: 1 }, 4], log: [{ wood: 2 }, 2], stone: [{ stone: 2 }, 1], thatch: [{ wood: 1, seaweed: 2 }, 4] };
+  for (const [m, b] of Object.entries(RULES.BLOCKS.MATS)) {
+    ITEMS[`${m}_block`] = `${b.name} block`; ITEMS[`${m}_slab`] = `${b.name} slab`; ITEMS[`${m}_stairs`] = `${b.name} stairs`;
+    for (const sh of ['block', 'slab', 'stairs']) ITEM_INFO[`${m}_${sh}`] = { stack: RULES.BLOCKS.STACK, block: true };
+    const [cost, n] = BLOCK_RAW[m];
+    RECIPES.push(
+      { id: `${m}_block`, kind: 'item', name: `${b.name} block`, cost, gives: { [`${m}_block`]: n }, flag: 'building',
+        desc: `A 1 m ${b.name.toLowerCase()} block to build with. Hold it: a ghost shows where it goes; right click puts it there, left click breaks one.` },
+      { id: `${m}_slab`, kind: 'item', name: `${b.name} slab`, cost: { [`${m}_block`]: 1 }, gives: { [`${m}_slab`]: 2 }, flag: 'building',
+        desc: 'Half a block high: a step you walk up without jumping. Aim at the top half of a face to put it up top.' },
+      { id: `${m}_stairs`, kind: 'item', name: `${b.name} stairs`, cost: { [`${m}_block`]: 3 }, gives: { [`${m}_stairs`]: 4 }, flag: 'building',
+        desc: 'Steps that climb away from you (R turns them). Good for roofs too.' });
+  }
 
   // Cloak patches: stitched from things you have found. Each helps, and costs.
   const PATCHES = [

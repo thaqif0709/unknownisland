@@ -3,7 +3,7 @@ id: B1
 title: Place and break blocks
 lane: homestead
 owner: thaqif
-status: todo
+status: review
 depends: []
 flag: building
 size: 2-3 sessions
@@ -18,7 +18,7 @@ Design: DESIGN.md section 15, and the plan "Building, Farming and Sleep" (from D
 
 - Shared rules in `server/shared/blocks.js`: the grid, block types and shapes (full, slab, stairs), the ground rule (a block on the ground goes to the level just below the lowest ground under it; red if it would be buried completely), no-build zones, reach 5 m.
 - Materials: planks, log, stone, thatch, each full / slab / stairs; recipes in the book.
-- Hold a block: a see-through ghost (green / red with a reason); right click places (no guard while a block is held), left click breaks (fewer hits with the right tool); R turns; aiming at a face's top half places slabs and stairs upside down.
+- Hold a block: a see-through ghost (green / red with a reason); right click places (no guard while a block is held), left click breaks (fewer hits with the right tool); N turns (R is attack); aiming at a face's top half places slabs and stairs upside down.
 - Server: `block-place`, `block-break`; saved per 32 m chunk (migration `0016-blocks`), with a `block_log`; sent with streaming's chunks.
 - Browser: one mesh per material per chunk with hidden faces left out; collision by grid lookup (`UI.blockAt`); block tops are floors (`UI.floorAt`), step up a slab, jump a block.
 - An island budget (`BLOCKS.MAX`). No owners: anyone breaks anything.
@@ -38,3 +38,4 @@ new server/shared/blocks.js, server/systems/blocks.js, server/migrations/0016-bl
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
+2026-10-12 thaqif: merged behind `building` (off). Rules `server/shared/blocks.js`, server `systems/blocks.js`, migration `0016-blocks.sql`, browser `402-blocks.js`; planks, log, stone, thatch (wood + seaweed: giant leaves only grow in the Wood) as block / slab / stairs. Tests: `tests/server/blocks.test.js` (rules, place/break, zones, saved and loaded), `tests/browser/blocks.test.js` (ghost, place, stack, stand on, walk into, break). Left before `done`: a play-test building a cabin on a slope; streaming blocks with chunks (all are sent in the welcome for now).

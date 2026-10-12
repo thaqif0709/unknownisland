@@ -8,7 +8,8 @@
     ['attack', 'Attack (hold: heavy; or click with mouse-look)', 'KeyR', 'combat'],
     ['dive', 'Dive (hold, in deep water; Jump comes up)', 'KeyZ', 'swim'],
     ['guard', 'Guard (hold; just before a white blow: parry). Also the right mouse button', 'KeyX', 'combat2'],
-    ['lantern', 'Lantern burst (half your Glow)', 'KeyL', 'combat2'],   // a 4th value: only shown while that flag is on
+    ['lantern', 'Lantern burst (half your Glow)', 'KeyL', 'combat2'],
+    ['turn', 'Turn the block you hold (stairs)', 'KeyN', 'building'],   // a 4th value: only shown while that flag is on
   ];
   const DEFAULT_BINDS = Object.fromEntries(ACTIONS.map(([a, , k]) => [a, k]));
   const PREFS_KEY = 'unknown-island-prefs';

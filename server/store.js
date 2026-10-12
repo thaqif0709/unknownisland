@@ -189,7 +189,7 @@ function createPgStore(url) {
       try {
         await c.query('BEGIN');
         for (const t of ['island_members', 'world_objects', 'fires', 'lanterns', 'discoveries', 'washups', 'board_notes', 'cloak_items',
-          'island_events', 'drops', 'chunk_days', 'regions_open', 'bosses']) await c.query(`DELETE FROM ${t} WHERE island_id = $1`, [id]);
+          'island_events', 'drops', 'chunk_days', 'regions_open', 'bosses', 'block_chunks', 'block_log']) await c.query(`DELETE FROM ${t} WHERE island_id = $1`, [id]);
         await c.query(`UPDATE islands SET day = 1, time_of_day = 0.26, last_tick_at = now(), moon_day = NULL, weather = 'clear',
                        chains = '{}', seen = NULL, rides = NULL, settlement = NULL, pots = NULL WHERE id = $1`, [id]);
         await c.query('UPDATE players SET seen_intro = false');
@@ -276,6 +276,21 @@ function createPgStore(url) {
       await q('DELETE FROM cloak_items WHERE island_id = $1 AND player_id = $2 AND slot >= $3', [islandId, playerId, keys.length]);
     },
     async deleteFire(id) { await q('DELETE FROM fires WHERE id = $1', [id]); },
+    // Blocks (B1): every chunk's cells; save the changed chunks (no cells: the row goes) and log what happened.
+    async loadBlocks(islandId) { return (await q('SELECT chunk, cells FROM block_chunks WHERE island_id = $1', [islandId])).rows.map(r => [r.chunk, r.cells]); },
+    async saveBlocks(islandId, chunks, log) {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        for (const [chunk, cells] of chunks) {
+          if (cells.length) await c.query(`INSERT INTO block_chunks (island_id, chunk, cells) VALUES ($1, $2, $3)
+                                           ON CONFLICT (island_id, chunk) DO UPDATE SET cells = EXCLUDED.cells`, [islandId, chunk, JSON.stringify(cells)]);
+          else await c.query('DELETE FROM block_chunks WHERE island_id = $1 AND chunk = $2', [islandId, chunk]);
+        }
+        for (const l of log) await c.query('INSERT INTO block_log (island_id, player_id, at, action, cell) VALUES ($1, $2, $3, $4, $5)', [islandId, l.by, new Date(l.at), l.action, JSON.stringify(l.cell)]);
+        await c.query('COMMIT');
+      } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
+    },
     async insertFire(islandId, x, z, fuel, builtBy, kind) {
       const r = await q('INSERT INTO fires (island_id, x, z, fuel, built_by, kind) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id',
         [islandId, x, z, fuel, builtBy, kind]);
@@ -364,7 +379,7 @@ function createMemoryStore() {
     async resetIsland(id) {   // (as the database's: see above)
       const i = islands.get(id);
       Object.assign(i, { day: 1, time: 0.26, lastTickAt: Date.now(), weather: 'clear', chains: {}, rides: {}, settlement: null, pots: [], seen: null,
-        objects: new Map(), fires: [], drops: [], lanterns: new Map(), regions: new Map(), bosses: new Map(), chunkOf: new Map(), chunkDays: new Map() });
+        objects: new Map(), fires: [], drops: [], lanterns: new Map(), regions: new Map(), bosses: new Map(), chunkOf: new Map(), chunkDays: new Map(), blocks: new Map(), blockLog: [] });
       for (const k of [...members.keys(), ...patches.keys()]) if (k.startsWith(id + ':')) { members.delete(k); patches.delete(k); }
       const keep = (arr, f) => { const k = arr.filter(f); arr.length = 0; arr.push(...k); };
       keep(events, e => e.islandId !== id); keep(discoveries, d => d.islandId !== id); keep(notes, n => n.islandId !== id);
@@ -407,6 +422,12 @@ function createMemoryStore() {
     async loadPatches(islandId, playerId) { return clone(patches.get(islandId + ':' + playerId) || []); },
     async savePatches(islandId, playerId, keys) { patches.set(islandId + ':' + playerId, clone(keys)); },
     async deleteFire(id) { for (const i of islands.values()) i.fires = i.fires.filter(f => f.id !== id); },
+    async loadBlocks(islandId) { const i = islands.get(islandId); return i && i.blocks ? [...i.blocks].map(([k, cells]) => [k, clone(cells)]) : []; },
+    async saveBlocks(islandId, chunks, log) {
+      const i = islands.get(islandId); i.blocks = i.blocks || new Map(); i.blockLog = i.blockLog || [];
+      for (const [chunk, cells] of chunks) { if (cells.length) i.blocks.set(chunk, clone(cells)); else i.blocks.delete(chunk); }
+      i.blockLog.push(...clone(log));
+    },
     async insertFire(islandId, x, z, fuel, builtBy, kind) {
       const id = nextFire++;
       islands.get(islandId).fires.push({ id, x, z, fuel, builtBy, kind });

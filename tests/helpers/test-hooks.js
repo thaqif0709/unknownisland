@@ -154,6 +154,22 @@ const COMMANDS = {
     this.updateEnv();
     return { time: this.time, weather: this.weather };
   },
+  // Somewhere near (x, z) with open ground for a size x size patch of blocks (B1): every cell of it
+  // could take a block on the ground. { i, j } its corner, or { none: true }.
+  openGround(p, { x, z, size = 3 }) {
+    const B = require(path.join(SERVER, 'shared', 'blocks'));
+    const w = { ...this.blockWorld(p), from: null, frogs: [] };
+    for (let r = 0; r < 60; r += 2) for (let a = 0; a < 6.28; a += .5) {
+      const i0 = Math.floor(x + Math.cos(a) * r), j0 = Math.floor(z + Math.sin(a) * r);
+      let ok = true;
+      for (let di = 0; di < size && ok; di++) for (let dj = 0; dj < size && ok; dj++) {
+        const i = i0 + di, j = j0 + dj, k = B.groundLevel(WG.heightAt, i, j);
+        if (B.canPlace(w, i, k, j) || WG.heightAt(i + .5, j + .5) < .5) ok = false;
+      }
+      if (ok) return { i: i0, j: j0 };
+    }
+    return { none: true };
+  },
   // A mob of `kind` at x, z (with any extra fields in opts).
   spawn(p, { kind, x, z, opts = {} }) {
     const m = this.mobs.spawn(kind, x, z, opts);
