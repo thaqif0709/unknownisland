@@ -103,6 +103,21 @@ test('a Leaning, carried on a gust, shoves you down the steps; behind a standing
   a.close(); b.close();
 });
 
+test('(mobfight) between gusts, a Leaning strikes at a frog beside it (a white blow)', async () => {
+  const c = await server.join('stlf');
+  await onStairs(c, 40, -930);
+  await c.test('set', { time: .775, health: 100, energy: 100 });
+  const F = WG.RULES.MOBFIGHT.LEANING;
+  // just after a gust ends (the next one is a while off)
+  while (!leaning.wind(Date.now()).gust) await sleep(50);
+  while (leaning.wind(Date.now()).gust) await sleep(50);
+  const { mob } = await c.test('spawn', { kind: 'leaning', x: 40, z: -928.8 });
+  const tg = await c.next(m => m.t === 'telegraph' && m.id === mob.id, { timeout: 3000 });
+  assert.deepEqual([tg.shape, tg.tell], ['cone', 'white']);
+  await until(() => c.me && c.me.health <= 100 - F.DMG + 3, 3000, 'the blow to land');
+  c.close();
+});
+
 test('the Stairs have a chain of five requests, one of them for the old mine', () => {
   assert.equal(stair.requests.length, 5);
   for (const k of stair.requests) assert.ok(CONTENT.SLEEPER.some(r => r.key === k && r.pool === false), `${k} is a chain step`);

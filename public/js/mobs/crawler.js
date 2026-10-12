@@ -63,7 +63,7 @@
         l.hip.rotation.z = -l.sx * Math.max(0, -Math.cos(u.walk + l.phase)) * .25 * Math.min(1, u.speed / 2);
       }
       // rearing before the lunge, lunging, shrinking back from light
-      const pitch = m.state === 'windup' ? -Math.min(1, s / .8) * .45 : m.state === 'strike' || (m.state === 'recover' && s < .3) ? .35 : 0;
+      const pitch = m.state === 'windup' || m.state === 'claw' ? -Math.min(1, s / .8) * .45 : m.state === 'strike' || (m.state === 'recover' && s < .3) ? .35 : 0;
       u.body.rotation.x += (pitch - u.body.rotation.x) * Math.min(1, dt * 10);
       const shrink = m.state === 'recoil' ? .82 : 1;
       u.body.scale.setScalar(u.body.scale.x + (shrink - u.body.scale.x) * Math.min(1, dt * 6));
