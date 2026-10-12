@@ -1125,8 +1125,10 @@ shrinks them to nothing towards FAR, and bends them: a slow fbm gust rolling one
 away from frogs within `F.PUSH` (1.25 m, strong: capped so a blade bends to 0.95 of its height, never flat). Behind each moving frog
 the last few spots it stood on (`trails`, up to 3, kept `F.TRAIL` s) push with a decaying cosine, so the
 blades spring back upright, swing past and settle: a swishing trail. 12 pushes a frame in all (`MAXP`). Normals point up (and the back face isn't flipped) so a
-blade is lit like the ground; colour goes deep green to lime up the blade (vertex colours) times a
-per-blade, per-biome tint (`instanceColor`), lighter where a gust bends it. Blades are `noInk` and
+blade is lit like the ground; colour goes the gallery meadow's deep green to soft yellow-green up the blade
+(vertex colours, times `LIT` .74 since the gallery's are unlit and here the day's light falls on them) times a
+per-blade, per-biome tint (`instanceColor`), warmer in big sunlit patches (fixed noise at ~30 m) and lighter where a
+gust bends it. Heights are mostly short with the odd tall blade (`F.HEIGHT` .24-.84, `hv²`, more in tall patches). Blades are `noInk` and
 write alpha `GRASS_ALPHA` (0.7): the ink pass draws no depth edges on those pixels, or every blade
 would be outlined. `F.DENSITY` 48/m² near, times 1 on High, 0.8 Auto, 0.5 phones, 0.4 Low. With the
 flag, 040's ground greens are the blades' own deeper greens (`cGrassA3`...), so the field's far edge
