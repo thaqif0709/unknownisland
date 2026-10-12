@@ -17,6 +17,7 @@ const KELP = 40, KELP_TAKES = .35, SHELL = .6, EYES = 2.5;
 const CLAW = { R: 4.5, W: .8, MS: 900, DMG: 20 };
 const THROW = { R: 2.2, MS: 1400, DMG: 16 };
 const REAR = { R: 3.8, MS: [2600, 2000], DMG: 26 };
+const WAKE_S = 4.2;   // woken where she sleeps (flag settlement): she heaves up out of the sand this long before she comes for you (mobs/tidewife.js wakePose)
 const tideNow = island => Caves.tideLevel(island.time);
 const tideRising = island => Caves.tideLevel((island.time + .005) % 1) > tideNow(island);
 
@@ -38,7 +39,7 @@ module.exports = {
   radius: 1.8,
   start: 'stalk',
   // (numbers for the tests and the Hidden Pages)
-  tune: { LOW, TURNS, KELP, KELP_TAKES, SHELL, EYES },
+  tune: { LOW, TURNS, KELP, KELP_TAKES, SHELL, EYES, WAKE_S },
 
   // Kelp, shell and eyes: how much of a blow gets through.
   adjust(island, mob, dmg, tags) {
@@ -54,6 +55,8 @@ module.exports = {
   view(mob) { return (mob.kelp == null || mob.kelp > 0) ? 1 : 0; },   // kelp still on her (for drawing it)
 
   states: {
+    // woken on her shore: she rises out of the sand, lanterns flaring, claws bursting up (drawn by the client), then stalks
+    wake(mob) { if (mob.t >= WAKE_S) return 'stalk'; },
     // sidle after the nearest frog; a breath between attacks (shorter once she's torn free)
     stalk(mob, island, dt, { players }) {
       const b = island.bossOf(mob), near = b && island.bossTarget(b, players);
