@@ -151,7 +151,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr data-feature="settlement"><td><kbd>E</kbd> by a stool at the Chess Table</td><td>Sit and play chess: click a piece, then where it goes. <kbd>Esc</kbd> to get up</td></tr>
         <tr data-feature="settlement"><td>Click / right click, an instrument in hand</td><td>Play it (a lute, a seed shaker or a log drum)</td></tr>
         <tr data-feature="combat"><td>Click (mouse-look) or <kbd>R</kbd></td><td>Attack the way your frog faces; hold, then let go, for a heavy swing</td></tr>
-        <tr data-feature="combat2"><td>Right-click (mouse-look) or <kbd>X</kbd></td><td>Guard (hold). Raised just before a white blow lands: a parry</td></tr>
+        <tr data-feature="combat2"><td>Right-click (mouse-look) or <kbd>X</kbd></td><td>Guard (hold). Raised just before a white blow lands: a parry<span data-feature="weaponguard">. Needs a sword, the spear or the club in hand</span></td></tr>
         <tr data-feature="combat"><td><kbd>Shift</kbd> twice</td><td>Roll<span data-feature="combat2">. Just before a blow lands: a perfect roll</span></td></tr>
         <tr data-feature="combat2"><td><kbd>L</kbd></td><td>Lantern burst (once your Glow is at half)</td></tr>
         <tr data-feature="combat"><td><kbd>Shift</kbd> twice, quickly</td><td>Roll out of the way</td></tr>
@@ -494,7 +494,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <h3>Read the tide: answering a blow</h3>
       <p>Every creature shows what it's about to do. Its blow is marked on the ground, and in the last moments a <b>glint</b> flashes over it:</p>
       <ul>
-        <li><b>White glint</b> (a white mark on the ground): it can be met. <b>Guard</b> (hold the right mouse button, <kbd>X</kbd>, or the Guard button) and it costs you energy instead of health (<span data-r="COMBAT2.GUARD.COST"></span> a point of the blow). Run out of energy and your guard breaks: you're stunned for <span data-r="COMBAT2.GUARD.BREAK"></span> s. You walk slowly behind your guard.</li>
+        <li><b>White glint</b> (a white mark on the ground): it can be met. <b>Guard</b> (hold the right mouse button, <kbd>X</kbd>, or the Guard button) and it costs you energy instead of health (<span data-r="COMBAT2.GUARD.COST"></span> a point of the blow). Run out of energy and your guard breaks: you're stunned for <span data-r="COMBAT2.GUARD.BREAK"></span> s. You walk slowly behind your guard.<span data-feature="weaponguard"> You block with your weapon: a sword, the spear or the club, raised in both fists across your chest. With bare fists, a torch, a sling or a bow there's no guard; roll out of the way.</span></li>
         <li><b>Parry:</b> raise your guard within <span data-r="COMBAT2.PARRY.WINDOW"></span> s of a white blow landing. No damage; the creature <b>reels</b> for <span data-r="COMBAT2.PARRY.REEL"></span> s and loses a good share of its poise, and your next blow is a <b>riposte</b> (<span data-r="COMBAT2.PARRY.RIPOSTE"></span>&times;).</li>
         <li><b>Red glint</b> (a red mark): it can't be blocked. It breaks your guard and lands. <b>Roll</b> out of it.</li>
         <li><b>Perfect roll:</b> a roll started within <span data-r="COMBAT2.PERFECT.WINDOW"></span> s of any blow landing. You gain Glow, and the screen's edges wash teal.</li>
@@ -1018,6 +1018,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="weaponguard"><b>Block with your weapon:</b> the guard now needs a sword, the spear or the club in hand, and you can see it: your frog raises it in both fists, laid flat across the chest to take the blow (in first person, the blade comes across your view between your arms). Bare fists, a torch, a sling or a bow can't block; roll instead.</li>
         <li data-feature="farming"><b>Farming:</b> dig plots with a shovel or put down planters, make seeds from your crops, water them every day (or let it rain) and harvest berries, mint, garlic, taro, flax, mushrooms (under a roof) and even young trees for wood. And shelves now hold up to four things for show.</li>
         <li data-feature="armedonly"><b>Fight with weapons:</b> only a weapon (a sword, the spear, the club, the sling or the bow), a torch or your bare hands fights now. With an axe, a pickaxe, a shovel or anything else in hand, clicking doesn't swing at things, and you can't wind up a heavy blow or raise your guard. Rolling still works whatever you hold.</li>
         <li data-feature="building"><b>A home of your own:</b> beds (sleep in one and it's where you wake), chests anyone can use, tables, stools, shelves, flower pots, rugs and lamps; paint blocks with berries, ink, mint, seaweed, clay or salt. Indoors you stay dry and warm, and dread doesn't build. And one click places a block now, even before the mouse is taken.</li>

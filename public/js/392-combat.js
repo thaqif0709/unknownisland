@@ -44,6 +44,7 @@
   // (flag armedonly) what's in hand can fight: a weapon, a torch or bare hands, not a tool or anything else
   function armedNow() { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return WG.fightsWith(s && s.k); }
   UI.armedNow = armedNow;
+  UI.guardsNow = () => { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return WG.guardsWith(s && s.k); };   // (weaponguard: what's in hand can block)
   function attackStart() { if (canFight() && armedNow() && attackAt < 0) attackAt = performance.now(); }
   function attackRelease() {
     if (attackAt < 0) return;
