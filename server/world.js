@@ -16,7 +16,7 @@ const { Minigames } = require('./minigames');
 // optional hooks onTick(dt), onDawn(sunrises) and onJoin(p) (extra welcome fields) run
 // alongside the core loop. See docs/roadmap/CONTRACTS.md section 2.
 const SYSTEMS = ['journal', 'tides', 'bugs', 'weather', 'time', 'chat', 'board', 'patches', 'players',
-  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls', 'forage', 'meals', 'music', 'chess', 'worldreset', 'swimming', 'combat2'];
+  'inventory', 'objects', 'gather', 'crafting', 'fires', 'stilled', 'lanterns', 'buckets', 'drops', 'sleeper', 'regions', 'streaming', 'charting', 'caves', 'checkpoints', 'lanterntravel', 'torches', 'stair', 'minigames', 'combat', 'fishing', 'rafts', 'bosses', 'wood', 'teeth', 'warmth', 'settlement', 'villagers', 'pearls', 'forage', 'meals', 'music', 'chess', 'worldreset', 'swimming', 'combat2', 'sleep', 'blocks'];
 
 class Island {
   constructor(store, data) {
@@ -84,6 +84,7 @@ class Island {
     isl.settlementLoad(data.settlement);
     isl.chartLoad(data.seen);
     isl.sleeperLoad(await store.loadEvents(id));
+    if (isl.blocksLoad && store.loadBlocks) isl.blocksLoad(await store.loadBlocks(id));   // (B1, systems/blocks.js)
     isl.updateEnv();
     return isl;
   }
@@ -189,6 +190,7 @@ class Island {
   // ================= Persistence =================
   // Saves are queued so two never run at the same time.
   save(extraMembers = []) {
+    if (this.blocksSave) this.blocksSave();   // (B1: the blocks keep their own rows, systems/blocks.js)
     this.lastSave = Date.now();
     const members = [...this.players.values(), ...extraMembers].map(p => {
       const { wood, stone, inventory } = this.inventorySave(p);

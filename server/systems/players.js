@@ -132,7 +132,8 @@ const methods = {
     p.pose = p.dead ? null : p.creative && pose === 'fly' ? 'fly' : WG.feature('travel') && (pose === 'climb' || pose === 'glide') ? pose
       : (pose === 'swim' || pose === 'dive') && num(x) && num(z) && this.swimOk(x, z) ? pose : null;   // swimming, or under water (flag swim: swimming.js)
     const flying = p.pose === 'fly';
-    const high = WG.feature('region-wood') && WG.regionAt(p.x, p.z) === 'wood' ? RULES.WOOD.WALKWAY.MAX_STAND : 2.2;   // (up on the Wood's canopy walkways, C4)
+    const high = Math.max(WG.feature('region-wood') && WG.regionAt(p.x, p.z) === 'wood' ? RULES.WOOD.WALKWAY.MAX_STAND : 2.2,   // (up on the Wood's canopy walkways, C4)
+      this.blockTopAt ? this.blockTopAt(num(x) ? x : p.x, num(z) ? z : p.z) + .1 : 0);   // (on top of blocks, B1)
     const swimPose = p.pose === 'swim' || p.pose === 'dive';
     if (num(stand)) p.stand = swimPose ? Math.min(RULES.SWIM.SURFACE, Math.max(-RULES.SWIM.MAX_DEPTH, stand))   // (swimming: how far under, below 0)
       : Math.min(flying ? RULES.CREATIVE.MAX_HEIGHT : p.pose ? RULES.TRAVEL.MAX_HEIGHT : high, Math.max(0, stand));   // standing on a rock, up a trunk, in the air (just for show)

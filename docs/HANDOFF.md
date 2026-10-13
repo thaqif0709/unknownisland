@@ -1523,3 +1523,39 @@ all into a master gain `all` and then the speakers. Nothing connects to `ctx.des
 a new sound picks its channel. `prefs.vol` = `{ all, amb, music, sfx }`, 0-100 each (the gain is the
 square, so the low end is fine-grained), set by the sliders in `#volumes` (300) and applied live with
 `Sound.applyVol()`. `prefs.sounds === false` still silences everything. `__dbg.sound().vol` shows the gains.
+
+## Sleeping through the night (flag `sleepskip`, Z1)
+Sleep is checkpoints.js's (`sleep` message, `p.sleeping`): with `sleepskip`, any lit fire will do
+(`sleepsBy`), and only a hearth is ever saved as a checkpoint (and only with `checkpoints`).
+`server/systems/sleep.js`: `p.activeAt` is the last tick the player was moving; `sleepCount()`
+counts the living who are asleep or active within `RULES.SLEEP.IDLE` s. All of them asleep at
+night (`isNight`) for `SLEEP.WAIT` s starts `this.nightSkip`: `WG.secondsUntil(time, .25)` of clock
+spread over `SLEEP.SKIP` s, a step a tick through `skipClock(sec)` (= `advance(sec, { free: true })`,
+time.js: the clock only, no fuel, pots or lanterns; plus the `dawn` broadcast). Someone getting up
+stops it where it is. At sunrise everyone asleep is woken. Hunger and thirst only ever change with
+real seconds (players.js), so the skip is free. `{ t: 'nightsleep', asleep, of, skip }` goes out when
+it changes (and in the welcome); `public/js/404-sleep.js` shows the note. Tests:
+`tests/server/sleepskip.test.js` (`set` takes `idle` seconds), `tests/browser/sleepskip.test.js`.
+The rest of the homestead lane (building, farming): docs/roadmap/DESIGN.md section 15.
+
+## Building with blocks (flag `building`, B1)
+Minecraft-style (DESIGN.md section 15). Rules in `server/shared/blocks.js` (Node and browser,
+`window.Blocks`; its numbers are `RULES.BLOCKS` in world-gen.js): cell (i, k, j) is x i..i+1,
+height k..k+1, z j..j+1; a cell holds `{ m, s, r, u }` (material, 'block'|'slab'|'stairs', which way
+stairs climb, upside down); on the wire and in the database `[i, k, j, m, s, r, u]`. `boxes(b)` are a
+block's solid boxes; `groundLevel` = floor of the lowest of the cell's four terrain corners (the
+terrain is drawn on the same 1 m grid), so a block on a slope sinks into it. `canPlace(w, i, k, j)`
+returns '' or why not (taken, too far, in the ground, nothing to put it against, the sea, the zones,
+a frog or a tree/rock/fire in the way); `raycast` finds the face you look at. Items `<mat>_block`,
+`_slab`, `_stairs` and their recipes are made in world-gen.js from `RULES.BLOCKS.MATS`.
+Server `systems/blocks.js`: `this.blocks` (Map 'i,k,j' -> block), loaded by `Island.load` from
+`store.loadBlocks`; `block-place` (the held item; refused with `block-no` + why) and `block-break`
+(the browser counts the hits; the item comes back); `{ t: 'block', set | del }` to everyone, all of
+them in the welcome; saved a chunk at a time 2 s after a change (`block_chunks`, migration 0016),
+with `block_log` (who, when) for B2's rollback. Browser `public/js/402-blocks.js`: one mesh per
+32 m chunk (faces against full blocks left out), the ghost (a ray from your frog's head along the
+camera's look: in third person too it's what's in front of your frog), clicks (combat's attack and
+guard step aside while a block is held), N turns stairs, Act / the sword button on a phone, item
+icons and held models; `UI.blocks.floor / ceil / push` are asked by 380-jumping.js (stand on a top,
+step up a slab, bump your head) and 390-loop.js (walk into a side). Players' `stand` may go up to
+60 m with the flag on. Tests: `tests/server/blocks.test.js`, `tests/browser/blocks.test.js`.

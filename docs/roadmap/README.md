@@ -12,7 +12,7 @@ same time.
 
 ## How the work is split
 
-Five lanes. Each lane mostly owns its own files, so two people rarely edit the same one.
+Six lanes. Each lane mostly owns its own files, so two people rarely edit the same one.
 
 | Lane | What | Default owner |
 |---|---|---|
@@ -21,6 +21,7 @@ Five lanes. Each lane mostly owns its own files, so two people rarely edit the s
 | **P** Player | Mouse-look, inventory, tools, enemies, fighting, fishing, minigames, climbing, rafts | Edvin |
 | **C** Content | The boss system, then one pack per region (terrain, resources, Stilled, cave, chain, boss) | alternating |
 | **S** Settlement | The village frogs build together ([SETTLEMENT-PLAN.md](SETTLEMENT-PLAN.md), DESIGN.md section 13): the village and its quests, and the villagers | Thaqif (Edvin: S7–S9) |
+| **Z B G** Homestead | Sleeping through the night (Z), Minecraft-style building (B), farming (G): DESIGN.md section 15 | Thaqif |
 
 Owners are proposals: change the `owner:` line in a task file if you swap.
 

@@ -14,6 +14,10 @@ const CP = {
   COLD_DREAD: 15,     // waking by a hearth that has gone out
 };
 const on = () => WG.feature('checkpoints');
+// Sleeping itself: by a lit hearth (checkpoints), or with sleepskip by any lit fire (sleep.js
+// passes the night once everyone is asleep). Only a hearth is ever remembered as a checkpoint.
+const sleepOn = () => on() || WG.feature('sleepskip');
+const sleepsBy = f => f && f.fuel > 0 && (f.kind === 'hearth' || WG.feature('sleepskip'));
 
 const methods = {
   // The hearth p would wake at, or null.
@@ -50,10 +54,10 @@ const methods = {
 const messages = {
   // Curling up by a hearth (the browser asks once you've sat down beside a lit one).
   sleep(p, msg) {
-    if (!on()) return;
+    if (!sleepOn()) return;
     if (!msg.on) return this.wake(p);
     const f = this.fires.find(x => x.id === msg.fire);
-    if (p.dead || !p.sitting || p.under || !f || f.kind !== 'hearth' || f.fuel <= 0 || Math.hypot(f.x - p.x, f.z - p.z) > CP.REACH) return;
+    if (p.dead || !p.sitting || p.under || !sleepsBy(f) || Math.hypot(f.x - p.x, f.z - p.z) > CP.REACH) return;
     if (p.sleeping) return;
     p.sleeping = true; p.sleepAt = Date.now(); p.sleepFire = f.id;
     this.broadcast({ t: 'sleep', id: p.id, on: true });
@@ -61,7 +65,7 @@ const messages = {
 };
 
 function onTick(dt) {
-  if (!on()) return;
+  if (!sleepOn()) return;
   const now = Date.now();
   for (const p of this.players.values()) {
     // knocked down (by the Stilled, or later anything else): when you come to, it's at your hearth
@@ -80,7 +84,7 @@ function onTick(dt) {
     if (p.dead || !p.sitting || p.moving || p.knockedUntil > now || !f || Math.hypot(f.x - p.x, f.z - p.z) > CP.REACH) { this.wake(p); continue; }
     // resting: energy comes back faster
     p.energy = Math.min(100, p.energy + RULES.ENERGY_REGEN * CP.REGEN * dt);
-    if (p.checkpoint !== f.id && now - p.sleepAt >= CP.SLEEP_MS) {
+    if (on() && f.kind === 'hearth' && p.checkpoint !== f.id && now - p.sleepAt >= CP.SLEEP_MS) {
       p.checkpoint = f.id;
       this.broadcast({ t: 'checkpoint', id: p.id, fire: f.id });
       this.send(p, { t: 'toast', msg: 'The fire will remember you.' });
