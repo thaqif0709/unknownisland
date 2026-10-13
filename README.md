@@ -72,7 +72,8 @@ Environment*). Existing players aren't affected.
   **I** opens your 30-slot bag (phones: **Bag**): drag stacks between it and the hotbar.
   Coconuts and berries go in it, and holding **E** with one in hand eats it (the `slots` flag,
   on; `FEATURES=-slots` goes back to the old 8 slots without losing anything).
-  You can fight (the `combat` flag, on): click (or R) to swing what you're holding, hold it for a
+  You can fight (the `combat` flag, on): click (or R) to swing the weapon (or torch, or empty
+  hand) you're holding (`armedonly`: tools and other things don't fight), hold it for a
   heavy swing, double-tap Shift to roll, and hold E beside a friend who's down to pick them up.
   A heavy swing with a torch throws it to burst into fire.
   Bosses (the `bosses` flag, on): a region's finished carving requests call its boss (the

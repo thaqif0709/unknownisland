@@ -166,6 +166,7 @@
       intro2: true,      // the opening cinematic (60 s, no words): waking on a raft at sea, something beneath, the Veil underwater, waking on the beach, the island from the air, footprints and the bell (361-intro-cinematic.js); off: the first intro (360)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
+      armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
       mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down; the Crawler claws up close and its lunge is a red blow; the Hung's drop is red and once down it swipes; the Leaning strike between gusts (server/mobs/fight.js)
       combat2: true,     // "Read the Tide" (needs combat): guard and parry white-tell blows, perfect rolls, creatures' poise cracking for heavy finishers, Glow and the lantern burst (systems/combat2.js, 392-combat.js); bosses that fight harder
@@ -616,6 +617,10 @@
     if (i.kind === 'weapon') return { ...i, stack: 1, uses: RULES.COMBAT.WEAPONS[key].uses };
     return { ...i, stack: i.stack || (i.kind === 'food' ? RULES.SLOTS.FOOD_STACK : RULES.SLOTS.STACK) };
   };
+  // Can you fight with this in your hand (attack, wind up a heavy blow, raise a guard)? A weapon,
+  // a torch, or nothing (your fists). With flag armedonly a tool (axe, pickaxe, shovel) or anything
+  // else in hand can't; without it, everything swings as before.
+  const fightsWith = key => !feature('armedonly') || !key || key === 'torch' || (ITEM_INFO[key] || {}).kind === 'weapon';
 
   // Things that stand in a region's land besides trees, bushes, rocks and ore (C3 and the other
   // region packs): what they start as, how many days until they grow back once used up
@@ -1555,7 +1560,7 @@
   }
 
   const WorldGen = {
-    RULES, ITEMS, ITEM_INFO, itemInfo, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
+    RULES, ITEMS, ITEM_INFO, itemInfo, fightsWith, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,

@@ -76,7 +76,8 @@ const methods = {
 const messages = {
   guard(p, { on: up }) {
     if (!on()) return;
-    const now = Date.now(), want = !!up && !p.dead && !this.downed(p) && !(p.knockedUntil > now) && !((p.guardBrokenUntil || 0) > now);
+    const h = this.held(p);
+    const now = Date.now(), want = !!up && !p.dead && !this.downed(p) && !(p.knockedUntil > now) && !((p.guardBrokenUntil || 0) > now) && WG.fightsWith(h && h.key);   // (armedonly: not with a tool in hand)
     if (want === !!p.guarding) return;
     p.guarding = want;
     if (want) p.guardAt = now;

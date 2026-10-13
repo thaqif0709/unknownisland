@@ -466,7 +466,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
 
     <section id="fighting" data-feature="combat"><h2>Fighting</h2>
       <ul>
-        <li><b>Attack:</b> with mouse-look, click; or press <kbd>R</kbd>; on a phone, the sword button. You swing what's in your hand the way your frog is facing (the camera can look elsewhere): a weapon, an axe or pickaxe, or your fists.</li>
+        <li><b>Attack:</b> with mouse-look, click; or press <kbd>R</kbd>; on a phone, the sword button. You swing what's in your hand the way your frog is facing (the camera can look elsewhere): a weapon, an axe or pickaxe, or your fists.<span data-feature="armedonly"> Only a weapon, a torch or bare hands fights: with a tool or anything else in hand, attacking, heavy blows and the guard do nothing (switch to a weapon, or to an empty slot for your fists).</span></li>
         <li><b>Heavy swing:</b> hold the attack for a moment, then let go. While you hold, your frog winds up and a ring fills beside the crosshair; gold means ready (held much longer, it swings by itself). It hits <span data-r="COMBAT.HEAVY.MULT"></span>&times; as hard and costs <span data-r="COMBAT.HEAVY.ENERGY"></span> energy.</li>
         <li data-feature="mobbars"><b>Health bars:</b> any creature within <span data-r="MOBBARS.NEAR"></span> m of you (not a boss: its bar is at the top of the screen) shows how much health it has left in a small red bar over its head, with a pale trail showing what your last blow took.</li>
         <li><b>Roll:</b> double-tap <kbd>Shift</kbd> (on a phone, swipe the sword button). For <span data-r="COMBAT.DODGE.TIME"></span> s nothing can touch you, for <span data-r="COMBAT.DODGE.ENERGY"></span> energy, and you can roll again after <span data-r="COMBAT.DODGE.GAP"></span> s. Every creature's attack is marked on the ground before it lands: that's your moment.</li>
@@ -509,7 +509,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Club</td><td data-r="COMBAT.WEAPONS.club.damage"></td><td data-r="COMBAT.WEAPONS.club.reach"></td><td>Slow, and throws whatever it hits a long way back</td></tr>
         <tr><td>Sling</td><td data-r="COMBAT.WEAPONS.sling.damage"></td><td data-r="COMBAT.WEAPONS.sling.reach"></td><td>Throws a stone from your bag at the first thing in line (flax from the Stairs)</td></tr>
         <tr><td>Torch</td><td data-r="COMBAT.WEAPONS.torch.damage"></td><td data-r="COMBAT.WEAPONS.torch.reach"></td><td>Burns, and carries light. A heavy swing throws it (see above)</td></tr>
-        <tr><td>Fists</td><td data-r="COMBAT.WEAPONS.fist.damage"></td><td data-r="COMBAT.WEAPONS.fist.reach"></td><td>Better than nothing</td></tr>
+        <tr><td>Fists</td><td data-r="COMBAT.WEAPONS.fist.damage"></td><td data-r="COMBAT.WEAPONS.fist.reach"></td><td>Better than nothing<span data-feature="armedonly"> (with an empty hand)</span></td></tr>
       </table></div>
     </section>
 
@@ -1002,6 +1002,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="armedonly"><b>Fight with weapons:</b> only a weapon (a sword, the spear, the club, the sling or the bow), a torch or your bare hands fights now. With an axe, a pickaxe, a shovel or anything else in hand, clicking doesn't swing at things, and you can't wind up a heavy blow or raise your guard. Rolling still works whatever you hold.</li>
         <li data-feature="mobbars"><b>Health bars over creatures:</b> a creature near you shows a small red bar over its head; each blow takes it down at once, with a pale trail that follows a moment later. Bosses keep their big bar at the top of the screen.</li>
         <li data-feature="building"><b>More to build with:</b> doors (E opens them), windows, fences and ladders, and brick and packed-earth blocks.</li>
         <li data-feature="building"><b>Building:</b> make blocks in the recipe book (planks, logs, stone, thatch; full blocks, slabs and stairs) and build anything, Minecraft-style. Hold one: a ghost shows where it goes, right click places it, left click breaks one.</li>

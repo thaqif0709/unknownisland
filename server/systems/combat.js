@@ -47,6 +47,8 @@ const methods = {
   onAttack(p, { heavy, a }) {
     const now = Date.now(), K = C();
     if (!on() || p.dead || this.downed(p) || p.knockedUntil > now || this.watching(p)) return;
+    const h = this.held(p);
+    if (!WG.fightsWith(h && h.key)) return;   // (flag armedonly: a tool or anything else in hand doesn't fight)
     const w = this.weaponOf(p);
     heavy = !!heavy && p.energy >= K.HEAVY.ENERGY && !p.exhausted;
     if (heavy && w.key === 'torch') return this.throwTorch(p, a);   // a heavy swing with a torch throws it
