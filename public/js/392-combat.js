@@ -38,6 +38,54 @@
   let roll = null;          // { t, dx, dz } while rolling
   const rollBump = u => (u <= 0 || u >= 1 ? 0 : Math.min(1, Math.sin(Math.PI * u) * 1.6));   // (tucked in fast, held, let go at the end)
   UI.rollK = () => (roll ? rollBump(roll.t / K().DODGE.TIME) : 0);
+  // The roll (third person, you and friends), u 0..1 over DODGE.TIME: a crouch, a dive, a tucked
+  // somersault about the belly that keeps the ball on the ground, the legs out to land, a crouched
+  // landing. Laid over the frog after its own pose each frame (the limbs, then the whole frog turned
+  // about its middle and shifted along: the roll's distance is covered mostly mid-roll, the frog's
+  // own position still moving evenly). (Previewed in "Frog Roll Rework".)
+  const _rollBox = new THREE.Box3(), _rollPart = new THREE.Box3();
+  const rEase = x => x * x * (3 - 2 * x), rCl = x => Math.max(0, Math.min(1, x)), rSeg = (u, a, b) => rCl((u - a) / (b - a));
+  const rInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  function lowestShown(root) {   // the lowest point of what's drawn (hidden spare parts don't count)
+    _rollBox.makeEmpty();
+    (function walk(o) {
+      if (!o.visible) return;
+      if (o.isMesh && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); _rollBox.union(_rollPart.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }
+      for (const c of o.children) walk(c);
+    })(root);
+    return _rollBox.isEmpty() ? root.position.y : _rollBox.min.y;
+  }
+  function rollPose(av, u) {
+    if (!av || !av.root) return;
+    const D = K().DODGE, r = av.root;
+    if (!av.rollMid) { r.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(r); av.rollMid = Math.max(.3, (b.max.y - b.min.y) * .45); }
+    const M = av.rollMid, sword = !!(av.heldKey && (WG.ITEM_INFO[av.heldKey] || {}).kind === 'weapon');
+    const crouch = u < .14 ? rEase(rSeg(u, 0, .14)) : u < .3 ? 1 - rEase(rSeg(u, .14, .3)) : u < .8 ? 0 : u < .9 ? rEase(rSeg(u, .8, .9)) : 1 - rEase(rSeg(u, .93, 1));
+    const tk = u < .14 ? 0 : u < .3 ? rEase(rSeg(u, .14, .3)) : u < .78 ? 1 : 1 - rEase(rSeg(u, .78, .9));
+    const spin = rInOut(rSeg(u, .17, .86)) * Math.PI * 2, land = u > .8;
+    const along = u < .14 ? .03 * rEase(u / .14) : u < .86 ? .03 + .9 * rInOut(rSeg(u, .14, .86)) : .93 + .07 * rEase(rSeg(u, .86, 1));
+    // the limbs: tucked (knees to chest, arms wrapped, a weapon hand pulled in), or crouched
+    const w = Math.max(tk, crouch), kL = av.legL.userData.knee, kR = av.legR.userData.knee, eL = av.armL.userData.elbow, eR = av.armR.userData.elbow;
+    av.legL.rotation.x = av.legL.rotation.x * (1 - w) - 2.4 * tk - .85 * crouch;
+    av.legR.rotation.x = av.legR.rotation.x * (1 - w) - 2.4 * tk - .85 * crouch;
+    if (kL) kL.rotation.x += 2.5 * tk + 1.5 * crouch; if (kR) kR.rotation.x += 2.5 * tk + 1.5 * crouch;
+    av.body.rotation.x += .75 * tk + .4 * crouch * (land ? .5 : 1); av.body.position.y -= .12 * tk; av.head.rotation.x += .6 * tk;
+    av.armL.rotation.x = av.armL.rotation.x * (1 - tk) - 1.25 * tk - (land ? 0 : .9 * crouch * (1 - tk)); av.armL.rotation.z += .55 * tk + (land ? .7 * crouch : 0);
+    av.armR.rotation.x = av.armR.rotation.x * (1 - tk) - (sword ? .5 : 1.25) * tk - (land || sword ? 0 : .9 * crouch * (1 - tk)); av.armR.rotation.z -= (sword ? .5 : .55) * tk + (land ? .7 * crouch : 0); av.armR.rotation.y *= 1 - tk;
+    if (eL) eL.rotation.x = eL.rotation.x * (1 - tk) - 1.5 * tk; if (eR) eR.rotation.x = eR.rotation.x * (1 - tk) - (sword ? 2 : 1.5) * tk;
+    const squash = u > .88 ? Math.sin(Math.PI * rSeg(u, .88, 1)) * .1 : 0;
+    av.body.scale.set(av.body.scale.x * (1 + squash * .6), av.body.scale.y * (1 - squash), av.body.scale.z * (1 + squash * .6));
+    // the whole frog: turned about its belly, the belly a ball-radius up (lifted in the dive), moved along
+    const ground = r.position.y, f = r.rotation.y, fx = Math.sin(f), fz = Math.cos(f);
+    const ball = M - .16 * tk, hop = u > .14 && u < .4 ? Math.sin(Math.PI * rSeg(u, .14, .4)) * .22 : 0, belly = ball + hop - .12 * crouch * (1 - tk);
+    const ahead = (along - u) * D.DIST - M * Math.sin(spin);
+    r.rotation.order = 'YXZ'; r.rotation.x = spin;
+    r.position.set(r.position.x + fx * ahead, ground + belly - M * Math.cos(spin), r.position.z + fz * ahead);
+    // rolling, the ball stays on the ground: its lowest point just touches it
+    const touch = tk * (1 - (hop > 0 ? Math.min(1, hop / .08) : 0));
+    if (touch > .001) { r.updateMatrixWorld(true); r.position.y -= (lowestShown(r) - ground) * touch; }
+  }
+  UI.rollPose = rollPose;   // (for checking frames)
   let lastSprintTap = 0, lastRollAt = -1e9;
   let downedEnd = 0;        // performance.now() when I come to, 0 when I'm not down
   const downedOthers = new Map();   // id -> performance.now() they come to
@@ -211,11 +259,11 @@
       roll.t += dt;
       const nx = px + roll.dx * sp * dt, nz = pz + roll.dz * sp * dt;
       if ((myCave || heightAt(nx, nz) > -1) && !veilBlocks(nx, nz) && caveStep(nx, nz).k !== 'block') { px = nx; pz = nz; }
-      if (hero) { hero.root.rotation.x = Math.min(1, roll.t / D.TIME) * Math.PI * 2; hero.rollK = rollBump(roll.t / D.TIME); }   // (rollK: tucked round a weapon, 120's pose)
-      if (roll.t >= D.TIME) { roll = null; if (hero) { hero.root.rotation.x = 0; hero.rollK = 0; } }
+      if (hero) rollPose(hero, Math.min(1, roll.t / D.TIME));
+      if (roll.t >= D.TIME) { roll = null; if (hero) hero.root.rotation.x = 0; }
     }
     remotes.forEach((r, id) => {
-      if (r.rollT != null) { r.rollT += dt; r.av.root.rotation.x = Math.min(1, r.rollT / K().DODGE.TIME) * Math.PI * 2; r.av.rollK = rollBump(r.rollT / K().DODGE.TIME); if (r.rollT >= K().DODGE.TIME) { r.rollT = null; r.av.root.rotation.x = 0; r.av.rollK = 0; } }
+      if (r.rollT != null) { r.rollT += dt; rollPose(r.av, Math.min(1, r.rollT / K().DODGE.TIME)); if (r.rollT >= K().DODGE.TIME) { r.rollT = null; r.av.root.rotation.x = 0; } }
       const until = downedOthers.get(id);
       if (until && now < until) r.av.root.rotation.x = -1.45;   // lying where they fell
     });
