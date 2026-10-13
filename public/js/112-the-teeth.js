@@ -24,7 +24,7 @@
           const s = new THREE.Mesh(new THREE.BoxGeometry(rr(rng, .35, .55), rr(rng, .5, 1.1), rr(rng, .25, .4)), teethM.ice);
           s.position.set(rr(rng, -.3, .3), .3, rr(rng, -.2, .2)); s.rotation.set(rr(rng, -.2, .2), rng() * 3, rr(rng, -.25, .25)); slabs.add(s);
         }
-        g.add(slabs);
+        g.add(slabs); slabs.userData.pieces = true;   // (shown one by one: not merged, 100 buildMesh)
         return { g, parts: { slabs } };
       },
       state(o, s) { o.parts.slabs.children.forEach((c, i) => { c.visible = i < (s.left ?? 3); }); },
@@ -41,7 +41,7 @@
           const c = new THREE.Mesh(new THREE.ConeGeometry(.08, rr(rng, .4, .7), 5), teethM.crystal);
           c.position.set(rr(rng, -.25, .25), .55, rr(rng, -.25, .25)); c.rotation.set(rr(rng, -.4, .4), 0, rr(rng, -.4, .4)); points.add(c);
         }
-        g.add(points);
+        g.add(points); points.userData.pieces = true;   // (shown one by one: not merged, 100 buildMesh)
         return { g, parts: { points } };
       },
       state(o, s) { o.parts.points.children.forEach((c, i) => { c.visible = i < (s.left ?? 2) * 2; }); },

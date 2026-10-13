@@ -857,12 +857,18 @@ worked out when it moves (every world object from 100's buildMesh, unless a part
 116's `animate` marks it). So: never write an object's `matrix` by hand while
 `matrixAutoUpdate` is on, and if you move a part of a built world object on its own, give it
 `userData.animated` (before buildMesh) or it won't follow. `bake()` (100) merges plain toon
-materials that differ only in colour into vertex colours. Flat or tiny world objects (soil
+materials that differ only in colour into vertex colours. A UI.things model's `parts` (shown and
+hidden whole by its `state`) are each baked inside themselves too (a clump of mint was forty-odd
+draws), except a part whose pieces are shown one by one (mark it `userData.pieces = true`, as the
+Wood's amber lumps and the Teeth's slabs and points) and anything `userData.animated` in it. Flat or tiny world objects (soil
 patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
 quality the shadow map is redrawn every other frame. Auto on a computer below `DYN.TO_LOW` (40 fps)
-for two 2 s windows turns to Low for the visit (`autoLow`, with a toast; picking a quality again in
-Settings clears it; not under `navigator.webdriver`: the browser tests, drawing in software, only soften the resolution as before): the
-heavy effects go first, the resolution stays. Then on Auto (Low) and Low the resolution follows the
+for two 2 s windows turns one thing down, for the visit, each time that happens: the painted post
+filter's sun rays (`fxCut` 1, 031), then its brushstroke (Kuwahara) filter (`fxCut` 2: those two read
+some 45 texels for every pixel of the screen, so full screen on a big monitor costs most there), then
+Low (`autoLow`: no shadows). One toast the first time; picking a quality again in Settings clears it;
+not under `navigator.webdriver`: the browser tests, drawing in software, only soften the resolution
+as before. The resolution stays until then. Then on Auto (Low) and Low the resolution follows the
 frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 45% at most; up again with
 room to spare; `__dbg.pr()`; `dynK` is the share of `fullPR`). Below High the ink pass's normal render
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
@@ -1175,9 +1181,14 @@ The sky (`public/js/051-painted-sky.js`, same flag and pref): a dome (sphere sca
 `camera.far`, following the camera, drawn first with no depth test or write, so the ink pass still
 sees open sky) graded top/mid/low from 320's `skyCol` and `sunCol` each frame (HSL: deeper and more
 saturated overhead, the horizon toward the sun's colour, peach round t .27 and .73), with the sun
-as a glow in it (050's inked sun disc and rays hidden). 050's 14 swirl clouds swap to the gallery's
-painted cumulus (`paintCloud`, 512x384, five pictures painted one a frame once the style is on; the
-sprite grows 1.6-2.1x and sits on its base, `center` .5,.2), tinted warm at sunrise and sunset. The
+as a glow in it (050's inked sun disc and rays hidden). The clouds are painted in the dome
+itself: per sky pixel, where its direction meets a sheet `CLOUDS.H` m above the camera, two reads
+of a 128x128 tiling noise picture (made once in JS) give the cover (`cCover`, lower in rain and
+storms), a third read towards the sun lights them; `cOff` carries the camera's x/z (parallax) and
+the wind; they thin out below about 11 degrees into the haze, take 050's cloud colour (`cLit`, and
+`cShade` towards the sky's mid colour), and show only while 050's clouds would (`cAmt`: caves, under
+water and cutscenes hide those). 050's 14 swirl cloud sprites are only drawn with the style off
+(`material.visible`): as screen-aligned sprites they turned with the view. The
 moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
 The sea (`public/js/139-painted-sea.js`, same flag and pref) chains onto `seaMat.onBeforeCompile`
 (after 135's cave cut-out) and, at `wOn`, repaints the toon result: colour from the water's depth
@@ -1514,8 +1525,13 @@ To test against Postgres, create a database from `db/schema.sql` and set
 
 Sounds (UI-12): `docs/SOUNDS.md` lists every sound the game wants, by name, with when each plays.
 Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sound.loop(name)` in
-`public/js/355-recorded-sounds.js` plays a loop, and its ambience plays `amb-landing` on the
-Landing, softer at night, off in caves and away from it); besides that, only the dread sounds, the bell, the call and the
+`public/js/355-recorded-sounds.js` plays a loop, into a volume channel or a node of its own, and
+plays `amb-landing` on the Landing, softer at night, off in caves and away from it). The ambience
+(`ambience()` there, the `env` channel and its Ambience slider) mixes `amb-day`/`amb-night` by
+`nightFactor` on land, `waves` by how much of sixteen spots round you (12 and 28 m) are sea, `rain` in
+rain or storms and `storm` in storms, all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
+indoors) and silent in caves and the cinematic's underwater; a loop is fetched the first time
+it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
 Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fixed-size sheet
 (`.craft`): recipe icons by kind (`CRAFT_CATS`; a recipe's kind is `CRAFT_OF[id]` or worked out

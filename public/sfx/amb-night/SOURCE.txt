@@ -1,0 +1,3 @@
+amb-night.mp3: from night_ambiance.mp3, a 1.5-min recording, 0.5-90.5 s used, provided by Thaqif on 13 Oct 2026. Made
+mono, its end crossfaded into its start so it loops, normalised to -23 LUFS, 64 kbit/s.
+Licence: CC0 (public domain), picked by Thaqif from a free sound library; no credit required.

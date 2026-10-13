@@ -68,11 +68,15 @@
       }`;
   })();
   const paintOn = () => WG.feature('painted') && prefs.painted !== false;
+  // How much of the painted post filter Auto has turned down on a computer that can't keep up
+  // (310-resize.js): 1 no sun rays, 2 no brushstrokes either (the painted light and shade stay).
+  // Both run over every pixel of the screen, so they're the first to go, before shadows or resolution.
+  let fxCut = 0;
   const _sunUv = new THREE.Vector3();
   UI.onFrame(() => {
     const on = paintOn(), U = inkMat.uniforms;
     PAINT.on.x = on ? 1 : 0;
-    U.paint.value = !on ? 0 : lowGfx ? 1 : 2;   // (Low: no lines, but no brushstroke filter either)
+    U.paint.value = !on ? 0 : lowGfx || fxCut >= 2 ? 1 : 2;   // (Low: no lines, but no brushstroke filter either)
     if (!on) return;
     // the golden hours: round sunrise (t .25) and sunset (.75)
     const g = clamp(1 - Math.min(Math.abs(t - .28), Math.abs(t - .72)) / .07, 0, 1) * clamp(sunDir.y * 6 + .4, 0, 1);
@@ -87,7 +91,7 @@
     const vis = _sunUv.z < 1 && sunDir.y > -.05 ? clamp(1.4 - Math.max(Math.abs(_sunUv.x), Math.abs(_sunUv.y)) * .55, 0, 1) * clamp(sunDir.y * 5 + .4, 0, 1) : 0;
     U.sunUv.value.set(_sunUv.x * .5 + .5, _sunUv.y * .5 + .5);
     U.sunVis.value = (Cut.on && Cut.under > .5) ? 0 : vis;
-    U.rays.value = .25 + g * .45;
+    U.rays.value = fxCut >= 1 ? 0 : .25 + g * .45;
     U.rayCol.value.copy(sun.color).lerp(_rayWarm, .5);
   });
   const _rayWarm = new THREE.Color(0xFFD9A0);

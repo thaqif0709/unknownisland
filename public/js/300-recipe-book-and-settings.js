@@ -136,7 +136,7 @@
     $('sounds').checked = prefs.sounds !== false;
     renderVolumes();
   }
-  function renderVolumes() {   // the four volume sliders (350: Sound.out); dimmed while sound is off
+  function renderVolumes() {   // the five volume sliders (350: Sound.out); dimmed while sound is off
     document.querySelectorAll('#volumes [data-vol]').forEach(r => { r.value = prefs.vol[r.dataset.vol]; r.nextElementSibling.textContent = r.value + '%'; });
     $('volumes').classList.toggle('dim', prefs.sounds === false);
   }
@@ -154,7 +154,7 @@
   $('resetKeys').addEventListener('click', () => { prefs.binds = { ...DEFAULT_BINDS }; waitingBind = null; savePrefs(); renderBinds(); });
   $('sens').addEventListener('input', e => { prefs.sens = +e.target.value; savePrefs(); });
   $('invertY').addEventListener('change', e => { prefs.invertY = e.target.checked; savePrefs(); });
-  $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); autoLow = false; applyQuality(); });   // (Auto picked again: it may try full graphics again)
+  $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); autoLow = false; fxCut = 0; applyQuality(); });   // (Auto picked again: it may try full graphics again)
   $('painted').addEventListener('change', e => { prefs.painted = e.target.checked; savePrefs(); });   // (the painted style, 031)
   $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); renderVolumes(); });
   $('resume').addEventListener('click', closePanels);
