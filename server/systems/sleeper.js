@@ -485,7 +485,7 @@ const methods = {
     let spot = null;
     for (let r = 8; r < 40 && !spot; r += 2) for (let a = 0; a < Math.PI * 2; a += .4) {
       const x = rest.x + 6 + Math.sin(a) * r, z = rest.z + Math.cos(a) * r, h = heightAt(x, z);
-      if (h > .5 && h < 3) { spot = { x: r2(x), z: r2(z) }; break; }
+      if (h > .5 && h < 3 && !this.objectsNear(x, z, 5).some(o => !(o.state && o.state.gone) && Math.hypot(o.x - x, o.z - z) < 4)) { spot = { x: r2(x), z: r2(z) }; break; }   // (clear of palms and rocks, so E finds the bell)
     }
     spot = spot || { x: rest.x + 8, z: rest.z + 8 };
     this.questClear(def.key);

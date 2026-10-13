@@ -249,7 +249,7 @@ const COMMANDS = {
   // An avalanche above p now, whatever the slope (server/systems/teeth.js).
   avalanche(p) { const av = this.startAvalanche(p, true); return { avalanche: av && { id: av.id, x: av.x, z: av.z, dx: av.dx, dz: av.dz, len: av.len, w: av.w } }; },
   solve(p) { return this.minigames.solution(p) || { error: 'no game' }; },
-  mobs() { return { mobs: this.mobs.list.map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp, t: m.t })) }; },
+  mobs() { return { mobs: this.mobs.list.filter(m => !m.gone).map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp, t: m.t })) }; },
   // A sunrise's own changes now (the systems' onDawn hooks: crab pots filling, regions ...).
   dawn() { this.dawnHooks(1); return { ok: true }; },
   // Set the time of day (0-1), e.g. for the tide in a sea cave.

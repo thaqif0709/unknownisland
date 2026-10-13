@@ -127,6 +127,7 @@ background:rgba(43,33,31,.82);color:#F4ECD8;font:600 13px sans-serif;padding:6px
     const here = state === 'play' && !panelOpen() && !myCave;
     const hi = here ? lqHumAt() : -1, dig = here && lqDigNear();
     lqTag.classList.toggle('hidden', hi < 0 && !dig);
+    if (hi >= 0 || dig) ui.prompt.classList.add('hidden');   // (E is ours here: not the stones or palm behind)
     if (hi >= 0) lqTag.textContent = `Press ${keyLabel(prefs.binds.act)} to touch the humming stone`;
     else if (dig) lqTag.textContent = lqShovel() ? `Press ${keyLabel(prefs.binds.act)} to dig under the stakes` : 'Something is buried here (hold a shovel to dig)';
     const ev = lq.ev, secs = ev ? Math.max(0, Math.ceil((ev.until - performance.now()) / 1000)) : 0;

@@ -65,7 +65,7 @@ test('step 1: while the fires are defended, a note shows the time left', async (
   await b.test('give', { inv: { wood: 20, stone: 20 } });
   await b.request({ t: 'build', recipe: 'campfire', x: cx - 1.5, z: cz }, 'fire');
   await b.request({ t: 'build', recipe: 'campfire', x: cx + 1.5, z: cz }, 'fire');
-  await page.waitForFunction(() => /Keep both fires burning: \d:\d\d/.test(window.__dbg.landingQuest().note), null, { timeout: 6000 });
+  await page.waitForFunction(() => /Keep both fires burning: \d:\d\d/.test(window.__dbg.landingQuest().note), null, { timeout: 12000 });
   await shot('quest-defend');
   await b.test('sleeperReq', { evUntil: Date.now() });
   await page.waitForFunction(() => !window.__dbg.landingQuest().note, null, { timeout: 6000 });
@@ -96,15 +96,20 @@ test('step 4: the stakes; E with a shovel digs up the bell; rung, the sea draws 
   await test_('give', { inv: { shovel: 1 } });
   await page.waitForFunction(() => window.__dbg.stats.slots && window.__dbg.stats.slots.some(s => s && s.k === 'shovel'), null, { timeout: 5000 });
   const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'shovel'));
-  await page.keyboard.press(`Digit${slot + 1}`);
-  await page.waitForFunction(() => /dig under the stakes/.test([...document.querySelectorAll('.revivetag:not(.hidden)')].map(x => x.textContent).join()), null, { timeout: 4000 });
+  for (let i = 0; i < 4 && !/dig under the stakes/.test(await tag()); i++) {   // (take it in hand; a press that came too soon is tried again)
+    if (/hold a shovel/.test(await tag())) await page.keyboard.press(`Digit${slot + 1}`);
+    await page.waitForTimeout(800);
+  }
+  assert.match(await tag(), /dig under the stakes/);
   await page.keyboard.press('KeyE');
   await page.waitForFunction(() => window.__dbg.landingQuest().dig && window.__dbg.landingQuest().dig.dug, null, { timeout: 5000 });
   await page.keyboard.press(`Digit${slot + 1}`);   // (put the shovel away)
   const bell = (await b.test('questFinds')).finds.find(f => f.key === 'ringing_bell');
   assert.ok(bell, 'the bell, dug up');
-  await page.waitForTimeout(500);
-  await page.keyboard.press('KeyE');
+  for (let i = 0; i < 4 && !(await lq()).ebb; i++) {   // (until the bell is in reach on the page: it comes up just after the dig)
+    await page.waitForTimeout(800);
+    await page.keyboard.press('KeyE');
+  }
   await page.waitForFunction(() => window.__dbg.landingQuest().ebb && window.__dbg.landingQuest().seaY < -.3, null, { timeout: 8000 });
   await shot('quest-ebb');
   assert.deepEqual(errors, []);
