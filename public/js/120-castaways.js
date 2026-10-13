@@ -431,12 +431,16 @@
     sleepBlanket(av, q, dt);   // (after the pose, so they fit the frog lying down)
     sleepZs(av, q, dt);
     if (av.atk) swordPose(av);
+    else if (av.bladeLoad > 0 && UI.swords) {   // a heavy blow wound up with a sword, spear or club (392-combat.js): the power strike held at its load
+      av.loadP = av.loadP || UI.swords.rest(); Object.assign(av.loadP, UI.swords.rest());
+      layAtk(av, av.loadP, 2, av.bladeLoad);
+    }
   }
   // A sword's attack (flag swords2, 122-sword-moves.js): its move, posed for how far through it
   // is, laid over the whole frog (the legs keep walking underneath).
-  function swordPose(av) {
-    const P = av.atk;
-    UI.swords.pose(P, av.swordN || 0, 1 - Math.max(0, av.swingT) / av.swingDur);
+  function swordPose(av) { layAtk(av, av.atk, av.swordN || 0, 1 - Math.max(0, av.swingT) / av.swingDur); }
+  function layAtk(av, P, n, p) {
+    UI.swords.pose(P, n, p);
     av.root.position.y += P.y;
     av.body.position.x = P.bx; av.body.position.z = P.bz; av.body.rotation.set(P.rx, P.ry, P.rz);
     av.armR.rotation.set(P.ax, P.ay, P.az); av.armL.rotation.x = P.lx; av.armL.rotation.z = P.lz;

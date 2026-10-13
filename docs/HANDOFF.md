@@ -561,7 +561,7 @@ planned separately by Thaqif):
   (`fogburst`) and re-form after `REFORM` s at night. Browser `public/js/392-combat.js`: click
   (pointer locked), R or the Attack button (flag `armedonly`: only with a weapon, a torch or an
   empty hand, `WG.fightsWith(key)`, checked by the client's `armedNow()` before any swing, charge or
-  guard, and by the server's `onAttack` and combat2 `guard`); hold for heavy (the wind-up: `UI.heavyCharge()` 0..1, the `.heavyring` by the crosshair, gold when ready, auto-release at `HEAVY_AUTO`; a third-person draw-back in its onFrame, first person `HEAVY_WIND` and the `heavy` swing in 391 via `hero.swingHeavy`; a camera jolt on release); double-tap Shift to roll; the down
+  guard, and by the server's `onAttack` and combat2 `guard`); hold for heavy (with a sword, spear or club the third-person wind-up is the power strike's own load, `hero.bladeLoad` = `BLADE_LOAD` x charge, laid by 120's `layAtk` in the pose step (setting the arms after it doesn't show: the limb rig is built from the pose step); on release the strike's `swingT` starts at that load; first person `HEAVY_BLADE_WIND` and the `heavyblade` swing in 391, the spear keeps its thrust; the wind-up: `UI.heavyCharge()` 0..1, the `.heavyring` by the crosshair, gold when ready, auto-release at `HEAVY_AUTO`; a third-person draw-back in its onFrame, first person `HEAVY_WIND` and the `heavy` swing in 391 via `hero.swingHeavy`; a camera jolt on release); double-tap Shift to roll; the down
   countdown and the hold-E ring to pick a friend up; sling stones; weapon models (120) and
   icons (240). A torch is a weapon too (`WEAPONS.torch`, fire): a heavy swing with one
   throws it (`throwTorch`: the first creature in line within `THROW.RANGE`, `shot` with
