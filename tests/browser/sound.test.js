@@ -67,7 +67,7 @@ test('Settings: the volume sliders turn each channel down, and are remembered', 
   await slide('amb', 50); await slide('env', 70); await slide('music', 0); await slide('all', 80);
   assert.equal(await page.textContent('#volumes [data-vol="amb"] + .volN'), '50%');
   if (SHOT) { await page.$eval('#volumes', e => e.scrollIntoView()); await page.screenshot({ path: `${SHOT}/volumes.png` }); }
-  await page.waitForFunction(() => { const v = window.__dbg.sound().vol; return v && Math.abs(v.amb - .25) < .01 && Math.abs(v.env - .49) < .01 && v.music < .01 && Math.abs(v.all - .64) < .01 && v.sfx > .99; }, null, { timeout: 5000 });
+  await page.waitForFunction(() => { const v = window.__dbg.sound().vol; return v && Math.abs(v.amb - .25) < .01 && Math.abs(v.env - .49) < .01 && v.music < .01 && Math.abs(v.all - .64 * .55) < .01 && v.sfx > .99; }, null, { timeout: 5000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('unknown-island-prefs')).vol);
   assert.deepEqual(saved, { all: 80, amb: 50, env: 70, music: 0, sfx: 100 });
   // turned off: the sliders dim (and the island goes quiet)

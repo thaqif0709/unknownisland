@@ -35,8 +35,11 @@
     }
     scene.background = skyCol; scene.fog.color.copy(skyCol).lerp(cB.set(0xEFE6D2), .35 * sunI);
     const ang = (t - .25) * Math.PI * 2;
-    sunDir.set(Math.cos(ang), Math.sin(ang), SUN_TILT).normalize();
-    moonDir.set(-Math.cos(ang), -Math.sin(ang), SUN_TILT).normalize();
+    // the sun's path through the year: its declination from where it is on the ecliptic (052; on the
+    // equator it always rises due east and sets due west, a little north or south of overhead at noon)
+    const dec = UI.stars ? UI.stars.sunAt(day, t).dec : -Math.atan(SUN_TILT), cd = Math.cos(dec);
+    sunDir.set(cd * Math.cos(ang), cd * Math.sin(ang), -Math.sin(dec));
+    moonDir.set(-cd * Math.cos(ang), -cd * Math.sin(ang), Math.sin(dec));
     const lightDir = sunDir.y > -.05 ? sunDir : moonDir;   // shadows follow whichever is up
     sun.position.set(px + lightDir.x * 50, Math.max(lightDir.y, .12) * 50, pz + lightDir.z * 50);
     sun.target.position.set(px, 0, pz);

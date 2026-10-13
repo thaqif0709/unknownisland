@@ -89,6 +89,9 @@
       const gold = clamp(1 - Math.min(Math.abs(t - .27), Math.abs(t - .73)) / .06, 0, 1) * (sunDir.y > -.1 ? 1 : 0);
       U.low.value.copy(skyCol).lerp(sunCol, .55).lerp(white, .12).lerp(goldLow, gold * .55);   // (sunrise and sunset: a peach horizon)
       U.mid.value.lerp(goldMid, gold * .25);
+      // night: a deep, dark sky for the stars (052), darkest overhead
+      const nightK = clamp((-sunDir.y + .06) / .22, 0, 1);
+      U.top.value.multiplyScalar(1 - .7 * nightK); U.mid.value.multiplyScalar(1 - .55 * nightK); U.low.value.multiplyScalar(1 - .3 * nightK);
       const sunUp = clamp((sunDir.y + .12) / .3, 0, 1), sunI = clamp((sun.intensity - .15) / .58, 0, 1);
       U.sunUp.value = sunUp * (Cut.on && Cut.under > .5 ? 0 : 1);
       U.sunCol.value.copy(sunCol).lerp(warm, .4);
@@ -105,7 +108,7 @@
       U.cShade.value.copy(tmp).multiplyScalar(.78).lerp(U.mid.value, .35 + wet * .2);
       U.cCover.value = CLOUDS.COVER - (CLOUDS.COVER - CLOUDS.RAIN_COVER) * wet;
       U.cOff.value.set((camera.position.x + elapsed * CLOUDS.WIND[0] * CLOUDS.SCALE) / CLOUDS.SCALE, (camera.position.z + elapsed * CLOUDS.WIND[1] * CLOUDS.SCALE) / CLOUDS.SCALE);
-      U.cAmt.value = clouds.some(c => c.visible) ? 1 : 0;
+      U.cAmt.value = clouds.some(c => c.visible) ? Math.max(wet, 1 - nightK) : 0;   // (a clear night has no cloud: the stars; rain keeps it overcast)
       // the horizon haze and the distance fog in the horizon's colour
       mist.material.color.copy(U.low.value).lerp(white, .2);
       scene.fog.color.copy(U.low.value);

@@ -18,11 +18,13 @@
       return this.chans[ch] || this.chans.sfx;
     },
     // a slider's 0..100 as a gain: squared, so the low end of the slider is as fine as the ears are
+    // the whole game a little under full scale (about 5 dB): at 100% it was too loud next to other tabs
+    MASTER: .55,
     level: k => { const v = prefs.vol && prefs.vol[k] != null ? +prefs.vol[k] : 100; return Math.pow(Math.max(0, Math.min(100, v)) / 100, 2); },
     applyVol() {
       if (!this.chans) return;
       const t = this.ctx.currentTime;
-      for (const k of ['all', ...VOL_CH]) this.chans[k].gain.setTargetAtTime(this.level(k), t, .03);
+      for (const k of ['all', ...VOL_CH]) this.chans[k].gain.setTargetAtTime(this.level(k) * (k === 'all' ? this.MASTER : 1), t, .03);
     },
     init() {
       if (this.ctx) return;

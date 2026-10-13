@@ -1190,6 +1190,20 @@ the wind; they thin out below about 11 degrees into the haze, take 050's cloud c
 water and cutscenes hide those). 050's 14 swirl cloud sprites are only drawn with the style off
 (`material.visible`): as screen-aligned sprites they turned with the view. The
 moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
+The stars (`public/js/052-stars.js`, any style): `public/data/sky.json` holds every star to
+magnitude 5.6 (ra, dec in degrees J2000, magnitude, B-V; from XHIP via d3-celestial, BSD:
+`public/data/SKY-LICENSE.txt`) and the 12 zodiac figures; drawn as one Points (size and brightness
+from magnitude, colour from B-V, a twinkle, dimmed near the horizon) plus LineSegments and name
+sprites (`prefs.starLines`), in a group centred on the camera whose matrix is the sky's turn. The
+astronomy: the island is on the equator (east +x, north -z, so the celestial pole is on the -z
+horizon); `sunAt(day, t)` puts the sun at ecliptic longitude L0 + 360 * (day + t) / YEAR (96 days, 226
+degrees at day 0, where the old fixed tilt had it) and gives its declination and right ascension;
+sidereal time = the sun's RA + its hour angle ((t - .5) turns); a body at hour angle H and
+declination d is at (-cos d sin H, cos d cos H, -sin d). 390 takes the sun's (and the opposite
+moon's) direction from `sunAt`, so its noon height follows the seasons. Stars show with the dark
+(`-sunDir.y`), not in rain, storms, caves or the cinematic's underwater; with no depth written the
+ink pass and the painted filter still treat them as sky. The painted dome (051) darkens at night
+and its cloud layer clears on clear nights (`cAmt`), staying in rain.
 The sea (`public/js/139-painted-sea.js`, same flag and pref) chains onto `seaMat.onBeforeCompile`
 (after 135's cave cut-out) and, at `wOn`, repaints the toon result: colour from the water's depth
 (a 128x128 map at 3 m round the camera of `heightAt` below sea level, 0-8 m, double-buffered and
