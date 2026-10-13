@@ -154,7 +154,7 @@
   $('resetKeys').addEventListener('click', () => { prefs.binds = { ...DEFAULT_BINDS }; waitingBind = null; savePrefs(); renderBinds(); });
   $('sens').addEventListener('input', e => { prefs.sens = +e.target.value; savePrefs(); });
   $('invertY').addEventListener('change', e => { prefs.invertY = e.target.checked; savePrefs(); });
-  $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); applyQuality(); });
+  $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); autoLow = false; applyQuality(); });   // (Auto picked again: it may try full graphics again)
   $('painted').addEventListener('change', e => { prefs.painted = e.target.checked; savePrefs(); });   // (the painted style, 031)
   $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); renderVolumes(); });
   $('resume').addEventListener('click', closePanels);
