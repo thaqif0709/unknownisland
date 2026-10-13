@@ -1199,8 +1199,9 @@ astronomy: the island is on the equator (east +x, north -z, so the celestial pol
 horizon); `sunAt(day, t)` puts the sun at ecliptic longitude L0 + 360 * (day + t) / YEAR (96 days, 226
 degrees at day 0, where the old fixed tilt had it) and gives its declination and right ascension;
 sidereal time = the sun's RA + its hour angle ((t - .5) turns); a body at hour angle H and
-declination d is at (-cos d sin H, cos d cos H, -sin d). 390 takes the sun's (and the opposite
-moon's) direction from `sunAt`, so its noon height follows the seasons. Stars show with the dark
+declination d is at (-cos d sin H, cos d cos H, -sin d). 390 takes the sun's direction from `sunAt`
+and the moon's from `moonAt` (ahead of the sun by its phase, `WG.moonPhase`: new beside it, full opposite;
+with both down the night light comes from overhead, `upLight`), so its noon height follows the seasons. Stars show with the dark
 (`-sunDir.y`), not in rain, storms, caves or the cinematic's underwater; with no depth written the
 ink pass and the painted filter still treat them as sky. The painted dome (051) darkens at night
 and its cloud layer clears on clear nights (`cAmt`), staying in rain.

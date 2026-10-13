@@ -4,6 +4,7 @@
   let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false, frameNo = 0;
   const inGame = () => state === 'play' || state === 'dead';
 
+  const upLight = new THREE.Vector3(0, 1, .25).normalize();   // (night light with the moon down: 390 tick)
   function tick() {
     const raw = clock.getDelta(), dt = Math.min(raw, .05); elapsed += dt;
     if (window.__dbg) renderer.info.reset();
@@ -39,8 +40,9 @@
     // equator it always rises due east and sets due west, a little north or south of overhead at noon)
     const dec = UI.stars ? UI.stars.sunAt(day, t).dec : -Math.atan(SUN_TILT), cd = Math.cos(dec);
     sunDir.set(cd * Math.cos(ang), cd * Math.sin(ang), -Math.sin(dec));
-    moonDir.set(-cd * Math.cos(ang), -cd * Math.sin(ang), Math.sin(dec));
-    const lightDir = sunDir.y > -.05 ? sunDir : moonDir;   // shadows follow whichever is up
+    if (UI.stars) { const m = UI.stars.moonAt(day, t); UI.stars.dirOf(m.ra, m.dec, UI.stars.lstAt(day, t), moonDir); }   // (where its phase puts it: 052)
+    else moonDir.set(-cd * Math.cos(ang), -cd * Math.sin(ang), Math.sin(dec));
+    const lightDir = sunDir.y > -.05 ? sunDir : moonDir.y > .05 ? moonDir : upLight;   // shadows follow whichever is up (with neither, from overhead)
     sun.position.set(px + lightDir.x * 50, Math.max(lightDir.y, .12) * 50, pz + lightDir.z * 50);
     sun.target.position.set(px, 0, pz);
     // the sun and moon sit just inside the camera's far limit (2 km with the far view), so far-off

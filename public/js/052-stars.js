@@ -7,7 +7,8 @@
   // east and sets in the west. A year is YEAR days (twelve moon cycles of 8: a month per sign): the
   // sun moves along the ecliptic through the zodiac, its height at noon changing with the season
   // (390 takes the sun's path from sunAt), and the stars turn with it at the sidereal rate, so the
-  // constellation behind the sun is hidden by day and the one opposite is high at midnight. Day 0
+  // constellation behind the sun is hidden by day and the one opposite is high at midnight. The moon
+  // goes round with its phase (moonAt): new beside the sun, full opposite it. Day 0
   // puts the sun where it always stood (17 degrees south of overhead, ecliptic longitude L0).
   // Drawn after the sky dome and before anything else, with no depth written, so the painted filter
   // and the ink pass still see open sky round them (031, 020). They fade in as the sun goes down,
@@ -17,6 +18,13 @@
     // the sun on the ecliptic (longitude), as right ascension and declination, at day d, time tt
     function sunAt(d, tt) {
       const lam = L0 + 2 * Math.PI * ((d || 0) + tt) / YEAR;
+      return { lam, dec: Math.asin(Math.sin(OBLIQ) * Math.sin(lam)), ra: Math.atan2(Math.cos(OBLIQ) * Math.sin(lam), Math.cos(lam)) };
+    }
+    // the moon: on the ecliptic (its 5-degree tilt left out), ahead of the sun by its phase (WG.moonPhase:
+    // 0 new, 4 full, a phase a day), moving on through the day as it does: right beside the sun when
+    // new, a crescent low in the west after sunset, high at sunset at first quarter, opposite when full
+    function moonAt(d, tt) {
+      const s = sunAt(d, tt), lam = s.lam + 2 * Math.PI * (WG.moonPhase(d || 0) + tt) / RULES.MOON_CYCLE;
       return { lam, dec: Math.asin(Math.sin(OBLIQ) * Math.sin(lam)), ra: Math.atan2(Math.cos(OBLIQ) * Math.sin(lam), Math.cos(lam)) };
     }
     // the sky's turn: local sidereal time is the sun's right ascension plus its hour angle (noon: 0)
@@ -95,6 +103,6 @@
       M.set(-s * R, c * R, 0, camera.position.x, c * R, s * R, 0, camera.position.y, 0, 0, -R, camera.position.z, 0, 0, 0, 1);
       group.matrix.copy(M); group.matrixWorldNeedsUpdate = true;
     });
-    return { sunAt, lstAt, dirOf, YEAR, get visible() { return group.visible; }, get vis() { return U.uVis.value; } };
+    return { sunAt, moonAt, lstAt, dirOf, YEAR, get visible() { return group.visible; }, get vis() { return U.uVis.value; } };
   })();
   UI.stars = STARS;

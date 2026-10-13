@@ -18,8 +18,8 @@
       return this.chans[ch] || this.chans.sfx;
     },
     // a slider's 0..100 as a gain: squared, so the low end of the slider is as fine as the ears are
-    // the whole game a little under full scale (about 5 dB): at 100% it was too loud next to other tabs
-    MASTER: .55,
+    // the whole game well under full scale (about 10 dB): at 100% it was too loud next to other tabs
+    MASTER: .32,
     level: k => { const v = prefs.vol && prefs.vol[k] != null ? +prefs.vol[k] : 100; return Math.pow(Math.max(0, Math.min(100, v)) / 100, 2); },
     applyVol() {
       if (!this.chans) return;
