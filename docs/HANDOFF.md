@@ -1427,6 +1427,18 @@ Tests: `tests/server/combat2.test.js`.
   `FADE` m. `mobhit` drops it at once; a pale trail eases down after. `UI.mobBars` for tests.
 Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
 
+## Taking a fire apart (flag `firetake`)
+- Server `fires.js` `takeFire` (message `takefire`): the builder (`f.builtBy`, now also set on new
+  fires in memory; loaded fires already had it) or an admin; never an `eternal` (village) fire.
+  Removes it like the fog does in lanterns.js (a bucket on it to a sack, `deleteFire`, `unfire`),
+  clears any online frog's checkpoint on it, and gives back `FIRES[kind].back`. `fireView` now
+  carries `by` (and `eternal`).
+- Browser `141-fire-take.js`: E on one of your fires waits (UI.acts) to tell a tap (fed, as
+  before, on release) from a hold (`HOLD` .9 s, a ring by the crosshair: sends `takefire`). Only a
+  key press starts the hold (a capture-phase keydown), so the phone's E button still just feeds it.
+  The fire's prompt adds "hold E to take it apart" (230-actions.js).
+Tests: `tests/server/firetake.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

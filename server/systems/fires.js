@@ -1,10 +1,10 @@
 // Fires: what clients see of them, and tending them.
 const WG = require('../shared/world-gen');
 const { RULES, FIRES } = WG;
-const { r2, REACH_SLACK } = require('./util');
+const { r2, REACH_SLACK, isAdmin, costText } = require('./util');
 
 const methods = {
-  fireView(f) { return { id: f.id, x: f.x, z: f.z, fuel: r2(f.fuel), kind: f.kind, pot: this.potView(f) }; },
+  fireView(f) { return { id: f.id, x: f.x, z: f.z, fuel: r2(f.fuel), kind: f.kind, pot: this.potView(f), by: f.builtBy ?? null, ...(f.eternal ? { eternal: 1 } : {}) }; },
   potView(f) { return f.pot ? { mat: f.pot.mat, left: r2(f.pot.left) } : null; },
 
   // Adding wood to a fire, or lifting a finished bucket off it.
@@ -29,6 +29,34 @@ const methods = {
     this.sendMe(p);
     return say('The fire flares up.');
   },
+
+  // Taking a fire apart (flag firetake): only the frog who built it (or an admin), never the
+  // village's fire. Its stones come back (FIRES[kind].back), a bucket on it is left in a sack, and
+  // anyone whose hearth it was wakes somewhere else now.
+  async takeFire(p, id) {
+    const say = msg => this.send(p, { t: 'toast', msg });
+    if (!WG.feature('firetake') || p.dead || p.under) return;
+    const f = this.fires.find(f => f.id === id);
+    if (!f || Math.hypot(f.x - p.x, f.z - p.z) - 0.6 > RULES.REACH + REACH_SLACK) return;
+    const name = f.kind === 'hearth' ? 'hearth' : 'campfire';
+    if (f.eternal) return say('The village fire stays. It never goes out.');
+    if (f.builtBy !== p.id && !isAdmin(p)) return say(`Someone else built this ${name}. Only they can take it apart.`);
+    this.fires = this.fires.filter(x => x !== f);
+    if (f.pot) this.sackAt(f.x, f.z, { buckets: [this.potToBucket(f.pot)] });
+    this.store.deleteFire(f.id).catch(e => console.error('[island] could not delete fire', e.message));
+    this.broadcast({ t: 'unfire', id: f.id });
+    for (const q of this.players.values()) if (q.checkpoint === f.id) { q.checkpoint = null; this.broadcast({ t: 'checkpoint', id: q.id, fire: null }); if (q !== p) this.send(q, { t: 'toast', msg: 'Your hearth was taken apart. You will wake somewhere else now.' }); }
+    const back = (FIRES[f.kind] || FIRES.campfire).back || {};
+    this.gain(p, back);
+    this.fx(p, 'swing');
+    this.sendMe(p);
+    say(`You take the ${name} apart${Object.keys(back).length ? ` and get back ${costText(back)}` : ''}.`);
+  },
 };
 
-module.exports = { methods };
+// Messages from the client this system answers.
+const messages = {
+  takefire(p, msg) { return this.takeFire(p, +msg.id); },
+};
+
+module.exports = { methods, messages };

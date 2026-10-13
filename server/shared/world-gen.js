@@ -183,6 +183,7 @@
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
       weaponguard: true, // the guard (combat2) is raised with a sword, the spear or the club only, held up across the blow (WG.guardsWith; the block pose in 392-combat2 and 391); not with bare fists, a torch, a sling or a bow
+      firetake: true,    // hold E on a fire you built to take it apart: its stones (and the hearth's clay) back, a bucket on it left in a sack, never the village fire (fires.js takeFire, 141-fire-take.js)
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
       mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down; the Crawler claws up close and its lunge is a red blow; the Hung's drop is red and once down it swipes; the Leaning strike between gusts (server/mobs/fight.js)
@@ -904,8 +905,9 @@
   // Fire types: warmth radius, how fast they burn (1 = one fuel per second), fuel.
   const FIRES = {
     // burn is fuel per real second (scaled to the 20-minute day: a fresh campfire lasts most of a night)
-    campfire: { warm: 5.5, burn: 0.2, start: 110, add: 55, max: 200 },
-    hearth: { warm: 8, burn: 0.1, start: 160, add: 70, max: 300 },
+    // back: what you get back when you take it apart (flag firetake: hold E on a fire you built)
+    campfire: { warm: 5.5, burn: 0.2, start: 110, add: 55, max: 200, back: { stone: 3 } },
+    hearth: { warm: 8, burn: 0.1, start: 160, add: 70, max: 300, back: { stone: 4, clay: 2 } },
   };
 
   const isNight = t => t < 0.22 || t >= 0.8;
