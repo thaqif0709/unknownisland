@@ -1348,6 +1348,12 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   raise over the frog's pose each frame (mine and friends', from `guard`/`cfx`/`burst` messages);
   391-first-person-hands2 blends `GUARD_R`/`PARRY_R`/`BREAK_R`/`LANTERN_R` (mirrored left) from
   `UI.c2Pose()`. `__dbg.c2hold` holds a pose still for checking.
+- The guard needs a sword, the spear or the club in hand with flag `weaponguard` (`WG.guardsWith`,
+  checked by the client's `UI.guardsNow()` and the server's `guard`). Its pose then holds the weapon:
+  third person, both fists out at the chest (`WGUARD` in 392-combat2) and the held item turned about
+  the forearm so the blade lies across (`bladeTwist`, restored as the guard drops or a swing starts);
+  first person, `WG_FP` in 391 (`WGUARD_R`/`WGUARD_L`, the blade across the view between the arms).
+  `UI.wguard` and `UI.fpGuard` tune them live.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white

@@ -21,7 +21,15 @@ async function fighter(prefix) {
   c.send({ t: 'pos', x: at.x, z: at.z, face: 0, moving: false, sprint: false, cam: 0 });
   await sleep(150);
   await c.test('set', { health: 100, energy: 100 });
+  await swordInHand(c);
   return { c, at };
+}
+// (a sword in hand: the guard is raised with a weapon only, flag weaponguard)
+async function swordInHand(c) {
+  await c.test('give', { inv: { sword_wood: 1 } });
+  await c.settle();
+  c.send({ t: 'select', slot: c.me.slots.findIndex(s => s && s.k === 'sword_wood') });
+  await sleep(100);
 }
 const spawn = async (c, kind, x, z) => (await c.test('spawn', { kind, x, z })).mob;
 // the next blow a dummy telegraphs at you, and how long until it lands

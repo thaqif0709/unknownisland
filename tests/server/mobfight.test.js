@@ -54,6 +54,10 @@ test('watched, a Stilled close by still comes on, winds up, and strikes for dama
 
 test('guarded, its blow costs energy instead; the third attack is a red grab that knocks you down', async () => {
   const { c, at } = await standOff('fightB', { x: WG.SPAWN.x + 30, z: WG.SPAWN.z - 30 });
+  await c.test('give', { inv: { sword_wood: 1 } });   // (the guard is raised with a weapon only, flag weaponguard)
+  await c.settle();
+  c.send({ t: 'select', slot: c.me.slots.findIndex(s => s && s.k === 'sword_wood') });
+  await sleep(100);
   const { mob } = await c.test('spawn', { kind: 'stilled', x: at.x, z: at.z + 1.5, opts: { face: Math.PI } });
   c.send({ t: 'guard', on: true });
   const tells = [];
