@@ -1181,9 +1181,14 @@ The sky (`public/js/051-painted-sky.js`, same flag and pref): a dome (sphere sca
 `camera.far`, following the camera, drawn first with no depth test or write, so the ink pass still
 sees open sky) graded top/mid/low from 320's `skyCol` and `sunCol` each frame (HSL: deeper and more
 saturated overhead, the horizon toward the sun's colour, peach round t .27 and .73), with the sun
-as a glow in it (050's inked sun disc and rays hidden). 050's 14 swirl clouds swap to the gallery's
-painted cumulus (`paintCloud`, 512x384, five pictures painted one a frame once the style is on; the
-sprite grows 1.6-2.1x and sits on its base, `center` .5,.2), tinted warm at sunrise and sunset. The
+as a glow in it (050's inked sun disc and rays hidden). The clouds are painted in the dome
+itself: per sky pixel, where its direction meets a sheet `CLOUDS.H` m above the camera, two reads
+of a 128x128 tiling noise picture (made once in JS) give the cover (`cCover`, lower in rain and
+storms), a third read towards the sun lights them; `cOff` carries the camera's x/z (parallax) and
+the wind; they thin out below about 11 degrees into the haze, take 050's cloud colour (`cLit`, and
+`cShade` towards the sky's mid colour), and show only while 050's clouds would (`cAmt`: caves, under
+water and cutscenes hide those). 050's 14 swirl cloud sprites are only drawn with the style off
+(`material.visible`): as screen-aligned sprites they turned with the view. The
 moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
 The sea (`public/js/139-painted-sea.js`, same flag and pref) chains onto `seaMat.onBeforeCompile`
 (after 135's cave cut-out) and, at `wOn`, repaints the toon result: colour from the water's depth
