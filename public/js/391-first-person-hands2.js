@@ -122,6 +122,8 @@
   let WGUARD_R = null, WGUARD_L = null, WPARRY_R = null, WPARRY_L = null, wgBuilt = '';
   const wgPoses = () => { const k = JSON.stringify(WG_FP); if (k !== wgBuilt) { wgBuilt = k; WGUARD_R = P(...WG_FP.r); WGUARD_L = P(...WG_FP.l); WPARRY_R = P(...WG_FP.pr); WPARRY_L = P(...WG_FP.pl); } };
   UI.fpGuard = WG_FP;
+  const ROLL_R = P([.14, -.14, -.5], [-.4, 1, .2], [-1, -.25, .15], .95), ROLL_L = P([-.12, -.13, -.48], [.3, 1, .1], [.2, 0, 1], .5);   // (rolling with a weapon: tucked in low)
+  UI.fpRoll = { R: ROLL_R, L: ROLL_L };
   const c2Q = new THREE.Quaternion(), c2P = new THREE.Vector3();
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
@@ -359,6 +361,16 @@
       R.root.position.lerp(c2P.copy(W.p).add(_x.set(lx + tr, -ly + tr, 0)), k);
       R.root.quaternion.slerp(quatOf(W, 1, c2Q), k);
       if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (W.w || 0) * WRIST * k;
+    }
+    // rolling with a weapon (392-combat.js, UI.rollK 0..1..0): both hands pulled in low, the blade
+    // tucked flat across under the view so it doesn't swing about, the view dipping with the tumble
+    const rk = UI.rollK && heldKey && (WG.ITEM_INFO[heldKey] || {}).kind === 'weapon' ? UI.rollK() : 0;
+    if (rk > .002) {
+      const k = E.inOutSine(rk);
+      for (const [H, s, pose] of [[R, 1, ROLL_R], [Lh, -1, ROLL_L]]) {
+        H.root.position.lerp(c2P.copy(pose.p).add(_x.set(lx, -ly - .06 * k, 0)), k);
+        H.root.quaternion.slerp(quatOf(pose, s, c2Q), k);
+      }
     }
     // Read the Tide (392-combat2.js): the guard, a parry, a broken guard, the lantern burst
     const cp = UI.c2Pose && WG.feature('combat2') ? UI.c2Pose() : null;

@@ -36,6 +36,8 @@
   const heavyArc = heavyRing.querySelector('.fg');
   UI.heavyCharge = () => (attackAt < 0 ? 0 : Math.min(1, Math.max(0, ((performance.now() - attackAt) / 1000 - .12) / (K().HEAVY.HOLD - .12))));
   let roll = null;          // { t, dx, dz } while rolling
+  const rollBump = u => (u <= 0 || u >= 1 ? 0 : Math.min(1, Math.sin(Math.PI * u) * 1.6));   // (tucked in fast, held, let go at the end)
+  UI.rollK = () => (roll ? rollBump(roll.t / K().DODGE.TIME) : 0);
   let lastSprintTap = 0, lastRollAt = -1e9;
   let downedEnd = 0;        // performance.now() when I come to, 0 when I'm not down
   const downedOthers = new Map();   // id -> performance.now() they come to
@@ -209,11 +211,11 @@
       roll.t += dt;
       const nx = px + roll.dx * sp * dt, nz = pz + roll.dz * sp * dt;
       if ((myCave || heightAt(nx, nz) > -1) && !veilBlocks(nx, nz) && caveStep(nx, nz).k !== 'block') { px = nx; pz = nz; }
-      if (hero) hero.root.rotation.x = Math.min(1, roll.t / D.TIME) * Math.PI * 2;
-      if (roll.t >= D.TIME) { roll = null; if (hero) hero.root.rotation.x = 0; }
+      if (hero) { hero.root.rotation.x = Math.min(1, roll.t / D.TIME) * Math.PI * 2; hero.rollK = rollBump(roll.t / D.TIME); }   // (rollK: tucked round a weapon, 120's pose)
+      if (roll.t >= D.TIME) { roll = null; if (hero) { hero.root.rotation.x = 0; hero.rollK = 0; } }
     }
     remotes.forEach((r, id) => {
-      if (r.rollT != null) { r.rollT += dt; r.av.root.rotation.x = Math.min(1, r.rollT / K().DODGE.TIME) * Math.PI * 2; if (r.rollT >= K().DODGE.TIME) { r.rollT = null; r.av.root.rotation.x = 0; } }
+      if (r.rollT != null) { r.rollT += dt; r.av.root.rotation.x = Math.min(1, r.rollT / K().DODGE.TIME) * Math.PI * 2; r.av.rollK = rollBump(r.rollT / K().DODGE.TIME); if (r.rollT >= K().DODGE.TIME) { r.rollT = null; r.av.root.rotation.x = 0; r.av.rollK = 0; } }
       const until = downedOthers.get(id);
       if (until && now < until) r.av.root.rotation.x = -1.45;   // lying where they fell
     });
