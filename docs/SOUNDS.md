@@ -23,10 +23,12 @@ clips stays silent, so the game never breaks for a missing sound.
 | Name | When it plays | Kind | Notes |
 |---|---|---|---|
 | ✅ `amb-landing` | The Landing (the starting island); softer at night | Loop, 1–3 min | In: from Thaqif's recording, looped |
-| `amb-landing-night` | The Landing at night | Loop, 1–3 min | Quieter: insects, frogs, sea |
-| ★ `waves` | Near the shore, louder the closer you are | Loop, 20–60 s | Small waves on sand |
+| ✅ `amb-day` | On land by day (anywhere; softer in the Teeth) | Loop, 90 s | In: Thaqif's day_ambiance, looped, mono |
+| ✅ `amb-night` | On land at night | Loop, 90 s | In: Thaqif's night_ambiance, looped, mono |
+| ✅ `waves` | Near the shore, louder the more sea there is round you | Loop, 90 s | In: Thaqif's beach_ambiance, looped, mono |
 | `wind` | High up and out in the open | Loop, 30–60 s | Soft |
-| ★ `rain` | Rain and storms | Loop, 30–60 s | |
+| ✅ `rain` | Rain and storms (muffled indoors) | Loop, 90 s | In: Thaqif's rain, 90 s of it, looped, mono |
+| ✅ `storm` | Thunderstorms, over the rain | Loop, 60 s | In: Thaqif's thunderstorms, looped, mono |
 | `thunder` | Storms, now and then | Once, 3 takes | Far and near |
 | `fog-storm` | Fog storms | Loop, 30–60 s | Muffled, eerie wind |
 | ★ `fire` | Near a lit fire or hearth | Loop, 10–30 s | Crackle |

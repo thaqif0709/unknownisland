@@ -1,9 +1,14 @@
   // ================= Recorded sounds and ambience (UI-12) =================
   // Clips dropped into public/sfx/<name>/ (docs/SOUNDS.md lists the names) are found by name:
   // /api/sfx says which folders hold which files. Sound.loop(name) gives a looping track whose
-  // volume is eased towards what you set (0..1); a name with no recording stays silent.
-  // The ambience below picks the loops for where you are: for now the Landing's own background
-  // (`amb-landing`), quieter at night, gone in caves and away from the Landing.
+  // volume is eased towards what you set (0..1); a name with no recording stays silent. `to` is
+  // where it plays: a volume channel (350's Sound.out, 'amb' unless said) or a node of its own.
+  // Below: the Landing's background music (`amb-landing`), quieter at night, gone in caves and away
+  // from the Landing; and the ambience (the 'env' slider), mixed from where you are, the hour and
+  // the weather: `amb-day` and `amb-night` on land, `waves` louder the more sea there is round you,
+  // `rain` in rain and storms and `storm` over it in storms; all muffled indoors (a low-pass, B4)
+  // and gone in caves. A loop is only fetched the first time it's wanted (rain only once it rains):
+  // each one decoded is some 15 MB of memory.
   const clipList = fetch('/api/sfx').then(r => r.json()).catch(() => ({}));
   const buffers = new Map();   // name -> Promise<AudioBuffer[]>
   function clipBuffers(name) {
@@ -13,11 +18,11 @@
     return buffers.get(name);
   }
   const loops = new Map();   // name -> { gain, want, src }
-  Sound.loop = function (name) {
+  Sound.loop = function (name, to = 'amb') {
     let l = loops.get(name);
     if (l || !this.ctx) return l || null;
     const c = this.ctx, gain = c.createGain();
-    gain.gain.value = 0; gain.connect(this.out('amb'));
+    gain.gain.value = 0; gain.connect(typeof to === 'string' ? this.out(to) : to);
     l = { gain, want: 0, src: null };
     loops.set(name, l);
     clipBuffers(name).then(bs => {
@@ -54,7 +59,41 @@
     const l = Sound.loop('amb-landing');
     const duck = UI.musicDuck ? UI.musicDuck() : 0;   // (quieter, to nothing, as you get close to someone playing the piano: 400-music.js)
     if (l) l.want = landing ? AMB.LANDING * (1 - (1 - AMB.NIGHT) * WG.nightFactor(t)) * (1 - duck) : 0;
+    ambience(dt, playing, duck);
     easeLoops(dt);
   });
+
+  // ---- the ambience ----
+  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, INDOORS: .45, MUFFLE: 700, HIGH: 25 };
+  let envBus = null, seaNear = 0, seaAt = 0;
+  // How much sea there is round you (0..1): sixteen spots at 12 and 28 m, looked at twice a second.
+  function seaAround() {
+    let n = 0;
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; for (const r of [12, 28]) if (heightAt(px + Math.sin(a) * r, pz + Math.cos(a) * r) < 0) n++; }
+    return n / 16;
+  }
+  function ambience(dt, playing, duck) {
+    const c = Sound.ctx;
+    if (!envBus) { envBus = c.createBiquadFilter(); envBus.type = 'lowpass'; envBus.frequency.value = 20000; envBus.Q.value = .5; envBus.connect(Sound.out('env')); }
+    const out = playing && !myCave && !(Cut.on && Cut.under > .5);
+    if ((seaAt -= dt) <= 0) { seaAt = .5; seaNear = out ? seaAround() : 0; }
+    const night = WG.nightFactor(t), high = clamp((heightAt(px, pz) - 6) / ENV.HIGH, 0, 1), cold = WG.regionAt(px, pz) === 'teeth' ? .4 : 1;
+    const land = 1 - seaNear * .6, inside = !!(stats && stats.indoors), wet = !!env.rain || !!env.storm, keep = 1 - duck * .5;
+    const want = {
+      'amb-day': ENV.DAY * (1 - night) * land * cold,
+      'amb-night': ENV.NIGHT * night * land * cold,
+      waves: ENV.WAVES * Math.min(1, seaNear * 1.8) * (1 - high),
+      rain: wet ? ENV.RAIN : 0,
+      storm: env.storm ? ENV.STORM : 0,
+    };
+    for (const [name, v0] of Object.entries(want)) {
+      const v = out ? v0 * keep * (inside ? ENV.INDOORS : 1) : 0;
+      const l = loops.get(name) || (v > .01 ? Sound.loop(name, envBus) : null);   // (fetched the first time it's wanted)
+      if (l) l.want = v;
+    }
+    // indoors the outside comes through the walls: muffled
+    const f = inside ? ENV.MUFFLE : 20000;
+    envBus.frequency.value += (f - envBus.frequency.value) * Math.min(1, dt * 2);
+  }
   if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })),
     vol: Sound.chans ? Object.fromEntries(Object.entries(Sound.chans).map(([k, g]) => [k, +g.gain.value.toFixed(3)])) : null });

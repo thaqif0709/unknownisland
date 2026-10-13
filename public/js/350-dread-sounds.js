@@ -1,9 +1,10 @@
   // ================= Dread: sounds =================
   // Faint footsteps behind you and whispers, made from filtered noise.
-  // Every sound goes out through one of three volume channels, all through the master (Settings,
-  // Sound): Sound.out('amb') the background (the island's recorded loops), 'music' (Reed, the piano,
-  // instruments in hand), 'sfx' everything else. prefs.vol holds the four sliders, 0..100.
-  const VOL_CH = ['amb', 'music', 'sfx'];
+  // Every sound goes out through one of four volume channels, all through the master (Settings,
+  // Sound): Sound.out('amb') the background music (the Landing's recorded loop), 'env' the ambience
+  // (waves, day and night sounds, rain, storms: 355), 'music' (Reed, the piano, instruments in
+  // hand), 'sfx' everything else. prefs.vol holds the five sliders, 0..100.
+  const VOL_CH = ['amb', 'env', 'music', 'sfx'];
   const Sound = {
     ctx: null, noise: null, next: 8, chans: null,
     out(ch) {

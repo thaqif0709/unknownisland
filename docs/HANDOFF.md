@@ -1525,8 +1525,13 @@ To test against Postgres, create a database from `db/schema.sql` and set
 
 Sounds (UI-12): `docs/SOUNDS.md` lists every sound the game wants, by name, with when each plays.
 Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sound.loop(name)` in
-`public/js/355-recorded-sounds.js` plays a loop, and its ambience plays `amb-landing` on the
-Landing, softer at night, off in caves and away from it); besides that, only the dread sounds, the bell, the call and the
+`public/js/355-recorded-sounds.js` plays a loop, into a volume channel or a node of its own, and
+plays `amb-landing` on the Landing, softer at night, off in caves and away from it). The ambience
+(`ambience()` there, the `env` channel and its Ambience slider) mixes `amb-day`/`amb-night` by
+`nightFactor` on land, `waves` by how much of sixteen spots round you (12 and 28 m) are sea, `rain` in
+rain or storms and `storm` in storms, all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
+indoors) and silent in caves and the cinematic's underwater; a loop is fetched the first time
+it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
 Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fixed-size sheet
 (`.craft`): recipe icons by kind (`CRAFT_CATS`; a recipe's kind is `CRAFT_OF[id]` or worked out

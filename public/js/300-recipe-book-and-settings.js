@@ -136,7 +136,7 @@
     $('sounds').checked = prefs.sounds !== false;
     renderVolumes();
   }
-  function renderVolumes() {   // the four volume sliders (350: Sound.out); dimmed while sound is off
+  function renderVolumes() {   // the five volume sliders (350: Sound.out); dimmed while sound is off
     document.querySelectorAll('#volumes [data-vol]').forEach(r => { r.value = prefs.vol[r.dataset.vol]; r.nextElementSibling.textContent = r.value + '%'; });
     $('volumes').classList.toggle('dim', prefs.sounds === false);
   }
