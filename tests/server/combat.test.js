@@ -242,3 +242,20 @@ test('(armedonly) a tool in hand does not fight: no blow, no guard; a weapon doe
   const hits = await swing(c);
   assert.deepEqual(hits.map(h => h.id), [d.id], 'a sword hits');
 });
+
+test('(weaponguard) bare fists raise no guard; a sword does', async () => {
+  const { c, at } = await fighter('wguard');
+  await spawn(c, 'dummy', at.x, at.z + 1.4);
+  const raised = () => c.next(m => m.t === 'cfx' && m.k === 'block' && m.p === c.id, { timeout: 3000 }).then(() => true, () => false);
+  await c.test('set', { health: 100, energy: 100 });
+  let blocked = raised();
+  c.send({ t: 'guard', on: true });
+  assert.equal(await blocked, false, 'fists: the dummy’s blow lands');
+  c.send({ t: 'guard', on: false });
+  await hold(c, 'sword_wood');
+  await c.test('set', { health: 100, energy: 100 });
+  blocked = raised();
+  c.send({ t: 'guard', on: true });
+  assert.equal(await blocked, true, 'a sword: blocked');
+  c.send({ t: 'guard', on: false });
+});

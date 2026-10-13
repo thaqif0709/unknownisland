@@ -166,6 +166,7 @@
       intro2: true,      // the opening cinematic (60 s, no words): waking on a raft at sea, something beneath, the Veil underwater, waking on the beach, the island from the air, footprints and the bell (361-intro-cinematic.js); off: the first intro (360)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
+      weaponguard: true, // the guard (combat2) is raised with a sword, the spear or the club only, held up across the blow (WG.guardsWith; the block pose in 392-combat2 and 391); not with bare fists, a torch, a sling or a bow
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
       mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down; the Crawler claws up close and its lunge is a red blow; the Hung's drop is red and once down it swipes; the Leaning strike between gusts (server/mobs/fight.js)
@@ -634,6 +635,10 @@
   // a torch, or nothing (your fists). With flag armedonly a tool (axe, pickaxe, shovel) or anything
   // else in hand can't; without it, everything swings as before.
   const fightsWith = key => !feature('armedonly') || !key || key === 'torch' || (ITEM_INFO[key] || {}).kind === 'weapon';
+  // Can you raise a guard with it (combat2)? With flag weaponguard only a blade or a staff, held up
+  // across the blow: a sword, the spear or the club (not a sling or bow, a torch or bare fists).
+  const BLOCKERS = new Set(['spear', 'club']);
+  const guardsWith = key => feature('weaponguard') ? !!key && (key.startsWith('sword_') || BLOCKERS.has(key)) : fightsWith(key);
 
   // Things that stand in a region's land besides trees, bushes, rocks and ore (C3 and the other
   // region packs): what they start as, how many days until they grow back once used up
@@ -1581,7 +1586,7 @@
   }
 
   const WorldGen = {
-    RULES, ITEMS, ITEM_INFO, itemInfo, fightsWith, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
+    RULES, ITEMS, ITEM_INFO, itemInfo, fightsWith, guardsWith, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
     isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
