@@ -17,8 +17,8 @@
   const BLOCK_TOOLS = { axe: ['axe', 'bronze_axe'], pick: ['pickaxe', 'ironpick', 'bronze_pick'], shovel: ['shovel'] };
 
   function setBlock(c) {
-    const [i, k, j, m, s, r, u, o, pt] = c;
-    blk.set(Blocks.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: pt || 0 });
+    const [i, k, j, m, s, r, u, o, pt, x] = c;
+    blk.set(Blocks.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: pt || 0, cr: (x && x.cr) || null, sh: (x && x.sh) || null });
     markAround(i, j);
   }
   function delBlock(i, k, j) { blk.delete(Blocks.key(i, k, j)); markAround(i, j); }
@@ -36,7 +36,7 @@
     for (let n = 0; n < r; n++) [x0, z0, x1, z1] = [1 - z1, x0, 1 - z0, x1];
     return [Math.min(x0, x1), y0, Math.min(z0, z1), Math.max(x0, x1), y1, Math.max(z0, z1)];
   }
-  function drawBoxes(b, nb) {
+  function drawBoxes(b, nb, at) {
     const mat = Blocks.MATS[b.m], r = ((b.r | 0) % 4 + 4) % 4, out = [], glass = [], glow = [];
     if (b.s === 'block' || b.s === 'slab' || b.s === 'stairs') for (const bx of Blocks.boxes(b)) out.push([...bx, mat.color, true]);
     else if (b.s === 'door') {
@@ -78,8 +78,46 @@
       out.push([.42, 0, .42, .58, .06, .58, DARK], [.47, .06, .47, .53, .62, .53, FRAME_COL]);
       glow.push([.4, .62, .4, .6, .86, .6]);
     }
+    else if (b.s === 'planter') {
+      out.push([0, 0, 0, 1, .55, 1, FRAME_COL], [.06, .55, .06, .94, .6, .94, 0x5A3E2A]);
+    } else if (b.s === 'plot' && at) {
+      const gy = groundAt(at.i + .5, at.j + .5) - at.k;
+      out.push([.04, gy - .03, .04, .96, gy + .04, .96, 0x5A3E2A], [.04, gy + .04, .25, .96, gy + .07, .32, 0x6E4E36], [.04, gy + .04, .68, .96, gy + .07, .75, 0x6E4E36]);
+    }
+    if (b.cr && at) out.push(...cropBoxes(b.cr, b.s === 'planter' ? .6 : groundAt(at.i + .5, at.j + .5) - at.k + .05));
     if (b.p && Blocks.DYES[b.p] != null) for (const bx of out) if (bx[6] !== DARK) bx[6] = Blocks.DYES[b.p];   // (painted, B3)
     return { out, glass, glow };
+  }
+
+  // What grows in a plot or planter (farming, G1), from the soil at height y0: bigger as it grows,
+  // with its fruit or flowers once ripe.
+  const LEAF = 0x5E8A45, LEAF2 = 0x7FAE55;
+  function cropBoxes(cr, y0) {
+    const d = WG.RULES.FARM.CROPS[cr.c]; if (!d) return [];
+    const t = Math.min(1, cr.g / d.days), ripe = cr.g >= d.days, out = [];
+    const b = (x0, y, z0, x1, h, z1, col) => out.push([x0, y0 + y, z0, x1, y0 + y + h, z1, col]);
+    if (cr.c === 'berries') { const w = .12 + .2 * t; b(.5 - w, 0, .5 - w, .5 + w, .15 + .4 * t, .5 + w, LEAF); if (ripe) for (const [x, z] of [[.36, .38], [.6, .42], [.46, .62], [.62, .6]]) b(x, .3, z, x + .07, .07, z + .07, 0xC0392B); }
+    else if (cr.c === 'mint') for (const [x, z] of [[.3, .3], [.6, .35], [.4, .6], [.62, .62]]) b(x, 0, z, x + .1, .08 + .22 * t, z + .1, LEAF2);
+    else if (cr.c === 'garlic') { for (const [x, z] of [[.35, .4], [.55, .45], [.45, .6]]) b(x, 0, z, x + .03, .1 + .35 * t, z + .03, LEAF2); if (ripe) b(.38, 0, .42, .58, .1, .62, 0xEDE6D6); }
+    else if (cr.c === 'taro') { const s = .1 + .25 * t; b(.5 - s, .12 + .2 * t, .3, .5, .03, .7, LEAF); b(.5, .1 + .25 * t, .5 - s, .9, .03, .5 + s, LEAF); b(.47, 0, .47, .53, .12 + .25 * t, .53, LEAF2); }
+    else if (cr.c === 'flax') for (const [x, z] of [[.3, .35], [.5, .3], [.65, .55], [.4, .65]]) { b(x, 0, z, x + .03, .15 + .55 * t, z + .03, LEAF2); if (ripe) b(x - .03, .7, z - .03, x + .06, .06, z + .06, 0x6A8FD8); }
+    else if (cr.c === 'mushroom') for (const [x, z] of [[.3, .35], [.58, .4], [.42, .62]]) { const s = .04 + .08 * t; b(x, 0, z, x + .04, .06 + .08 * t, z + .04, 0xE8DCC4); b(x + .02 - s, .06 + .08 * t, z + .02 - s, x + .02 + s, .05, z + .02 + s, 0x8A5A3C); }
+    else if (cr.c === 'tree') { const h = .25 + 1.1 * t, w = .1 + .3 * t; b(.46, 0, .46, .54, h, .54, 0x6E5040); b(.5 - w, h, .5 - w, .5 + w, w * 1.6, .5 + w, LEAF); }
+    if (!ripe && !cr.w) for (const bx of out) { bx[6] = new THREE.Color(bx[6]).lerp(new THREE.Color(0x9A8A5A), .35).getHex(); }   // (thirsty: a bit dull)
+    return out;
+  }
+  // What stands on a shelf: each thing's own icon, side by side on the top board.
+  const iconTex = new Map();
+  function shelfSprites(b, at) {
+    const r = ((b.r | 0) % 4 + 4) % 4, out = [];
+    (b.sh || []).forEach((key, n) => {
+      if (!iconTex.has(key)) iconTex.set(key, new THREE.TextureLoader().load(itemIcon(key)));
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: iconTex.get(key), transparent: true }));
+      const [x0, , z0, x1, , z1] = spin([.14 + n * .19, 0, .05, .14 + n * .19 + .15, 0, .25], r);
+      sp.position.set(at.i + (x0 + x1) / 2, at.k + .94, at.j + (z0 + z1) / 2); sp.scale.set(.24, .24, 1);
+      out.push(sp);
+    });
+    return out;
   }
 
   // One chunk: a mesh of every block's boxes (faces against a full block left out), and one of glass.
@@ -101,11 +139,11 @@
   }
   function dropChunk(ck) {
     const old = chunkMeshes.get(ck);
-    if (old) { scene.remove(old); old.children.forEach(m => m.geometry.dispose()); chunkMeshes.delete(ck); }
+    if (old) { scene.remove(old); old.children.forEach(m => { if (m.isSprite) m.material.dispose(); else m.geometry.dispose(); }); chunkMeshes.delete(ck); }
   }
   function buildChunk(ck) {
     dropChunk(ck);
-    const pos = [], nor = [], col = [], gp = [], gn = [], lp = [], ln = [];
+    const pos = [], nor = [], col = [], gp = [], gn = [], lp = [], ln = [], sprites = [];
     const face = (i, k, j, bx, n, cs, out, colour) => {
       const v = cs.map(([x, y, z]) => [i + bx[x ? 3 : 0], k + bx[y ? 4 : 1], j + bx[z ? 5 : 2]]);
       for (const q of [0, 1, 2, 0, 2, 3]) { out[0].push(...v[q]); out[1].push(...n); if (out[2]) out[2].push(colour.r, colour.g, colour.b); }
@@ -114,7 +152,8 @@
       const [i, k, j] = key.split(',').map(Number);
       if (Blocks.chunkKey(i, j) !== ck) return;
       const jit = .94 + (((i * 73856093) ^ (k * 19349663) ^ (j * 83492791)) >>> 0) % 100 / 900;
-      const { out, glass, glow } = drawBoxes(b, nbOf(i, k, j));
+      const { out, glass, glow } = drawBoxes(b, nbOf(i, k, j), { i, k, j });
+      if (b.sh && b.sh.length) sprites.push(...shelfSprites(b, { i, k, j }));
       for (const bx of out) {
         for (const [n, cs] of FACES) {
           // a face on the cell's side, against a full block: hidden
@@ -128,11 +167,12 @@
       for (const bx of glass) for (const [n, cs] of FACES) face(i, k, j, bx, n, cs, [gp, gn, null]);
       for (const bx of glow) for (const [n, cs] of FACES) face(i, k, j, bx, n, cs, [lp, ln, null]);
     });
-    if (!pos.length && !gp.length && !lp.length) return;
+    if (!pos.length && !gp.length && !lp.length && !sprites.length) return;
     const grp = new THREE.Group(); grp.userData.chunk = ck;
     if (pos.length) { const mesh = new THREE.Mesh(geoOf(pos, nor, col), blockMat); mesh.castShadow = mesh.receiveShadow = true; grp.add(mesh); }
     if (gp.length) { const gl = new THREE.Mesh(geoOf(gp, gn), glassMat); grp.add(gl); if (typeof noInk !== 'undefined') noInk.add(gl); }
     if (lp.length) grp.add(new THREE.Mesh(geoOf(lp, ln), lampMat));   // (a lamp's flame: lit by itself)
+    for (const sp of sprites) { grp.add(sp); if (typeof noInk !== 'undefined') noInk.add(sp); }
     scene.add(grp); chunkMeshes.set(ck, grp);
   }
 
@@ -216,6 +256,8 @@
 
   // ---- aiming: the ghost and the block you'd break ----
   const heldBlock = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return k ? Blocks.parseItem(k) : null; };
+  // a seed, or a bucket, in hand (farming, G1)
+  const heldFarm = () => { if (!WG.feature('farming')) return null; const k = typeof heldKey === 'function' ? heldKey() : null; if (!k) return null; if (typeof heldBucket === 'function' && heldBucket()) return 'bucket'; return Object.values(WG.RULES.FARM.CROPS).some(d => d.seed === k) ? 'seed' : null; };
   const heldDye = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return k && Blocks.DYES[k] != null ? k : null; };
   const blockTool = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return Object.keys(BLOCK_TOOLS).find(t => BLOCK_TOOLS[t].includes(k)) || null; };
   const ghostOK = new THREE.MeshBasicMaterial({ color: 0x7FD68F, transparent: true, opacity: .38, depthWrite: false });
@@ -239,7 +281,7 @@
 
   function aimNow() {
     aim.place = aim.brk = null; aim.why = '';
-    const it = heldBlock(), tool = blockTool() || heldDye();
+    const it = heldBlock(), tool = blockTool() || heldDye() || heldFarm();
     if (!bOn() || state !== 'play' || panelOpen() || myCave || (!it && !tool)) return;
     // along where the camera looks, from your frog's head (so in third person too it's what's in
     // front of your frog, not something between it and the camera)
@@ -255,6 +297,14 @@
     }
     const inReach = (i, k, j) => Math.hypot(i + .5 - feet.x, k + .5 - (feet.y + 1), j + .5 - feet.z) <= Blocks.REACH + .9;
     if (hit && gt == null && inReach(hit.i, hit.k, hit.j)) aim.brk = { i: hit.i, k: hit.k, j: hit.j };
+    if (!it && blockTool() === 'shovel' && WG.feature('farming') && gt != null) {   // a shovel: dig a plot in the ground there (G1)
+      const x = o.x + dir.x * gt, z = o.z + dir.z * gt, i = Math.floor(x), j = Math.floor(z), k = Blocks.groundLevel(heightAt, i, j);
+      if (!inReach(i, k, j)) return;
+      const cs = Blocks.corners(heightAt, i, j);
+      aim.place = { i, k, j, r: 0, u: 0, s: 'plot', m: 'earth', gy: groundAt(i + .5, j + .5) - k };
+      aim.why = Math.max(...cs) - Math.min(...cs) > WG.RULES.FARM.SLOPE ? 'Too steep to dig a plot here.' : Math.min(...cs) < .2 ? 'Too wet here.' : Blocks.canPlace(blockWorld(feet), i, k, j, 'plot');
+      return;
+    }
     if (!it) return;
     let c = null, u = 0;
     if (hit && gt == null) { c = { i: hit.i + hit.n[0], k: hit.k + hit.n[1], j: hit.j + hit.n[2] }; u = hit.n[1] < 0 ? 1 : hit.n[1] > 0 ? 0 : hit.y > .5 ? 1 : 0; }
@@ -280,10 +330,10 @@
     const p = aim.place, it = heldBlock();
     aimDot.classList.toggle('hidden', !(firstPerson && bOn() && state === 'play' && !panelOpen() && (it || blockTool())));   // (in first person the middle of the screen is where you aim)
     if (p) {
-      const shape = `${p.s}:${p.r}:${p.u}`;
+      const shape = `${p.s}:${p.r}:${p.u}:${p.gy || 0}`;
       if (shape !== ghostShape) {
         ghostShape = shape; ghost.clear();
-        const gb = p.s === 'door' ? [...Blocks.boxes(p), ...Blocks.boxes(p).map(b => [b[0], b[1] + 1, b[2], b[3], b[4] + 1, b[5]])] : Blocks.lookBoxes(p);
+        const gb = p.s === 'plot' ? [[0, p.gy - .02, 0, 1, p.gy + .1, 1]] : p.s === 'door' ? [...Blocks.boxes(p), ...Blocks.boxes(p).map(b => [b[0], b[1] + 1, b[2], b[3], b[4] + 1, b[5]])] : Blocks.lookBoxes(p);
         for (const bx of gb) { const m = new THREE.Mesh(ghostBox, ghostOK); m.position.set(bx[0], bx[1], bx[2]); m.scale.set(bx[3] - bx[0], bx[4] - bx[1], bx[5] - bx[2]); ghost.add(m); }
       }
       ghost.children.forEach(m => { m.material = aim.why ? ghostNo : ghostOK; });
@@ -326,6 +376,7 @@
   stage.addEventListener('pointerdown', e => {
     if (!bOn() || e.pointerType !== 'mouse' || !clickOK(e)) return;
     if (e.button === 2 && heldBlock()) placeIt();
+    else if (e.button === 2 && aim.place && aim.place.s === 'plot') { if (aim.why) toast(aim.why); else net.send({ t: 'plot-dig', i: aim.place.i, j: aim.place.j }); }
     else if (e.button === 0 && (heldBlock() || blockTool()) && !heldDye()) hitIt();
   });
   stage.addEventListener('contextmenu', e => { if (bOn() && heldBlock()) e.preventDefault(); });
@@ -378,6 +429,12 @@
     if (useDoor()) return true;
     const c = nearest('chest', 1.9);
     if (c) { chest.at = c; net.send({ t: 'chest-open', i: c.i, k: c.k, j: c.j }); return true; }
+    const shelf = nearest('shelf', 1.6);
+    if (shelf && !heldFarm()) { net.send({ t: 'shelf-use', i: shelf.i, k: shelf.k, j: shelf.j }); return true; }
+    if (WG.feature('farming')) {   // a plot or a planter: plant, water, harvest, or how it's doing (farming.js)
+      const ab = aim.brk && blkAt(aim.brk.i, aim.brk.k, aim.brk.j), soil = ab && (ab.s === 'plot' || ab.s === 'planter') ? aim.brk : nearest('plot', 1.6) || nearest('planter', 1.6);
+      if (soil) { net.send({ t: 'plot-use', i: soil.i, k: soil.k, j: soil.j }); return true; }
+    }
     const bed = nearest('bed', 1.7);
     if (bed && !(hero && hero.sleeping)) {
       px = bed.i + .5; pz = bed.j + .5;   // (lie down in it)
@@ -484,6 +541,14 @@
       fill('#C08A55', () => g.rect(12, 12, 8, 42)); fill('#C08A55', () => g.rect(44, 12, 8, 42));
       fill('#C08A55', () => g.rect(20, 22, 24, 6)); fill('#C08A55', () => g.rect(20, 38, 24, 6));
     },
+    planter(g, fill) { fill('#8A5E36', () => g.rect(8, 28, 48, 24)); fill('#5A3E2A', () => g.rect(12, 24, 40, 6)); fill('#7FAE55', () => g.rect(28, 12, 4, 13)); fill('#7FAE55', () => g.ellipse(24, 14, 6, 3, -.5, 0, 7)); },
+    berry_pip(g, fill) { for (const [x, y] of [[24, 28], [38, 24], [32, 40], [42, 38]]) fill('#7A3A2A', () => g.ellipse(x, y, 5, 4, .4, 0, 7)); },
+    mint_cutting(g, fill) { fill('#5E8A45', () => g.rect(30, 22, 4, 32)); fill('#7FAE55', () => g.ellipse(24, 22, 8, 5, -.5, 0, 7)); fill('#7FAE55', () => g.ellipse(40, 18, 8, 5, .5, 0, 7)); },
+    garlic_clove(g, fill) { fill('#EDE6D6', () => { g.moveTo(32, 10); g.quadraticCurveTo(50, 36, 40, 52); g.lineTo(24, 52); g.quadraticCurveTo(14, 36, 32, 10); g.closePath(); }); },
+    taro_top(g, fill) { fill('#8A6A88', () => g.ellipse(32, 44, 14, 9, 0, 0, 7)); fill('#5E8A45', () => g.ellipse(24, 22, 10, 6, -.6, 0, 7)); fill('#5E8A45', () => g.ellipse(40, 20, 10, 6, .6, 0, 7)); },
+    flax_seed(g, fill) { for (const [x, y] of [[22, 30], [32, 24], [42, 32], [28, 40], [38, 42]]) fill('#B08A5A', () => g.ellipse(x, y, 4, 6, .5, 0, 7)); },
+    spores(g, fill) { fill('#E8DCC4', () => g.rect(28, 30, 8, 20)); fill('#8A5A3C', () => g.ellipse(32, 28, 16, 9, 0, Math.PI, 0)); },
+    sapling(g, fill) { fill('#6E5040', () => g.rect(29, 28, 6, 26)); fill('#5E8A45', () => g.arc(32, 22, 13, 0, 7)); },
     bed(g, fill) { fill('#8A5E36', () => g.rect(6, 34, 52, 14)); fill('#E8DCC4', () => g.rect(8, 26, 48, 10)); fill('#7A9AB8', () => g.rect(24, 24, 32, 12)); fill('#F4ECD8', () => g.rect(9, 20, 13, 9)); },
     chest(g, fill) { fill('#9A6A3C', () => g.rect(10, 26, 44, 26)); fill('#8A5E36', () => g.rect(8, 16, 48, 12)); fill('#3E2E22', () => g.rect(29, 24, 6, 8)); },
     table(g, fill) { fill('#C08A55', () => g.rect(6, 20, 52, 8)); fill('#8A5E36', () => g.rect(10, 28, 6, 26)); fill('#8A5E36', () => g.rect(48, 28, 6, 26)); },
@@ -501,6 +566,7 @@
     door: (g, add) => add(new THREE.BoxGeometry(.14, .3, .03), softShared(DOOR_COL), 0, -.05, .04),
     window: (g, add) => add(new THREE.BoxGeometry(.2, .2, .03), softShared(FRAME_COL), 0, -.05, .04),
     fence: (g, add) => add(new THREE.BoxGeometry(.05, .3, .05), softShared(Blocks.MATS.planks.color), 0, -.05, .04),
+    planter: (g, add) => add(new THREE.BoxGeometry(.2, .1, .14), softShared(FRAME_COL), 0, -.07, .04),
     bed: (g, add) => add(new THREE.BoxGeometry(.24, .08, .14), softShared(0xE8DCC4), 0, -.08, .04),
     chest: (g, add) => add(new THREE.BoxGeometry(.18, .13, .14), softShared(DOOR_COL), 0, -.06, .04),
     table: (g, add) => add(new THREE.BoxGeometry(.2, .03, .16), softShared(Blocks.MATS.planks.color), 0, -.04, .04),

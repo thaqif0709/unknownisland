@@ -1348,12 +1348,6 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   raise over the frog's pose each frame (mine and friends', from `guard`/`cfx`/`burst` messages);
   391-first-person-hands2 blends `GUARD_R`/`PARRY_R`/`BREAK_R`/`LANTERN_R` (mirrored left) from
   `UI.c2Pose()`. `__dbg.c2hold` holds a pose still for checking.
-- The guard needs a sword, the spear or the club in hand with flag `weaponguard` (`WG.guardsWith`,
-  checked by the client's `UI.guardsNow()` and the server's `guard`). Its pose then holds the weapon:
-  third person, both fists out at the chest (`WGUARD` in 392-combat2) and the held item turned about
-  the forearm so the blade lies across (`bladeTwist`, restored as the guard drops or a swing starts);
-  first person, `WG_FP` in 391 (`WGUARD_R`/`WGUARD_L`, the blade across the view between the arms).
-  `UI.wguard` and `UI.fpGuard` tune them live.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
@@ -1593,3 +1587,16 @@ blocks.js (a solid block within 8 m over your head, and something solid on 3 of 
 cold, no Teeth chill), rain doesn't refill thirst, and `dd` can't be above 0 (the fire's and friends'
 calm still apply: `fireWarm`). `me.indoors` hides the rain (390-loop.js). With mouse-look, a block
 click no longer needs the mouse taken first (you aim with the camera).
+
+## Farming (flag `farming`, G1 and G2; needs `building`)
+Soil is a block (blocks.js keeps, saves and sends it): a plot (`s: 'plot'`, `m: 'earth'`, no item;
+`plot-dig` with a shovel held, on ground no steeper than `RULES.FARM.SLOPE` across the cell) or a
+`planter` (a SPECIAL block). What grows is the block's `cr { c, g, w }` (crop, days grown, watered
+since sunrise), sent as the cell's 10th value `{ cr, sh }` (`sh`: a shelf's things, B3; a chest's
+things moved to the 11th, database only). `server/systems/farming.js`: `plot-use` (E: plant the held
+seed, water with the held bucket: seawater empties it, clean water is one drink; harvest when ripe:
+`gives`, the seed back, `EXTRA_SEED` chance of two; `again`: a bush stays), `onTick` notes rain
+(`rainedToday`), `onDawn` grows each crop watered or rained on by a day. Mushrooms (`shade`) need a
+roof (`roofOver`). Seeds are recipes from the crop (world-gen `SEEDS`). Browser (402): crops drawn by
+`cropBoxes` (bigger with each day; fruit or flowers when ripe; dull when thirsty), the plot ghost for
+a held shovel, E by soil. A shelf's things are sprites of their icons (`shelfSprites`); `shelf-use`.

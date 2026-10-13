@@ -150,7 +150,7 @@ const COMMANDS = {
     if (typeof hunger === 'number') { p.hunger = hunger; this.sendMe(p); }
     if (typeof thirst === 'number') { p.thirst = thirst; this.sendMe(p); }
     if (typeof time === 'number') this.time = time;
-    if (weather) this.weather = weather;
+    if (weather) { this.weather = weather; if (weather !== 'rain' && weather !== 'storm') this.rainedToday = false; }   // (and a crop isn't counted as rained on: farming.js)
     this.updateEnv();
     return { time: this.time, weather: this.weather };
   },
@@ -163,6 +163,20 @@ const COMMANDS = {
     for (const [i, k, j, m, s, r = 0, u = 0] of cells) this.blocks.set(B.key(i, k, j), { m, s, r, u, o: 0 });
     this.broadcast({ t: 'block', set: cells.map(([i, k, j, m, s, r = 0, u = 0]) => [i, k, j, m, s, r, u, 0]) });
     return { n: this.blocks.size };
+  },
+  // What grows in a plot (farming, G1): { i, k, j, cr: { c, g, w } }; and what stands on a shelf
+  // (shelfSet: puts a shelf there too, turned r).
+  cropSet(p, { i, k, j, cr }) {
+    const B = require(path.join(SERVER, 'shared', 'blocks')), b = this.blockAt(i, k, j);
+    if (!b) return { error: 'no block' };
+    b.cr = cr; this.broadcast({ t: 'block', set: [this.blockTouched({ i, k, j }, b)] });
+    void B; return { ok: true };
+  },
+  shelfSet(p, { i, k, j, r = 0, sh }) {
+    const B = require(path.join(SERVER, 'shared', 'blocks')), b = { m: 'planks', s: 'shelf', r, u: 0, o: 0, p: 0, sh };
+    this.blocks.set(B.key(i, k, j), b);
+    this.broadcast({ t: 'block', set: [this.blockTouched({ i, k, j }, b)] });
+    return { ok: true };
   },
   // Somewhere near (x, z) with open ground for a size x size patch of blocks (B1): every cell of it
   // could take a block on the ground. { i, j } its corner, or { none: true }.

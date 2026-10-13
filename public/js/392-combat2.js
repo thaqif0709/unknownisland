@@ -26,7 +26,7 @@
   const cracks = new Map();         // mob id -> performance.now() the crack ends
 
   function setGuard() {
-    const want = c2On() && (guardKey || guardMouse || guardPad) && canFight() && UI.guardsNow() && !roll && performance.now() > guardBrokenTill;   // (armedonly: not with a tool in hand)
+    const want = c2On() && (guardKey || guardMouse || guardPad) && canFight() && UI.armedNow() && !roll && performance.now() > guardBrokenTill;   // (armedonly: not with a tool in hand)
     if (want === guardUp) return;
     guardUp = want;
     if (net) net.send({ t: 'guard', on: guardUp });
@@ -119,37 +119,13 @@
   // and back, the body rocked back (0.7 s). Lantern burst: both arms flung up and out (0.8 s).
   // (__dbg.c2hold = { guard, parry, break, lantern } holds a pose still, for checking it.)
   const ez = x => x * x * (3 - 2 * x), cl01 = x => Math.max(0, Math.min(1, x)), bump = (s, a, b) => s < a ? ez(s / a) : 1 - ez(cl01((s - a) / (b - a)));
-  const WGUARD = { rx: -1.6, rz: -.35, re: -.5, lx: -1.5, lz: .5, le: -.6, body: .08, ax: 0, ay: 1, az: 0, spin: -1.57 };   // (fists out in front at the chest; the blade turned about the forearm to lie across)
-  const _wgQ = new THREE.Quaternion(), _wgAxis = new THREE.Vector3();   // (the weapon guard, tuned by eye: UI.wguard)
-  UI.wguard = WGUARD;
-  // The weapon guard's blade, turned in the fist to lie across, flat to the blow, by k (0..1): its
-  // rest turn kept, so it goes back exactly as the guard drops or a swing starts.
-  function bladeTwist(av, k) {
-    const h = av.held; if (!h) return;
-    if (h.userData.gqKey !== av.heldKey) { h.userData.gq0 = h.quaternion.clone(); h.userData.gqKey = av.heldKey; h.userData.gqK = 0; }
-    if (!(WG.feature('weaponguard') && UI.swords && UI.swords.on(av.heldKey))) k = 0;
-    if (k < .002 && !h.userData.gqK) return;
-    h.quaternion.copy(h.userData.gq0);
-    if (k >= .002) h.quaternion.premultiply(_wgQ.setFromAxisAngle(_wgAxis.set(WGUARD.ax, WGUARD.ay, WGUARD.az).normalize(), WGUARD.spin * k));
-    h.userData.gqK = k >= .002 ? k : 0;
-  }
   function handsPose(av, gk, st) {
     const pk = st.parry < .35 ? bump(st.parry, .08, .35) : 0, bk = st.break < .7 ? bump(st.break, .12, .7) : 0, lk = st.lantern < .8 ? bump(st.lantern, .15, .8) : 0;
     if (gk < .01 && pk < .01 && bk < .01 && lk < .01) return;
     const eL = av.armL.userData.elbow, eR = av.armR.userData.elbow;
     const mix = (o, k, x, z, e) => { o.rotation.x += (x - o.rotation.x) * k; o.rotation.z += (z - o.rotation.z) * k; if (o.userData.elbow) o.userData.elbow.rotation.x += (e - o.userData.elbow.rotation.x) * k; };
-    // the guard (and the parry snapping out of it). With a sword, the spear or the club in hand (flag
-    // weaponguard): the weapon held up across in front of the face, edge out to take the blow, the
-    // other hand braced behind it; a parry pushes it out and forward.
-    const armed = WG.feature('weaponguard') && UI.swords && UI.swords.on(av.heldKey);
-    if (gk > .01 && armed) {
-      const W = WGUARD, out = pk * .5;
-      mix(av.armR, gk, W.rx - out, W.rz, W.re + out);
-      av.armR.rotation.y *= 1 - gk;
-      mix(av.armL, gk, W.lx - out, W.lz, W.le + out);
-      if (!eL) { av.armL.rotation.x -= .3 * gk; av.armR.rotation.x -= .3 * gk; }
-      av.body.rotation.x += W.body * gk; av.head.rotation.x += .06 * gk;
-    } else if (gk > .01) {
+    // the guard (and the parry snapping out of it)
+    if (gk > .01) {
       const out = pk * .55;
       mix(av.armL, gk, -1.3 - pk * .35, .48 - out, -1.7 + pk * 1.3);
       mix(av.armR, gk, -1.3 - pk * .35, -.48 + out, -1.7 + pk * 1.3);
@@ -172,16 +148,14 @@
   UI.onFrame(dt => {
     const now = performance.now();
     if (!c2On()) { if (guardUp) { guardUp = false; } return; }
-    if (guardUp && (!canFight() || roll || !UI.guardsNow())) setGuard();
+    if (guardUp && (!canFight() || roll || !UI.armedNow())) setGuard();
     // guard pose: forearms up and crossed in front (mine, and friends')
     guardK += ((guardUp ? 1 : 0) - guardK) * Math.min(1, dt * 16);
     if (hero && !(hero.swingT > 0)) { const st = UI.c2Pose(); handsPose(hero, st.guard, st); }
-    if (hero) bladeTwist(hero, hero.swingT > 0 ? 0 : UI.c2Pose().guard);
     remotes.forEach((r, id) => {
       const a = actsOthers.get(id); if (!a && !guardsOthers.has(id)) return;
       const q = actsOf(id); q.guardK += ((guardsOthers.has(id) ? 1 : 0) - q.guardK) * Math.min(1, dt * 16);
       if (!(r.av.swingT > 0)) handsPose(r.av, q.guardK, { guard: q.guardK, parry: (now - q.parry) / 1000, break: (now - q.break) / 1000, lantern: (now - q.lantern) / 1000 });
-      bladeTwist(r.av, r.av.swingT > 0 ? 0 : q.guardK);
     });
     // the words rise and fade over where they happened
     for (let i = words.length - 1; i >= 0; i--) {

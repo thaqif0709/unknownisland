@@ -198,3 +198,47 @@ test('B3 and B4: a furnished hut; E opens the chest and puts you to bed; indoors
   helper.close();
   assert.deepEqual(errors, []);
 });
+
+test('G1 and the shelf: a shovel digs a plot (right click), E plants a seed; a garden and a shelf with things on it', async () => {
+  const helper = await server.join('grower');
+  const me = await pos();
+  const site = await helper.test('openGround', { x: me.x - 8, z: me.z - 30, size: 5 });
+  assert.ok(site && !site.none, 'open ground');
+  await helper.test('place', { x: me.x - 40, z: me.z - 40 });
+  const { i, j } = site;
+  await send({ do: 'give', inv: { shovel: 1, mint_cutting: 5 } });
+  await page.waitForFunction(() => window.__dbg.stats.slots.some(s => s && s.k === 'shovel'), null, { timeout: 5000 });
+  const slot = k => page.evaluate(k => window.__dbg.stats.slots.findIndex(s => s && s.k === k), k);
+  await page.keyboard.press('Digit8');
+  await page.keyboard.press('Digit' + (1 + await slot('shovel')));
+  await goTo(i + .5, j + .5);
+  await page.evaluate(() => window.__dbg.blockLook(-Math.PI * .75));   // (into the open ground: +x, +z)
+  let ghost = false;
+  for (const pt of [.6, .5, .7, .8, .45]) {
+    await page.evaluate(pt => window.__dbg.setCam(pt, 6), pt);
+    ghost = await page.waitForFunction(() => { const b = window.__dbg.blocks(); return b.ghost && b.place && b.place.s === 'plot' && !b.why; }, null, { timeout: 1500 }).then(() => true, () => false);
+    if (ghost) break;
+  }
+  assert.ok(ghost, 'a plot ghost on the ground');
+  const at = (await B()).place;
+  await page.mouse.click(450, 350, { button: 'right' });
+  await page.waitForFunction(a => { const b = window.UI.blocks.at(a.i, a.k, a.j); return b && b.s === 'plot'; }, at, { timeout: 5000 });
+  // a mint cutting in hand, E by it: planted
+  await page.keyboard.press('Digit' + (1 + await slot('mint_cutting')));
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(a => { const b = window.UI.blocks.at(a.i, a.k, a.j); return b && b.cr && b.cr.c === 'mint'; }, at, { timeout: 5000 });
+  // a ripe garden and a shelf with things on it, for a look
+  const G = (a, b) => require('../../server/shared/blocks').groundLevel(require('../../server/shared/world-gen').heightAt, a, b);
+  const crops = ['berries', 'garlic', 'taro', 'flax', 'tree'];
+  await helper.test('blockSet', { cells: crops.map((c, n) => [i + 1 + n % 3, G(i + 1 + n % 3, j + 3 + Math.floor(n / 3)), j + 3 + Math.floor(n / 3), 'earth', 'plot']) });
+  for (const [n, c] of crops.entries()) {
+    const ci = i + 1 + n % 3, cj = j + 3 + Math.floor(n / 3), d = require('../../server/shared/world-gen').RULES.FARM.CROPS[c];
+    await helper.test('cropSet', { i: ci, k: G(ci, cj), j: cj, cr: { c, g: d.days, w: 0 } });
+  }
+  await helper.test('blockSet', { cells: [[i + 4, G(i + 4, j + 1), j + 1, 'stone', 'block'], [i + 4, G(i + 4, j + 1) + 1, j + 1, 'stone', 'block']] });
+  await helper.test('shelfSet', { i: i + 3, k: G(i + 4, j + 1) + 1, j: j + 1, r: 1, sh: ['pearl', 'golden_koi', 'honey', 'crystal_lamp'] });
+  await page.waitForFunction(() => window.__dbg.blocks().n >= 9, null, { timeout: 5000 });
+  if (SHOT) { await page.keyboard.press('Digit8'); await page.evaluate(() => { window.__dbg.setCam(1.15, 9); window.__dbg.blockLook(-Math.PI * .75); }); await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOT}/blocks-garden.png` }); }
+  helper.close();
+  assert.deepEqual(errors, []);
+});

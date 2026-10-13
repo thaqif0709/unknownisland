@@ -38,8 +38,8 @@
   const ITEMS = [];
   for (const m of Object.keys(MATS)) for (const s of SHAPES) ITEMS.push(itemOf(m, s));
   ITEMS.push(...Object.keys(SPECIAL));
-  const validBlock = b => !!b && !!MATS[b.m] && (SHAPES.includes(b.s) || !!SPECIAL[b.s]);
-  const hitsFor = b => (SPECIAL[b.s] ? SPECIAL[b.s].hits : MATS[b.m].hits);
+  const validBlock = b => !!b && !!MATS[b.m] && (SHAPES.includes(b.s) || !!SPECIAL[b.s] || b.s === 'plot');   // (a plot: ground dug with a shovel, farming G1; no item of its own)
+  const hitsFor = b => (b.s === 'plot' ? 1 : SPECIAL[b.s] ? SPECIAL[b.s].hits : MATS[b.m].hits);
 
   const key = (i, k, j) => `${i},${k},${j}`;
   const cellOf = (x, y, z) => ({ i: Math.floor(x), k: Math.floor(y), j: Math.floor(z) });
@@ -71,6 +71,8 @@
     else if (b.s === 'flower_pot') return [[.32, 0, .32, .68, .35, .68]];
     else if (b.s === 'rug') return [[0, 0, 0, 1, .04, 1]];
     else if (b.s === 'lamp') return [[.4, 0, .4, .6, .9, .6]];
+    else if (b.s === 'planter') return [[0, 0, 0, 1, .6, 1]];
+    else if (b.s === 'plot') return [];
     else if (b.s === 'fence') {
       out = [[.38, 0, .38, .62, FENCE_H, .62]];
       if (nb) for (const [di, dj, bx] of [[1, 0, [.5, 0, .4, 1, FENCE_H, .6]], [-1, 0, [0, 0, .4, .5, FENCE_H, .6]], [0, 1, [.4, 0, .5, .6, FENCE_H, 1]], [0, -1, [.4, 0, 0, .6, FENCE_H, .5]]]) {
@@ -82,7 +84,7 @@
     return b.u ? out.map(([x0, y0, z0, x1, y1, z1]) => [x0, 1 - y1, z0, x1, 1 - y0, z1]) : out;
   }
   // What you aim at (to break it, or to place against it).
-  const lookBoxes = b => (b.s === 'ladder' || b.s === 'shelf' ? [LADDER[turn4(b.r)]] : b.s === 'fence' ? [[.3, 0, .3, .7, FENCE_H, .7]] : boxes(b));
+  const lookBoxes = b => (b.s === 'plot' ? [[0, 0, 0, 1, .9, 1]] : b.s === 'ladder' || b.s === 'shelf' ? [LADDER[turn4(b.r)]] : b.s === 'fence' ? [[.3, 0, .3, .7, FENCE_H, .7]] : boxes(b));
   const full = b => !!b && b.s === 'block';
   // Which ones you turn (N; they face away from you as you put them down).
   const TURNS = ['stairs', 'door', 'window', 'ladder', 'shelf', 'bed'];

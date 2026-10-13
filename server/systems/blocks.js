@@ -15,15 +15,26 @@ const on = () => WG.feature('building');
 const SAVE_AFTER = 2000;   // ms after a change
 const THING = B.IN_WAY;   // [radius, height] of what stands in the way
 
-const wire = (c, b) => [c.i, c.k, c.j, b.m, b.s, b.r | 0, b.u ? 1 : 0, b.o ? 1 : 0, b.p || 0];
-const saved = (c, b) => (b.c && Object.keys(b.c).length ? [...wire(c, b), b.c] : wire(c, b));   // (a chest's things: kept, not sent)
+// (the 10th: what grows in a plot or planter, cr { c: crop, g: days grown, w: watered today }, and
+// what stands on a shelf, sh [item, ...]: farming.js, G1, and the shelf, B3)
+const extra = b => (b.cr || (b.sh && b.sh.length) ? { ...(b.cr ? { cr: b.cr } : {}), ...(b.sh && b.sh.length ? { sh: b.sh } : {}) } : 0);
+const wire = (c, b) => [c.i, c.k, c.j, b.m, b.s, b.r | 0, b.u ? 1 : 0, b.o ? 1 : 0, b.p || 0, extra(b)];
+const saved = (c, b) => (b.c && Object.keys(b.c).length ? [...wire(c, b), b.c] : wire(c, b));
+module.exports.wire = null;   // (a chest's things: kept, not sent)
 const D = () => WG.RULES.BLOCKS;
 const fromKey = k => { const [i, kk, j] = k.split(',').map(Number); return { i, k: kk, j }; };
 
 const methods = {
   blocksLoad(rows) {
     this.blocks = new Map();
-    for (const [, cells] of rows || []) for (const [i, k, j, m, s, r, u, o, pt, c] of cells) if (B.validBlock({ m, s })) this.blocks.set(B.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: B.DYES[pt] != null ? pt : 0, ...(c && typeof c === 'object' ? { c } : {}) });
+    for (const [, cells] of rows || []) for (const cell of cells) {
+      const [i, k, j, m, s, r, u, o, pt] = cell;
+      // (cells saved before the 10th value existed had a chest's things there)
+      const x = cell.length >= 11 || (cell[9] && (cell[9].cr || cell[9].sh)) ? cell[9] : 0, c = cell.length >= 11 ? cell[10] : x ? null : cell[9];
+      if (!B.validBlock({ m, s })) continue;
+      this.blocks.set(B.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: B.DYES[pt] != null ? pt : 0,
+        ...(c && typeof c === 'object' && !Array.isArray(c) ? { c } : {}), ...(x && x.cr ? { cr: x.cr } : {}), ...(x && Array.isArray(x.sh) ? { sh: x.sh } : {}) });
+    }
     this.blocksDirty = new Set(); this.blockLog = []; this.blockHistory = [];
   },
   blockAt(i, k, j) { return (this.blocks && this.blocks.get(B.key(i, k, j))) || null; },
@@ -106,6 +117,18 @@ const methods = {
     if (set.length || dels.length) this.broadcast({ t: 'block', set, dels });
     return set.length + dels.length;
   },
+  // Put a block in (or change one) and tell everyone: for other systems (farming.js).
+  blockPut(c, b, p, action = 'place') {
+    this.blocks.set(B.key(c.i, c.k, c.j), b);
+    this.blockChanged(c, action, b, p);
+    this.broadcast({ t: 'block', set: [wire(c, b)], by: p ? p.id : null });
+  },
+  // Tell everyone a block changed (what grows in it, say) and save it soon, without a log line.
+  blockTouched(c, b) {
+    this.blocksDirty.add(B.chunkKey(c.i, c.j));
+    if (!this.blocksSaveAt) this.blocksSaveAt = Date.now() + SAVE_AFTER;
+    return wire(c, b);
+  },
   blocksSave() {
     if (!this.blocksDirty || (!this.blocksDirty.size && !this.blockLog.length) || !this.store.saveBlocks) return this.saving;
     const chunks = [...this.blocksDirty].map(ch => [ch, []]), byChunk = new Map(chunks);
@@ -163,8 +186,9 @@ const messages = {
     const gone = doorPair({ i: msg.i, k: msg.k, j: msg.j }, b).filter(c => this.blockAt(c.i, c.k, c.j));
     for (const c of gone) { const bb = this.blockAt(c.i, c.k, c.j); this.blocks.delete(B.key(c.i, c.k, c.j)); this.blockChanged(c, 'break', bb, p); }
     if (b.s === 'chest' && b.c && Object.keys(b.c).length) this.sackAt(msg.i + .5, msg.j + .5, b.c);   // (what was in it: in a sack where it stood)
+    if (b.sh && b.sh.length) { const things = {}; for (const k of b.sh) things[k] = (things[k] || 0) + 1; this.sackAt(msg.i + .5, msg.j + .5, things); }   // (what stood on a shelf too)
     this.broadcast({ t: 'block', dels: gone.map(c => [c.i, c.k, c.j]), del: [msg.i, msg.k, msg.j], by: p.id });
-    this.give(p, B.itemOf(b.m, b.s), 1);
+    if (b.s !== 'plot') this.give(p, B.itemOf(b.m, b.s), 1);   // (a dug plot is only earth again)
     this.sendMe(p);
   },
   // E with a dye in hand on a block: paint it that colour (B3).
@@ -204,6 +228,27 @@ const messages = {
     b.c[key] -= got; if (b.c[key] <= 0) delete b.c[key];
     this.blockChanged(msg, 'chest', b, p);
     this.send(p, { t: 'chest', i: msg.i, k: msg.k, j: msg.j, items: { ...b.c } }); this.sendMe(p);
+  },
+  // E on a shelf (B3): put one of what you hold on it (up to 4 things, for show), or with empty
+  // hands take the last one back.
+  'shelf-use'(p, msg) {
+    if (!on() || p.dead || p.under || !cellArgs(msg) || !this.blocks) return;
+    const b = this.blockAt(msg.i, msg.k, msg.j);
+    if (!b || b.s !== 'shelf' || !nearCell(p, msg)) return;
+    const h = this.held(p), sh = b.sh || [];
+    if (h && h.key !== 'bucket' && h.key in WG.ITEMS) {
+      if (sh.length >= 4) return this.send(p, { t: 'toast', msg: 'The shelf is full. Empty-handed, E takes the last thing back.' });
+      if (!this.take(p, h.key, 1)) return;
+      b.sh = [...sh, h.key];
+    } else {
+      if (!sh.length) return this.send(p, { t: 'toast', msg: 'Hold something and press E to put it on the shelf.' });
+      const k = sh[sh.length - 1];
+      if (this.give(p, k, 1, { sack: false }) < 1) return this.send(p, { t: 'toast', msg: 'Your bag is full.' });
+      b.sh = sh.slice(0, -1);
+    }
+    this.blockChanged(msg, 'shelf', b, p);
+    this.broadcast({ t: 'block', set: [wire(msg, b)], by: p.id });
+    this.sendMe(p);
   },
   // E on a door: open it, or shut it (anyone's).
   'block-use'(p, msg) {

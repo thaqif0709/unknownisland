@@ -77,7 +77,7 @@ const messages = {
   guard(p, { on: up }) {
     if (!on()) return;
     const h = this.held(p);
-    const now = Date.now(), want = !!up && !p.dead && !this.downed(p) && !(p.knockedUntil > now) && !((p.guardBrokenUntil || 0) > now) && WG.guardsWith(h && h.key);   // (weaponguard: a sword, the spear or the club; armedonly: never a tool)
+    const now = Date.now(), want = !!up && !p.dead && !this.downed(p) && !(p.knockedUntil > now) && !((p.guardBrokenUntil || 0) > now) && WG.fightsWith(h && h.key);   // (armedonly: not with a tool in hand)
     if (want === !!p.guarding) return;
     p.guarding = want;
     if (want) p.guardAt = now;

@@ -36,3 +36,4 @@ server/systems/blocks.js (block-use, block-paint), public/js/402-blocks.js; beds
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-13 thaqif: bed (E: sleep, where you wake, counts for the night skip; a night in a bed indoors takes BED_CALM dread), chest (20 stacks for anyone; a sack when broken), table, stool, shelf, flower pot, rug, lamp (glows); paint with berries, squid ink, mint, seaweed, clay or salt. Tests in tests/server/blocks.test.js and tests/browser/blocks.test.js. Items on shelves for show: left for later.
+2026-10-13 thaqif: shelves hold up to four things for show (their icons; E puts one on, empty-handed E takes it back).
