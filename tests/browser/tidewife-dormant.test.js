@@ -102,7 +102,7 @@ test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp 
 
 test('a new carving is heard all over the island; its stone glows (and rings on the map) until you read it', async () => {
   const toastSeen = page.waitForFunction(() => /Far off, down by the shore, stone scrapes on stone/.test(document.getElementById('toast').textContent), null, { timeout: 6000 });
-  await test_('chainAt', { region: 'landing', done: 1 });   // the sea glass, on the shore stone
+  await test_('chainAt', { region: 'landing', done: 0 });   // the fires, on the shore stone
   await toastSeen;
   const glowing = () => page.evaluate(() => [...window.__dbg.carvings().values()].filter(c => c.glow && c.glow.visible).map(c => c.key));
   await page.waitForFunction(() => [...window.__dbg.carvings().values()].some(c => c.glow && c.glow.visible), null, { timeout: 4000 });

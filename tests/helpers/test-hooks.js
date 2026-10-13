@@ -90,12 +90,14 @@ const COMMANDS = {
   // The finds the current quest step washed up (S0).
   questFinds() { return { finds: this.washups.filter(w => w.data && w.data.quest).map(w => ({ id: w.id, key: w.key, x: w.x, z: w.z })) }; },
   // The current carving's state; given fields are set on it first (to move its clocks).
-  sleeperReq(p, { endsAt, resolvedAt }) {
+  // (evUntil: when a fire defence under way ends)
+  sleeperReq(p, { endsAt, resolvedAt, evUntil }) {
     const req = this.sleeper.req;
     if (!req) return { error: 'none' };
     if (endsAt != null) req.endsAt = endsAt;
     if (resolvedAt != null) req.resolvedAt = resolvedAt;
-    return { key: req.key, status: req.status, progress: req.progress, need: req.need };
+    if (evUntil != null && req.ev) req.ev.until = evUntil;
+    return { key: req.key, status: req.status, progress: req.progress, need: req.need, lit: req.lit, ev: req.ev || null, hum: req.hum || null, dig: req.dig || null };
   },
   carvings() { return { list: this.sleeperView() }; },
   questReset() { return { key: this.questReset() }; },
@@ -247,7 +249,7 @@ const COMMANDS = {
   // An avalanche above p now, whatever the slope (server/systems/teeth.js).
   avalanche(p) { const av = this.startAvalanche(p, true); return { avalanche: av && { id: av.id, x: av.x, z: av.z, dx: av.dx, dz: av.dz, len: av.len, w: av.w } }; },
   solve(p) { return this.minigames.solution(p) || { error: 'no game' }; },
-  mobs() { return { mobs: this.mobs.list.map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp, t: m.t })) }; },
+  mobs() { return { mobs: this.mobs.list.filter(m => !m.gone).map(m => ({ id: m.id, kind: m.kind, x: m.x, z: m.z, state: m.state, hp: m.hp, t: m.t })) }; },
   // A sunrise's own changes now (the systems' onDawn hooks: crab pots filling, regions ...).
   dawn() { this.dawnHooks(1); return { ok: true }; },
   // Set the time of day (0-1), e.g. for the tide in a sea cave.

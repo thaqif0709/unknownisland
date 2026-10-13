@@ -1,4 +1,4 @@
-# The Landing's quests (S0): draft 4 (built)
+# The Landing's quests (S0): draft 5 (built)
 
 The quest line at the Landing's three carving stones for the friends' beta (Landing only).
 It drives the village (DESIGN.md section 13): steps move the village's stage on, and each step
@@ -45,13 +45,17 @@ back on with `RULES.SLEEPER.QUEST.TIME`). When a step is carved everyone hears w
 the spring, stone scrapes on stone"), and the stone glows, with a ring on the map, until you've
 read it. The ridge stone moved to the west shore, 48 m up the beach from the sleeping Tidewife (just outside her arena).
 
+Draft 5 (2026-10-13, after a play test: "most of the quest is just us standing and waiting for
+dawn"): every step is something to do, at any time of day, and none waits on dawn, night or the tide.
+The sea glass is replaced by building a shelter.
+
 | # | Stone | What it says | What you do | Kind |
 |---|---|---|---|---|
-| 1 | shore | Something is coming up out of the water. Keep two fires awake until the sun. | Keep 2 fires burning to dawn; teaches fire and night | fires_dawn |
-| 2 | shore | Wave. Leaf. Sun. Lavender. The sea has left four colours near me. Pick them up in the order I showed you. | Four pieces of sea glass wash up near the stone: pick them up blue, green, amber, violet. A wrong one and the sea takes them all back and washes them up elsewhere | **collect_order** (new) |
-| 3 | ridge | It is louder when you are alone. Come to me together, when it is dark. | 2 frogs at the ridge stone at night | gather |
-| 4 | spring | A bell lies in the west sand. It rang for the ones who were here before you. Ring it when the sea is furthest out. | The bell lies beside the old wreck, in a shallow pool that fills with the tide: ring it when the pool is dry (the lowest tide); the wreck's lantern flares in answer | **ring_at** (new) |
-| 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** (new) |
+| 1 | shore | Something is coming up out of the water. Light two fires near me, and keep them burning while it tries. | Two lit fires near the stone start it at once: for 2 minutes pale things climb out of the surf (by day too) and go for the fires; one that reaches a fire puts part of it out. The fires burn 3x as fast. Fight and feed them; a fire out and it's over, light two again to retry | **defend_fires** |
+| 2 | spring | Rain is coming, and the wind with it. Build a roof near me, with walls around it, and stand under it. | Build a shelter (a roof, walls on three sides) within 24 m of the stone and stand in it | **shelter** |
+| 3 | ridge | It is louder when you are alone. Come to me together, and listen to the stones sing. | Two frogs at the stone wake three humming stones around it; the stones play a tune, touched (E) in that order, each within 1.6 s of the last: too far apart for one frog, so take turns | **hum** |
+| 4 | spring | A bell lies in the west sand, where three sticks stand. It rang for the ones who were here before you. Dig it up, and ring it. | Three driftwood stakes by the wreck; a shovel in hand, E between them digs up the bell; rung (any tide), the sea draws back and the wreck stirs | **bell_dig** |
+| 5 | ridge | There is an old wreck on the west sand. Its lanterns have been dark a long time. Light them, so I can see. | Lamp oil in the wreck's lanterns: **the Tidewife wakes; the fight is the end** | **wake** |
 
 Each step solved washes a named villager ashore (S3, S4; DESIGN.md Q14): step 1 **Hob** the Cook,
 step 2 **Rivet** the Tinkerer, step 3 **Wade** the Fisher, step 4 **Reed** the Musician, and after

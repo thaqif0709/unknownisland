@@ -264,11 +264,20 @@ planned separately by Thaqif):
   she lies; with a dormant boss the tide (`appear.when`, `leaves`) doesn't matter, and a wipe
   (everyone gone from the arena or down) sends her back where she lay, `woken` false, to be lit
   again. With the flag, the Landing's chain is `settlementRequests` in `server/regions/landing.js`
-  (and its stone hint `settlementBossHint`): `landing_watch`, `landing_glass`, `landing_together`,
-  `landing_bell`, `landing_wake`. Quest steps keep their own time (`RULES.SLEEPER.QUEST`): the next
+  (and its stone hint `settlementBossHint`): `landing_fires`, `landing_shelter`, `landing_hum`,
+  `landing_dig`, `landing_wake` (draft 5: things to do, not waits). Their kinds (sleeper.js, rules in
+  `QUEST.DEFEND/SHELTER/HUM/DIG`): `defend_fires` (two lit fires near the shore stone start `req.ev`,
+  not saved; Stilled spawned with `quest: true` come out of the surf by day and `rush` the nearest
+  event fire, mobs/stilled.js, `questDouse` on reaching it; a fire out ends it, `questDefendEnd`),
+  `shelter` (a frog with `p.indoors` near the spring stone), `hum` (2 frogs wake `req.hum`: three
+  stones, a tune `seq`; `hum-touch` in order within WINDOW s, the browser plays the tune) and
+  `bell_dig` (`req.dig`: a spot and three stakes by the wreck; `bell-dig` with a shovel in hand
+  washes up the bell, `data.dug`, and ringing it completes the step at any tide, sending `ebb` so the
+  browser lowers the sea for EBB s). The browser side is 405-landing-quest.js. A quest step whose key
+  left the line since it was carved is re-picked (`sleeperCheck`). Quest steps keep their own time (`RULES.SLEEPER.QUEST`): the next
   is carved NEXT s after one is answered (`sleeperCheck`, not at dawn); TIME 0 means no deadline
   (with TIME > 0 a step gets `endsAt`, the stone shows `ends`/`of`, and a missed step comes back
-  AGAIN s later). Two new conditions place their finds as washups with `data.quest` (`questPlace`,
+  AGAIN s later). Two older conditions (no longer in the line) place their finds as washups with `data.quest` (`questPlace`,
   cleared by `questClear` when the step ends), which `takeWashup` hands to `questTake` first:
   `collect_order` (the sea glass near its stone, picked up in order; a wrong one resets and
   re-washes them) and `ring_at` (the bell beside the sleeping Tidewife, only at the lowest tide;

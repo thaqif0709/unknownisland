@@ -49,7 +49,7 @@ const methods = {
   villagersLoad(saved) {
     let ids = saved && Array.isArray(saved.arrived) ? saved.arrived.filter(id => VILLAGERS.some(v => v.id === id)) : null;
     if (!ids) {
-      const ix = STAGE_IX(this.settlement.stage), steps = ['landing_watch', 'landing_glass', 'landing_together', 'landing_bell'];
+      const ix = STAGE_IX(this.settlement.stage), steps = ['landing_fires', 'landing_shelter', 'landing_hum', 'landing_dig'];
       const upTo = ix >= STAGE_IX('village') ? 4 : ix >= STAGE_IX('settlement') ? 2 : ix >= STAGE_IX('camp') ? 1 : 0;
       ids = VILLAGERS.filter(v => steps.slice(0, upTo).includes(v.arrives) || (v.arrives === 'home' && ix >= STAGE_IX('home'))).map(v => v.id);
     }

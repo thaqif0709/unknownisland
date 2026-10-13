@@ -77,57 +77,7 @@ test('asleep on the west shore: cold until the last quest, then lamp oil wakes h
   } finally { a.close(); }
 });
 
-// The Landing's quest line (S0): five steps, each carved a minute after the last is answered,
-// waiting as long as it takes (no deadline). Sea glass picked up in the carving's order; a wrong
-// one sends it all back to the sea. The bell by her wreck only counts at the lowest tide.
-test('the quest line: glass in order, the bell at the lowest tide, no deadline, the next step soon after', async () => {
-  const a = await server.join('quest');
-  try {
-    const Q = WG.RULES.SLEEPER.QUEST;
-    await a.test('set', { time: .3, weather: 'clear', health: 100, hunger: 100, thirst: 100 });
-    // step 2: the sea glass
-    let step = await a.test('chainAt', { region: 'landing', done: 1 });
-    assert.equal(step.key, 'landing_glass');
-    await sleep(300);
-    const finds = (await a.test('questFinds')).finds;
-    assert.deepEqual(finds.map(f => f.key).sort(), ['glass_amber', 'glass_blue', 'glass_green', 'glass_violet']);
-    const view = (await a.test('carvings')).list.find(c => c.state === 'active');
-    assert.equal(view.ends, undefined, 'no deadline on the stone');
-    const take = async key => { const f = (await a.test('questFinds')).finds.find(x => x.key === key); await a.test('place', { x: f.x, z: f.z }); await sleep(300); a.send({ t: 'act', target: 'w' + f.id }); await sleep(500); };
-    await take('glass_blue');
-    await take('glass_amber');   // wrong: green is next
-    await sleep(1800);
-    const back = (await a.test('questFinds')).finds; assert.equal(back.length, 4, 'all four washed up again: ' + JSON.stringify(back));
-    for (const k of ['glass_blue', 'glass_green', 'glass_amber', 'glass_violet']) await take(k);
-    assert.equal((await a.test('sleeperReq')).status, 'done');
-    // step 4: the bell by the wreck, only at the lowest tide
-    step = await a.test('chainAt', { region: 'landing', done: 3 });
-    assert.equal(step.key, 'landing_bell');
-    await sleep(300);
-    const bell = (await a.test('questFinds')).finds[0];
-    assert.equal(bell.key, 'ringing_bell');
-    assert.ok(Math.hypot(bell.x - REST.x, bell.z - REST.z) < 12, 'beside the wreck');
-    await a.test('place', { x: bell.x, z: bell.z });
-    await a.test('set', { time: .35 });   // high tide
-    await sleep(400);
-    let said = toast(a, /not yet/i);
-    a.send({ t: 'act', target: 'w' + bell.id });
-    await said;
-    await a.test('set', { time: .6 });   // the lowest tide
-    await sleep(600);
-    said = toast(a, /answers it/);
-    a.send({ t: 'act', target: 'w' + bell.id });
-    await said;
-    assert.equal((await a.test('sleeperReq')).status, 'done');
-    // the next step comes a minute after (not at dawn)
-    await sleep(1200);
-    assert.equal((await a.test('sleeperReq')).key, 'landing_bell', 'not straight away');
-    await a.test('sleeperReq', { resolvedAt: Date.now() - Q.NEXT * 1000 - 1 });
-    await sleep(1500);
-    const next = await a.test('sleeperReq');
-    assert.deepEqual([next.key, next.status], ['landing_wake', 'active']);
-  } finally { a.close(); }
-});
+// (The quest line's own steps: landing-quest.test.js.)
 
 test('with the quest line the ridge stone stands up the shore from the sleeping Tidewife, outside her arena', async () => {
   const a = await server.join('ridge');
@@ -151,7 +101,7 @@ test('/questreset (an admin): the quest from step 1 again, and the beaten Tidewi
     const asleep = tw(a, m => m.state === 'dormant');
     const r = await a.test('questReset');
     await asleep;
-    assert.equal(r.key, 'landing_watch', 'step 1 carved again');
+    assert.equal(r.key, 'landing_fires', 'step 1 carved again');
     assert.equal((await a.test('sleeperReq')).status, 'active');
     // and she can be woken again at the end
     await a.test('give', { inv: { oil: 1 } });

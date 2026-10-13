@@ -14,10 +14,10 @@
 // lines are picked first. (Their jobs, S4, speak for themselves in server/systems/villagers.js: Hob
 // cooking what you hold, Rivet mending, Wade's fishing tips.)
 const VILLAGERS = [
-  { id: 'hob', name: 'Hob', role: 'Cook', arrives: 'landing_watch', look: { skin: 4, eyes: 1, cloak: 9 }, tag: '#F2C46D', work: 'fire' },
-  { id: 'rivet', name: 'Rivet', role: 'Tinkerer', arrives: 'landing_glass', look: { skin: 8, eyes: 4, cloak: 2 }, tag: '#9FC3E8', work: 'store' },
-  { id: 'wade', name: 'Wade', role: 'Fisher', arrives: 'landing_together', look: { skin: 2, eyes: 6, cloak: 6 }, tag: '#8FD3C4', work: 'shore' },
-  { id: 'reed', name: 'Reed', role: 'Musician', arrives: 'landing_bell', look: { skin: 6, eyes: 0, cloak: 4 }, tag: '#D7B0E8', work: 'seat' },
+  { id: 'hob', name: 'Hob', role: 'Cook', arrives: 'landing_fires', look: { skin: 4, eyes: 1, cloak: 9 }, tag: '#F2C46D', work: 'fire' },
+  { id: 'rivet', name: 'Rivet', role: 'Tinkerer', arrives: 'landing_shelter', look: { skin: 8, eyes: 4, cloak: 2 }, tag: '#9FC3E8', work: 'store' },
+  { id: 'wade', name: 'Wade', role: 'Fisher', arrives: 'landing_hum', look: { skin: 2, eyes: 6, cloak: 6 }, tag: '#8FD3C4', work: 'shore' },
+  { id: 'reed', name: 'Reed', role: 'Musician', arrives: 'landing_dig', look: { skin: 6, eyes: 0, cloak: 4 }, tag: '#D7B0E8', work: 'seat' },
   { id: 'fen', name: 'Fen', role: 'Wanderer', arrives: 'home', look: { skin: 1, eyes: 3, cloak: 13 }, tag: '#B8D98A', work: 'wander' },
 ];
 

@@ -132,7 +132,22 @@
       // RIDGE: where the ridge stone stands with the quest line: up the west shore from the
       // sleeping Tidewife, just outside her arena (48 m), looking out over the wreck; there it's
       // called the watch stone (`name`; its key stays 'ridge').
-      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: -150, z: -42, name: 'watch' } } },
+      // DEFEND (step 1, defend_fires): two lit fires within RADIUS m of the shore stone start it at
+      // once: for SECONDS things come up out of the surf (day or night), EVERY s one more per frog
+      // near (MAX at once), walking at SPEED m/s to the nearest of the two; one that gets within
+      // REACH m puts out DOUSE fuel and is gone. The two fires also burn DRAIN times as fast.
+      // SHELTER (step 2): a frog indoors (blocks.js indoors) within SHELTER m of the spring stone.
+      // HUM (step 3): COUNT frogs within GATHER_RADIUS of the ridge stone wake three humming stones
+      // RING m round it; the carving hums NOTES of them, never the same twice running, and they're
+      // touched in that order, each within WINDOW s of the last (too quick for one frog to run
+      // between them: it takes two), from REACH m.
+      // DIG (step 4): the bell is buried by the wreck under three stakes; a frog with a shovel
+      // in hand within REACH m digs it up; rung, the sea draws back for EBB s.
+      QUEST: { NEXT: 60, TIME: 0, AGAIN: 60, LOW_TIDE: -2.3, NEAR: 90, RIDGE: { x: -150, z: -42, name: 'watch' },
+        DEFEND: { RADIUS: 30, SECONDS: 120, EVERY: 7, MAX: 6, SPEED: 2.2, REACH: 1.6, DOUSE: 45, DRAIN: 3 },
+        SHELTER: 24,
+        HUM: { RING: 13, NOTES: 4, WINDOW: 1.6, REACH: 2.2 },
+        DIG: { REACH: 2.4, EBB: 40 } } },
     // Feature flags: unfinished work can be merged to main while switched off.
     // Add `name: false` when a task starts and set it to true in the task's last PR.
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
@@ -501,7 +516,7 @@
     // solved (S0). STEPS: which solved quest step opens which stage; beating HOME_BOSS makes it Home.
     SETTLEMENT: {
       STAGES: ['campfire', 'camp', 'settlement', 'village', 'home'],
-      STEPS: { landing_watch: 'camp', landing_glass: 'settlement', landing_bell: 'village' },
+      STEPS: { landing_fires: 'camp', landing_shelter: 'settlement', landing_dig: 'village' },
       HOME_BOSS: 'tidewife',
       // How big the village is at each stage (m from the fire): [safe, cleared]. Inside `safe` is the
       // village (no fog, so no Stilled; your blows carry light); within `cleared` nothing the seed

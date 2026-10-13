@@ -354,8 +354,8 @@ progress comes from the Landing's carving stones, not from bosses in other regio
   Thaqif will write properly (task S0), not with bosses. It is one quest line, each step carved
   after the one before is done, and **the last quest is fighting the Tidewife**. Each stage opens
   at a step of that line, and beating her makes the village Home. Picked (2026-10-07): it starts as a
-  cold Campfire ring; step 1 (fires to dawn) makes it Camp (the fire lit for good, log seats); step 2
-  (the sea glass) Settlement (a lean-to, a driftwood pile); step 4 (the bell) Village (the lantern
+  cold Campfire ring; step 1 (the fires defended) makes it Camp (the fire lit for good, log seats); step 2
+  (a shelter by the spring) Settlement (a lean-to, a driftwood pile); step 4 (the bell) Village (the lantern
   ring); the Tidewife beaten, Home (draft:
   [LANDING-QUESTS.md](LANDING-QUESTS.md)).
 - **Q6.** Each step of the Landing's carving quest line solved washes one villager ashore. Only
