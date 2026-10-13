@@ -166,6 +166,7 @@
       intro2: true,      // the opening cinematic (60 s, no words): waking on a raft at sea, something beneath, the Veil underwater, waking on the beach, the island from the air, footprints and the bell (361-intro-cinematic.js); off: the first intro (360)
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
+      mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
       mobfight: true,    // creatures fight back (needs combat): the Stilled and the Frozen close in even while you watch them, wind up (a white tell), strike for damage, and now and then reach for a red grab that knocks you down; the Crawler claws up close and its lunge is a red blow; the Hung's drop is red and once down it swipes; the Leaning strike between gusts (server/mobs/fight.js)
       combat2: true,     // "Read the Tide" (needs combat): guard and parry white-tell blows, perfect rolls, creatures' poise cracking for heavy finishers, Glow and the lantern burst (systems/combat2.js, 392-combat.js); bosses that fight harder
       combat: true,      // P6: weapons, attacking (left click, hold for heavy), dodging (double-tap Shift), downed and revived
@@ -262,6 +263,9 @@
     // or roll), then strikes for DMG; every GRAB_EVERY-th attack is a red grab instead (roll it, or
     // be knocked down). After it strikes it stands open for RECOVER s. Watched, the Stilled still
     // creep at CREEP m/s once within NEAR m: in a fight, looking at them no longer holds them.
+    // Health bars over ordinary creatures (flag mobbars, 136-mob-bars.js): shown within NEAR m of
+    // you, fading out over the last FADE m.
+    MOBBARS: { NEAR: 18, FADE: 4 },
     MOBFIGHT: {
       STILLED: { RANGE: 2, NEAR: 7, CREEP: 1.1, WIND: .75, REACH: 2.4, ARC: .75, DMG: 12, RECOVER: 1.1, GRAB_EVERY: 3, GRAB_WIND: 1 },
       CRAWLER: { RANGE: 2.2, WIND: .6, REACH: 2.8, ARC: .8, DMG: 14, RECOVER: .9, GRAB_EVERY: 0, GRAB_WIND: 1, LUNGE_DMG: 10 },   // a claw up close; its lunge (red) hurts LUNGE_DMG too

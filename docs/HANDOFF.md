@@ -1382,6 +1382,17 @@ Tests: `tests/server/combat2.test.js`.
 - Off (`FEATURES=-mobfight`), all of them behave as before. Tests: `tests/server/mobfight.test.js`,
   and a `(mobfight)` test each in crawler, wood and stair (`mobs.test.js` runs with the flag off).
 
+## Health bars over creatures (flag `mobbars`)
+- `Mobs.snap()` (server/mobs/index.js) appends an ordinary creature's health, `hp / maxHp`
+  (0-1), as the row's 8th item (`extra` is then `null` if the kind has no `view`). Bosses and
+  the helper kinds they bring (`BOSSY`: the Keeper's stones, the Mother's vines) and anything
+  with 1e5+ hp are left out.
+- `public/js/136-mob-bars.js`: a sprite bar per creature within `RULES.MOBBARS.NEAR` of you,
+  over the top of its model (measured from its bounding box every half second, so it follows
+  the Hung up into the branches and the Crawler onto the roof), fading out over the last
+  `FADE` m. `mobhit` drops it at once; a pale trail eases down after. `UI.mobBars` for tests.
+Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

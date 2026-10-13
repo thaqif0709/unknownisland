@@ -302,8 +302,9 @@ max, dmg }`, kills at 0 hp and otherwise puts the mob in `stagger` if it has one
 `telegraph()` broadcasts `{ t: 'telegraph', id, shape, x, z, r, ms, a, len, w }` (`a` the
 direction for line and cone, `w` the line's width or the cone's half-angle).
 
-The snapshot's `m` is `[id, kind, x, z, face, state, extra?]` per mob (it replaced the old
-`s` list of Stilled). In the browser, `public/js/135-mobs.js` plays them back; each kind
+The snapshot's `m` is `[id, kind, x, z, face, state, extra?, health?]` per mob (it replaced
+the old `s` list of Stilled; `health`, 0-1, flag mobbars, for ordinary creatures, with `extra`
+`null` before it when the kind has none). In the browser, `public/js/135-mobs.js` plays them back; each kind
 registers `UI.mobs.register(kind, { make(id) -> Object3D, pose(mob, dt, now) })` from
 `public/js/mobs/<kind>.js` (the client bundle joins a part's folder right after it, so
 `135-mobs.js` is followed by `mobs/*.js`); `mob.state` and `mob.stateAt` drive poses.
