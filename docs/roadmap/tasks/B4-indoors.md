@@ -10,14 +10,15 @@ size: 1 session
 ---
 # B4: Indoors: shelter from rain, warmth, calm
 
-A roof and walls make a real shelter.
+A roof and walls make a real shelter: dry, warm, and somewhere dread can't build.
 
 Design: DESIGN.md section 15, and the plan "Building, Farming and Sleep" (from Discord tickets UI-31 and UI-32).
 
 ## Scope
 
 - Indoors = a block overhead and blocks on 3 or more sides (grid lookups, once a second).
-- No rain on you, warmth like being near a fire, dread rises slower.
+- No rain on you, and warmth like being near a fire.
+- No dread gained indoors: it never rises while you're inside (Thaqif, 2026-10-13).
 
 ## Files it touches
 
