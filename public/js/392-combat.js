@@ -15,6 +15,8 @@
   // gold when it's ready (let go to strike; held on, it strikes by itself after HEAVY_AUTO s); the frog
   // draws its arm back over its shoulder and trembles at full (here in third person, 391 in first).
   const HEAVY_AUTO = 1.2;
+  const BLADE_LOAD = .38;   // how far into the sword's power strike (122, its third move) the wind-up holds: the weapon high, loaded
+  let bladeCharged = false;
   const heavyRing = document.createElement('div');
   heavyRing.className = 'heavyring hidden'; heavyRing.setAttribute('aria-hidden', 'true');
   heavyRing.innerHTML = '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="19" class="fg" pathLength="100"/></svg><span>Heavy</span>';
@@ -59,7 +61,11 @@
     if (heavy) { nrg.energy = Math.max(0, nrg.energy - K().HEAVY.ENERGY); heavyJolt = .3; }
     if (hero) hero.swingHeavy = heavy;   // (the first-person hands' slam, 391-first-person-hands2.js)
     if (net) net.send({ t: 'attack', heavy, a: +face.toFixed(3) });
-    if (UI.swords && UI.swords.on(weaponNow())) startSwing(hero, 'sword', heavy ? .76 : Math.min(.76, Math.max(.6, w.swing)), heavy);   // (flag swords2: the combo's moves, 122-sword-moves.js; the slower club takes longer)
+    if (UI.swords && UI.swords.on(weaponNow())) {
+      startSwing(hero, 'sword', heavy ? .76 : Math.min(.76, Math.max(.6, w.swing)), heavy);
+      if (heavy && bladeCharged && hero) hero.swingT = hero.swingDur * (1 - BLADE_LOAD);   // (the strike goes on from the wound-up load, not from the start)
+      bladeCharged = false; if (hero) hero.bladeLoad = 0;
+    }   // (flag swords2: the combo's moves, 122-sword-moves.js; the slower club takes longer)
     else { const tool = (WG.itemInfo(weaponNow()) || {}).tool;   // (a pickaxe strikes down as it mines, an axe chops; a heavy blow comes down overhead, fists too)
       startSwing(hero, heavy || tool === 'pick' ? 'mine' : weaponNow() === 'fist' ? null : 'chop', heavy ? .55 : .35); }
   }
@@ -178,7 +184,16 @@
     if (attackAt >= 0 && (now - attackAt) / 1000 > HEAVY_AUTO) attackRelease();
     heavyRing.classList.toggle('hidden', !(ch > 0) || state !== 'play');
     if (ch > 0) { heavyArc.style.strokeDasharray = `${(ch * 100).toFixed(1)} 100`; heavyRing.classList.toggle('ready', ch >= 1); }
-    if (ch > 0 && hero && !(hero.swingT > 0) && !firstPerson) {
+    const bladeCharge = ch > 0 && hero && !(hero.swingT > 0) && !firstPerson && UI.swords && UI.swords.on(weaponNow());
+    if (bladeCharge) {   // (a sword, spear or club, flag swords2: the power strike's own load, held by 120's pose (hero.bladeLoad): the weapon raised high, the body coiled down into it; let go and the strike goes on from there)
+      const k = ch * ch * (3 - 2 * ch), tremble = ch >= 1 ? Math.sin(now / 28) * .012 : 0;
+      hero.bladeLoad = Math.max(.001, BLADE_LOAD * k + tremble);
+      bladeCharged = true;
+    } else if (bladeCharged && hero) {   // (let go of it: square up, unless the strike has taken over)
+      bladeCharged = false; hero.bladeLoad = 0;
+      if (!(hero.swingT > 0)) { hero.body.position.x = hero.body.position.z = 0; hero.body.rotation.set(0, 0, 0); hero.head.rotation.y = 0; }
+    }
+    if (ch > 0 && hero && !(hero.swingT > 0) && !firstPerson && !bladeCharge) {
       const k = ch * ch * (3 - 2 * ch), tremble = ch >= 1 ? Math.sin(now / 28) * .05 : 0;
       hero.armR.rotation.x += (-2.7 + tremble - hero.armR.rotation.x) * k;   // drawn back over the shoulder
       hero.armR.rotation.z += (.35 - hero.armR.rotation.z) * k;
