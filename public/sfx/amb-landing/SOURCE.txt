@@ -1,4 +1,5 @@
-amb-landing.mp3: the Landing background, from a recording Thaqif provided on 6 Oct 2026
-(ScreenRecording_10-06-2026_09-19-46). Trimmed to 1.5-122 s, its end crossfaded into its start
-so it loops, normalised to -20 LUFS.
+amb-landing.mp3: the Landing background music, from a recording Thaqif provided on 13 Oct 2026
+(ScreenRecording_10-13-2026_11-42-24). Trimmed to 1.3-158.5 s (the silence before and the fade
+after left out), its end crossfaded over 4 s into its start so it loops, normalised to -20 LUFS.
+(Before: a recording of 6 Oct 2026, ScreenRecording_10-06-2026_09-19-46.)
 Licence: Thaqif's own recording, for use in Unknown Island.

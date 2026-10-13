@@ -178,6 +178,9 @@ left in a sack where you fell, until someone picks it up.
   (beds, chests, tables, stools, shelves, pots, rugs, lamps); paint with dyes; indoors you're dry and
   warm and dread doesn't build. Hold one:
   a ghost shows where it goes, right click places, left click breaks. Admins: `/rollback name 30m`.
+- **Farming** (flag `farming`): dig plots with a shovel (right click) or put down planters, make
+  seeds from crops, water once a day (or rain), harvest with E: berries, mint, garlic, taro, flax,
+  mushrooms (under a roof), young trees.
 - **Sleeping through the night:** hold **V** by any lit fire to sleep; when everyone on the island
   is asleep at night, the night passes to morning in a few seconds (free: no hunger, no fuel).
 - **The intro** plays the first time you arrive (Settings → Rewatch the intro): with `intro2`, a wordless one-minute opening from a raft at sea to an aerial view of the island.

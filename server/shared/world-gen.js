@@ -153,6 +153,7 @@
       checkpoints: false, // P4: sleep by a lit hearth to wake there after a knockdown or dying
       sleepskip: true,   // Z1: sleep by any lit fire (V held); once everyone active is asleep at night, the night passes in a few seconds (server/systems/sleep.js, 404-sleep.js)
       building: true,    // B1: Minecraft-style building, 1 m blocks placed from the hotbar with a ghost first and broken back into the bag (server/shared/blocks.js, server/systems/blocks.js, 402-blocks.js; DESIGN.md section 15)
+      farming: true,     // G1, G2: plots dug with a shovel and planter blocks; seeds from the crops (recipes), watered once a day (a bucket, or rain), growing by island days, harvested with E (server/systems/farming.js, part of 402-blocks.js)
       swim: true,        // the open sea is swimmable (deep water was a wall) and you can dive: hold Z to go under, Space to come up; breath runs out under water and then you drown (systems/swimming.js, 388-swimming.js)
       travel: true,      // P9 climbing (palm trunks, cliffs) and gliding with the cloak
       jumpclimb: true,   // climbing starts only when you jump (or leap, or glide) at a tall palm, a giant or a cliff; walking into one just stops you, with a hint. Off: walking into one grabs it, as before
@@ -203,6 +204,22 @@
     // IDLE s is asleep at night, for WAIT s, the clock runs on to sunrise over SKIP s. It costs
     // nothing: hunger and thirst don't move, fires and lanterns don't burn the skipped hours.
     SLEEP: { WAIT: 3, SKIP: 6, IDLE: 180 },
+    // Farming (flag farming, G1 and G2). A crop grows a day each sunrise it was watered (a bucket, or
+    // rain) and is ripe after `days`; harvested (E) it gives `gives` and its seed back (and another, now
+    // and then: EXTRA_SEED). `again`: it stays and is ripe again that many days later (a berry bush).
+    // `shade`: only under a roof. A dug plot needs ground no steeper than SLOPE m across its 1 m cell.
+    FARM: {
+      SLOPE: .6, EXTRA_SEED: .35,
+      CROPS: {
+        berries: { name: 'Berry bush', seed: 'berry_pip', days: 3, gives: { berries: 4 }, again: 2 },
+        mint: { name: 'Mint', seed: 'mint_cutting', days: 2, gives: { mint: 3 } },
+        garlic: { name: 'Garlic', seed: 'garlic_clove', days: 3, gives: { garlic: 2 } },
+        taro: { name: 'Taro', seed: 'taro_top', days: 4, gives: { taro: 2 } },
+        flax: { name: 'Flax', seed: 'flax_seed', days: 3, gives: { flax: 3 } },
+        mushroom: { name: 'Mushrooms', seed: 'spores', days: 2, gives: { mushroom: 3 }, shade: true },
+        tree: { name: 'Young tree', seed: 'sapling', days: 6, gives: { wood: 4 } },
+      },
+    },
     // Building with blocks (flag building, B1; the rules in server/shared/blocks.js). REACH: from
     // your feet, m; STEP: what you walk up without a jump (a slab); MAX: blocks on one island;
     // ZONES: no building this close to these (m), nor out where the ground is below SEA.
@@ -239,6 +256,7 @@
         flower_pot: { name: 'Flower pot', cost: { clay: 1, seeds: 1 }, n: 1, hits: 1 },
         rug: { name: 'Rug', cost: { seaweed: 4 }, n: 1, hits: 1 },
         lamp: { name: 'Lamp', cost: { planks_block: 1, oil: 1 }, n: 1, hits: 1 },
+        planter: { name: 'Planter', cost: { planks_block: 2, clay: 1 }, n: 1, hits: 2 },   // (farming: soil in a box, G1)
       },
     },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
@@ -818,6 +836,20 @@
       { id: `${m}_stairs`, kind: 'item', name: `${b.name} stairs`, cost: { [`${m}_block`]: 3 }, gives: { [`${m}_stairs`]: 4 }, flag: 'building',
         desc: 'Steps that climb away from you (N turns them). Good for roofs too.' });
   }
+  // Seeds (flag farming, G2): made from the crop itself in the recipe book.
+  const SEEDS = {
+    berry_pip: ['Berry pips', { berries: 2 }, 2, 'Pips from ripe berries. Plant one in a dug plot or a planter: a bush that fruits again and again.'],
+    mint_cutting: ['Mint cuttings', { mint: 1 }, 2, 'A sprig of mint to root in soil.'],
+    garlic_clove: ['Garlic cloves', { garlic: 1 }, 2, 'Each clove grows a new head of garlic.'],
+    taro_top: ['Taro top', { taro: 1 }, 1, 'The top of a taro root: plant it and a new one grows.'],
+    flax_seed: ['Flax seed', { flax: 1 }, 2, 'Seed for blue-flowered flax.'],
+    spores: ['Mushroom spores', { mushroom: 1 }, 2, 'Mushrooms only grow in the shade: under a roof.'],
+    sapling: ['Sapling', { wood: 1, seeds: 2 }, 1, 'A young tree to plant. It takes a while, then gives wood.'],
+  };
+  for (const [id, [name, cost, n, desc]] of Object.entries(SEEDS)) {
+    ITEMS[id] = name;
+    RECIPES.push({ id, kind: 'item', name, cost, gives: { [id]: n }, flag: 'farming', desc });
+  }
   const SPECIAL_DESC = {
     door: 'Two blocks high. E opens and shuts it, for anyone. Put it in a gap in a wall.',
     window: 'A frame you can see through, as big as a block. Still solid: nobody climbs in.',
@@ -831,6 +863,7 @@
     flower_pot: 'A pot of island flowers.',
     rug: 'A soft woven rug for the floor (paint it with a dye).',
     lamp: 'A small oil lamp that glows warm at night.',
+    planter: 'A box of soil: plant seeds in it anywhere a block goes, on a floor or a slope.',
   };
   for (const [id, sp] of Object.entries(RULES.BLOCKS.SPECIAL)) {
     ITEMS[id] = sp.name; ITEM_INFO[id] = { stack: RULES.BLOCKS.STACK, block: true };

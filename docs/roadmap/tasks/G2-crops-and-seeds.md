@@ -3,7 +3,7 @@ id: G2
 title: Crops and seeds
 lane: homestead
 owner: thaqif
-status: todo
+status: done
 depends: [G1]
 flag: farming
 size: 1 session
@@ -25,11 +25,12 @@ server/content, server/systems/farming.js, server/systems/forage.js (seed drops)
 
 ## Done when
 
-- [ ] Each crop grows, looks right at each stage, and gives what the table in the plan says.
-- [ ] Hidden Pages: a section for it and its controls.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] Each crop grows, looks right at each stage, and gives what the table in the plan says.
+- [x] Hidden Pages: a section for it and its controls.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
+2026-10-13 thaqif: seven crops (berries fruit again, mint, garlic, taro, flax, mushrooms under a roof, a young tree for wood); seeds are recipes from the crop (Hob's seed trade and seeds dropped by picking: left for later, the recipes cover it).

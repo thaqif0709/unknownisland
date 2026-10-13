@@ -30,8 +30,8 @@ let server;
 before(async () => { server = await startServer({ env: { FEATURES: 'building,slots' } }); });
 after(async () => { if (server) await server.stop(); });
 
-const hold = async (c, item) => {
-  await c.test('give', { inv: { [item]: 10 } });
+const hold = async (c, item, n = 10) => {
+  await c.test('give', { inv: { [item]: n } });
   const has = () => c.me && c.me.slots && c.me.slots.some(s => s && s.k === item);
   if (!has()) await c.next(m => m.t === 'me' && has());
   c.send({ t: 'select', slot: c.me.slots.findIndex(s => s && s.k === item) });
@@ -249,4 +249,70 @@ test('B3: a chest holds things for anyone and drops them in a sack when broken; 
     assert.ok(Math.hypot(at.x - (i + .5), at.z - (j + 1.5)) < .1, `you wake at your bed (${at.x}, ${at.z})`);
     assert.match(at.say, /bed/);
   } finally { a.close(); b.close(); }
+});
+
+test('G1: dig a plot, plant, water, it grows a day each watered sunrise, harvest; mushrooms want a roof', async () => {
+  const a = await server.join('gardener');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x - 18, z: WG.SPAWN.z - 34, size: 3 });
+    const { i, j } = site, cs = B.corners(WG.heightAt, i + 1, j + 1);
+    assert.ok(Math.max(...cs) - Math.min(...cs) <= WG.RULES.FARM.SLOPE, 'gentle ground');
+    const g = B.groundLevel(WG.heightAt, i + 1, j + 1), cell = { i: i + 1, k: g, j: j + 1 };
+    await a.test('place', { x: i - .5, z: j + 1.5 });
+    await a.test('set', { weather: 'clear' });
+    await hold(a, 'shovel', 1);
+    let t = a.next(m => m.t === 'block' && m.set && m.set[0][4] === 'plot');
+    a.send({ t: 'plot-dig', i: cell.i, j: cell.j }); await t;
+    // mushrooms: not out in the open
+    await hold(a, 'spores');
+    t = a.next(m => m.t === 'toast' && /shade/.test(m.msg));
+    a.send({ t: 'plot-use', ...cell }); await t;
+    // mint: two days
+    await hold(a, 'mint_cutting');
+    t = a.next(m => m.t === 'block' && m.set && m.set[0][9] && m.set[0][9].cr);
+    a.send({ t: 'plot-use', ...cell });
+    assert.deepEqual((await t).set[0][9].cr, { c: 'mint', g: 0, w: 0 });
+    const water = async () => {
+      await a.test('give', { buckets: [{ mat: 'wood', water: 'sea' }] });
+      await new Promise(r => setTimeout(r, 200));
+      a.send({ t: 'select', slot: a.me.slots.findIndex(s => s && s.b != null && (a.me.buckets || []).some(b => b.id === s.b && b.water === 'sea')) });
+      await new Promise(r => setTimeout(r, 200));
+      const w = a.next(m => m.t === 'block' && m.set && m.set[0][9] && m.set[0][9].cr && m.set[0][9].cr.w === 1);
+      a.send({ t: 'plot-use', ...cell }); await w;
+    };
+    const dawn = async () => { const d = a.next(m => m.t === 'dawn', { timeout: 8000 }); await a.test('set', { time: .2495, weather: 'clear' }); await d; await a.test('set', { weather: 'clear' }); await new Promise(r => setTimeout(r, 200)); };
+    const grown = () => a.messages.filter(m => m.t === 'block' && m.set).map(m => m.set.find(c => c[0] === cell.i && c[1] === cell.k && c[2] === cell.j)).filter(Boolean).pop()[9].cr;
+    await water(); await dawn();
+    assert.equal(grown().g, 1, 'watered: a day grown');
+    await dawn();
+    assert.equal(grown().g, 1, 'not watered: it waits (and doesn\'t die)');
+    await water(); await dawn();
+    assert.equal(grown().g, 2, 'ripe');
+    // harvest: the mint and a cutting back; the plot stays, empty
+    a.send({ t: 'select', slot: -1 }); await new Promise(r => setTimeout(r, 150));
+    const before = count(a, 'mint');
+    t = a.next(m => m.t === 'toast' && /harvest/.test(m.msg));
+    a.send({ t: 'plot-use', ...cell }); await t;
+    await counted(a, 'mint', before + 3);
+    assert.ok(count(a, 'mint_cutting') >= 10, 'a cutting back');
+  } finally { await a.test('blockSet', { clear: true }).catch(() => {}); a.close(); }
+});
+
+test('B3: a shelf holds up to four things for show; empty-handed, E takes the last back', async () => {
+  const a = await server.join('collector');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x + 34, z: WG.SPAWN.z + 26, size: 3 });
+    const { i, j } = site, g = B.groundLevel(WG.heightAt, i, j);
+    await a.test('blockSet', { cells: [[i, g, j, 'planks', 'shelf', 0]] });
+    await a.test('place', { x: i + .5, z: j + 1.5 });
+    await hold(a, 'pearl');
+    let t = a.next(m => m.t === 'block' && m.set && m.set[0][9] && m.set[0][9].sh);
+    a.send({ t: 'shelf-use', i, k: g, j });
+    assert.deepEqual((await t).set[0][9].sh, ['pearl']);
+    await counted(a, 'pearl', 9);
+    a.send({ t: 'select', slot: -1 }); await new Promise(r => setTimeout(r, 150));
+    t = a.next(m => m.t === 'block' && m.set && m.set[0][9] === 0);
+    a.send({ t: 'shelf-use', i, k: g, j }); await t;
+    await counted(a, 'pearl', 10);
+  } finally { await a.test('blockSet', { clear: true }).catch(() => {}); a.close(); }
 });
