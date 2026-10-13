@@ -143,7 +143,7 @@
         const g = new THREE.Group(), lumps = new THREE.Group();
         for (let i = 0; i < 3; i++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.12, .18, 1.4, 6), woodM.root); r.rotation.set(rr(rng, -.4, .4), rng() * 6.28, Math.PI / 2 - .2); r.position.y = .15; g.add(r); }
         for (let i = 0; i < 3; i++) { const a = ball(rr(rng, .08, .13), woodM.amber, 6, 4); a.position.set(rr(rng, -.4, .4), .25, rr(rng, -.3, .3)); lumps.add(a); }
-        g.add(lumps);
+        g.add(lumps); lumps.userData.pieces = true;   // (shown one by one: not merged, 100 buildMesh)
         return { g, parts: { lumps } };
       },
       state(o, s) { o.parts.lumps.children.forEach((l, i) => { l.visible = i < (s.left ?? 2) + 1; }); },

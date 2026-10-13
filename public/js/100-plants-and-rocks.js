@@ -269,6 +269,15 @@
     else o.mesh = (UI.world2 && UI.world2.rock(rng, o.s || 1, o.species)) || makeRock(rng, o.s || 1, o.species);   // (flag world2: 116-world-looks.js)
     if (o.berryMesh && !o.mesh.userData.prebaked) bake(o.berryMesh);
     if (o.mound && !o.mesh.userData.prebaked) bake(o.mound);
+    // A thing's parts (shown and hidden whole by its state: picked, robbed...) are merged inside
+    // themselves too, one mesh per material each: a clump of mint was forty-odd draws, now a handful.
+    // Kept as they are: a part whose pieces are shown one by one (userData.pieces), and anything that
+    // moves (userData.animated).
+    if (!o.mesh.userData.prebaked) for (const part of Object.values(o.parts || {})) {
+      if (!part || !part.isObject3D || part.isMesh || part.userData.pieces) continue;
+      const moving = []; part.traverse(m => { if (m !== part && m.userData.animated) moving.push(m); });
+      bake(part, moving);
+    }
     if (!o.mesh.userData.prebaked) bake(o.mesh, [...(o.nuts || []), o.berryMesh, o.mound, o.hole, ...Object.values(o.parts || {})]);   // (the tree studies come merged, in levels of detail)
     o.mesh.position.set(o.x, groundAt(o.x, o.z), o.z);
     if (!o.mesh.userData.props) shadows(o.mesh);   // (the batches decide their own shadows)

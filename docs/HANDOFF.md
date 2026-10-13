@@ -857,12 +857,18 @@ worked out when it moves (every world object from 100's buildMesh, unless a part
 116's `animate` marks it). So: never write an object's `matrix` by hand while
 `matrixAutoUpdate` is on, and if you move a part of a built world object on its own, give it
 `userData.animated` (before buildMesh) or it won't follow. `bake()` (100) merges plain toon
-materials that differ only in colour into vertex colours. Flat or tiny world objects (soil
+materials that differ only in colour into vertex colours. A UI.things model's `parts` (shown and
+hidden whole by its `state`) are each baked inside themselves too (a clump of mint was forty-odd
+draws), except a part whose pieces are shown one by one (mark it `userData.pieces = true`, as the
+Wood's amber lumps and the Teeth's slabs and points) and anything `userData.animated` in it. Flat or tiny world objects (soil
 patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
 quality the shadow map is redrawn every other frame. Auto on a computer below `DYN.TO_LOW` (40 fps)
-for two 2 s windows turns to Low for the visit (`autoLow`, with a toast; picking a quality again in
-Settings clears it; not under `navigator.webdriver`: the browser tests, drawing in software, only soften the resolution as before): the
-heavy effects go first, the resolution stays. Then on Auto (Low) and Low the resolution follows the
+for two 2 s windows turns one thing down, for the visit, each time that happens: the painted post
+filter's sun rays (`fxCut` 1, 031), then its brushstroke (Kuwahara) filter (`fxCut` 2: those two read
+some 45 texels for every pixel of the screen, so full screen on a big monitor costs most there), then
+Low (`autoLow`: no shadows). One toast the first time; picking a quality again in Settings clears it;
+not under `navigator.webdriver`: the browser tests, drawing in software, only soften the resolution
+as before. The resolution stays until then. Then on Auto (Low) and Low the resolution follows the
 frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 45% at most; up again with
 room to spare; `__dbg.pr()`; `dynK` is the share of `fullPR`). Below High the ink pass's normal render
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at

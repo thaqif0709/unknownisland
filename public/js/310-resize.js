@@ -41,12 +41,14 @@
   }
   applyQuality();
   // Auto and Low keep up with the computer, every 2 s (a window). Auto on a computer slower than
-  // TO_LOW frames a second for LOW_AFTER windows running turns to Low first (for this visit, and
-  // says so): the heavy effects go, the resolution stays. Then, Auto (Low) and Low: slower than
+  // TO_LOW frames a second for LOW_AFTER windows running turns the heaviest effects down first, a
+  // step at a time, for this visit (and says so once): the painted style's sun rays, then its
+  // brushstroke filter (fxCut, 031: both work on every pixel of the screen), then Low (no shadows);
+  // the resolution stays. Then, Auto (Low) and Low: slower than
   // about 45 frames a second draws a step coarser (down to DYN.MIN of the setting's own), and three
   // windows in a row with room to spare step back up. High always draws everything, at full resolution.
   const DYN = { WINDOW: 2, SLOW: 1 / 45, FAST: 1 / 57, STEP_DOWN: .15, STEP_UP: .1, MIN: .45, TO_LOW: 1 / 40, LOW_AFTER: 2 };
-  let dynT = 0, dynN = 0, dynCalm = 0, dynFloor = 0;
+  let dynT = 0, dynN = 0, dynCalm = 0, dynFloor = 0, fxToldSlow = false;
   UI.onFrame(dt => {
     if (prefs.quality === 'high' || document.hidden || !inGame()) { dynT = dynN = 0; return; }
     dynT += dt; dynN++;
@@ -56,8 +58,11 @@
     if (!lowGfx && !navigator.webdriver) {   // Auto, full graphics: lighter effects first, never a lower resolution (the browser tests, drawing in software, only soften as before)
       dynFloor = avg > DYN.TO_LOW ? dynFloor + 1 : 0;
       if (dynFloor >= DYN.LOW_AFTER) {
-        autoLow = true; dynFloor = 0; applyQuality();
-        toast('The game was running slowly, so graphics are on Low now (no shadows or brush effects; same resolution). Settings > Graphics to change it.');
+        dynFloor = 0;
+        const painted = inkMat.uniforms.paint.value > .5;
+        if (painted && fxCut < 2) fxCut++;
+        else { autoLow = true; applyQuality(); }
+        if (!fxToldSlow) { fxToldSlow = true; toast('The game was running slowly, so some effects are turned down to keep it smooth (same resolution). Settings > Graphics to change it.'); }
       }
       return;
     }

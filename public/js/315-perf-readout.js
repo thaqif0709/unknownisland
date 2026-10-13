@@ -23,7 +23,7 @@
     worst = Math.max(worst, now - last); last = now; frames++;
     if (!window.__dbg) { calls += renderer.info.render.calls; tris += renderer.info.render.triangles; renderer.info.reset(); }   // (?debug resets it itself, each frame)
     if (now - since < 500) return;
-    const fps = frames * 1000 / (now - since), q = prefs.quality === 'high' ? 'High' : prefs.quality === 'low' ? 'Low' : lowGfx ? 'Auto (Low)' : 'Auto';
+    const fps = frames * 1000 / (now - since), q = prefs.quality === 'high' ? 'High' : prefs.quality === 'low' ? 'Low' : lowGfx ? 'Auto (Low)' : fxCut ? `Auto (lighter ${fxCut})` : 'Auto';
     const drawn = window.__dbg ? '' : ` · ${Math.round(calls / frames)} draws · ${Math.round(tris / frames / 1000)}k tris`;
     el.textContent = `${Math.round(fps)} fps · slowest ${Math.round(worst)} ms${drawn} · ${Math.round(PR / fullPR * 100)}% res · ${q}`;
     frames = worst = calls = tris = 0; since = now;
