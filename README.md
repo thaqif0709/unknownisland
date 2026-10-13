@@ -60,7 +60,7 @@ Environment*). Existing players aren't affected.
 - **Computer:** WASD or arrow keys to walk, hold **Shift** to sprint, **Space** to jump (hold it to leap up to three times higher and forward), drag the mouse
   to look around, scroll to zoom, **E** to use whatever you're next to, **B** for the
   recipe book, **J** for the journal, **T** to put your hood up or down, **V** to sit, **1-8** (or **Q** to cycle) to hold an item and **G** to drop one (Shift+G drops the whole stack, in a sack anyone can pick up with E; that's how you give things to friends), **M** for the map, **F** to quickly build a
-  campfire, **Esc** for settings.
+  campfire (hold **E** on one you built to take it apart again), **Esc** for settings.
   Click the island and the mouse turns the camera (**Esc** frees it), the wheel picks your item,
   and **Ctrl + wheel** zooms (mouse-look, the `mouselook` flag, on). Zoom in past the nearest
   view for first person, with your frog's hands and what you hold in view (gripped, with a swing for

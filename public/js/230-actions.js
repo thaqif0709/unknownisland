@@ -52,8 +52,9 @@
       case 'fire': { const n = o.kind === 'hearth' ? 'hearth' : 'fire';
         const mend = !o.pot && repairHere(o);   // a worn tool in your hand at a lit hearth (P3)
         if (mend) return `Mend your ${WG.ITEMS[heldTool().k].toLowerCase()} (${mend.map(([k, c]) => `${c} ${WG.ITEMS[k].toLowerCase()}`).join(', ')})`;
-        if (o.pot) return o.pot.left <= 0 ? 'Take the bucket of clean water' : (stats.inv.wood || 0) > 0 ? `Add wood (the bucket is boiling)` : 'Take the bucket back (not boiled yet)';
-        return (stats.inv.wood || 0) > 0 ? (o.fuel > 0 ? `Add wood to the ${n}` : 'Relight with wood') : `${n[0].toUpperCase() + n.slice(1)} (needs wood)`; }
+        const take = UI.fireTake && UI.fireTake.can(o) ? ` · hold ${keyLabel(prefs.binds.act)} to take it apart` : '';   // (one you built, flag firetake: 141)
+        if (o.pot) return (o.pot.left <= 0 ? 'Take the bucket of clean water' : (stats.inv.wood || 0) > 0 ? `Add wood (the bucket is boiling)` : 'Take the bucket back (not boiled yet)') + take;
+        return ((stats.inv.wood || 0) > 0 ? (o.fuel > 0 ? `Add wood to the ${n}` : 'Relight with wood') : `${n[0].toUpperCase() + n.slice(1)} (needs wood)`) + take; }
     }
     if (UI.things[o.type]) return UI.things[o.type].label(o);   // a region's own (C3 ...)
   }

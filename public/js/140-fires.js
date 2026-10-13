@@ -45,7 +45,7 @@
     const flames = makeFlames(fg);
     g.position.set(src.x, groundAt(src.x, src.z), src.z);
     scene.add(g);
-    const f = { id: src.id, type: 'fire', kind, x: src.x, z: src.z, r: kind === 'hearth' ? .8 : .6, mesh: g, flameGroup: fg, flames, fuel: src.fuel, state: {} };
+    const f = { id: src.id, type: 'fire', kind, x: src.x, z: src.z, r: kind === 'hearth' ? .8 : .6, mesh: g, flameGroup: fg, flames, fuel: src.fuel, state: {}, by: src.by ?? null, eternal: !!src.eternal };   // (by: who built it, for taking it apart: 141)
     setPot(f, src.pot);
     fires.set(f.id, f);
     return f;

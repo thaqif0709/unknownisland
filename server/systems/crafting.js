@@ -50,7 +50,7 @@ const methods = {
     const kind = FIRES[r.id];
     try {
       const id = await this.store.insertFire(this.id, r2(x), r2(z), kind.start, p.id, r.id);
-      const f = { id, x: r2(x), z: r2(z), fuel: kind.start, kind: r.id };
+      const f = { id, x: r2(x), z: r2(z), fuel: kind.start, kind: r.id, builtBy: p.id };
       this.fires.push(f);
       this.broadcast({ t: 'fire', fire: this.fireView(f) });
       this.fx(p, 'swing');
