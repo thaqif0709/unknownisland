@@ -278,6 +278,10 @@ function createPgStore(url) {
     async deleteFire(id) { await q('DELETE FROM fires WHERE id = $1', [id]); },
     // Blocks (B1): every chunk's cells; save the changed chunks (no cells: the row goes) and log what happened.
     async loadBlocks(islandId) { return (await q('SELECT chunk, cells FROM block_chunks WHERE island_id = $1', [islandId])).rows.map(r => [r.chunk, r.cells]); },
+    async loadBlockLog(islandId, playerId, sinceMs) {
+      return (await q('SELECT player_id, at, action, cell FROM block_log WHERE island_id = $1 AND player_id = $2 AND at >= $3 ORDER BY at',
+        [islandId, playerId, new Date(sinceMs)])).rows.map(r => ({ by: r.player_id, at: new Date(r.at).getTime(), action: r.action, cell: r.cell }));
+    },
     async saveBlocks(islandId, chunks, log) {
       const c = await pool.connect();
       try {
@@ -423,6 +427,7 @@ function createMemoryStore() {
     async savePatches(islandId, playerId, keys) { patches.set(islandId + ':' + playerId, clone(keys)); },
     async deleteFire(id) { for (const i of islands.values()) i.fires = i.fires.filter(f => f.id !== id); },
     async loadBlocks(islandId) { const i = islands.get(islandId); return i && i.blocks ? [...i.blocks].map(([k, cells]) => [k, clone(cells)]) : []; },
+    async loadBlockLog(islandId, playerId, sinceMs) { const i = islands.get(islandId); return clone(((i && i.blockLog) || []).filter(e => e.by === playerId && e.at >= sinceMs)); },
     async saveBlocks(islandId, chunks, log) {
       const i = islands.get(islandId); i.blocks = i.blocks || new Map(); i.blockLog = i.blockLog || [];
       for (const [chunk, cells] of chunks) { if (cells.length) i.blocks.set(chunk, clone(cells)); else i.blocks.delete(chunk); }

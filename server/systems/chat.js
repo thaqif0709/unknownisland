@@ -68,6 +68,20 @@ const methods = {
         const key = this.questReset();
         return sys(`The Landing's quest starts again from the first step${key ? ` (${key})` : ''}, and the Tidewife sleeps.`);
       }
+      // ...and undo one player's building over a stretch of time (B2): /rollback name 30m
+      if (cmd === 'rollback' && isAdmin(p)) {
+        if (!WG.feature('building')) return sys('Building is switched off (the building flag).');
+        const who = String(rest[0] || ''), m = /^(\d+)(m|h)?$/.exec(String(rest[1] || '30m'));
+        if (!who || !m) return sys('To undo someone’s building: /rollback name 30m (or 2h).');
+        const minutes = +m[1] * (m[2] === 'h' ? 60 : 1);
+        (async () => {
+          const q = this.findPlayer(who) || await this.store.findPlayerByName(who);
+          if (!q) return sys(`Nobody called ${who}.`);
+          const n = await this.blockRollback(q.id, minutes), name = q.name || q.username;
+          sys(n ? `Undid ${n} block${n === 1 ? '' : 's'} of ${name}'s from the last ${rest[1] || '30m'}.` : `Nothing of ${name}'s to undo from the last ${rest[1] || '30m'}.`);
+        })().catch(e => sys('The rollback failed: ' + e.message));
+        return;
+      }
       // ...and wipe the whole island back to day 1 for a fresh playthrough: /worldreset confirm
       if (cmd === 'worldreset' && isAdmin(p)) {
         if (String(rest[0] || '').toLowerCase() !== 'confirm') return sys('This wipes the whole island back to day 1 for everyone: every character and bag, every fire, building and chopped tree, bosses, the quest and the village. Accounts and looks are kept. Everyone is sent back to the title. Type /worldreset confirm to do it.');

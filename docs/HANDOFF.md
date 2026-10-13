@@ -1561,3 +1561,14 @@ guard step aside while a block is held), N turns stairs, Act / the sword button 
 icons and held models; `UI.blocks.floor / ceil / push` are asked by 380-jumping.js (stand on a top,
 step up a slab, bump your head) and 390-loop.js (walk into a side). Players' `stand` may go up to
 60 m with the flag on. Tests: `tests/server/blocks.test.js`, `tests/browser/blocks.test.js`.
+
+B2 (same flag): `RULES.BLOCKS.SPECIAL` door, window, fence, ladder (items of those names; their cells
+say m 'planks', s the kind). `boxes(b, nb)`: a door is a panel across its cell (r even: across x)
+or along its side when open (`o`), two cells high (the top one u 1; placed, broken and opened as a
+pair: `doorPair`); a window a panel; a fence a 1.5 m post plus a rail to each fence or full block
+beside it (`nb`); a ladder nothing solid (`lookBoxes` is what you aim at). `block-use` opens or
+shuts a door (E with empty hands near one, 402's `useDoor`, before the other E uses). Ladders:
+`UI.blocks.floor` holds you where you are inside one, and 402 moves you up or down while forward or
+back is held. Brick and packed earth are more MATS (a shovel breaks earth in one). The wire cell has
+an 8th value, `o`. `/rollback name 30m` (admins): `blockRollback` undoes that player's places and
+breaks, newest first, from `blockHistory` (the last day in memory) and `store.loadBlockLog`.

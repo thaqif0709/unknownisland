@@ -214,6 +214,17 @@
         log: { name: 'Log', color: 0x8A6242, hits: 4, tool: 'axe' },
         stone: { name: 'Stone', color: 0x9A968C, hits: 5, tool: 'pick' },
         thatch: { name: 'Thatch', color: 0xC9A85A, hits: 1, tool: null },
+        brick: { name: 'Brick', color: 0xA8573F, hits: 5, tool: 'pick' },
+        earth: { name: 'Packed earth', color: 0x7E5E42, hits: 2, tool: 'shovel' },
+      },
+      // Blocks with a job (B2), all of planks: a door (two blocks high; E opens and shuts it, for
+      // anyone), a window, a fence (1.5 m: too high to jump; joins its neighbours) and a ladder
+      // (put against a wall; walk into it to climb).
+      SPECIAL: {
+        door: { name: 'Door', cost: { planks_block: 3 }, n: 1, hits: 3 },
+        window: { name: 'Window', cost: { planks_block: 2 }, n: 2, hits: 2 },
+        fence: { name: 'Fence', cost: { wood: 2 }, n: 3, hits: 2 },
+        ladder: { name: 'Ladder', cost: { wood: 3 }, n: 3, hits: 1 },
       },
     },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
@@ -776,7 +787,7 @@
   ];
   // Blocks (flag building, B1): every material as a block, a slab and stairs, stacking to 64.
   // A block from its raw stuff; two slabs from a block; four stairs from three blocks.
-  const BLOCK_RAW = { planks: [{ wood: 1 }, 4], log: [{ wood: 2 }, 2], stone: [{ stone: 2 }, 1], thatch: [{ wood: 1, seaweed: 2 }, 4] };
+  const BLOCK_RAW = { planks: [{ wood: 1 }, 4], log: [{ wood: 2 }, 2], stone: [{ stone: 2 }, 1], thatch: [{ wood: 1, seaweed: 2 }, 4], brick: [{ clay: 1, stone: 1 }, 2], earth: [{ clay: 1 }, 2] };
   for (const [m, b] of Object.entries(RULES.BLOCKS.MATS)) {
     ITEMS[`${m}_block`] = `${b.name} block`; ITEMS[`${m}_slab`] = `${b.name} slab`; ITEMS[`${m}_stairs`] = `${b.name} stairs`;
     for (const sh of ['block', 'slab', 'stairs']) ITEM_INFO[`${m}_${sh}`] = { stack: RULES.BLOCKS.STACK, block: true };
@@ -787,7 +798,17 @@
       { id: `${m}_slab`, kind: 'item', name: `${b.name} slab`, cost: { [`${m}_block`]: 1 }, gives: { [`${m}_slab`]: 2 }, flag: 'building',
         desc: 'Half a block high: a step you walk up without jumping. Aim at the top half of a face to put it up top.' },
       { id: `${m}_stairs`, kind: 'item', name: `${b.name} stairs`, cost: { [`${m}_block`]: 3 }, gives: { [`${m}_stairs`]: 4 }, flag: 'building',
-        desc: 'Steps that climb away from you (R turns them). Good for roofs too.' });
+        desc: 'Steps that climb away from you (N turns them). Good for roofs too.' });
+  }
+  const SPECIAL_DESC = {
+    door: 'Two blocks high. E opens and shuts it, for anyone. Put it in a gap in a wall.',
+    window: 'A frame you can see through, as big as a block. Still solid: nobody climbs in.',
+    fence: 'Too high to jump. Fences join up with each other and with walls.',
+    ladder: 'Put it against a wall and walk into it to climb; walk back to climb down.',
+  };
+  for (const [id, sp] of Object.entries(RULES.BLOCKS.SPECIAL)) {
+    ITEMS[id] = sp.name; ITEM_INFO[id] = { stack: RULES.BLOCKS.STACK, block: true };
+    RECIPES.push({ id, kind: 'item', name: sp.name, cost: sp.cost, gives: { [id]: sp.n }, flag: 'building', desc: SPECIAL_DESC[id] });
   }
 
   // Cloak patches: stitched from things you have found. Each helps, and costs.

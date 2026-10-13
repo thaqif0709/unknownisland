@@ -23,16 +23,23 @@
   // What stands in a block's way, by kind: [radius, height above the ground] (fires: 'fire').
   const IN_WAY = { tree: [.5, 4], palm: [.4, 4], rock: [.7, 1.2], ore: [.6, 1.1], bush: [.55, 1], fire: [.9, 1.2] };
 
-  // Items: planks_block, planks_slab, planks_stairs, log_block ... (the item is what you hold)
-  const itemOf = (m, s) => `${m}_${s}`;
+  // Items: planks_block, planks_slab, planks_stairs, log_block ... (the item is what you hold), and the
+  // blocks with a job (SPECIAL: door, window, fence, ladder), all of planks: their cells say m 'planks'.
+  const SPECIAL = R.SPECIAL || {};
+  const itemOf = (m, s) => (SPECIAL[s] ? s : `${m}_${s}`);
   function parseItem(key) {
-    const i = typeof key === 'string' ? key.lastIndexOf('_') : -1;
+    if (typeof key !== 'string') return null;
+    if (SPECIAL[key]) return { m: 'planks', s: key };
+    const i = key.lastIndexOf('_');
     if (i < 0) return null;
     const m = key.slice(0, i), s = key.slice(i + 1);
     return MATS[m] && SHAPES.includes(s) ? { m, s } : null;
   }
   const ITEMS = [];
   for (const m of Object.keys(MATS)) for (const s of SHAPES) ITEMS.push(itemOf(m, s));
+  ITEMS.push(...Object.keys(SPECIAL));
+  const validBlock = b => !!b && !!MATS[b.m] && (SHAPES.includes(b.s) || !!SPECIAL[b.s]);
+  const hitsFor = b => (SPECIAL[b.s] ? SPECIAL[b.s].hits : MATS[b.m].hits);
 
   const key = (i, k, j) => `${i},${k},${j}`;
   const cellOf = (x, y, z) => ({ i: Math.floor(x), k: Math.floor(y), j: Math.floor(z) });
@@ -40,14 +47,34 @@
   const chunkKey = (i, j) => `${Math.floor(i / CHUNK)},${Math.floor(j / CHUNK)}`;
 
   // The solid boxes of a cell's block, in the cell's own 0..1 space: [x0, y0, z0, x1, y1, z1].
+  // nb(di, dj) gives the block beside it at the same height (fences join their neighbours).
+  // A door: a panel across the cell, or along its side once open (b.o); its top half is its own
+  // cell (u 1). A window: a panel. A fence: a post and a rail to each fence or full block beside it,
+  // 1.5 m high. A ladder: nothing solid (you climb it), so lookBoxes is what you aim at.
   const STAIR_TOP = [[0, .5, 0, 1, 1, .5], [.5, .5, 0, 1, 1, 1], [0, .5, .5, 1, 1, 1], [0, .5, 0, .5, 1, 1]];
-  function boxes(b) {
+  const turn4 = r => ((r | 0) % 4 + 4) % 4;
+  const PANEL = [[0, 0, .42, 1, 1, .58], [.42, 0, 0, .58, 1, 1]];   // across x (r even), across z (r odd)
+  const LADDER = [[0, 0, 0, 1, 1, .12], [.88, 0, 0, 1, 1, 1], [0, 0, .88, 1, 1, 1], [0, 0, 0, .12, 1, 1]];
+  const FENCE_H = 1.5;
+  function boxes(b, nb) {
     let out;
     if (b.s === 'slab') out = [[0, 0, 0, 1, .5, 1]];
-    else if (b.s === 'stairs') out = [[0, 0, 0, 1, .5, 1], STAIR_TOP[((b.r | 0) % 4 + 4) % 4]];
+    else if (b.s === 'stairs') out = [[0, 0, 0, 1, .5, 1], STAIR_TOP[turn4(b.r)]];
+    else if (b.s === 'door') return b.o ? [turn4(b.r) % 2 ? [0, 0, 0, 1, 1, .16] : [0, 0, 0, .16, 1, 1]] : [PANEL[turn4(b.r) % 2]];
+    else if (b.s === 'window') return [PANEL[turn4(b.r) % 2]];
+    else if (b.s === 'ladder') return [];
+    else if (b.s === 'fence') {
+      out = [[.38, 0, .38, .62, FENCE_H, .62]];
+      if (nb) for (const [di, dj, bx] of [[1, 0, [.5, 0, .4, 1, FENCE_H, .6]], [-1, 0, [0, 0, .4, .5, FENCE_H, .6]], [0, 1, [.4, 0, .5, .6, FENCE_H, 1]], [0, -1, [.4, 0, 0, .6, FENCE_H, .5]]]) {
+        const n = nb(di, dj); if (n && (n.s === 'fence' || n.s === 'block')) out.push(bx);
+      }
+      return out;
+    }
     else return [[0, 0, 0, 1, 1, 1]];
     return b.u ? out.map(([x0, y0, z0, x1, y1, z1]) => [x0, 1 - y1, z0, x1, 1 - y0, z1]) : out;
   }
+  // What you aim at (to break it, or to place against it).
+  const lookBoxes = b => (b.s === 'ladder' ? [LADDER[turn4(b.r)]] : b.s === 'fence' ? [[.3, 0, .3, .7, FENCE_H, .7]] : boxes(b));
   const full = b => !!b && b.s === 'block';
 
   // The ground under a cell: its four corners on the drawn terrain.
@@ -59,11 +86,16 @@
     return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? 1 : 3) : (dz > 0 ? 2 : 0);
   }
 
-  // Can a block go in cell (i, k, j)? w: { get(i, k, j) -> block or null, heightAt, count, from:
+  // Can a block go in cell (i, k, j) (shape: what it is, 'door' needing the cell above too)? w: { get(i, k, j) -> block or null, heightAt, count, from:
   // { x, y, z } (your feet), zones: { spawn: {x, z}, carvings: [], lanterns: [], board, village:
   // { x, z, r } }, frogs: [{ x, y, z }], things: [{ x, z, r, h }] }. '' if it can, else why not.
-  function canPlace(w, i, k, j) {
+  function canPlace(w, i, k, j, shape) {
     if (w.get(i, k, j)) return 'Something is already there.';
+    if (shape === 'door') {   // (and room for its top half)
+      if (w.get(i, k + 1, j)) return 'A door needs two blocks of room.';
+      const up = canPlace({ ...w, get: (a, b, c) => (a === i && b === k && c === j ? { s: 'door' } : w.get(a, b, c)) }, i, k + 1, j);
+      if (up && !/already/.test(up)) return up;
+    }
     if (w.from && Math.hypot(i + .5 - w.from.x, k + .5 - (w.from.y + 1), j + .5 - w.from.z) > REACH + .9) return 'Too far away.';
     if (w.count != null && w.count >= MAX) return 'The island can’t hold any more blocks.';
     const c = corners(w.heightAt, i, j), lo = Math.min(...c), ground = Math.floor(lo);
@@ -105,7 +137,7 @@
       const b = get(i, k, j);
       if (b) {
         let best = null;
-        for (const bx of boxes(b)) {
+        for (const bx of lookBoxes(b)) {
           const h = rayBox(o, dir, [i + bx[0], k + bx[1], j + bx[2], i + bx[3], k + bx[4], j + bx[5]]);
           if (h && (!best || h.t < best.t)) best = h;
         }
@@ -132,7 +164,7 @@
     return t0 >= 0 && n ? { t: t0, n } : null;
   }
 
-  const Blocks = { MATS, SHAPES, ITEMS, IN_WAY, REACH, STEP, FROG, MAX, ZONES, CHUNK, itemOf, parseItem, key, cellOf, chunkKey, boxes, full, corners, groundLevel, facing, canPlace, zoneAt, raycast };
+  const Blocks = { MATS, SHAPES, SPECIAL, ITEMS, IN_WAY, FENCE_H, validBlock, hitsFor, lookBoxes, REACH, STEP, FROG, MAX, ZONES, CHUNK, itemOf, parseItem, key, cellOf, chunkKey, boxes, full, corners, groundLevel, facing, canPlace, zoneAt, raycast };
   if (typeof module !== 'undefined' && module.exports) module.exports = Blocks;
   else root.Blocks = Blocks;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

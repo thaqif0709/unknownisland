@@ -510,3 +510,5 @@ UI-31 (building, with a ghost before placing; the ground isn't flat) and UI-32 (
   at night, and the night passes in seconds. It costs nothing: no hunger or thirst, and fires
   don't burn the skipped hours.
 - **Villagers** don't use player buildings at first; later Fen could move into an empty house.
+- **Indoors** (a block overhead and blocks on 3 or more sides, B4): no rain, warm like by a fire, and
+  no dread gained at all while you're inside (2026-10-13).
