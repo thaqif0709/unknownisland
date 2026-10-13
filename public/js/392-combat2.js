@@ -26,7 +26,7 @@
   const cracks = new Map();         // mob id -> performance.now() the crack ends
 
   function setGuard() {
-    const want = c2On() && (guardKey || guardMouse || guardPad) && canFight() && !roll && performance.now() > guardBrokenTill;
+    const want = c2On() && (guardKey || guardMouse || guardPad) && canFight() && UI.armedNow() && !roll && performance.now() > guardBrokenTill;   // (armedonly: not with a tool in hand)
     if (want === guardUp) return;
     guardUp = want;
     if (net) net.send({ t: 'guard', on: guardUp });
@@ -148,7 +148,7 @@
   UI.onFrame(dt => {
     const now = performance.now();
     if (!c2On()) { if (guardUp) { guardUp = false; } return; }
-    if (guardUp && (!canFight() || roll)) setGuard();
+    if (guardUp && (!canFight() || roll || !UI.armedNow())) setGuard();
     // guard pose: forearms up and crossed in front (mine, and friends')
     guardK += ((guardUp ? 1 : 0) - guardK) * Math.min(1, dt * 16);
     if (hero && !(hero.swingT > 0)) { const st = UI.c2Pose(); handsPose(hero, st.guard, st); }

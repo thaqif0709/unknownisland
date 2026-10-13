@@ -227,3 +227,18 @@ test('down in the sea cave, the Crawler can be hit too', async () => {
   const hits = await swing(c, { a });
   assert.deepEqual(hits.map(h => h.id), [cr.id]);
 });
+
+test('(armedonly) a tool in hand does not fight: no blow, no guard; a weapon does', async () => {
+  const { c, at } = await fighter('armed');
+  const d = await spawn(c, 'dummy', at.x, at.z + 1.4);
+  await hold(c, 'shovel');
+  assert.deepEqual(await swing(c), [], 'a shovel swings at nothing');
+  const guarded = c.next(m => m.t === 'cfx' && m.k === 'block' && m.p === c.id, { timeout: 3000 }).then(() => true, () => false);
+  c.send({ t: 'guard', on: true });
+  assert.equal(await guarded, false, 'and raises no guard (the dummy’s blow lands)');
+  c.send({ t: 'guard', on: false });
+  await sleep(1600);
+  await hold(c, 'sword_wood');
+  const hits = await swing(c);
+  assert.deepEqual(hits.map(h => h.id), [d.id], 'a sword hits');
+});

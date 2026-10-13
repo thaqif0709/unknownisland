@@ -41,12 +41,15 @@
 
   // (not while sitting or asleep: a click there used to turn and swing the body under the blanket, UI-14)
   function canFight() { return combatOn() && state === 'play' && !blocksInput() && knockT <= 0 && !downedEnd && !stats.down && !sitting && !(hero && hero.sleeping); }
-  function attackStart() { if (canFight() && attackAt < 0) attackAt = performance.now(); }
+  // (flag armedonly) what's in hand can fight: a weapon, a torch or bare hands, not a tool or anything else
+  function armedNow() { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return WG.fightsWith(s && s.k); }
+  UI.armedNow = armedNow;
+  function attackStart() { if (canFight() && armedNow() && attackAt < 0) attackAt = performance.now(); }
   function attackRelease() {
     if (attackAt < 0) return;
     const held = (performance.now() - attackAt) / 1000;
     attackAt = -1;
-    if (!canFight()) return;
+    if (!canFight() || !armedNow()) return;   // (swapped to a tool while winding up: nothing)
     const w = K().WEAPONS[weaponNow()], heavy = held >= K().HEAVY.HOLD && nrg.energy >= K().HEAVY.ENERGY && !nrg.exhausted;
     const now = performance.now(), gap = w.swing * (heavy ? K().HEAVY.SWING : 1) * 1000;
     if (now - lastSwingAt < gap - 50) return;
@@ -169,6 +172,7 @@
   UI.onFrame(dt => {
     const now = performance.now();
     // charging a heavy blow: the ring, the arm drawn back, a tremble at full; held on, it strikes
+    if (attackAt >= 0 && !armedNow()) attackAt = -1;   // (armedonly: switched to a tool while winding up)
     const ch = combatOn() ? UI.heavyCharge() : 0;
     if (attackAt >= 0 && (now - attackAt) / 1000 > HEAVY_AUTO) attackRelease();
     heavyRing.classList.toggle('hidden', !(ch > 0) || state !== 'play');
