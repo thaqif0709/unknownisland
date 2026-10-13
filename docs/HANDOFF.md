@@ -1362,7 +1362,10 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   third person, both fists out at the chest (`WGUARD` in 392-combat2) and the held item turned about
   the forearm so the blade lies across (`bladeTwist`, restored as the guard drops or a swing starts);
   first person, `WG_FP` in 391 (`WGUARD_R`/`WGUARD_L`, the blade across the view between the arms).
-  `UI.wguard` and `UI.fpGuard` tune them live.
+  A parry with it (`parryK`, the bump over the parry's first .35 s): third person adds `WPARRY` to
+  the arms and turns/tips the blade further in `bladeTwist`; first person blends `WG_FP.pr`/`pl`
+  (`WPARRY_R`/`WPARRY_L`) in place of the bare-hand `PARRY_R`/`PARRY_L`.
+  `UI.wguard`, `UI.wparry` and `UI.fpGuard` tune them live.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
