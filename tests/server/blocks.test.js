@@ -80,7 +80,7 @@ test('place on the ground and against blocks; refused when too far, in the way o
     await hold(a, 'stone_stairs');
     told = b.next(m => m.t === 'block' && m.set);
     a.send({ t: 'block-place', i, k: g(i, j) + 2, j, r: 3, u: 1 });
-    assert.deepEqual((await told).set[0].slice(3), ['stone', 'stairs', 3, 1]);
+    assert.deepEqual((await told).set[0].slice(3, 7), ['stone', 'stairs', 3, 1]);
     // break: gone for everyone, and back in the bag
     await counted(a, 'stone_stairs', 9);   // (one placed)
     const gone = b.next(m => m.t === 'block' && m.del);
@@ -116,9 +116,59 @@ test('saved: blocks come back when the island is loaded again', async () => {
   isl.blockChanged({ i: 5, k: 1, j: 7 }, 'place', { m: 'log', s: 'stairs', r: 2, u: 1 }, null);
   await isl.blocksSave();
   const again = await Island.load(store, 2);
-  assert.deepEqual(again.blockAt(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1 });
+  assert.deepEqual(again.blockAt(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1, o: 0 });
   // and gone again once broken
   again.blocks.delete(B.key(5, 1, 7)); again.blockChanged({ i: 5, k: 1, j: 7 }, 'break', { m: 'log', s: 'stairs' }, null);
   await again.blocksSave();
   assert.equal((await Island.load(store, 2)).blockAt(5, 1, 7), null);
+});
+
+test('B2: a door is two blocks high, opens for anyone, and breaks as one; fences join up', async () => {
+  const a = await server.join('carpenter'), b = await server.join('neighbour');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x - 24, z: WG.SPAWN.z + 20, size: 3 });
+    assert.ok(!site.none);
+    const { i, j } = site, g = B.groundLevel(WG.heightAt, i, j);
+    await a.test('place', { x: i - 1.5, z: j + .5 });
+    await b.test('place', { x: i + .5, z: j - 1.5 });
+    await hold(a, 'door');
+    let told = b.next(m => m.t === 'block' && m.set);
+    a.send({ t: 'block-place', i, k: g, j, r: 1 });
+    const two = (await told).set;
+    assert.deepEqual(two.map(c => c.slice(1, 2).concat(c.slice(4, 7))), [[g, 'door', 1, 0], [g + 1, 'door', 1, 1]], 'the bottom and the top');
+    // the other player opens it, and shuts it
+    told = a.next(m => m.t === 'block' && m.door === 'open');
+    b.send({ t: 'block-use', i, k: g + 1, j });
+    assert.ok((await told).set.every(c => c[7] === 1), 'both halves open');
+    told = a.next(m => m.t === 'block' && m.door === 'shut');
+    b.send({ t: 'block-use', i, k: g, j });
+    await told;
+    // broken from its top: both halves go, one door back
+    await counted(a, 'door', 9);
+    told = b.next(m => m.t === 'block' && m.dels);
+    a.send({ t: 'block-break', i, k: g + 1, j });
+    assert.equal((await told).dels.length, 2);
+    await counted(a, 'door', 10);
+    assert.deepEqual(B.boxes({ s: 'fence' }, (di) => (di === 1 ? { s: 'fence' } : null)).length, 2, 'a fence joins the fence beside it');
+  } finally { a.close(); b.close(); }
+});
+
+test('B2: /rollback undoes what one player built and broke', async () => {
+  const BOSS = 'rb' + Date.now().toString(36).slice(-6);
+  const s2 = await startServer({ env: { FEATURES: 'building,slots', ADMINS: BOSS } });
+  const boss = await s2.join('rb', { username: BOSS }), vandal = await s2.join('vandal');
+  try {
+    const site = await vandal.test('openGround', { x: WG.SPAWN.x + 30, z: WG.SPAWN.z - 20, size: 3 });
+    const { i, j } = site, g = B.groundLevel(WG.heightAt, i, j);
+    await vandal.test('place', { x: i - 1.5, z: j + .5 });
+    await hold(vandal, 'stone_block');
+    for (const k of [g, g + 1]) { const t = vandal.next(m => (m.t === 'block' && m.set) || m.t === 'block-no'); vandal.send({ t: 'block-place', i, k, j }); const r = await t; assert.ok(r.set, r.why); }
+    const undone = boss.next(m => m.t === 'block' && m.dels && m.dels.length === 2);
+    const said = boss.next(m => m.t === 'chat' && /Undid 2 blocks/.test(m.text));
+    boss.send({ t: 'chat', text: `/rollback ${vandal.name} 10m` });
+    await undone; await said;
+    const c = await s2.join('later');
+    assert.equal(c.welcome.blocks.length, 0, 'gone for good');
+    c.close();
+  } finally { boss.close(); vandal.close(); await s2.stop(); }
 });

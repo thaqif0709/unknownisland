@@ -158,9 +158,9 @@ const COMMANDS = {
   // could take a block on the ground. { i, j } its corner, or { none: true }.
   openGround(p, { x, z, size = 3 }) {
     const B = require(path.join(SERVER, 'shared', 'blocks'));
-    const w = { ...this.blockWorld(p), from: null, frogs: [] };
     for (let r = 0; r < 60; r += 2) for (let a = 0; a < 6.28; a += .5) {
       const i0 = Math.floor(x + Math.cos(a) * r), j0 = Math.floor(z + Math.sin(a) * r);
+      const w = { ...this.blockWorld({ x: i0 + size / 2, z: j0 + size / 2, stand: 0 }), from: null, frogs: [] };   // (what stands around that spot)
       let ok = true;
       for (let di = 0; di < size && ok; di++) for (let dj = 0; dj < size && ok; dj++) {
         const i = i0 + di, j = j0 + dj, k = B.groundLevel(WG.heightAt, i, j);
