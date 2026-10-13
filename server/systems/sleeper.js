@@ -24,8 +24,9 @@ const allChain = region => settledChain(region) || (REGION_FILES[region] && REGI
 // a region pack's chain waits for its flag (its things have to exist before they're asked for)
 const chainOf = region => { const f = REGION_FILES[region]; return f && f.spawnFlag && !WG.feature(f.spawnFlag) ? [] : allChain(region); };
 const CHAIN_KEYS = new Set(WG.REGIONS.flatMap(r => [...(REGION_FILES[r.id].requests || []), ...(REGION_FILES[r.id].settlementRequests || [])]));   // never picked at random, flag or not
-const KINDS = new Set(['offer', 'lanterns_lit', 'lantern_fed', 'gather', 'fires_dawn', 'fog_walk', 'bugs', 'find', 'in_cave', 'wake', 'collect_order', 'ring_at']);
-const need = c => c.type === 'collect_order' ? c.items.length : c.type === 'offer' || c.type === 'lanterns_lit' || c.type === 'gather' || c.type === 'fires_dawn' || c.type === 'bugs' || c.type === 'in_cave' ? Math.max(1, c.count | 0) : 1;
+const KINDS = new Set(['offer', 'lanterns_lit', 'lantern_fed', 'gather', 'fires_dawn', 'fog_walk', 'bugs', 'find', 'in_cave', 'wake', 'collect_order', 'ring_at', 'defend_fires', 'shelter', 'hum', 'bell_dig']);
+const need = c => c.type === 'collect_order' ? c.items.length : c.type === 'offer' || c.type === 'lanterns_lit' || c.type === 'gather' || c.type === 'fires_dawn' || c.type === 'bugs' || c.type === 'in_cave' || c.type === 'defend_fires' ? Math.max(1, c.count | 0) : 1;
+const QR = () => RULES.SLEEPER.QUEST;
 
 const methods = {
   // Rebuild state from the event log.
@@ -43,13 +44,15 @@ const methods = {
       }
     }
     S.recent = S.recent.slice(-3);
+    const def = S.req && S.req.status === 'active' && this.reqDef(S.req);
+    if (def) S.req.need = need(def.conditions);   // (a step whose carving was rewritten since)
     if (!S.req) this.sleeperPick();
   },
   // Writes to the log run one after another.
   sleeperLog(fn) { this.sleeper.chain = this.sleeper.chain.then(fn).catch(e => console.error('[sleeper] log failed', e.message)); },
   saveReq() {
     const req = this.sleeper.req; if (!req) return;
-    const { eventId, ...state } = req, ended = req.status !== 'active';
+    const { eventId, ev, ...state } = req, ended = req.status !== 'active';   // (a fire defence under way isn't kept)
     this.sleeperLog(async () => {
       if (req.eventId == null) req.eventId = await this.store.insertEvent(this.id, 'sleeper', state);
       else await this.store.updateEvent(req.eventId, { ...state }, ended);
@@ -130,6 +133,7 @@ const methods = {
         v.text = req.status === 'done' ? (def.doneText || 'Yes.') : req.status === 'failed' ? (def.failText || '...') : def.text;
         if (req.status === 'active') { v.tally = [Math.min(req.progress, req.need), req.need]; v.offer = def.conditions.type === 'offer' ? def.conditions.item : null; }
         if (req.status === 'active' && req.quest && req.endsAt) { v.ends = Math.max(0, req.endsAt - Date.now()); v.of = req.endsAt - req.carvedAt; }   // (the stone's timer, ms, if it has one)
+        if (req.status === 'active') Object.assign(v, this.questView(req, def));
       } else {
         const idle = CONTENT.SLEEPER_IDLE[c.key] || ['...'];
         v.state = 'idle'; v.text = this.bossHintFor(c.key) || idle[(this.day + c.id) % idle.length];
@@ -242,9 +246,18 @@ const methods = {
       if (req.status === 'active' && req.endsAt && Date.now() >= req.endsAt) return this.sleeperFail();
       if (req.status !== 'active' && Date.now() - (req.resolvedAt || 0) >= (req.status === 'done' ? Q.NEXT : Q.AGAIN) * 1000) return this.sleeperPick();
     }
+    if (req && req.quest && questOn() && req.status === 'active' && !def) return this.sleeperPick();   // (a step taken out of the quest line since it was carved)
     if (!req || !def || req.status !== 'active') return;
     const c = def.conditions, stone = this.carvings[req.stone];
     switch (c.type) {
+      case 'defend_fires': return this.questDefend(c, stone, dt);
+      case 'shelter': {
+        const p = [...this.players.values()].find(p => !p.dead && p.indoors && Math.hypot(p.x - stone.x, p.z - stone.z) < QR().SHELTER);
+        if (p) { this.send(p, { t: 'toast', msg: 'The wind goes round you. Far off, by the spring, the stone settles.' }); this.sleeperComplete(); }
+        return;
+      }
+      case 'hum': return this.questHumWake(c, stone);
+      case 'bell_dig': if (!req.dig) this.questPlace(def, stone); return;
       case 'lanterns_lit':
         return this.sleeperProgress(this.lanterns.filter(l => l.lit && heightAt(l.x, l.z) >= (c.minHeight || 0)).length, true);
       case 'lantern_fed': {
@@ -286,6 +299,7 @@ const methods = {
     const c = def.conditions, Q = RULES.SLEEPER.QUEST;
     const near = (x, z, r) => { for (let i = 0; i < 60; i++) { const s = this.beachSpot(); if (s && Math.hypot(s.x - x, s.z - z) < r) return s; } return this.beachSpot(); };
     let keys = [], at = stone;
+    if (c.type === 'bell_dig') return this.questBury(def, c);
     if (c.type === 'collect_order') keys = c.items;
     else if (c.type === 'ring_at') { keys = [c.what]; const rest = RULES.BOSSES.DORMANT && RULES.BOSSES.DORMANT[c.by]; if (rest) at = { x: rest.x + 3, z: rest.z + 9 }; }   // (on the sand beside her)
     this.questClear(def.key);
@@ -294,8 +308,8 @@ const methods = {
       if (s) this.questWash(key, s, def.key);
     }
   },
-  questWash(key, s, quest) {
-    const w = { key, x: s.x, z: s.z, day: this.day, data: { sleeper: true, quest } };
+  questWash(key, s, quest, extra) {
+    const w = { key, x: s.x, z: s.z, day: this.day, data: { sleeper: true, quest, ...extra } };
     this.store.insertWashup(this.id, w).then(id => {
       w.id = id; this.washups.push(w);
       if (this.players.size) this.broadcast({ t: 'wash', w: this.washView(w) });
@@ -332,9 +346,16 @@ const methods = {
       this.questClear(req.key);
       return true;
     }
-    if (c.type === 'ring_at') {
+    if (c.type === 'ring_at' || c.type === 'bell_dig') {
       this.discover(p, (this.content.tide.find(t => t.key === w.key) || {}).entry || w.key);
       this.broadcast({ t: 'fx', id: p.id, k: 'bell', x: w.x, z: w.z });
+      if (c.type === 'bell_dig') {   // dug up, it rings any time: the sea draws back to listen
+        say('The bell rings out over the water, and the sea draws back to listen. On the west sand, something answers it.');
+        this.broadcast({ t: 'ebb', s: QR().DIG.EBB });
+        if (c.by) this.broadcast({ t: 'bossfx', id: 0, k: 'stir', boss: c.by });
+        this.sleeperComplete();
+        return true;
+      }
       if (Caves.tideLevel(this.time) > RULES.SLEEPER.QUEST.LOW_TIDE) { say('It rings, but the water swallows the sound. Not yet: when the sea is furthest out.'); return true; }
       say('The bell rings out over the flat sea. On the west sand, something answers it.');
       if (c.by) this.broadcast({ t: 'bossfx', id: 0, k: 'stir', boss: c.by });   // (her lanterns flicker in their sleep)
@@ -343,6 +364,148 @@ const methods = {
     }
     return false;
   },
+  // What a quest step's stone shows besides its words: the fire defence's count and timer, the
+  // humming stones, the stakes over the bell.
+  questView(req, def) {
+    const c = def.conditions, v = {};
+    if (c.type === 'defend_fires') {
+      v.tally = [Math.min(req.lit || 0, req.need), req.need];
+      if (req.ev) { v.ends = Math.max(0, req.ev.until - Date.now()); v.of = req.ev.of; v.event = 'defend'; }
+    }
+    if (c.type === 'hum' && req.hum) v.hum = { stones: req.hum.stones, seq: req.hum.seq, at: req.hum.at };
+    if (c.type === 'bell_dig' && req.dig) v.dig = { x: req.dig.x, z: req.dig.z, stakes: req.dig.stakes, dug: !!req.dig.dug };
+    return v;
+  },
+
+  // ---- step 1: keep two fires burning while things come up out of the surf ----
+  // The two fires being defended (the Stilled that came for them ask: mobs/stilled.js), or null.
+  questFires() {
+    const req = this.sleeper && this.sleeper.req, ev = req && req.status === 'active' && req.ev;
+    return ev ? ev.fires.map(id => this.fires.find(f => f.id === id)).filter(Boolean) : null;
+  },
+  questDefend(c, stone, dt) {
+    const D = QR().DEFEND, req = this.sleeper.req, now = Date.now();
+    if (!req.ev) {
+      const near = this.fires.filter(f => !f.eternal && f.fuel > 0 && Math.hypot(f.x - stone.x, f.z - stone.z) < D.RADIUS);
+      if ((req.lit || 0) !== near.length) { req.lit = near.length; this.sleeperChanged(stone.id, 'progress'); }
+      if (near.length < req.need) return;
+      req.ev = { fires: near.slice(0, req.need).map(f => f.id), until: now + D.SECONDS * 1000, of: D.SECONDS * 1000, next: 2 };
+      this.broadcast({ t: 'toast', msg: 'The sea by the shore stone goes flat. Then something comes up out of it. Keep the fires burning!' });
+      this.broadcast({ t: 'quest-event', k: 'defend', x: stone.x, z: stone.z, s: D.SECONDS });
+      this.sleeperChanged(stone.id, 'event');
+      return;
+    }
+    const ev = req.ev, fires = this.questFires(), lit = fires.filter(f => f.fuel > 0);
+    // the fires burn faster while it lasts
+    for (const f of lit) f.fuel = Math.max(0, f.fuel - WG.FIRES[f.kind].burn * (D.DRAIN - 1) * dt);
+    if (lit.length && this.players.size) this.broadcast({ t: 'fires', list: fires.map(f => [f.id, r2(f.fuel), f.pot ? r2(f.pot.left) : null]) });
+    req.lit = fires.filter(f => f.fuel > 0).length;
+    if (req.lit < req.need) return this.questDefendEnd(false);
+    if (now >= ev.until) return this.questDefendEnd(true);
+    // one more out of the surf every so often for each frog nearby
+    if (this.mobs && (ev.next -= dt) <= 0) {
+      ev.next = D.EVERY;
+      const near = [...this.players.values()].filter(p => !p.dead && !p.under && Math.hypot(p.x - stone.x, p.z - stone.z) < D.RADIUS * 2).length;
+      const have = this.mobs.of('stilled').filter(s => s.quest).length;
+      for (let n = Math.min(Math.max(1, near), D.MAX - have); n > 0; n--) {
+        const at = this.questSurf(stone);
+        this.mobs.spawn('stilled', at.x, at.z, { quest: true, face: Math.atan2(stone.x - at.x, stone.z - at.z) });
+      }
+    }
+  },
+  // A spot in the surf near the shore stone (where they come up), or a little way off it.
+  questSurf(stone) {
+    for (let i = 0; i < 40; i++) {
+      const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * 26, x = stone.x + Math.sin(a) * r, z = stone.z + Math.cos(a) * r, h = heightAt(x, z);
+      if (h < .3 && h > -1.2) return { x: r2(x), z: r2(z) };
+    }
+    const a = Math.random() * Math.PI * 2;
+    return { x: r2(stone.x + Math.sin(a) * 20), z: r2(stone.z + Math.cos(a) * 20) };
+  },
+  // One reached a fire: it hisses out part of it, and is gone.
+  questDouse(s, f) {
+    f.fuel = Math.max(0, f.fuel - QR().DEFEND.DOUSE);
+    this.mobs.remove(s);
+    this.broadcast({ t: 'fogburst', x: s.x, z: s.z });
+    this.broadcast({ t: 'fires', list: [[f.id, r2(f.fuel), f.pot ? r2(f.pot.left) : null]] });
+  },
+  questDefendEnd(won) {
+    const req = this.sleeper.req, stone = this.carvings[req.stone];
+    req.ev = null;
+    if (this.mobs) for (const s of this.mobs.of('stilled').filter(s => s.quest)) { this.mobs.remove(s); this.broadcast({ t: 'fogburst', x: s.x, z: s.z }); }
+    this.broadcast({ t: 'quest-event', k: won ? 'won' : 'lost' });
+    if (won) { this.broadcast({ t: 'toast', msg: 'They sink back into the surf. The fires are still burning.' }); return this.sleeperComplete(); }
+    this.broadcast({ t: 'toast', msg: 'A fire went out, and they went back into the sea. Light two fires by the shore stone to try again.' });
+    this.sleeperChanged(stone.id, 'progress');
+  },
+
+  // ---- step 3: the humming stones ----
+  // Enough frogs at the stone wake three small stones round it, and the carving's tune.
+  questHumWake(c, stone) {
+    const req = this.sleeper.req, H = QR().HUM;
+    if (req.hum) return;
+    const n = [...this.players.values()].filter(p => !p.dead && Math.hypot(p.x - stone.x, p.z - stone.z) < RULES.SLEEPER.GATHER_RADIUS).length;
+    if (n < Math.max(1, c.count | 0)) return;
+    const ring = off => [0, 1, 2].map(i => { const a = stone.face + off + i * Math.PI * 2 / 3; return [r2(stone.x + Math.sin(a) * H.RING), r2(stone.z + Math.cos(a) * H.RING)]; });
+    let stones = ring(Math.PI / 3);
+    for (let off = 0; off < Math.PI * 2 / 3 && stones.some(([x, z]) => heightAt(x, z) < .3); off += .2) stones = ring(off);   // (all three on dry ground)
+    const seq = [];
+    while (seq.length < H.NOTES) { const i = Math.floor(Math.random() * 3); if (i !== seq[seq.length - 1]) seq.push(i); }
+    req.hum = { stones, seq, at: 0, last: 0 };
+    this.saveReq();
+    this.broadcast({ t: 'toast', msg: 'Three small stones push up out of the ground around the watch stone, humming.' });
+    this.sleeperChanged(stone.id, 'hum');
+  },
+  // A frog touches humming stone i: the next in the tune (and soon enough after the last), or
+  // it all falls apart and the tune starts again.
+  questHumTouch(p, i) {
+    const req = this.sleeper.req, def = this.reqDef(), H = QR().HUM;
+    if (!req || !def || req.status !== 'active' || def.conditions.type !== 'hum' || !req.hum || p.dead) return;
+    const h = req.hum, at = h.stones[i];
+    if (!at || Math.hypot(at[0] - p.x, at[1] - p.z) > H.REACH + RULES.REACH) return;
+    const now = Date.now(), late = h.at > 0 && now - h.last > H.WINDOW * 1000;
+    if (late) h.at = 0;
+    if (h.seq[h.at] !== i) {
+      h.at = 0; h.last = 0; this.saveReq();
+      this.broadcast({ t: 'hum', i, ok: false, by: p.id });
+      this.send(p, { t: 'toast', msg: late ? 'Too slow. The hum fades, and the tune starts again.' : 'Wrong stone. It goes quiet, and the tune starts again.' });
+      return this.sleeperChanged(req.stone, 'progress');
+    }
+    h.at++; h.last = now;
+    this.broadcast({ t: 'hum', i, ok: true, at: h.at, by: p.id });
+    if (h.at >= h.seq.length) { this.broadcast({ t: 'toast', msg: 'All three hum together. Far under the sand, something hums back.' }); return this.sleeperComplete(); }
+    this.saveReq();
+    this.sleeperChanged(req.stone, 'progress');
+  },
+
+  // ---- step 4: the bell under the sand ----
+  // Buried on dry sand beside the wreck, three driftwood stakes round the spot.
+  questBury(def, c) {
+    const req = this.sleeper.req, rest = (RULES.BOSSES.DORMANT && RULES.BOSSES.DORMANT[c.by]) || this.carvings[req.stone];
+    let spot = null;
+    for (let r = 8; r < 40 && !spot; r += 2) for (let a = 0; a < Math.PI * 2; a += .4) {
+      const x = rest.x + 6 + Math.sin(a) * r, z = rest.z + Math.cos(a) * r, h = heightAt(x, z);
+      if (h > .5 && h < 3) { spot = { x: r2(x), z: r2(z) }; break; }
+    }
+    spot = spot || { x: rest.x + 8, z: rest.z + 8 };
+    this.questClear(def.key);
+    req.dig = { ...spot, stakes: [0, 1, 2].map(i => { const a = i * Math.PI * 2 / 3 + .3; return [r2(spot.x + Math.sin(a) * 1.8), r2(spot.z + Math.cos(a) * 1.8)]; }), dug: false };
+    this.saveReq();
+  },
+  questDig(p) {
+    const req = this.sleeper.req, def = this.reqDef(), say = msg => this.send(p, { t: 'toast', msg });
+    if (!req || !def || req.status !== 'active' || def.conditions.type !== 'bell_dig' || !req.dig || req.dig.dug || p.dead || p.under) return;
+    if (Math.hypot(req.dig.x - p.x, req.dig.z - p.z) > QR().DIG.REACH + RULES.REACH) return;
+    const h = this.held(p);
+    if (!h || h.key !== 'shovel') return say('Something is buried here. You need a shovel in your hand to dig it up.');
+    req.dig.dug = true;
+    this.saveReq();
+    this.fx(p, 'swing');
+    this.questWash(def.conditions.what, { x: req.dig.x, z: req.dig.z }, def.key, { dug: true });   // (dug up: no tide pool round it)
+    say('Your shovel rings on metal. A bell, green with age. Ring it.');
+    this.sleeperChanged(req.stone, 'progress');
+  },
+
   namedLantern(which) {
     const L = this.lanterns;
     if (which === 'east') return L.reduce((a, l) => (l.x > a.x ? l : a), L[0]);
@@ -368,4 +531,9 @@ const methods = {
   },
 };
 
-module.exports = { methods };
+const messages = {
+  'hum-touch'(p, msg) { if (questOn() && Number.isInteger(msg.i)) this.questHumTouch(p, msg.i); },
+  'bell-dig'(p) { if (questOn()) this.questDig(p); },
+};
+
+module.exports = { methods, messages };

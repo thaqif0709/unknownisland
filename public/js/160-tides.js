@@ -56,7 +56,7 @@
   const poolWaterM = soft(0x6F8FA3, { transparent: true, opacity: .9, depthWrite: false }),   // (the sea's own colour and light: 040 seaMat)
     poolWetM = new THREE.MeshBasicMaterial({ color: 0x6E5E48, transparent: true, opacity: .45, depthWrite: false });
   function bellPool(g, w) {
-    if (w.key !== 'ringing_bell' || !(w.data && w.data.quest)) return g;
+    if (w.key !== 'ringing_bell' || !(w.data && w.data.quest) || w.data.dug) return g;   // (dug out of the sand: no pool)
     const wet = new THREE.Mesh(new THREE.CircleGeometry(1.9, 32), poolWetM); wet.rotation.x = -Math.PI / 2; wet.position.y = .03; g.add(wet);
     const water = new THREE.Mesh(new THREE.CircleGeometry(1.8, 32), poolWaterM); water.rotation.x = -Math.PI / 2; g.add(water);
     noInk.add(wet); noInk.add(water);

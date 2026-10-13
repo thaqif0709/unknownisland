@@ -38,11 +38,11 @@ test('quest steps move it on; from Camp its fire never goes out; /questreset sta
   const a = await server.join('settler');
   try {
     // a step that doesn't open a stage changes nothing
-    assert.equal((await a.test('village', { step: 'landing_together' })).stage, 'campfire');
+    assert.equal((await a.test('village', { step: 'landing_hum' })).stage, 'campfire');
     // the first step (fires to dawn): Camp, and the fire is lit for everyone
     const lit = a.next(m => m.t === 'fire' && m.fire.id === S.FIRE_ID, { timeout: 3000 });
     const moved = a.next(m => m.t === 'village' && m.stage === 'camp', { timeout: 3000 });
-    assert.equal((await a.test('village', { step: 'landing_watch' })).stage, 'camp');
+    assert.equal((await a.test('village', { step: 'landing_fires' })).stage, 'camp');
     await moved; const f = (await lit).fire;
     assert.ok(Math.hypot(f.x - SITE.x, f.z - SITE.z) < .01, 'in the middle of the village');
     // a whole night passes and the Sleeper douses fires: it still burns
@@ -52,8 +52,8 @@ test('quest steps move it on; from Camp its fire never goes out; /questreset sta
     assert.equal(v.fire.length, 1);
     assert.equal(v.fire[0].fuel, WG.FIRES.campfire.max, 'never burns down');
     // later steps open later stages, never earlier ones
-    assert.equal((await a.test('village', { step: 'landing_bell' })).stage, 'village');
-    assert.equal((await a.test('village', { step: 'landing_glass' })).stage, 'village', 'never back');
+    assert.equal((await a.test('village', { step: 'landing_dig' })).stage, 'village');
+    assert.equal((await a.test('village', { step: 'landing_shelter' })).stage, 'village', 'never back');
     // the quest line starts over: so does the village, and its fire goes
     const out = a.next(m => m.t === 'unfire' && m.id === S.FIRE_ID, { timeout: 3000 });
     await a.test('questReset', {});

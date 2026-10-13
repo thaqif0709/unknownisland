@@ -27,7 +27,7 @@ test('a quest step brings its villager up from the shore, and they keep a day', 
     let r = await a.test('villagers', {});
     assert.equal(find(r, 'hob'), undefined, 'nobody yet');
     const roster = a.next(m => m.t === 'villager-roster' && m.list.some(v => v.id === 'hob'), { timeout: 3000 });
-    await a.test('village', { step: 'landing_watch' });
+    await a.test('village', { step: 'landing_fires' });
     const hob = (await roster).list.find(v => v.id === 'hob');
     assert.equal(hob.name, 'Hob'); assert.ok(hob.look && hob.tag, 'a look and a name-tag colour');
     r = await a.test('villagers', {});

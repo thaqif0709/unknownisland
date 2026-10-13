@@ -21,7 +21,8 @@ module.exports = {
     // fade: gone when their spot clears (dawn, a fire) or nobody is near
     for (const s of mobs.of('stilled')) {
       let keep;
-      if (s.lingering) {   // left standing in daylight by the night: gone when someone walks up to it
+      if (s.quest) keep = !!(island.questFires && island.questFires());   // (out of the surf for the shore stone's fires: they last while it does, day or fog or none)
+      else if (s.lingering) {   // left standing in daylight by the night: gone when someone walks up to it
         if (players.some(p => Math.hypot(p.x - s.x, p.z - s.z) < 7)) keep = false;
         else { if (WG.nightFactor(island.time) > .6) s.lingering = false; keep = true; }
       } else keep = island.fogHere(s.x, s.z, lights) > .2 && players.some(p => Math.hypot(p.x - s.x, p.z - s.z) < 90);
@@ -61,6 +62,7 @@ module.exports = {
     // move while unwatched towards the player it has noticed
     // (flag mobfight: close to it, watched or not, it creeps on and strikes; see fight.js)
     stalk(s, island, dt, { lights, players, now }) {
+      if (s.quest) return module.exports.rush(s, island, dt, players.filter(p => !p.under));
       players = players.filter(p => !p.under);   // nor reach anyone in one
       const S = RULES.STILLED, fight = Fight.on(), watched = !s.lingering && island.watched(s);
       if (s.lingering || (watched && !fight)) return;
@@ -91,9 +93,29 @@ module.exports = {
     recover(s) { if (s.t >= Fight.R('stilled').RECOVER) return 'stalk'; },
   },
 
+  // One come up out of the surf for the shore stone's fires (the Landing's first quest step,
+  // sleeper.js): it goes for the nearest of them still burning, watched or not, fog or none, and
+  // puts out part of it when it gets there (gone in a hiss of steam). A frog that gets in its
+  // way close up gets a fight (mobfight).
+  rush(s, island, dt, players) {
+    const D = RULES.SLEEPER.QUEST.DEFEND, fires = island.questFires() || [];
+    let f = null, fd = 1e9;
+    for (const x of fires) { const d = Math.hypot(x.x - s.x, x.z - s.z); if (x.fuel > 0 && d < fd) { fd = d; f = x; } }
+    if (!f) return;
+    if (Fight.on()) {
+      const p = players.filter(p => !p.dead && Fight.open(island, p)).sort((a, b) => Math.hypot(a.x - s.x, a.z - s.z) - Math.hypot(b.x - s.x, b.z - s.z))[0];
+      if (p && Math.hypot(p.x - s.x, p.z - s.z) < Fight.R('stilled').RANGE) return Fight.begin(island, s, p);
+    }
+    if (fd < D.REACH) return island.questDouse(s, f);
+    const slow = WG.feature('combat') && island.inLight && island.inLight(s) ? RULES.COMBAT.LIGHT_SLOW : 1;
+    const step = Math.min(fd, D.SPEED * dt * slow), a = Math.atan2(f.x - s.x, f.z - s.z);
+    s.x += Math.sin(a) * step; s.z += Math.cos(a) * step; s.face = a;
+  },
+
   // Broken by blows (P6): it scatters into fog, and forms again later that night (RULES.COMBAT.REFORM).
   onDeath(island, s, hit) {
     if (!WG.feature('combat')) return;
+    if (s.quest) { island.broadcast({ t: 'fogburst', x: s.x, z: s.z }); return; }   // (the sea's: it doesn't come back)
     const st = island.mobs.stateOf('stilled');
     (st.reform = st.reform || []).push({ x: s.x, z: s.z, face: s.face, at: Date.now() + RULES.COMBAT.REFORM * 1000 });
     island.broadcast({ t: 'fogburst', x: s.x, z: s.z });

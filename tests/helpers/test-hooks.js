@@ -90,12 +90,14 @@ const COMMANDS = {
   // The finds the current quest step washed up (S0).
   questFinds() { return { finds: this.washups.filter(w => w.data && w.data.quest).map(w => ({ id: w.id, key: w.key, x: w.x, z: w.z })) }; },
   // The current carving's state; given fields are set on it first (to move its clocks).
-  sleeperReq(p, { endsAt, resolvedAt }) {
+  // (evUntil: when a fire defence under way ends)
+  sleeperReq(p, { endsAt, resolvedAt, evUntil }) {
     const req = this.sleeper.req;
     if (!req) return { error: 'none' };
     if (endsAt != null) req.endsAt = endsAt;
     if (resolvedAt != null) req.resolvedAt = resolvedAt;
-    return { key: req.key, status: req.status, progress: req.progress, need: req.need };
+    if (evUntil != null && req.ev) req.ev.until = evUntil;
+    return { key: req.key, status: req.status, progress: req.progress, need: req.need, lit: req.lit, ev: req.ev || null, hum: req.hum || null, dig: req.dig || null };
   },
   carvings() { return { list: this.sleeperView() }; },
   questReset() { return { key: this.questReset() }; },

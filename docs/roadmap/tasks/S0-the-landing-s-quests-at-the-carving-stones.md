@@ -44,3 +44,4 @@ a hook into server/systems/settlement.js (`island.settlementStep(key)`, CONTRACT
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
 2026-10-06 thaqif: planned (Q5, Q6).
 2026-10-07 thaqif: carving words final; the bell stands in a tide pool that's dry at the lowest tide. Done (villagers washing ashore are S4).
+2026-10-13 thaqif: draft 5 after a play test: the fires defended (no wait for dawn), a shelter instead of the sea glass, the humming stones for two, the bell dug up and rung at any tide.
