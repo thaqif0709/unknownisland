@@ -60,7 +60,12 @@
   })();
   const stage = document.getElementById('stage');
   const coarse = matchMedia('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });   // (on a computer with two graphics chips, the strong one)
+  // Which graphics card the browser draws with (the perf line shows it, 315). With hardware
+  // acceleration off, or the card blocked by the browser, WebGL is drawn on the processor instead
+  // ("SwiftShader", "llvmpipe", "Microsoft Basic Render"): a few frames a second on any computer.
+  const gpuName = (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { return ''; } })();
+  const gpuSoftware = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName);
   let PR = Math.min(window.devicePixelRatio || 1, 1.5);   // (at most 1.5x the screen's pixels: the ink look needs no more; lowered by the Low graphics setting)
   renderer.setPixelRatio(PR);
   renderer.shadowMap.enabled = true;

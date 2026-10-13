@@ -874,6 +874,13 @@ room to spare; `__dbg.pr()`; `dynK` is the share of `fullPR`). Below High the in
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
 half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
 else needs to know.
+Which graphics card the browser draws with: `gpuName` (010, from WEBGL_debug_renderer_info) and
+`gpuSoftware` (SwiftShader, llvmpipe, Microsoft Basic Render...: hardware acceleration off or the card
+blocked, a few frames a second on any computer); the perf line (315) ends with its short name and,
+drawn in software (not under `navigator.webdriver`), a notice says how to turn acceleration back on.
+The renderer asks for `powerPreference: 'high-performance'`. The sea's swell is a vertex-shader
+displacement chained onto `seaMat`/`seaInkMat` in 390 (`seaWave`), the rain's fall a vertex shader
+too (050): neither rewrites a buffer each frame any more.
 Bushes, rocks, ores and soft soil (flag `propbatch`, `103-prop-batches.js`): each kind (type,
 species, ore) is grown in `VARIANTS` shapes from fixed seeds; an object takes one, turned and
 sized its own way. Its `o.mesh` is still a full model (berries/mound/hole groups for

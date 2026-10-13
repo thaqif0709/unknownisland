@@ -101,7 +101,7 @@
     return m;
   }
 
-  // The sea is a big plane that follows the camera; waves are computed in world space.
+  // The sea is a big plane that follows the camera; its swell is the vertex shader's (390), in world space.
   const SEA_W = 560, SEA_SEG = 112;
   const seaGeo = new THREE.PlaneGeometry(SEA_W, SEA_W, SEA_SEG, SEA_SEG); seaGeo.rotateX(-Math.PI / 2);
   const seaMat = soft(0x6F8FA3, { transparent: true, opacity: .92 });
@@ -109,7 +109,6 @@
   const sea = new THREE.Mesh(seaGeo, seaMat);
   sea.receiveShadow = true; sea.frustumCulled = false;
   scene.add(sea);
-  const seaBase = Float32Array.from(seaGeo.attributes.position.array);
 
   // Springs: a pool ringed with stones in each basin.
   const pondMat = soft(0x8FB3BF), pondRock = soft(0xB3AC9F);

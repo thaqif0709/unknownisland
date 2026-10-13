@@ -2,6 +2,20 @@
   const clock = new THREE.Clock();
   const tagV = new THREE.Vector3();
   let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false, frameNo = 0;
+  // The sea's swell, worked out on the graphics card from where each corner of the sea is (it used to
+  // be 12,800 corners worked out and sent to it every frame): chained on after the caves' cut-out
+  // (135) and the painted sea (139), for the sea and its flat ink colour alike.
+  const seaWave = { sTime: { value: 0 }, sAmp: { value: 1 } };
+  for (const m of [seaMat, seaInkMat]) {
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      Object.assign(sh.uniforms, seaWave);
+      sh.vertexShader = 'uniform float sTime, sAmp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  { vec4 sw = modelMatrix * vec4(transformed, 1.0); transformed.y += (sin(sw.x * .25 + sTime * 1.1) * .09 + cos(sw.z * .3 + sTime * .9) * .09) * sAmp; }`);
+    };
+    m.needsUpdate = true;
+  }
   let lightScanAt = 0; const spareLights = [], _lightAt = new THREE.Vector3();   // (the light budget, before the render)
   const inGame = () => state === 'play' || state === 'dead';
 
@@ -122,12 +136,7 @@
     });
     const cell = SEA_W / SEA_SEG;
     sea.position.set(Math.round(camera.position.x / cell) * cell, 0, Math.round(camera.position.z / cell) * cell);
-    const sp = seaGeo.attributes.position;
-    for (let i = 0; i < sp.count; i++) {
-      const x = seaBase[i * 3] + sea.position.x, z = seaBase[i * 3 + 2] + sea.position.z;
-      sp.setY(i, (Math.sin(x * .25 + elapsed * 1.1) * .09 + Math.cos(z * .3 + elapsed * .9) * .09) * seaAmp);
-    }
-    sp.needsUpdate = true;
+    seaWave.sTime.value = elapsed; seaWave.sAmp.value = seaAmp;   // (the swell itself is the vertex shader's: below)
 
     // Fires: burn down locally, the server corrects about once a second.
     const lit = [];

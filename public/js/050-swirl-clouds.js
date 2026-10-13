@@ -231,7 +231,7 @@
       mesh.visible = on; if (!on) return;
       U.uTime.value = elapsed; U.uCam.value.set(cx, cy, cz);
       U.uCount.value = heavy ? N : Math.round(N * .7); U.uFall.value = heavy ? 24 : 17; U.uSlant.value = heavy ? .45 : .14;
-      U.uLen.value = heavy ? 1.3 : 1; U.uOpacity.value = heavy ? .62 : .55;
+      U.uLen.value = heavy ? .95 : .7; U.uOpacity.value = heavy ? .45 : .36; U.uW.value = heavy ? .013 : .011;   // (fine streaks: you can tell it's raining without a curtain in front of you)
       U.uSide.value.set(1, 0, 0).applyQuaternion(camera.quaternion); U.uSide.value.y = 0; U.uSide.value.normalize();   // (across the view, so each streak shows its width)
     } };
   })();
