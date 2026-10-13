@@ -102,6 +102,10 @@
   // A heavy blow: wound up while you hold attack (the fist drawn back up over your shoulder,
   // trembling once it's ready: UI.heavyCharge, 392-combat.js), then brought down overhead hard.
   const HEAVY_WIND = hinge(REST.fist, -.7, [.33, -.12, -.56], .6);
+  // ...and with a sword or the club (flag swords2): the blade raised high over your right shoulder,
+  // its tip back and up, then brought straight down the middle of your view (the spear thrusts)
+  const HEAVY_BLADE_WIND = P([.22, -.02, -.55], [-.1, .4, -1], [-.4, 1, .25]);
+  const bladeHeavy = key => !!(UI.swords && UI.swords.on(key)) && key !== 'spear';
   // Read the Tide (flag combat2, 392-combat2.js): the guard, both forearms up in front of you with the
   // fists closed (a held weapon comes up across them); a parry snaps them out and forward; a broken
   // guard throws them up and out of the way; the lantern burst flings both open hands up overhead.
@@ -118,6 +122,8 @@
   let WGUARD_R = null, WGUARD_L = null, WPARRY_R = null, WPARRY_L = null, wgBuilt = '';
   const wgPoses = () => { const k = JSON.stringify(WG_FP); if (k !== wgBuilt) { wgBuilt = k; WGUARD_R = P(...WG_FP.r); WGUARD_L = P(...WG_FP.l); WPARRY_R = P(...WG_FP.pr); WPARRY_L = P(...WG_FP.pl); } };
   UI.fpGuard = WG_FP;
+  const ROLL_R = P([.14, -.14, -.5], [-.4, 1, .2], [-1, -.25, .15], .95), ROLL_L = P([-.12, -.13, -.48], [.3, 1, .1], [.2, 0, 1], .5);   // (rolling with a weapon: tucked in low)
+  UI.fpRoll = { R: ROLL_R, L: ROLL_L };
   const c2Q = new THREE.Quaternion(), c2P = new THREE.Vector3();
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
   const E = { lin: x => x, inQuad: x => x * x, outQuad: x => 1 - (1 - x) * (1 - x), inCubic: x => x * x * x, inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
@@ -128,6 +134,7 @@
     // head out ahead of the fist where you can see it bite)
     chop: { dur: .46, keys: [[.3, P([.4, -.1, -.52], [.3, .6, -.75], [.45, .85, .25]), 'outQuad'], [.43, P([.24, -.17, -.66], [-.05, .45, -1], [-.3, .7, -.65]), 'inQuad'], [.52, P([.06, -.2, -.78], [-.25, .3, -1], [-.85, .05, -.5]), 'lin', 1], [.62, P([.03, -.22, -.78], [-.28, .28, -1], [-.85, -.05, -.45]), 'lin'], [.8, P([.28, -.2, -.64], [-.3, .55, -.8], [-.2, .8, -.55]), 'inOutSine'], [1, null, 'inOutSine']] },   // (back up the front)
     // like hammering a nail: up over your shoulder, down onto the stone in front, and back up the same way
+    heavyblade: { dur: .6, keys: [[.12, HEAVY_BLADE_WIND, 'lin'], [.32, P([.06, -.2, -.62], [-.2, .5, -1], [-.05, -.4, -1]), 'inCubic', 1], [.48, P([.06, -.22, -.62], [-.2, .45, -1], [-.05, -.45, -1]), 'lin'], [1, null, 'inOutSine']] },
     heavy: { dur: .55, keys: [[.1, HEAVY_WIND, 'lin'], [.3, hinge(REST.fist, 2.35, [.16, -.27, -.72], .1), 'inCubic', 1], [.46, hinge(REST.fist, 2.4, [.16, -.28, -.72], .1), 'lin'], [1, null, 'inOutSine']] },
     mine: { dur: .6, keys: [[.36, hinge(REST.fist, -.75, [.3, -.06, -.55], .7), 'outQuad'], [.54, hinge(REST.fist, 2.2, [.2, -.25, -.7], .1), 'inQuad', 1], [.64, hinge(REST.fist, 2.25, [.2, -.26, -.7], .1), 'lin'], [1, null, 'inOutSine']] },
     slash: { dur: .5, keys: [[.3, P([.4, -.1, -.55], [.3, .6, -.8], [.45, .9, 0]), 'outQuad'], [.43, P([.12, -.16, -.7], [-.1, .4, -1], [-.1, .75, -.6]), 'inQuad'], [.55, P([-.22, -.26, -.66], [-.55, .3, -.9], [-.85, .3, -.4]), 'lin', 1], [.66, P([-.26, -.28, -.64], [-.6, .25, -.9], [-.85, .22, -.4]), 'lin'], [1, null, 'inOutSine']] },
@@ -279,7 +286,7 @@
     vm.position.copy(camera.position); vm.quaternion.copy(camera.quaternion);
     const t = performance.now() / 1000;
     // a new swing (startSwing, 120-castaways.js)
-    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[hero.swingHeavy && !['cast', 'throw', 'draw'].includes(swingFor(hero.swingKind)) ? 'heavy' : swingFor(hero.swingKind)]; swingU = 0; hero.swingHeavy = false; }
+    if (hero.swingT > lastSwingT + .01) { swing = SWINGS[hero.swingHeavy && !['cast', 'throw', 'draw', 'thrust'].includes(swingFor(hero.swingKind)) ? (bladeHeavy(heldKey) ? 'heavyblade' : 'heavy') : swingFor(hero.swingKind)]; swingU = 0; hero.swingHeavy = false; }
     lastSwingT = hero.swingT || 0;
     if (swing) { swingU += dt / swing.dur; if (swingU >= 1) swing = null; }
     if (dbg && dbg.swing) { swing = SWINGS[dbg.swing]; swingU = dbg.u; }
@@ -350,10 +357,20 @@
     // a heavy blow wound up: the fist drawn back over the shoulder, trembling when it's ready
     const hc = UI.heavyCharge && !swing ? UI.heavyCharge() : 0;
     if (hc > 0) {
-      const k = E.inOutSine(hc), tr = hc >= 1 ? Math.sin(t * 36) * .008 : 0;
-      R.root.position.lerp(c2P.copy(HEAVY_WIND.p).add(_x.set(lx + tr, -ly + tr, 0)), k);
-      R.root.quaternion.slerp(quatOf(HEAVY_WIND, 1, c2Q), k);
-      if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (HEAVY_WIND.w || 0) * WRIST * k;
+      const k = E.inOutSine(hc), tr = hc >= 1 ? Math.sin(t * 36) * .008 : 0, W = bladeHeavy(heldKey) ? HEAVY_BLADE_WIND : HEAVY_WIND;
+      R.root.position.lerp(c2P.copy(W.p).add(_x.set(lx + tr, -ly + tr, 0)), k);
+      R.root.quaternion.slerp(quatOf(W, 1, c2Q), k);
+      if (held && held.userData.z0 != null) held.rotation.z = held.userData.z0 - (W.w || 0) * WRIST * k;
+    }
+    // rolling with a weapon (392-combat.js, UI.rollK 0..1..0): both hands pulled in low, the blade
+    // tucked flat across under the view so it doesn't swing about, the view dipping with the tumble
+    const rk = UI.rollK && heldKey && (WG.ITEM_INFO[heldKey] || {}).kind === 'weapon' ? UI.rollK() : 0;
+    if (rk > .002) {
+      const k = E.inOutSine(rk);
+      for (const [H, s, pose] of [[R, 1, ROLL_R], [Lh, -1, ROLL_L]]) {
+        H.root.position.lerp(c2P.copy(pose.p).add(_x.set(lx, -ly - .06 * k, 0)), k);
+        H.root.quaternion.slerp(quatOf(pose, s, c2Q), k);
+      }
     }
     // Read the Tide (392-combat2.js): the guard, a parry, a broken guard, the lantern burst
     const cp = UI.c2Pose && WG.feature('combat2') ? UI.c2Pose() : null;
