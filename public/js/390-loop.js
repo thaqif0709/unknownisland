@@ -2,6 +2,7 @@
   const clock = new THREE.Clock();
   const tagV = new THREE.Vector3();
   let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false, frameNo = 0;
+  let lightScanAt = 0; const spareLights = [], _lightAt = new THREE.Vector3();   // (the light budget, before the render)
   const inGame = () => state === 'play' || state === 'dead';
 
   const upLight = new THREE.Vector3(0, 1, .25).normalize();   // (night light with the moon down: 390 tick)
@@ -395,9 +396,30 @@
     }
     if (Cut.on) { camera.position.copy(cutCam); camera.lookAt(cutLook); if (Cut.roll) camera.rotateZ(Cut.roll); }   // (roll: the opening cinematic's swell, 361)
     if (window.__dbg && __dbg.camOverride) { const c = __dbg.camOverride; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateMatrixWorld(); }   // debug only
-    // Lights waiting unused (fires out, torches unlit) are switched off: every light in the scene costs every pixel.
-    if (!pooledLights) pooledLights = scene.children.filter(o => o.isPointLight);
-    for (const l of pooledLights) l.visible = l.intensity > .001;
+    // A light budget: every point light in the scene is worked out for every pixel of every object
+    // (wherever it is: the dock's lanterns lit the whole island's shading), and when the number lit
+    // changes every shader in the game is rebuilt (a stall: a fire going out, a lamp at dusk). So only
+    // the LIGHT_BUDGET nearest and brightest are lit, and always exactly that many (spare unlit ones
+    // make up the number): fires, torches, lanterns further off still glow, they just don't light the
+    // ground round them. Looked for anew every second (lights come and go with chunks and builds).
+    if (!pooledLights || performance.now() > lightScanAt) {
+      lightScanAt = performance.now() + 1000; pooledLights = [];
+      scene.traverse(o => { if (o.isPointLight && !o.userData.spare) pooledLights.push(o); });
+      while (spareLights.length < 8) { const l = new THREE.PointLight(0x000000, 0, 1); l.position.set(0, -2000, 0); l.userData.spare = true; scene.add(l); spareLights.push(l); }
+    }
+    const budget = prefs.quality === 'high' ? 8 : lowGfx ? 2 : 4, wanted = [];
+    for (const l of pooledLights) {
+      l.visible = false;
+      if (!(l.intensity > .001) || !l.parent) continue;
+      let shown = true; for (let p = l.parent; p; p = p.parent) if (!p.visible) { shown = false; break; }
+      if (!shown) continue;
+      const d = l.getWorldPosition(_lightAt).distanceTo(camera.position);
+      if (l.distance && d > l.distance + 45) continue;   // (too far to light anything you can see)
+      wanted.push([l.intensity / (1 + d * d * .02), l]);
+    }
+    wanted.sort((a, b) => b[0] - a[0]);
+    let lightsLit = 0; for (const [, l] of wanted) { if (lightsLit >= budget) break; l.visible = true; lightsLit++; }
+    for (let i = 0; i < spareLights.length; i++) spareLights[i].visible = i < budget - lightsLit;
     // Shadows: drawn with the colour pass (not again for the normal pass). With Auto quality, every
     // other frame: they barely move from one frame to the next, and they cost a pass of their own.
     renderer.shadowMap.needsUpdate = prefs.quality === 'high' || (frameNo & 1) === 0;

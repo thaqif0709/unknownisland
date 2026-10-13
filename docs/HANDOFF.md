@@ -1219,8 +1219,12 @@ old 60-120 m.
 Performance (measured with `renderer.info` per pass): the normal pass draws only to
 `RULES.INK.FAR` + 8 m (camera.far shortened for it, with `inknear`); the shadow map is drawn once a
 frame (`shadowMap.autoUpdate` off, `needsUpdate` set before the colour pass; it used to be
-redrawn for the normal pass too), over a 44 m square; pooled point lights at zero brightness are
-switched off before drawing (every light costs every pixel); the pixel ratio tops out at 1.5.
+redrawn for the normal pass too), over a 44 m square; a light budget (390, before drawing) lights
+only the nearest, brightest point lights, Low 2, Auto 4, High 8, every point light in the scene
+counted (the dock's lanterns too), and always exactly that many (spare unlit ones in `spareLights`
+make up the number), so the shaders never rebuild when one comes or goes; the rest still glow, they
+just don't light the ground (every light costs every pixel, and a change in their number recompiled
+every shader: a stall at dusk); the pixel ratio tops out at 1.5.
 Trees (`102-tree-studies.js`) are drawn through `drawBatches()`: one InstancedMesh per part of each
 variant, level and lift (and per picture, and for the shadow proxies within 24 m), filled each
 frame from the live trees that pass a sphere test against the view; each tree keeps its own
