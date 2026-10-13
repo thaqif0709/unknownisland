@@ -17,8 +17,8 @@
   const BLOCK_TOOLS = { axe: ['axe', 'bronze_axe'], pick: ['pickaxe', 'ironpick', 'bronze_pick'], shovel: ['shovel'] };
 
   function setBlock(c) {
-    const [i, k, j, m, s, r, u, o] = c;
-    blk.set(Blocks.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0 });
+    const [i, k, j, m, s, r, u, o, pt] = c;
+    blk.set(Blocks.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: pt || 0 });
     markAround(i, j);
   }
   function delBlock(i, k, j) { blk.delete(Blocks.key(i, k, j)); markAround(i, j); }
@@ -37,7 +37,7 @@
     return [Math.min(x0, x1), y0, Math.min(z0, z1), Math.max(x0, x1), y1, Math.max(z0, z1)];
   }
   function drawBoxes(b, nb) {
-    const mat = Blocks.MATS[b.m], r = ((b.r | 0) % 4 + 4) % 4, out = [], glass = [];
+    const mat = Blocks.MATS[b.m], r = ((b.r | 0) % 4 + 4) % 4, out = [], glass = [], glow = [];
     if (b.s === 'block' || b.s === 'slab' || b.s === 'stairs') for (const bx of Blocks.boxes(b)) out.push([...bx, mat.color, true]);
     else if (b.s === 'door') {
       for (const bx of Blocks.boxes(b)) out.push([...bx, DOOR_COL, false]);
@@ -56,8 +56,30 @@
       }
     } else if (b.s === 'ladder') {
       for (const bx of [[.12, 0, 0, .2, 1, .1], [.8, 0, 0, .88, 1, .1], [.12, .15, .02, .88, .21, .09], [.12, .4, .02, .88, .46, .09], [.12, .65, .02, .88, .71, .09], [.12, .9, .02, .88, .96, .09]]) out.push([...spin(bx, r), mat.color]);
+    } else if (b.s === 'bed') {
+      out.push([0, 0, 0, 1, .3, 1, FRAME_COL], [.05, .3, .05, .95, .45, .95, 0xE8DCC4]);   // frame, mattress
+      out.push([...spin([.12, .45, .06, .88, .56, .3], r), 0xF4ECD8], [...spin([.05, .45, .3, .95, .5, .95], r), 0x7A9AB8]);   // pillow at the head, a blanket
+    } else if (b.s === 'chest') {
+      out.push([.08, 0, .08, .92, .55, .92, DOOR_COL], [.06, .55, .06, .94, .8, .94, FRAME_COL], [.44, .45, .04, .56, .62, .1, DARK]);
+    } else if (b.s === 'table') {
+      out.push([.02, .75, .02, .98, .85, .98, mat.color]);
+      for (const [x, z] of [[.08, .08], [.84, .08], [.08, .84], [.84, .84]]) out.push([x, 0, z, x + .08, .75, z + .08, FRAME_COL]);
+    } else if (b.s === 'stool') {
+      out.push([.25, .35, .25, .75, .45, .75, mat.color]);
+      for (const [x, z] of [[.28, .28], [.64, .28], [.28, .64], [.64, .64]]) out.push([x, 0, z, x + .08, .35, z + .08, FRAME_COL]);
+    } else if (b.s === 'shelf') {
+      for (const y of [.35, .75]) out.push([...spin([.05, y, 0, .95, y + .06, .3], r), mat.color]);
+      out.push([...spin([.05, .2, 0, .12, .85, .3], r), FRAME_COL], [...spin([.88, .2, 0, .95, .85, .3], r), FRAME_COL]);
+    } else if (b.s === 'flower_pot') {
+      out.push([.34, 0, .34, .66, .28, .66, 0xB8734E], [.47, .28, .47, .53, .48, .53, 0x5E8A45], [.42, .46, .42, .58, .56, .58, 0xE8A0B4], [.38, .36, .48, .5, .42, .52, 0x6E9A55]);
+    } else if (b.s === 'rug') {
+      out.push([0, 0, 0, 1, .03, 1, 0xA8553E], [.12, .03, .12, .88, .045, .88, 0xD9A066]);
+    } else if (b.s === 'lamp') {
+      out.push([.42, 0, .42, .58, .06, .58, DARK], [.47, .06, .47, .53, .62, .53, FRAME_COL]);
+      glow.push([.4, .62, .4, .6, .86, .6]);
     }
-    return { out, glass };
+    if (b.p && Blocks.DYES[b.p] != null) for (const bx of out) if (bx[6] !== DARK) bx[6] = Blocks.DYES[b.p];   // (painted, B3)
+    return { out, glass, glow };
   }
 
   // One chunk: a mesh of every block's boxes (faces against a full block left out), and one of glass.
@@ -67,6 +89,7 @@
     [[0, 0, 1], [[1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]]], [[0, 0, -1], [[0, 0, 0], [0, 1, 0], [1, 1, 0], [1, 0, 0]]],
   ];
   const blkTint = new THREE.Color();
+  const lampMat = new THREE.MeshBasicMaterial({ color: 0xFFD27A });
   const glassMat = new THREE.MeshBasicMaterial({ color: 0xCFE6EE, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide });
   function geoOf(pos, nor, col) {
     const g = new THREE.BufferGeometry();
@@ -82,7 +105,7 @@
   }
   function buildChunk(ck) {
     dropChunk(ck);
-    const pos = [], nor = [], col = [], gp = [], gn = [];
+    const pos = [], nor = [], col = [], gp = [], gn = [], lp = [], ln = [];
     const face = (i, k, j, bx, n, cs, out, colour) => {
       const v = cs.map(([x, y, z]) => [i + bx[x ? 3 : 0], k + bx[y ? 4 : 1], j + bx[z ? 5 : 2]]);
       for (const q of [0, 1, 2, 0, 2, 3]) { out[0].push(...v[q]); out[1].push(...n); if (out[2]) out[2].push(colour.r, colour.g, colour.b); }
@@ -91,7 +114,7 @@
       const [i, k, j] = key.split(',').map(Number);
       if (Blocks.chunkKey(i, j) !== ck) return;
       const jit = .94 + (((i * 73856093) ^ (k * 19349663) ^ (j * 83492791)) >>> 0) % 100 / 900;
-      const { out, glass } = drawBoxes(b, nbOf(i, k, j));
+      const { out, glass, glow } = drawBoxes(b, nbOf(i, k, j));
       for (const bx of out) {
         for (const [n, cs] of FACES) {
           // a face on the cell's side, against a full block: hidden
@@ -103,11 +126,13 @@
         }
       }
       for (const bx of glass) for (const [n, cs] of FACES) face(i, k, j, bx, n, cs, [gp, gn, null]);
+      for (const bx of glow) for (const [n, cs] of FACES) face(i, k, j, bx, n, cs, [lp, ln, null]);
     });
-    if (!pos.length && !gp.length) return;
+    if (!pos.length && !gp.length && !lp.length) return;
     const grp = new THREE.Group(); grp.userData.chunk = ck;
     if (pos.length) { const mesh = new THREE.Mesh(geoOf(pos, nor, col), blockMat); mesh.castShadow = mesh.receiveShadow = true; grp.add(mesh); }
     if (gp.length) { const gl = new THREE.Mesh(geoOf(gp, gn), glassMat); grp.add(gl); if (typeof noInk !== 'undefined') noInk.add(gl); }
+    if (lp.length) grp.add(new THREE.Mesh(geoOf(lp, ln), lampMat));   // (a lamp's flame: lit by itself)
     scene.add(grp); chunkMeshes.set(ck, grp);
   }
 
@@ -121,6 +146,7 @@
     if (m.door && me && m.by === me.id && typeof Sound !== 'undefined' && Sound.ctx && prefs.sounds !== false) Sound.burst(Sound.ctx.currentTime, .18, 'bandpass', m.door === 'open' ? 420 : 300, 3, .3, 0);   // (a creak)
   });
   UI.net.on('block-no', m => toast(m.why));
+  UI.net.on('me', m => { stats.indoors = !!m.indoors; });   // (B4: no rain falls on you indoors, 390-loop.js)
 
   // ---- walking among blocks (asked by 390-loop.js and 380-jumping.js) ----
   // Every box near (x, z) as world coordinates: [x0, y0, z0, x1, y1, z1].
@@ -190,6 +216,7 @@
 
   // ---- aiming: the ghost and the block you'd break ----
   const heldBlock = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return k ? Blocks.parseItem(k) : null; };
+  const heldDye = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return k && Blocks.DYES[k] != null ? k : null; };
   const blockTool = () => { const k = typeof heldKey === 'function' ? heldKey() : null; return Object.keys(BLOCK_TOOLS).find(t => BLOCK_TOOLS[t].includes(k)) || null; };
   const ghostOK = new THREE.MeshBasicMaterial({ color: 0x7FD68F, transparent: true, opacity: .38, depthWrite: false });
   const ghostNo = new THREE.MeshBasicMaterial({ color: 0xE0705E, transparent: true, opacity: .38, depthWrite: false });
@@ -212,7 +239,7 @@
 
   function aimNow() {
     aim.place = aim.brk = null; aim.why = '';
-    const it = heldBlock(), tool = blockTool();
+    const it = heldBlock(), tool = blockTool() || heldDye();
     if (!bOn() || state !== 'play' || panelOpen() || myCave || (!it && !tool)) return;
     // along where the camera looks, from your frog's head (so in third person too it's what's in
     // front of your frog, not something between it and the camera)
@@ -295,11 +322,11 @@
     if (hits.n >= need) { hits.at = ''; hits.n = 0; net.send({ t: 'block-break', i: b.i, k: b.k, j: b.j }); }
     return true;
   }
-  const clickOK = e => state === 'play' && !panelOpen() && (e.pointerType !== 'mouse' || !mouseLookOn() || pointerLocked());
+  const clickOK = () => state === 'play' && !panelOpen();   // (with mouse-look, the click that locks the mouse places or hits too: you aim with the camera, not the pointer)
   stage.addEventListener('pointerdown', e => {
     if (!bOn() || e.pointerType !== 'mouse' || !clickOK(e)) return;
     if (e.button === 2 && heldBlock()) placeIt();
-    else if (e.button === 0 && (heldBlock() || blockTool())) hitIt();
+    else if (e.button === 0 && (heldBlock() || blockTool()) && !heldDye()) hitIt();
   });
   stage.addEventListener('contextmenu', e => { if (bOn() && heldBlock()) e.preventDefault(); });
   // on a phone: Act places what you hold, the sword button hits the block you aim at
@@ -329,8 +356,82 @@
     net.send({ t: 'block-use', i: d.i, k: d.k, j: d.j });
     return true;
   }
-  window.addEventListener('keydown', e => { if (!e.repeat && e.code === prefs.binds.act && !chatOpen() && useDoor()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
-  $('btnAct').addEventListener('pointerdown', e => { if (useDoor()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  // the nearest block of a kind within reach of your middle (a chest, a bed)
+  function nearest(kind, reach) {
+    const feet = groundAt(px, pz) + hop.y;
+    let best = null, bd = reach;
+    for (let i = Math.floor(px) - 2; i <= Math.floor(px) + 2; i++) for (let j = Math.floor(pz) - 2; j <= Math.floor(pz) + 2; j++) {
+      for (let k = Math.floor(feet) - 1; k <= Math.floor(feet) + 1; k++) {
+        const b = blkAt(i, k, j); if (!b || b.s !== kind) continue;
+        const d = Math.hypot(i + .5 - px, j + .5 - pz); if (d < bd) { bd = d; best = { i, k, j }; }
+      }
+    }
+    return best;
+  }
+  // E (or Act): a dye in hand paints what you aim at; else a door opens or shuts, a chest opens,
+  // a bed takes you to sleep in it.
+  function useE() {
+    if (!bOn() || state !== 'play' || panelOpen() || !net || !net.open || heldBlock()) return false;
+    const dye = heldDye();
+    if (dye && aim.brk) { net.send({ t: 'block-paint', i: aim.brk.i, k: aim.brk.k, j: aim.brk.j }); return true; }
+    if (dye) return false;
+    if (useDoor()) return true;
+    const c = nearest('chest', 1.9);
+    if (c) { chest.at = c; net.send({ t: 'chest-open', i: c.i, k: c.k, j: c.j }); return true; }
+    const bed = nearest('bed', 1.7);
+    if (bed && !(hero && hero.sleeping)) {
+      px = bed.i + .5; pz = bed.j + .5;   // (lie down in it)
+      const top = UI.blocks.floor(px, pz, hop.y); if (top != null) hop.y = hop.floor = top;   // (the bed's top, a step up from where you stand: not the roof over it)
+      hop.air = false; hop.v = 0;   // (on it, not falling: so you can lie down)
+      setSitting(true);
+      if (!sitting) return false;
+      net.send({ t: 'pos', x: px, z: pz, face, moving: false, sprint: false, cam: 0, stand: .5 });
+      net.send({ t: 'sleep', on: true, bed: [bed.i, bed.k, bed.j] });
+      return true;
+    }
+    return false;
+  }
+  window.addEventListener('keydown', e => { if (!e.repeat && e.code === prefs.binds.act && !chatOpen() && useE()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  $('btnAct').addEventListener('pointerdown', e => { if (useE()) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+
+  // ---- a chest: what's in it, take things out, put what you hold in ----
+  const chest = { at: null, items: {} };
+  const chestEl = document.createElement('div');
+  chestEl.className = 'panel gone'; chestEl.id = 'chestPanel'; chestEl.setAttribute('role', 'dialog'); chestEl.setAttribute('aria-label', 'Chest');
+  chestEl.innerHTML = '<div class="sheet chestSheet"><header><h2>Chest</h2><button type="button" class="x" data-close aria-label="Close">&times;</button></header><div class="chestList" id="chestList"></div><div class="chestPut"><button type="button" id="chestPut1"></button><button type="button" id="chestPutAll"></button></div><p class="chestNote">Anyone can use a chest. Hold something to put it in.</p></div>';
+  document.body.appendChild(chestEl);
+  const chCss = document.createElement('style');
+  chCss.textContent = `#chestPanel .chestSheet{width:min(420px,94vw);max-height:80vh;overflow:auto}
+#chestPanel .chestList{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:10px 0}
+#chestPanel .chestList button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px sans-serif;padding:6px 4px}
+#chestPanel .chestList img{width:36px;height:36px}
+#chestPanel .chestPut{display:flex;gap:8px;flex-wrap:wrap}
+#chestPanel .chestNote{font-size:12px;opacity:.75;margin:8px 0 0}
+#chestPanel .empty{grid-column:1/-1;opacity:.7;font-size:14px}`;
+  document.head.appendChild(chCss);
+  UI.panels.register('chestPanel', { el: chestEl, onClose() { chest.at = null; } });
+  function renderChest() {
+    const list = Object.entries(chest.items);
+    $('chestList').innerHTML = list.length ? list.map(([k, n]) => `<button type="button" data-take="${k}" title="Take them out"><img alt="" src="${itemIcon(k)}">${WG.ITEMS[k] || k}<span>×${n}</span></button>`).join('') : '<p class="empty">Empty.</p>';
+    const k = typeof heldKey === 'function' ? heldKey() : null, n = k && stats.inv ? stats.inv[k] || 0 : 0;
+    $('chestPut1').textContent = k && n ? `Put in one ${WG.ITEMS[k] || k}` : 'Hold something to put it in';
+    $('chestPut1').disabled = !(k && n);
+    $('chestPutAll').textContent = `Put in all (${n})`; $('chestPutAll').hidden = !(k && n > 1);
+  }
+  UI.net.on('chest', m => {
+    if (!chest.at || chest.at.i !== m.i || chest.at.k !== m.k || chest.at.j !== m.j) chest.at = { i: m.i, k: m.k, j: m.j };
+    chest.items = m.items || {};
+    if (chestEl.classList.contains('gone')) UI.panels.open('chestPanel');
+    renderChest();
+  });
+  UI.net.on('me', () => { if (!chestEl.classList.contains('gone')) renderChest(); });
+  const chestMsg = (t, extra) => chest.at && net && net.open && net.send({ t, ...chest.at, ...extra });
+  chestEl.addEventListener('click', e => {
+    const tk = e.target.closest('[data-take]');
+    if (tk) chestMsg('chest-take', { key: tk.dataset.take });
+    if (e.target.closest('#chestPut1')) chestMsg('chest-put', { n: 1 });
+    if (e.target.closest('#chestPutAll')) chestMsg('chest-put', { n: 9999 });
+  });
 
   // ---- ladders: walk into one to climb, walk back to climb down ----
   const CLIMB = 2.4;   // m/s
@@ -383,6 +484,14 @@
       fill('#C08A55', () => g.rect(12, 12, 8, 42)); fill('#C08A55', () => g.rect(44, 12, 8, 42));
       fill('#C08A55', () => g.rect(20, 22, 24, 6)); fill('#C08A55', () => g.rect(20, 38, 24, 6));
     },
+    bed(g, fill) { fill('#8A5E36', () => g.rect(6, 34, 52, 14)); fill('#E8DCC4', () => g.rect(8, 26, 48, 10)); fill('#7A9AB8', () => g.rect(24, 24, 32, 12)); fill('#F4ECD8', () => g.rect(9, 20, 13, 9)); },
+    chest(g, fill) { fill('#9A6A3C', () => g.rect(10, 26, 44, 26)); fill('#8A5E36', () => g.rect(8, 16, 48, 12)); fill('#3E2E22', () => g.rect(29, 24, 6, 8)); },
+    table(g, fill) { fill('#C08A55', () => g.rect(6, 20, 52, 8)); fill('#8A5E36', () => g.rect(10, 28, 6, 26)); fill('#8A5E36', () => g.rect(48, 28, 6, 26)); },
+    stool(g, fill) { fill('#C08A55', () => g.rect(16, 26, 32, 7)); fill('#8A5E36', () => g.rect(19, 33, 5, 20)); fill('#8A5E36', () => g.rect(40, 33, 5, 20)); },
+    shelf(g, fill) { fill('#8A5E36', () => g.rect(10, 12, 5, 40)); fill('#8A5E36', () => g.rect(49, 12, 5, 40)); fill('#C08A55', () => g.rect(8, 24, 48, 5)); fill('#C08A55', () => g.rect(8, 44, 48, 5)); },
+    flower_pot(g, fill) { fill('#B8734E', () => { g.moveTo(18, 34); g.lineTo(46, 34); g.lineTo(42, 56); g.lineTo(22, 56); g.closePath(); }); fill('#5E8A45', () => g.rect(30, 16, 4, 18)); fill('#E8A0B4', () => g.arc(32, 14, 7, 0, 7)); },
+    rug(g, fill) { fill('#A8553E', () => g.rect(6, 18, 52, 30)); fill('#D9A066', () => g.rect(14, 24, 36, 18)); },
+    lamp(g, fill) { fill('#3E2E22', () => g.rect(22, 50, 20, 6)); fill('#8A5E36', () => g.rect(30, 26, 4, 24)); fill('#FFD27A', () => g.arc(32, 20, 9, 0, 7)); },
     ladder(g, fill) {
       fill('#C08A55', () => g.rect(16, 6, 7, 52)); fill('#C08A55', () => g.rect(41, 6, 7, 52));
       for (const y of [14, 26, 38, 50]) fill('#C08A55', () => g.rect(23, y - 3, 18, 5));
@@ -392,8 +501,16 @@
     door: (g, add) => add(new THREE.BoxGeometry(.14, .3, .03), softShared(DOOR_COL), 0, -.05, .04),
     window: (g, add) => add(new THREE.BoxGeometry(.2, .2, .03), softShared(FRAME_COL), 0, -.05, .04),
     fence: (g, add) => add(new THREE.BoxGeometry(.05, .3, .05), softShared(Blocks.MATS.planks.color), 0, -.05, .04),
+    bed: (g, add) => add(new THREE.BoxGeometry(.24, .08, .14), softShared(0xE8DCC4), 0, -.08, .04),
+    chest: (g, add) => add(new THREE.BoxGeometry(.18, .13, .14), softShared(DOOR_COL), 0, -.06, .04),
+    table: (g, add) => add(new THREE.BoxGeometry(.2, .03, .16), softShared(Blocks.MATS.planks.color), 0, -.04, .04),
+    stool: (g, add) => add(new THREE.BoxGeometry(.12, .1, .12), softShared(Blocks.MATS.planks.color), 0, -.06, .04),
+    shelf: (g, add) => add(new THREE.BoxGeometry(.22, .03, .07), softShared(Blocks.MATS.planks.color), 0, -.04, .04),
+    flower_pot: (g, add) => { add(new THREE.CylinderGeometry(.05, .04, .08, 8), softShared(0xB8734E), 0, -.08, .04); add(new THREE.SphereGeometry(.035, 6, 4), softShared(0xE8A0B4), 0, .0, .04); },
+    rug: (g, add) => add(new THREE.BoxGeometry(.22, .02, .14), softShared(0xA8553E), 0, -.06, .04),
+    lamp: (g, add) => { add(new THREE.BoxGeometry(.03, .16, .03), softShared(FRAME_COL), 0, -.08, .04); add(new THREE.BoxGeometry(.06, .06, .06), lampMat, 0, .02, .04); },
     ladder: (g, add) => { add(new THREE.BoxGeometry(.03, .32, .03), softShared(Blocks.MATS.planks.color), -.06, -.05, .04); add(new THREE.BoxGeometry(.03, .32, .03), softShared(Blocks.MATS.planks.color), .06, -.05, .04); },
   });
 
   if (window.__dbg) __dbg.blockLook = y => { yaw = y; };   // (tests: which way the camera looks)
-  if (window.__dbg) __dbg.blocks = () => ({ n: blk.size, meshes: chunkMeshes.size, place: aim.place && { ...aim.place }, why: aim.why, brk: aim.brk && { ...aim.brk }, ghost: ghost.visible, door: doorNear() });
+  if (window.__dbg) __dbg.blocks = () => ({ n: blk.size, meshes: chunkMeshes.size, place: aim.place && { ...aim.place }, why: aim.why, brk: aim.brk && { ...aim.brk }, ghost: ghost.visible, door: doorNear(), chest: chest.at && { ...chest.at, items: { ...chest.items } } });

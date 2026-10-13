@@ -15,13 +15,15 @@ const on = () => WG.feature('building');
 const SAVE_AFTER = 2000;   // ms after a change
 const THING = B.IN_WAY;   // [radius, height] of what stands in the way
 
-const wire = (c, b) => [c.i, c.k, c.j, b.m, b.s, b.r | 0, b.u ? 1 : 0, b.o ? 1 : 0];
+const wire = (c, b) => [c.i, c.k, c.j, b.m, b.s, b.r | 0, b.u ? 1 : 0, b.o ? 1 : 0, b.p || 0];
+const saved = (c, b) => (b.c && Object.keys(b.c).length ? [...wire(c, b), b.c] : wire(c, b));   // (a chest's things: kept, not sent)
+const D = () => WG.RULES.BLOCKS;
 const fromKey = k => { const [i, kk, j] = k.split(',').map(Number); return { i, k: kk, j }; };
 
 const methods = {
   blocksLoad(rows) {
     this.blocks = new Map();
-    for (const [, cells] of rows || []) for (const [i, k, j, m, s, r, u, o] of cells) if (B.validBlock({ m, s })) this.blocks.set(B.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0 });
+    for (const [, cells] of rows || []) for (const [i, k, j, m, s, r, u, o, pt, c] of cells) if (B.validBlock({ m, s })) this.blocks.set(B.key(i, k, j), { m, s, r: r | 0, u: u ? 1 : 0, o: o ? 1 : 0, p: B.DYES[pt] != null ? pt : 0, ...(c && typeof c === 'object' ? { c } : {}) });
     this.blocksDirty = new Set(); this.blockLog = []; this.blockHistory = [];
   },
   blockAt(i, k, j) { return (this.blocks && this.blocks.get(B.key(i, k, j))) || null; },
@@ -34,6 +36,28 @@ const methods = {
       for (let k = -10; k < 120; k++) { const b = this.blockAt(i, k, j); if (b) top = Math.max(top, k + Math.max(0, ...B.lookBoxes(b).map(x => x[4]))); }
     }
     return top === -Infinity ? 0 : Math.max(0, top - heightAt(x, z));
+  },
+  // Indoors (B4): a block over your head (within 8 m) and something solid on at least three of your
+  // four sides (within 4 m, at body height). Worked out once a second (onTick): p.indoors.
+  indoors(p) {
+    if (!on() || !this.blocks || !this.blocks.size || p.under || p.dead) return false;
+    const feet = heightAt(p.x, p.z) + (p.stand || 0), i = Math.floor(p.x), j = Math.floor(p.z), kb = Math.floor(feet + .9);
+    const solid = b => b && (B.boxes(b).length > 0);
+    let roof = false;
+    for (let k = Math.floor(feet + 1.3); k <= Math.floor(feet) + 8 && !roof; k++) roof = solid(this.blockAt(i, k, j));
+    if (!roof) return false;
+    let sides = 0;
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (let d = 0; d <= 4; d++) { const b = this.blockAt(i + di * d, kb, j + dj * d) || this.blockAt(i + di * d, kb - 1, j + dj * d); if (d > 0 && solid(b)) { sides++; break; } }
+    }
+    return sides >= 3;
+  },
+  // Where p wakes from their bed (B3), if they slept in one that's still there: { x, z, say } or null.
+  bedSpot(p) {
+    if (!on() || !p.bed || !this.blocks) return null;
+    const [i, k, j] = p.bed, b = this.blockAt(i, k, j);
+    if (!b || b.s !== 'bed') { p.bed = null; return null; }
+    return { x: i + .5, z: j + .5, say: 'You wake in your bed.' };
   },
   blocksView() { return [...(this.blocks || new Map())].map(([k, b]) => wire(fromKey(k), b)); },
   // What blocks building where: the rules' world (shared/blocks.js canPlace).
@@ -85,7 +109,7 @@ const methods = {
   blocksSave() {
     if (!this.blocksDirty || (!this.blocksDirty.size && !this.blockLog.length) || !this.store.saveBlocks) return this.saving;
     const chunks = [...this.blocksDirty].map(ch => [ch, []]), byChunk = new Map(chunks);
-    for (const [k, b] of this.blocks) { const c = fromKey(k), ch = byChunk.get(B.chunkKey(c.i, c.j)); if (ch) ch.push(wire(c, b)); }
+    for (const [k, b] of this.blocks) { const c = fromKey(k), ch = byChunk.get(B.chunkKey(c.i, c.j)); if (ch) ch.push(saved(c, b)); }
     const log = this.blockLog;
     this.blocksDirty = new Set(); this.blockLog = []; this.blocksSaveAt = 0;
     this.saving = this.saving.then(() => this.store.saveBlocks(this.id, chunks, log)).catch(e => {
@@ -100,6 +124,14 @@ const methods = {
 
 const cellArgs = msg => [msg.i, msg.k, msg.j].every(v => Number.isInteger(v) && Math.abs(v) < 100000);
 
+// Within reach of a cell (from your middle).
+function nearCell(p, c) { const y = heightAt(p.x, p.z) + (p.stand || 0) + 1; return Math.hypot(c.i + .5 - p.x, c.k + .5 - y, c.j + .5 - p.z) <= B.REACH + .9; }
+// The chest in cell msg that p can reach, or null.
+function chestAt(isl, p, msg) {
+  if (!on() || p.dead || p.under || !cellArgs(msg) || !isl.blocks) return null;
+  const b = isl.blockAt(msg.i, msg.k, msg.j);
+  return b && b.s === 'chest' && nearCell(p, msg) ? b : null;
+}
 // A door is two cells: this one and the one above (u 0) or below (u 1).
 const doorPair = (c, b) => (b.s === 'door' ? [c, { i: c.i, k: c.k + (b.u ? -1 : 1), j: c.j }] : [c]);
 
@@ -113,7 +145,7 @@ const messages = {
     const why = B.canPlace(this.blockWorld(p), msg.i, msg.k, msg.j, it.s);
     if (why) { this.send(p, { t: 'block-no', i: msg.i, k: msg.k, j: msg.j, why }); return; }
     if (!this.take(p, h.key, 1)) return;
-    const turns = it.s !== 'block' && it.s !== 'slab' && it.s !== 'fence';
+    const turns = B.turns(it.s);
     const b = { m: it.m, s: it.s, r: turns && num(msg.r) ? ((msg.r | 0) % 4 + 4) % 4 : 0, u: (it.s === 'slab' || it.s === 'stairs') && msg.u ? 1 : 0, o: 0 };
     const c = { i: msg.i, k: msg.k, j: msg.j }, set = [[c, b]];
     if (it.s === 'door') set.push([{ i: c.i, k: c.k + 1, j: c.j }, { ...b, u: 1 }]);
@@ -130,9 +162,48 @@ const messages = {
     if (Math.hypot(msg.i + .5 - p.x, msg.k + .5 - y, msg.j + .5 - p.z) > B.REACH + .9) return;
     const gone = doorPair({ i: msg.i, k: msg.k, j: msg.j }, b).filter(c => this.blockAt(c.i, c.k, c.j));
     for (const c of gone) { const bb = this.blockAt(c.i, c.k, c.j); this.blocks.delete(B.key(c.i, c.k, c.j)); this.blockChanged(c, 'break', bb, p); }
+    if (b.s === 'chest' && b.c && Object.keys(b.c).length) this.sackAt(msg.i + .5, msg.j + .5, b.c);   // (what was in it: in a sack where it stood)
     this.broadcast({ t: 'block', dels: gone.map(c => [c.i, c.k, c.j]), del: [msg.i, msg.k, msg.j], by: p.id });
     this.give(p, B.itemOf(b.m, b.s), 1);
     this.sendMe(p);
+  },
+  // E with a dye in hand on a block: paint it that colour (B3).
+  'block-paint'(p, msg) {
+    if (!on() || p.dead || p.under || !cellArgs(msg) || !this.blocks) return;
+    const b = this.blockAt(msg.i, msg.k, msg.j), h = this.held(p);
+    if (!b || !h || B.DYES[h.key] == null || !nearCell(p, msg)) return;
+    if (b.p === h.key) return;
+    if (!this.take(p, h.key, 1)) return;
+    const set = [];
+    for (const c of doorPair({ i: msg.i, k: msg.k, j: msg.j }, b)) { const bb = this.blockAt(c.i, c.k, c.j); if (bb) { bb.p = h.key; this.blockChanged(c, 'paint', bb, p); set.push(wire(c, bb)); } }
+    this.broadcast({ t: 'block', set, by: p.id });
+    this.sendMe(p);
+  },
+  // A chest (B3): look in (chest-open), put the held thing in (chest-put { n }), take some out
+  // (chest-take { key, n }). Anyone's. It holds BLOCKS.CHEST stacks.
+  'chest-open'(p, msg) { const b = chestAt(this, p, msg); if (b) this.send(p, { t: 'chest', i: msg.i, k: msg.k, j: msg.j, items: { ...(b.c || {}) } }); },
+  'chest-put'(p, msg) {
+    const b = chestAt(this, p, msg), h = this.held(p);
+    if (!b || !h || h.key === 'bucket' || !(h.key in WG.ITEMS) || WG.itemInfo(h.key).kind === 'tool' || WG.itemInfo(h.key).kind === 'weapon') return;
+    const want = Math.max(1, Math.min(this.count(p, h.key), num(msg.n) ? Math.floor(msg.n) : 1));
+    const c = { ...(b.c || {}) }, stacks = o => Object.entries(o).reduce((a, [k, n]) => a + Math.ceil(n / WG.itemInfo(k).stack), 0);
+    let n = want;
+    while (n > 0 && stacks({ ...c, [h.key]: (c[h.key] || 0) + n }) > D().CHEST) n--;
+    if (n <= 0) return this.send(p, { t: 'toast', msg: 'The chest is full.' });
+    if (!this.take(p, h.key, n)) return;
+    c[h.key] = (c[h.key] || 0) + n; b.c = c;
+    this.blockChanged(msg, 'chest', b, p);
+    this.send(p, { t: 'chest', i: msg.i, k: msg.k, j: msg.j, items: { ...c } }); this.sendMe(p);
+  },
+  'chest-take'(p, msg) {
+    const b = chestAt(this, p, msg), key = String(msg.key || '');
+    if (!b || !b.c || !b.c[key]) return;
+    const n = Math.max(1, Math.min(b.c[key], num(msg.n) ? Math.floor(msg.n) : b.c[key], this.roomFor(p, key)));
+    if (!(n > 0)) return this.send(p, { t: 'toast', msg: 'Your bag is full.' });
+    const got = this.give(p, key, n, { sack: false });
+    b.c[key] -= got; if (b.c[key] <= 0) delete b.c[key];
+    this.blockChanged(msg, 'chest', b, p);
+    this.send(p, { t: 'chest', i: msg.i, k: msg.k, j: msg.j, items: { ...b.c } }); this.sendMe(p);
   },
   // E on a door: open it, or shut it (anyone's).
   'block-use'(p, msg) {
@@ -148,8 +219,15 @@ const messages = {
   },
 };
 
-function onTick() {
+function onTick(dt) {
   if (this.blocksSaveAt && Date.now() >= this.blocksSaveAt) this.blocksSave();
+  if ((this.indoorsT = (this.indoorsT || 0) - dt) > 0) return;
+  this.indoorsT = 1;
+  for (const p of this.players.values()) {
+    const was = !!p.indoors;
+    p.indoors = this.indoors(p);
+    if (p.indoors && !was && Date.now() - (p.indoorsToldAt || 0) > 60000) { p.indoorsToldAt = Date.now(); this.send(p, { t: 'toast', msg: 'Indoors: out of the rain, warm, and nothing to dread in here.' }); }
+  }
 }
 
 function onJoin() { return on() ? { blocks: this.blocksView() } : {}; }

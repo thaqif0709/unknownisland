@@ -174,7 +174,9 @@ left in a sack where you fell, until someone picks it up.
   storage hut, its chest out in front) stands by the fire. Once built, you can walk out along the dock over the sea. Villagers wash up as the quest goes on and live there, each with a day of their
   own (sleep, work, meals, evenings at the fire); press E beside one to talk.
 - **Building** (flag `building`): blocks from the recipe book (planks, logs, stone, thatch, brick,
-  packed earth; full, slab, stairs) and doors (E opens them), windows, fences and ladders. Hold one:
+  packed earth; full, slab, stairs), doors (E opens them), windows, fences, ladders and furniture
+  (beds, chests, tables, stools, shelves, pots, rugs, lamps); paint with dyes; indoors you're dry and
+  warm and dread doesn't build. Hold one:
   a ghost shows where it goes, right click places, left click breaks. Admins: `/rollback name 30m`.
 - **Sleeping through the night:** hold **V** by any lit fire to sleep; when everyone on the island
   is asleep at night, the night passes to morning in a few seconds (free: no hunger, no fuel).

@@ -47,7 +47,10 @@ function onTick(dt) {
       this.skipClock(step);
       if (sk.left <= 1e-6 || this.day !== sk.day) {
         this.nightSkip = null; this.allAsleepSince = 0;
-        for (const p of this.players.values()) if (p.sleeping) this.wake(p);
+        for (const p of this.players.values()) if (p.sleeping) {
+          if (p.sleepBed && this.indoors && this.indoors(p)) { p.dread = Math.max(0, p.dread - RULES.BLOCKS.BED_CALM); this.send(p, { t: 'toast', msg: 'You slept well in your bed. Calmer.' }); }   // (a night in a bed under a roof, B3)
+          this.wake(p);
+        }
         this.broadcast({ t: 'toast', msg: 'The night passes. Morning.' });
       }
     }

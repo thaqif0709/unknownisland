@@ -196,7 +196,7 @@ class Island {
       const { wood, stone, inventory } = this.inventorySave(p);
       return {
         playerId: p.id, ...this.savedSpot(p), face: r2(p.face), health: r2(p.health), hunger: r2(p.hunger),
-        thirst: r2(p.thirst), wood, stone, inventory: { ...inventory, hoodDown: !!p.hoodDown, lanternsSeen: p.lanternsSeen || [] }, dread: r2(p.dread), checkpoint: p.checkpoint ?? null,
+        thirst: r2(p.thirst), wood, stone, inventory: { ...inventory, hoodDown: !!p.hoodDown, lanternsSeen: p.lanternsSeen || [], bedAt: p.bed || null }, dread: r2(p.dread), checkpoint: p.checkpoint ?? null,
       };
     });
     const objects = [...this.dirty].map(id => {

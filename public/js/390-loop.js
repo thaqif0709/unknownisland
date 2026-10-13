@@ -65,7 +65,7 @@
     mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45).multiplyScalar(.6 + sunI * .4);
     mist.material.opacity = .85 - sunI * .45;
     fireflies.update(elapsed, clamp((-sunDir.y + .08) / .25, 0, 1) * (env.rain ? .15 : 1), focusX, focusZ);
-    rain.update(elapsed, inGame() && !!env.rain && !(Cut.on && Cut.under > .5), !!env.storm, camera.position.x, camera.position.y, camera.position.z);
+    rain.update(elapsed, inGame() && !!env.rain && !(Cut.on && Cut.under > .5) && !stats.indoors, !!env.storm, camera.position.x, camera.position.y, camera.position.z);
     sun.color.copy(sunCol); sun.intensity = .15 + sunI * .58;
     hemi.intensity = .35 + sunI * .2;
     hemi.color.set(sunI < .2 ? 0x8E9AB8 : 0xFFF6E6);
