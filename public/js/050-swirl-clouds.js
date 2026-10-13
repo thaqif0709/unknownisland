@@ -195,22 +195,35 @@
   }
 
   // Rain: short inked streaks falling around the camera.
+  // Rain: streaks falling round the camera, each a thin quad turned to face it (a line one pixel
+  // wide vanished, the more so under the painted style's brush filter, 031), pale against the grey
+  // sky and dark ground alike. More, longer and slanted in a storm.
   const rain = (() => {
-    const N = 900, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 6), seed = [];
-    const r = mulberry32(99);
-    for (let i = 0; i < N; i++) seed.push([r() * 40 - 20, r() * 24, r() * 40 - 20, .8 + r() * .4]);
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x5E6A74, transparent: true, opacity: .55, fog: false }));
-    lines.frustumCulled = false; lines.visible = false;
-    scene.add(lines); noInk.add(lines);
+    const N = 2200, R = 18, H = 22, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 12), seed = [];
+    const r = mulberry32(99);   // (drops thicker close by, where a streak reads)
+    for (let i = 0; i < N; i++) { const a = r() * Math.PI * 2, d = 3 + Math.pow(r(), 1.6) * R; seed.push([Math.cos(a) * d, r() * H, Math.sin(a) * d, .8 + r() * .4]); }
+    const idx = new Uint32Array(N * 6);
+    for (let i = 0; i < N; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const mat = new THREE.MeshBasicMaterial({ color: 0xDCE6EE, transparent: true, opacity: .5, fog: false, depthWrite: false, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 5;
+    scene.add(mesh); noInk.add(mesh);
+    const side = new THREE.Vector3();
     return { update(elapsed, on, heavy, cx, cy, cz) {
-      lines.visible = on; if (!on) return;
-      const n = heavy ? N : N / 2, fall = heavy ? 26 : 18, slant = heavy ? .35 : .12;
+      mesh.visible = on; if (!on) return;
+      const n = heavy ? N : Math.round(N * .75), fall = heavy ? 24 : 17, slant = heavy ? .45 : .14, len = heavy ? 1.3 : 1, w = heavy ? .022 : .022;
+      mat.opacity = heavy ? .62 : .55;
+      side.set(1, 0, 0).applyQuaternion(camera.quaternion); side.y = 0; side.normalize().multiplyScalar(w);   // (across the view, so each streak shows its width)
       for (let i = 0; i < N; i++) {
-        const [ox, oy, oz, sp] = seed[i], y = cy - 8 + ((oy - elapsed * fall * sp) % 24 + 24) % 24;
-        const x = cx + ox, z = cz + oz, j = i * 6;
-        if (i >= n) { pos.fill(0, j, j + 6); pos[j + 1] = pos[j + 4] = -99; continue; }
-        pos[j] = x; pos[j + 1] = y; pos[j + 2] = z; pos[j + 3] = x + slant; pos[j + 4] = y + .7; pos[j + 5] = z;
+        const j = i * 12;
+        if (i >= n) { pos.fill(0, j, j + 12); continue; }
+        const [ox, oy, oz, sp] = seed[i], y = cy - 8 + ((oy - elapsed * fall * sp) % H + H) % H, x = cx + ox, z = cz + oz;
+        // top two corners (up the slant), then the bottom two
+        pos[j] = x + slant - side.x; pos[j + 1] = y + len; pos[j + 2] = z - side.z;
+        pos[j + 3] = x + slant + side.x; pos[j + 4] = y + len; pos[j + 5] = z + side.z;
+        pos[j + 6] = x - side.x; pos[j + 7] = y; pos[j + 8] = z - side.z;
+        pos[j + 9] = x + side.x; pos[j + 10] = y; pos[j + 11] = z + side.z;
       }
       geo.attributes.position.needsUpdate = true;
     } };

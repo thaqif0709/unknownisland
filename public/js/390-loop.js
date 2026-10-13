@@ -22,7 +22,7 @@
     if (window.__dbg && __dbg.t != null) t = __dbg.t;   // debug only
 
     let sunI = sky(t);
-    const grey = Cut.on && Cut.grey ? Cut.grey : inGame() ? (env.storm ? .45 : env.rain ? .25 : env.fogStorm ? .2 : 0) : 0;
+    const grey = Cut.on && Cut.grey ? Cut.grey : inGame() ? (env.storm ? .6 : env.rain ? .42 : env.fogStorm ? .2 : 0) : 0;
     if (grey) { skyCol.lerp(cA.setRGB(.55, .55, .56), grey); sunI *= 1 - grey * .6; }
     if (inGame() && env.storm && (nextFlash -= dt) <= 0) { nextFlash = 6 + Math.random() * 14; flash = .25; }
     if (flash > 0) { flash -= dt; skyCol.lerp(cA.setRGB(1, 1, .96), Math.max(0, flash) * 3); sunI = Math.max(sunI, flash * 3); }
