@@ -859,9 +859,12 @@ worked out when it moves (every world object from 100's buildMesh, unless a part
 `userData.animated` (before buildMesh) or it won't follow. `bake()` (100) merges plain toon
 materials that differ only in colour into vertex colours. Flat or tiny world objects (soil
 patches, anything under about a metre) cast no shadow; Auto uses a 1024 shadow map (High 2048). With Auto
-quality the shadow map is redrawn every other frame, and on Auto and Low the resolution
-follows the frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 60% at
-most; up again with room to spare; `__dbg.pr()`). Below High the ink pass's normal render
+quality the shadow map is redrawn every other frame. Auto on a computer below `DYN.TO_LOW` (40 fps)
+for two 2 s windows turns to Low for the visit (`autoLow`, with a toast; picking a quality again in
+Settings clears it; not under `navigator.webdriver`: the browser tests, drawing in software, only soften the resolution as before): the
+heavy effects go first, the resolution stays. Then on Auto (Low) and Low the resolution follows the
+frame rate (`310-resize.js`, `DYN`: down a step below about 45 fps, to 45% at most; up again with
+room to spare; `__dbg.pr()`; `dynK` is the share of `fullPR`). Below High the ink pass's normal render
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
 half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
 else needs to know.

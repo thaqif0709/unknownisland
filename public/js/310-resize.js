@@ -2,6 +2,7 @@
   const NORMAL_SCALE = .5;   // the normal pass's size below High quality (each way)
   function resize() {
     const w = window.innerWidth, h = window.innerHeight;
+    fitPR();
     renderer.setSize(w, h, false);
     const rw = Math.floor(w * PR), rh = Math.floor(h * PR);
     colorRT.setSize(rw, rh);
@@ -18,13 +19,20 @@
   window.addEventListener('resize', resize);
 
   // Graphics quality. Low: normal resolution, no shadows, outlines from depth only
-  // (one scene pass instead of two). Auto picks Low on phones and tablets.
-  let lowGfx = false;
+  // (one scene pass instead of two). Auto picks Low on phones and tablets, and on a computer too
+  // slow for full graphics (autoLow, below).
+  let lowGfx = false, autoLow = false;
   let fullPR = 1;   // the resolution the quality setting asks for (Auto and Low may draw below it: below)
-  function applyQuality() {
-    lowGfx = prefs.quality === 'low' || (prefs.quality !== 'high' && coarse);
-    PR = fullPR = lowGfx ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  let dynK = 1;     // how much of fullPR Auto and Low draw at just now (DYN)
+  function fitPR() {
+    fullPR = lowGfx ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    PR = prefs.quality === 'high' ? fullPR : fullPR * dynK;
     renderer.setPixelRatio(PR);
+  }
+  function applyQuality() {
+    if (prefs.quality !== 'auto' && prefs.quality != null) autoLow = false;   // (picked by hand: that's what it is)
+    lowGfx = prefs.quality === 'low' || (prefs.quality !== 'high' && (coarse || autoLow));
+    dynK = 1;
     sun.castShadow = !lowGfx;
     const sm = prefs.quality === 'high' && !coarse ? 2048 : 1024;   // (Auto: a smaller shadow map, a pass a quarter the size)
     if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -32,21 +40,31 @@
     resize();
   }
   applyQuality();
-  // Auto and Low: the resolution follows how fast frames come. Every 2 s, slower than about 45
-  // frames a second draws a step finer-grained (down to DYN.MIN of the setting's own); three
-  // windows in a row with room to spare steps back up. High always draws at its full resolution.
-  const DYN = { WINDOW: 2, SLOW: 1 / 45, FAST: 1 / 57, STEP_DOWN: .15, STEP_UP: .1, MIN: .6 };
-  let dynT = 0, dynN = 0, dynCalm = 0;
+  // Auto and Low keep up with the computer, every 2 s (a window). Auto on a computer slower than
+  // TO_LOW frames a second for LOW_AFTER windows running turns to Low first (for this visit, and
+  // says so): the heavy effects go, the resolution stays. Then, Auto (Low) and Low: slower than
+  // about 45 frames a second draws a step coarser (down to DYN.MIN of the setting's own), and three
+  // windows in a row with room to spare step back up. High always draws everything, at full resolution.
+  const DYN = { WINDOW: 2, SLOW: 1 / 45, FAST: 1 / 57, STEP_DOWN: .15, STEP_UP: .1, MIN: .45, TO_LOW: 1 / 40, LOW_AFTER: 2 };
+  let dynT = 0, dynN = 0, dynCalm = 0, dynFloor = 0;
   UI.onFrame(dt => {
     if (prefs.quality === 'high' || document.hidden || !inGame()) { dynT = dynN = 0; return; }
     dynT += dt; dynN++;
     if (dynT < DYN.WINDOW) return;
     const avg = dynT / dynN; dynT = dynN = 0;
-    if (avg > .25) return;   // (a stall, or a tab coming back: not a measure)
-    let next = PR;
-    if (avg > DYN.SLOW) { next = Math.max(fullPR * DYN.MIN, PR - DYN.STEP_DOWN); dynCalm = 0; }
-    else if (avg < DYN.FAST && ++dynCalm >= 3) { next = Math.min(fullPR, PR + DYN.STEP_UP); dynCalm = 0; }
-    if (Math.abs(next - PR) > .01) { PR = next; renderer.setPixelRatio(PR); resize(); }
+    if (avg > 1) return;   // (a stall, or a tab coming back: not a measure)
+    if (!lowGfx && !navigator.webdriver) {   // Auto, full graphics: lighter effects first, never a lower resolution (the browser tests, drawing in software, only soften as before)
+      dynFloor = avg > DYN.TO_LOW ? dynFloor + 1 : 0;
+      if (dynFloor >= DYN.LOW_AFTER) {
+        autoLow = true; dynFloor = 0; applyQuality();
+        toast('The game was running slowly, so graphics are on Low now (no shadows or brush effects; same resolution). Settings > Graphics to change it.');
+      }
+      return;
+    }
+    let next = dynK;
+    if (avg > DYN.SLOW) { next = Math.max(DYN.MIN, dynK - DYN.STEP_DOWN); dynCalm = 0; }
+    else if (avg < DYN.FAST && ++dynCalm >= 3) { next = Math.min(1, dynK + DYN.STEP_UP); dynCalm = 0; }
+    if (Math.abs(next - dynK) > .01) { dynK = next; resize(); }
   });
   if (/[?&]debug/.test(location.search)) { renderer.info.autoReset = false; window.__dbg = { renderer, scene, camera, chunks, chunkObjs: () => chunkObjs, veil: () => ({ open: [...openRegions], turnAt: veilTurnAt, blocks: (x, z) => veilBlocks(x, z) }), objects: () => objects, stats, mobs, joy: () => ({ ...joy }), setCam: (pt, d) => { if (pt != null) pitch = pt; if (d != null) camDist = d; },
     pos: () => ({ x: px, z: pz }), remotes: () => remotes, heldModel: k => heldModel(k), itemIcon: k => itemIcon(k), lookAt: (x, z) => { yaw = Math.atan2(-(x - px), -(z - pz)); },
