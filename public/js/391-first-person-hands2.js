@@ -111,9 +111,12 @@
   const LANTERN_R = P([.2, .14, -.5], [.15, 1, -.3], [-1, 0, .2], .08), LANTERN_L = mirror(LANTERN_R);
   // the weapon guard (flag weaponguard, a sword, the spear or the club): the fist out in front, the
   // blade laid across your view, edge up to the blow, the other hand braced flat behind it
-  const WG_FP = { r: [[.2, -.1, -.5], [-.3, 1, 0], [-1, 0, -.3], .95], l: [[-.16, -.08, -.5], [.25, 1, -.2], [-.2, 0, 1], .3] };   // (tuned by eye: UI.fpGuard)
-  let WGUARD_R = null, WGUARD_L = null, wgBuilt = '';
-  const wgPoses = () => { const k = JSON.stringify(WG_FP); if (k !== wgBuilt) { wgBuilt = k; WGUARD_R = P(...WG_FP.r); WGUARD_L = P(...WG_FP.l); } };
+  const WG_FP = { r: [[.2, -.1, -.5], [-.3, 1, 0], [-1, 0, -.3], .95], l: [[-.16, -.08, -.5], [.25, 1, -.2], [-.2, 0, 1], .3],   // (tuned by eye: UI.fpGuard)
+    // the parry with it: the blade snapped from flat across to tipped up and out, knocking the blow
+    // aside, the other hand pulled back out of the way
+    pr: [[.18, -.12, -.55], [-.3, 1, 0], [-.7, .6, -.35], .95], pl: [[-.3, -.2, -.42], [.3, 1, .1], [.2, 0, 1], .3] };
+  let WGUARD_R = null, WGUARD_L = null, WPARRY_R = null, WPARRY_L = null, wgBuilt = '';
+  const wgPoses = () => { const k = JSON.stringify(WG_FP); if (k !== wgBuilt) { wgBuilt = k; WGUARD_R = P(...WG_FP.r); WGUARD_L = P(...WG_FP.l); WPARRY_R = P(...WG_FP.pr); WPARRY_L = P(...WG_FP.pl); } };
   UI.fpGuard = WG_FP;
   const c2Q = new THREE.Quaternion(), c2P = new THREE.Vector3();
   const LEFT_EMPTY = P([-.3, -.32, -.56], [.22, .6, -1], [.25, 1, .1], .42), LEFT_LOW = P([-.31, -.43, -.56], [.35, .7, -1], [.75, .6, .15], .5);
@@ -359,7 +362,7 @@
       const pk = bumpT(cp.parry, .07, .32), bk = bumpT(cp.break, .1, .65), lk = bumpT(cp.lantern, .14, .8), gk = cp.guard;
       const wguard = WG.feature('weaponguard') && UI.swords && UI.swords.on(heldKey);
       if (wguard) wgPoses();
-      for (const [H, s, G, Pa, B, L] of [[R, 1, wguard ? WGUARD_R : GUARD_R, PARRY_R, BREAK_R, LANTERN_R], [Lh, -1, wguard ? WGUARD_L : GUARD_L, PARRY_L, BREAK_L, LANTERN_L]]) {
+      for (const [H, s, G, Pa, B, L] of [[R, 1, wguard ? WGUARD_R : GUARD_R, wguard ? WPARRY_R : PARRY_R, BREAK_R, LANTERN_R], [Lh, -1, wguard ? WGUARD_L : GUARD_L, wguard ? WPARRY_L : PARRY_L, BREAK_L, LANTERN_L]]) {
         let c = null;
         const blend = (pose, k) => { if (k < .002) return; H.root.position.lerp(c2P.copy(pose.p).add(_x.set(lx, -ly, 0)), k); H.root.quaternion.slerp(quatOf(pose, s, c2Q), k); c = c == null ? pose.c : c + (pose.c - c) * k; };
         blend(G, E.inOutSine(gk));
