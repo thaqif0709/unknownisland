@@ -435,20 +435,6 @@
       av.loadP = av.loadP || UI.swords.rest(); Object.assign(av.loadP, UI.swords.rest());
       layAtk(av, av.loadP, 2, av.bladeLoad);
     }
-    if (av.rollK > 0 && av.heldKey && (WG.ITEM_INFO[av.heldKey] || {}).kind === 'weapon') rollTuck(av, av.rollK);
-  }
-  // Rolling with a weapon in hand (392-combat.js sets av.rollK, 0..1..0 over the roll): tucked into a
-  // ball round it, the weapon hand pulled in to the chest so the blade lies back along the body
-  // instead of flailing, the other arm wrapped over it, the head down.
-  const ROLL_TUCK = { rx: -.5, rz: -.5, re: -2.1, lx: -1.1, lz: .6, le: -1.6, curl: .55, head: .35 };
-  UI.rollTuck = ROLL_TUCK;
-  function rollTuck(av, k) {
-    const T = ROLL_TUCK, to = (o, key, v) => { o[key] += (v - o[key]) * k; };
-    to(av.armR.rotation, 'x', T.rx); to(av.armR.rotation, 'z', T.rz); av.armR.rotation.y *= 1 - k;
-    to(av.armL.rotation, 'x', T.lx); to(av.armL.rotation, 'z', T.lz);
-    if (av.armR.userData.elbow) to(av.armR.userData.elbow.rotation, 'x', T.re);
-    if (av.armL.userData.elbow) to(av.armL.userData.elbow.rotation, 'x', T.le);
-    av.body.rotation.x += T.curl * k; av.head.rotation.x += T.head * k;
   }
   // A sword's attack (flag swords2, 122-sword-moves.js): its move, posed for how far through it
   // is, laid over the whole frog (the legs keep walking underneath).
