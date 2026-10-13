@@ -3,7 +3,7 @@ id: B3
 title: Furniture and decoration
 lane: homestead
 owner: thaqif
-status: todo
+status: done
 depends: [B2, Z1]
 flag: building
 size: 2 sessions
@@ -26,12 +26,13 @@ server/systems/blocks.js (block-use, block-paint), public/js/402-blocks.js; beds
 
 ## Done when
 
-- [ ] Sleep in a bed and wake there after a knockdown.
-- [ ] A painted wall stays painted after a restart.
-- [ ] Hidden Pages: a section for it and its controls.
-- [ ] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
-- [ ] This file's `status` set to `done` in the PR that finishes it.
+- [x] Sleep in a bed and wake there after a knockdown.
+- [x] A painted wall stays painted after a restart.
+- [x] Hidden Pages: a section for it and its controls.
+- [x] `npm test` passes; Hidden Pages, its changelog, HANDOFF.md and README.md updated where players or developers would notice.
+- [x] This file's `status` set to `done` in the PR that finishes it.
 
 ## Log
 
 <!-- Add a dated line per PR: 2026-10-02 edvin: first half merged (#12). -->
+2026-10-13 thaqif: bed (E: sleep, where you wake, counts for the night skip; a night in a bed indoors takes BED_CALM dread), chest (20 stacks for anyone; a sack when broken), table, stool, shelf, flower pot, rug, lamp (glows); paint with berries, squid ink, mint, seaweed, clay or salt. Tests in tests/server/blocks.test.js and tests/browser/blocks.test.js. Items on shelves for show: left for later.

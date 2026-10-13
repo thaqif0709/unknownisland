@@ -32,7 +32,7 @@ const methods = {
       tools, buckets, slots, sel: -1, slotsOver: over, slotsSaved,
       dead: m.health <= 0, cause: '', moving: false, warm: false,
       energy: 100, exhausted: false, rest: 0, wantSprint: false, running: false,
-      dread: m.dread || 0, fog: 0, knockedUntil: 0, camYaw: null, lastKnockAt: 0, patches, hoodDown: !!saved.hoodDown,
+      dread: m.dread || 0, fog: 0, knockedUntil: 0, camYaw: null, lastKnockAt: 0, patches, hoodDown: !!saved.hoodDown, bed: Array.isArray(saved.bedAt) && saved.bedAt.length === 3 ? saved.bedAt : null,   // (where you wake: a bed, B3)
       lastPosAt: Date.now(), nextActAt: 0, checkpoint: m.checkpoint ?? null,
       lanternsSeen: Array.isArray(saved.lanternsSeen) ? saved.lanternsSeen.filter(Number.isInteger) : [],   // W10
       look: WG.feature('looks') ? WG.cleanLook(m.look) : null,   // the frog they made (null: the old look)
@@ -119,7 +119,7 @@ const methods = {
 
   sendMe(p) {
     this.send(p, { t: 'me', health: r2(p.health), hunger: r2(p.hunger), thirst: r2(p.thirst), ...this.inventoryView(p),
-      energy: r2(p.energy), exhausted: p.exhausted, warm: p.warm, dead: p.dead, dread: r2(p.dread), fog: r2(p.fog),
+      energy: r2(p.energy), exhausted: p.exhausted, warm: p.warm, indoors: !!p.indoors, dead: p.dead, dread: r2(p.dread), fog: r2(p.fog),
       down: p.knockedUntil > Date.now(), bites: p.bites || 0, fed: this.fedView ? this.fedView(p) : null });
   },
 
@@ -196,27 +196,29 @@ const methods = {
       if (p.dead || this.watching(p)) continue;   // nothing happens to you while the intro plays
       if (p.creative) { p.health = 100; p.hunger = 100; p.thirst = 100; }   // creative mode (admins, for testing): nothing wears you down
       const warmMul = this.env.lightMul * (this.has(p, 'silverfin_scale') ? 1.3 : 1);
-      p.warm = this.fires.some(f => f.fuel > 0 && Math.hypot(f.x - p.x, f.z - p.z) < FIRES[f.kind].warm * warmMul)
+      const fireWarm = this.fires.some(f => f.fuel > 0 && Math.hypot(f.x - p.x, f.z - p.z) < FIRES[f.kind].warm * warmMul)
         || this.lanterns.some(l => l.lit && Math.hypot(l.x - p.x, l.z - p.z) < this.lanternRadius(l) * .6 * warmMul)
         || (this.torchWarm ? this.torchWarm(p) : false)   // a torch (torches.js, flag torchlight)
         || (!p.under && this.atVillage ? this.atVillage(p.x, p.z) : false);   // anywhere in the village (S1): its fire and lights keep it warm
-      if (this.env.rain) p.thirst = Math.min(100, p.thirst + RULES.WEATHER.RAIN_WATER * dt);
+      p.warm = fireWarm || !!p.indoors;   // (indoors, out of the wind and the rain, B4: blocks.js)
+      if (this.env.rain && !p.indoors) p.thirst = Math.min(100, p.thirst + RULES.WEATHER.RAIN_WATER * dt);
       // Dread: fog, darkness and being alone push it up; light, day and friends bring it down.
       p.fog = p.under ? 0 : WG.fogAt(p.x, p.z, heightAt(p.x, p.z), this.time, lights, this.env);   // no fog underground
       let alone = true;
       for (const q of this.players.values()) if (q !== p && !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < D.FRIEND_RADIUS) { alone = false; break; }
       let dd = D.FOG * p.fog;
       if (p.under) dd += this.caveDark(p);   // underground, the Dark instead of the night (W9)
-      else if (nf > .5 && !p.warm) dd += D.DARK * nf * (this.has(p, 'violet_charm') ? 1.5 : 1);
+      else if (nf > .5 && !fireWarm) dd += D.DARK * nf * (this.has(p, 'violet_charm') ? 1.5 : 1);
       if (alone) dd += nf > .5 ? D.ALONE_NIGHT : D.ALONE_DAY;
       else dd += D.FRIENDS * (this.has(p, 'conch_charm') ? 2 : 1);
-      if (p.warm) dd += D.LIGHT * (p.sitting ? 2 : 1);   // resting by the fire calms you faster
+      if (fireWarm) dd += D.LIGHT * (p.sitting ? 2 : 1);   // resting by the fire calms you faster
       if (nf < .5 && p.fog < .3 && !p.under) dd += D.DAY;
       if (this.mobs.of('stilled').some(s => Math.hypot(s.x - p.x, s.z - p.z) < RULES.STILLED.NEAR_RADIUS)) dd += RULES.STILLED.NEAR_DREAD;
       if (dd > 0 && this.has(p, 'moon_wing')) dd *= 1.3;
       if (dd > 0 && this.fedBy && this.fedBy(p, 'calm')) dd *= RULES.FORAGE.FED.calm;   // well fed (forage.js)
       if (this.musicCalm && this.musicCalm(p)) dd += RULES.SETTLEMENT.MUSIC.CALM;   // music close by (music.js, S9)
       if (!p.under && this.atVillage && this.atVillage(p.x, p.z)) dd = Math.min(dd, D.LIGHT);   // in the village (S1): no dread, only calm, as by a fire
+      if (p.indoors && dd > 0) dd = 0;   // indoors (B4): dread doesn't build at all (it still eases by a fire, with friends)
       p.dread = Math.max(0, Math.min(100, p.dread + dd * dt));
       const T = RULES.TRAVEL, drain = p.pose === 'glide' ? T.GLIDE_ENERGY : p.pose === 'climb' ? (p.moving ? T.CLIMB_ENERGY : T.HANG_ENERGY)
         : p.pose === 'swim' || p.pose === 'dive' ? (p.moving ? RULES.SWIM.ENERGY : RULES.SWIM.TREAD) : 0;   // (swimming tires you: swimming.js)

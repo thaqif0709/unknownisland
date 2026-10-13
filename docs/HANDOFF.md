@@ -1578,3 +1578,18 @@ shuts a door (E with empty hands near one, 402's `useDoor`, before the other E u
 back is held. Brick and packed earth are more MATS (a shovel breaks earth in one). The wire cell has
 an 8th value, `o`. `/rollback name 30m` (admins): `blockRollback` undoes that player's places and
 breaks, newest first, from `blockHistory` (the last day in memory) and `store.loadBlockLog`.
+
+B3 and B4 (same flag). Furniture is more of `RULES.BLOCKS.SPECIAL` (bed, chest, table, stool, shelf,
+flower_pot, rug, lamp: their boxes in blocks.js, how they're drawn in 402's `drawBoxes`; a lamp's
+flame is an unlit mesh). `B.turns(s)`: what N turns. The wire cell's 9th value is the paint
+(`RULES.BLOCKS.DYES` key: `block-paint`, E with a dye held); a chest's things are a 10th value only in
+the database (`saved()`), sent as `{ t: 'chest', items }` on `chest-open` / `chest-put` / `chest-take`;
+breaking a chest leaves them in a sack. A bed: the `sleep` message with `bed: [i, k, j]` (402 puts
+you in it on E); `p.bed` (saved in the member's inventory JSON as `bedAt`) is where you wake:
+`respawnPoint` asks `bedSpot` first; the latest of a hearth or a bed wins. The night skip's sunrise
+(sleep.js) takes `BLOCKS.BED_CALM` dread off anyone in a bed indoors. Indoors (B4): `indoors(p)` in
+blocks.js (a solid block within 8 m over your head, and something solid on 3 of your 4 sides within
+4 m at body height), set as `p.indoors` once a second; players.js: `p.warm` includes it (so no night
+cold, no Teeth chill), rain doesn't refill thirst, and `dd` can't be above 0 (the fire's and friends'
+calm still apply: `fireWarm`). `me.indoors` hides the rain (390-loop.js). With mouse-look, a block
+click no longer needs the mouse taken first (you aim with the camera).

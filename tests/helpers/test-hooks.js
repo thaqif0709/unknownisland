@@ -154,6 +154,16 @@ const COMMANDS = {
     this.updateEnv();
     return { time: this.time, weather: this.weather };
   },
+  // Where p would wake now (checkpoints.js respawnPoint: a bed, B3; a hearth; the beach).
+  respawnAt(p) { const at = this.respawnPoint(p); return { x: at.x, z: at.z, say: at.say || '' }; },
+  // Put blocks straight in (B1): cells [[i, k, j, m, s, r, u], ...], or { clear: true } to empty the island of them.
+  blockSet(p, { cells = [], clear }) {
+    const B = require(path.join(SERVER, 'shared', 'blocks'));
+    if (clear) this.blocks.clear();
+    for (const [i, k, j, m, s, r = 0, u = 0] of cells) this.blocks.set(B.key(i, k, j), { m, s, r, u, o: 0 });
+    this.broadcast({ t: 'block', set: cells.map(([i, k, j, m, s, r = 0, u = 0]) => [i, k, j, m, s, r, u, 0]) });
+    return { n: this.blocks.size };
+  },
   // Somewhere near (x, z) with open ground for a size x size patch of blocks (B1): every cell of it
   // could take a block on the ground. { i, j } its corner, or { none: true }.
   openGround(p, { x, z, size = 3 }) {

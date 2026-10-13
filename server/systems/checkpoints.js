@@ -26,6 +26,8 @@ const methods = {
   // friends sharing it don't wake on top of each other); cold and uneasy if it has gone out;
   // the Landing's beach if it's gone, or they never slept by one.
   respawnPoint(p) {
+    const bed = this.bedSpot ? this.bedSpot(p) : null;   // (a bed you slept in: blocks.js, B3)
+    if (bed) return bed;
     if (!on() || p.checkpoint == null) return { x: SPAWN.x, z: SPAWN.z };
     const f = this.checkpointFire(p);
     if (!f) {
@@ -45,7 +47,7 @@ const methods = {
   // Stop sleeping (standing up, moving, being knocked down ...).
   wake(p) {
     if (!p.sleeping) return;
-    p.sleeping = false; p.sleepAt = 0;
+    p.sleeping = false; p.sleepAt = 0; p.sleepBed = null;
     this.broadcast({ t: 'sleep', id: p.id, on: false });
   },
 };
@@ -56,6 +58,18 @@ const messages = {
   sleep(p, msg) {
     if (!sleepOn()) return;
     if (!msg.on) return this.wake(p);
+    if (Array.isArray(msg.bed) && msg.bed.length === 3 && msg.bed.every(Number.isInteger) && this.blockAt) {   // in a bed (B3): where you wake from now on
+      const [i, k, j] = msg.bed, b = this.blockAt(i, k, j);
+      if (p.dead || !p.sitting || p.under || p.sleeping || !b || b.s !== 'bed' || Math.hypot(i + .5 - p.x, j + .5 - p.z) > 1.6) return;
+      p.sleeping = true; p.sleepAt = Date.now(); p.sleepFire = null; p.sleepBed = [i, k, j];
+      if (!p.bed || p.bed.join() !== msg.bed.join()) {
+        p.bed = [i, k, j];
+        if (p.checkpoint != null) { p.checkpoint = null; this.broadcast({ t: 'checkpoint', id: p.id, fire: null }); }
+        this.send(p, { t: 'toast', msg: 'You’ll wake here.' });
+      }
+      this.broadcast({ t: 'sleep', id: p.id, on: true });
+      return;
+    }
     const f = this.fires.find(x => x.id === msg.fire);
     if (p.dead || !p.sitting || p.under || !sleepsBy(f) || Math.hypot(f.x - p.x, f.z - p.z) > CP.REACH) return;
     if (p.sleeping) return;
@@ -71,7 +85,7 @@ function onTick(dt) {
     // knocked down (by the Stilled, or later anything else): when you come to, it's at your hearth
     if (p.knockedUntil && now >= p.knockedUntil && p.wokeFor !== p.knockedUntil) {
       p.wokeFor = p.knockedUntil;
-      if (!p.dead && p.checkpoint != null) {
+      if (!p.dead && (p.checkpoint != null || p.bed)) {
         const at = this.respawnPoint(p);
         p.x = at.x; p.z = at.z; p.under = null; p.lastPosAt = now;
         if (at.dread) p.dread = Math.min(100, p.dread + at.dread);
@@ -80,12 +94,18 @@ function onTick(dt) {
       }
     }
     if (!p.sleeping) continue;
+    if (p.sleepBed) {   // in a bed (B3): until you get up, or it's broken
+      const [i, k, j] = p.sleepBed, b = this.blockAt ? this.blockAt(i, k, j) : null;
+      if (p.dead || !p.sitting || p.knockedUntil > now || !b || b.s !== 'bed' || Math.hypot(i + .5 - p.x, j + .5 - p.z) > 1.6) { this.wake(p); continue; }   // (getting into it moves you a little: only leaving it wakes you)
+      p.energy = Math.min(100, p.energy + RULES.ENERGY_REGEN * CP.REGEN * dt);
+      continue;
+    }
     const f = this.fires.find(x => x.id === p.sleepFire);
     if (p.dead || !p.sitting || p.moving || p.knockedUntil > now || !f || Math.hypot(f.x - p.x, f.z - p.z) > CP.REACH) { this.wake(p); continue; }
     // resting: energy comes back faster
     p.energy = Math.min(100, p.energy + RULES.ENERGY_REGEN * CP.REGEN * dt);
     if (on() && f.kind === 'hearth' && p.checkpoint !== f.id && now - p.sleepAt >= CP.SLEEP_MS) {
-      p.checkpoint = f.id;
+      p.checkpoint = f.id; p.bed = null;   // (the latest you slept in wins: a hearth, or a bed, B3)
       this.broadcast({ t: 'checkpoint', id: p.id, fire: f.id });
       this.send(p, { t: 'toast', msg: 'The fire will remember you.' });
     }

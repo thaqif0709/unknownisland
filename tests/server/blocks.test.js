@@ -116,7 +116,14 @@ test('saved: blocks come back when the island is loaded again', async () => {
   isl.blockChanged({ i: 5, k: 1, j: 7 }, 'place', { m: 'log', s: 'stairs', r: 2, u: 1 }, null);
   await isl.blocksSave();
   const again = await Island.load(store, 2);
-  assert.deepEqual(again.blockAt(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1, o: 0 });
+  assert.deepEqual(again.blockAt(5, 1, 7), { m: 'log', s: 'stairs', r: 2, u: 1, o: 0, p: 0 });
+  // a chest keeps what's in it, and paint stays
+  again.blocks.set(B.key(6, 1, 7), { m: 'planks', s: 'chest', r: 0, u: 0, o: 0, p: 'mint', c: { stone: 4 } });
+  again.blockChanged({ i: 6, k: 1, j: 7 }, 'place', again.blockAt(6, 1, 7), null);
+  await again.blocksSave();
+  const third = await Island.load(store, 2);
+  assert.deepEqual(third.blockAt(6, 1, 7).c, { stone: 4 });
+  assert.equal(third.blockAt(6, 1, 7).p, 'mint');
   // and gone again once broken
   again.blocks.delete(B.key(5, 1, 7)); again.blockChanged({ i: 5, k: 1, j: 7 }, 'break', { m: 'log', s: 'stairs' }, null);
   await again.blocksSave();
@@ -171,4 +178,75 @@ test('B2: /rollback undoes what one player built and broke', async () => {
     assert.equal(c.welcome.blocks.length, 0, 'gone for good');
     c.close();
   } finally { boss.close(); vandal.close(); await s2.stop(); }
+});
+
+test('B4: indoors (a roof and walls round you): dry, warm, and dread doesn\'t build', async () => {
+  const a = await server.join('homebody');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x - 30, z: WG.SPAWN.z - 24, size: 3 });
+    const { i, j } = site, ci = i + 1, cj = j + 1, g = B.groundLevel(WG.heightAt, ci, cj);
+    await a.test('place', { x: ci + .5, z: cj + .5 });
+    await a.test('set', { time: .9, dread: 30, weather: 'rain' });
+    await new Promise(r => setTimeout(r, 2500));
+    assert.equal(a.me.indoors, false, 'out in the open');
+    assert.ok(a.me.dread > 30, `outside at night, alone: dread builds (${a.me.dread})`);
+    // a hut: walls round you two high, a roof over you
+    const cells = [];
+    for (const [di, dj] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) for (const dk of [0, 1]) cells.push([ci + di, g + dk, cj + dj, 'planks', 'block']);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) cells.push([ci + di, g + 3, cj + dj, 'thatch', 'block']);
+    await a.test('blockSet', { cells });
+    await a.next(m => m.t === 'toast' && /Indoors/.test(m.msg), { timeout: 4000 });
+    await a.test('set', { dread: 30 });
+    await new Promise(r => setTimeout(r, 2500));
+    assert.equal(a.me.indoors, true);
+    assert.equal(a.me.warm, true, 'warm indoors');
+    assert.ok(a.me.dread <= 30, `no dread builds indoors (${a.me.dread})`);
+  } finally { await a.test('blockSet', { clear: true }).catch(() => {}); a.close(); }
+});
+
+test('B3: a chest holds things for anyone and drops them in a sack when broken; paint; a bed is where you wake', async () => {
+  const a = await server.join('settler'), b = await server.join('lodger');
+  try {
+    const site = await a.test('openGround', { x: WG.SPAWN.x + 26, z: WG.SPAWN.z - 30, size: 3 });
+    const { i, j } = site, g = (x, z) => B.groundLevel(WG.heightAt, x, z);
+    await a.test('place', { x: i - 1, z: j + .5 }); await b.test('place', { x: i - 1, z: j + 2.5 });
+    // a chest: a puts berries in, b takes them out
+    await hold(a, 'chest');
+    let t = a.next(m => m.t === 'block' && m.set); a.send({ t: 'block-place', i, k: g(i, j), j }); await t;
+    await a.test('give', { inv: { berries: 6 } }); await new Promise(r => setTimeout(r, 200));
+    a.send({ t: 'select', slot: a.me.slots.findIndex(s => s && s.k === 'berries') }); await new Promise(r => setTimeout(r, 200));
+    t = a.next(m => m.t === 'chest' && m.items.berries === 6);
+    a.send({ t: 'chest-put', i, k: g(i, j), j, n: 99 }); await t;
+    t = b.next(m => m.t === 'chest' && !m.items.berries);
+    b.send({ t: 'chest-take', i, k: g(i, j), j, key: 'berries' }); await t;
+    await b.next(m => m.t === 'me' && b.me.slots.some(s => s && s.k === 'berries' && s.n === 6), { timeout: 3000 }).catch(() => {});
+    assert.ok(b.me.slots.some(s => s && s.k === 'berries' && s.n === 6), 'the other player took them');
+    // put something back, break the chest: it's in a sack there
+    await hold(a, 'stone');
+    t = a.next(m => m.t === 'chest' && m.items.stone);
+    a.send({ t: 'chest-put', i, k: g(i, j), j, n: 3 }); await t;
+    const sack = a.next(m => m.t === 'drop' || m.t === 'drops' || (m.t === 'sack'), { timeout: 3000 }).catch(() => null);
+    a.send({ t: 'block-break', i, k: g(i, j), j });
+    assert.ok(await sack, 'a sack where the chest stood');
+    // paint a plank block with berries: red
+    await hold(a, 'planks_block');
+    t = a.next(m => m.t === 'block' && m.set); a.send({ t: 'block-place', i: i + 1, k: g(i + 1, j), j }); await t;
+    await hold(a, 'berries');
+    t = b.next(m => m.t === 'block' && m.set && m.set[0][8] === 'berries');
+    a.send({ t: 'block-paint', i: i + 1, k: g(i + 1, j), j }); await t;
+    // a bed: sleep in it, then knocked down far away, you wake there
+    await hold(a, 'bed');
+    t = a.next(m => m.t === 'block' && m.set); a.send({ t: 'block-place', i, k: g(i, j + 1), j: j + 1, r: 0 }); await t;
+    await a.test('place', { x: i + .5, z: j + 1.5 });
+    a.send({ t: 'select', slot: -1 });
+    a.send({ t: 'sit', on: true });
+    const here = a.next(m => m.t === 'toast' && /wake here/.test(m.msg));
+    a.send({ t: 'sleep', on: true, bed: [i, g(i, j + 1), j + 1] });
+    await here;
+    a.send({ t: 'sit', on: false });
+    await a.test('place', { x: i + 40, z: j + 40 });
+    const at = await a.test('respawnAt', {});
+    assert.ok(Math.hypot(at.x - (i + .5), at.z - (j + 1.5)) < .1, `you wake at your bed (${at.x}, ${at.z})`);
+    assert.match(at.say, /bed/);
+  } finally { a.close(); b.close(); }
 });

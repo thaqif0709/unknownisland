@@ -39,6 +39,13 @@ const B = () => page.evaluate(() => window.__dbg.blocks());
 let tid = 500;
 const send = m => page.evaluate(m => window.__dbg.send(m), { t: 'test', id: tid++, ...m });
 const pos = () => page.evaluate(() => window.__dbg.pos());
+async function goTo(x, z) {   // (a position sent just before can pull you back: until you're there)
+  for (let n = 0; n < 6; n++) {
+    await send({ do: 'place', x, z });
+    await page.waitForTimeout(700);
+    const q = await pos(); if (Math.hypot(q.x - x, q.z - z) < .3) return;
+  }
+}
 
 test('hold a block: the ghost, right click places it, stand on it, bump its side, left clicks break it', async () => {
   const helper = await server.join('surveyor');
@@ -46,8 +53,7 @@ test('hold a block: the ghost, right click places it, stand on it, bump its side
   const site = await helper.test('openGround', { x: me.x + 20, z: me.z + 15, size: 6 });
   await helper.test('place', { x: me.x - 30, z: me.z - 30 });
   assert.ok(site && !site.none, 'open ground');
-  await send({ do: 'place', x: site.i + 1.5, z: site.j + 1.5 });
-  await page.waitForTimeout(1200);
+  await goTo(site.i + 1.5, site.j + 1.5);
   await send({ do: 'give', inv: { planks_block: 20 } });
   await page.waitForFunction(() => window.__dbg.stats.slots.some(s => s && s.k === 'planks_block'), null, { timeout: 5000 });
   const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'planks_block'));
@@ -60,8 +66,7 @@ test('hold a block: the ghost, right click places it, stand on it, bump its side
   await page.waitForFunction(() => window.__dbg.blocks().n === 1, null, { timeout: 5000 });
   assert.ok((await page.evaluate(() => window.__dbg.blocks().meshes)) >= 1, 'drawn');
   // a second one, on top of it: stand beside it and look down at its top
-  await send({ do: 'place', x: aimAt.i + .5, z: aimAt.j + .5 - 1.4 });
-  await page.waitForTimeout(800);
+  await goTo(aimAt.i + .5, aimAt.j + .5 - 1.4);
   await page.evaluate(() => window.__dbg.blockLook(Math.PI));   // (+z, at it)
   let onTop = false;
   for (const pt of [.6, .5, .7, .8, .45, .9, 1, .4]) {   // (looking down onto its top, not at its side)
@@ -82,22 +87,20 @@ test('hold a block: the ghost, right click places it, stand on it, bump its side
   const pushed = await page.evaluate(a => window.UI.blocks.push(a.i + .5, a.j + .5 - .5, 0), aimAt);
   assert.ok(pushed[1] < aimAt.j - .25, `two high: you can't walk into it (${pushed[1]} vs ${aimAt.j})`);
   if (SHOT) { await page.waitForTimeout(500); await page.screenshot({ path: `${SHOT}/blocks-placed.png` }); }
-  // break them: three hits by hand for planks
-  await page.evaluate(() => window.__dbg.setCam(.6, 6));   // (the top one, ahead of you)
-  await page.waitForFunction(() => window.__dbg.blocks().brk, null, { timeout: 5000 });
-  for (let i = 0; i < 3; i++) { await page.mouse.click(450, 350); await page.waitForTimeout(120); }
-  await page.waitForFunction(() => window.__dbg.blocks().n === 1, null, { timeout: 5000 });
-  let aimed = false;
-  for (const pt of [.6, .5, .7, .8, .45]) {   // (the one left is low: look down at it)
-    await page.evaluate(pt => window.__dbg.setCam(pt, 6), pt);
-    aimed = await page.waitForFunction(() => window.__dbg.blocks().brk, null, { timeout: 1500 }).then(() => true, () => false);
-    if (aimed) break;
-  }
-  assert.ok(aimed, 'aiming at the block left');
+  // break them: three hits by hand for planks, the top one first
   const have = await page.evaluate(() => window.__dbg.stats.slots.filter(s => s && s.k === 'planks_block').reduce((a, s) => a + s.n, 0));
-  for (let i = 0; i < 3; i++) { await page.mouse.click(450, 350); await page.waitForTimeout(120); }
-  await page.waitForFunction(() => window.__dbg.blocks().n === 0, null, { timeout: 5000 });
-  await page.waitForFunction(n => window.__dbg.stats.slots.filter(s => s && s.k === 'planks_block').reduce((a, s) => a + s.n, 0) === n + 1, have, { timeout: 5000 });
+  for (const left of [1, 0]) {
+    let aimed = false;
+    for (const pt of [.6, .5, .7, .4, .8, .3, .9, 1, 1.1, 1.25]) {   // (looking at a block from where you stand)
+      await page.evaluate(pt => window.__dbg.setCam(pt, 6), pt);
+      aimed = await page.waitForFunction(() => window.__dbg.blocks().brk, null, { timeout: 1500 }).then(() => true, () => false);
+      if (aimed) break;
+    }
+    assert.ok(aimed, 'aiming at a block');
+    for (let n = 0; n < 3; n++) { await page.mouse.click(450, 350); await page.waitForTimeout(120); }
+    await page.waitForFunction(n => window.__dbg.blocks().n === n, left, { timeout: 5000 });
+  }
+  await page.waitForFunction(n => window.__dbg.stats.slots.filter(s => s && s.k === 'planks_block').reduce((a, s) => a + s.n, 0) === n + 2, have, { timeout: 5000 });
   helper.close();
   assert.deepEqual(errors, []);
 });
@@ -110,8 +113,7 @@ test('B2: a door opens with E and lets you through; a fence, a window and a ladd
   assert.ok(site && !site.none, 'open ground');
   const { i, j } = site;
   const g = (a, b) => page.evaluate(([a, b]) => Blocks.groundLevel(WorldGen.heightAt, a, b), [a, b]);
-  await send({ do: 'place', x: i + 2.5, z: j - 1.5 });
-  await page.waitForTimeout(800);
+  await goTo(i + 2.5, j - 1.5);
   const put = async (item, cells) => {
     await send({ do: 'give', inv: { [item]: 20 } });
     await page.waitForFunction(k => window.__dbg.stats.slots.some(s => s && s.k === k), item, { timeout: 5000 });
@@ -140,8 +142,7 @@ test('B2: a door opens with E and lets you through; a fence, a window and a ladd
   const blockedShut = await page.evaluate(([a, b]) => window.UI.blocks.push(a + .5, b + .45, 0), [i + 2, j]);
   assert.ok(Math.abs(blockedShut[1] - (j + .45)) > .1, 'a shut door is in the way');
   await page.keyboard.press('Digit8');   // (empty hands)
-  await send({ do: 'place', x: i + 2.5, z: j - .8 });   // (in front of the door)
-  await page.waitForTimeout(600);
+  await goTo(i + 2.5, j - .8);
   await page.keyboard.press('KeyE');
   await page.waitForFunction(([a, b]) => { const d = window.UI.blocks.at(a, Blocks.groundLevel(WorldGen.heightAt, a, b), b); return d && d.o === 1; }, [i + 2, j], { timeout: 5000 });
   const throughOpen = await page.evaluate(([a, b]) => window.UI.blocks.push(a + .5, b + .5, 0), [i + 2, j]);
@@ -150,6 +151,50 @@ test('B2: a door opens with E and lets you through; a fence, a window and a ladd
   const held = await page.evaluate(([a, b, k]) => window.UI.blocks.floor(a + .5, b + .3, k + .4 - WorldGen.heightAt(a + .5, b + .3)), [i, j - 1, k0]);
   assert.ok(held != null, 'on a ladder you don\'t fall');
   if (SHOT) { await page.evaluate(() => { window.__dbg.setCam(.35, 9); window.__dbg.blockLook(Math.PI * .1); }); await page.waitForTimeout(1500); await page.screenshot({ path: `${SHOT}/blocks-b2.png` }); }
+  helper.close();
+  assert.deepEqual(errors, []);
+});
+
+test('B3 and B4: a furnished hut; E opens the chest and puts you to bed; indoors no rain', async () => {
+  const helper = await server.join('furnisher');
+  const me = await pos();
+  const site = await helper.test('openGround', { x: me.x + 10, z: me.z - 25, size: 5 });
+  assert.ok(site && !site.none, 'open ground');
+  await helper.test('place', { x: me.x - 40, z: me.z - 40 });
+  const { i, j } = site, G = (a, b) => require('../../server/shared/blocks').groundLevel(require('../../server/shared/world-gen').heightAt, a, b);
+  const g = Math.min(...[0, 1, 2, 3, 4].flatMap(a => [0, 1, 2, 3, 4].map(b => G(i + a, j + b))));
+  const cells = [];
+  for (let a = 0; a < 5; a++) for (let b = 0; b < 5; b++) {
+    cells.push([i + a, g, j + b, 'planks', 'block']);   // a floor
+    const edge = a === 0 || a === 4 || b === 0 || b === 4;
+    if (edge && !(a === 2 && b === 0)) for (const dk of [1, 2]) cells.push([i + a, g + dk, j + b, a === 4 && b === 2 && dk === 2 ? 'planks' : 'log', a === 4 && b === 2 && dk === 2 ? 'window' : 'block', 1]);
+    cells.push([i + a, g + 3, j + b, 'thatch', 'block']);   // a roof
+  }
+  cells.push([i + 1, g + 1, j + 3, 'planks', 'bed', 0], [i + 3, g + 1, j + 3, 'planks', 'chest'], [i + 3, g + 1, j + 1, 'planks', 'table'],
+    [i + 2, g + 1, j + 2, 'planks', 'rug'], [i + 1, g + 1, j + 1, 'planks', 'lamp']);
+  await helper.test('blockSet', { cells });
+  await page.waitForFunction(n => window.__dbg.blocks().n >= n, cells.length, { timeout: 8000 });
+  await page.keyboard.press('Digit8');
+  await goTo(i + 2.5, j + 2.5);
+  await send({ do: 'set', weather: 'rain' });
+  await page.waitForFunction(() => window.__dbg.stats.indoors === true, null, { timeout: 6000 }).catch(async e => { console.log('DBG', JSON.stringify(await pos()), i, j, g, JSON.stringify(await page.evaluate(() => ({ hop: window.__dbg.hop(), st: window.__dbg.stats.indoors })))); if (SHOT) await page.screenshot({ path: `${SHOT}/blocks-fail.png` }); throw e; });
+  // the chest, by it
+  await goTo(i + 3.5, j + 2.4);
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#chestPanel:not(.gone)', { timeout: 5000 });
+  assert.match(await page.textContent('#chestList'), /Empty/);
+  if (SHOT) await page.screenshot({ path: `${SHOT}/blocks-chest.png` });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#chestPanel.gone', { state: 'attached', timeout: 5000 });
+  // the bed: E and you lie down in it
+  await goTo(i + 1.5, j + 2.5);
+  await page.evaluate(() => { window.__sl = []; window.UI.net.on('sleep', m => window.__sl.push(m)); window.UI.net.on('toast', m => window.__sl.push(m)); });
+  await page.keyboard.press('KeyE');
+  await page.waitForFunction(() => window.__dbg.hero().sleeping, null, { timeout: 5000 }).catch(async e => { console.log('DBG bed', JSON.stringify(await page.evaluate(() => window.__sl)), JSON.stringify(await pos()), i, j, JSON.stringify(await page.evaluate(() => ({ sit: window.__dbg.hero().sitting })))); throw e; });
+  const lying = await page.evaluate(() => window.__dbg.hop().y);
+  assert.ok(lying < 1.5, `in the bed, not up on the roof (${lying} over the ground)`);
+  if (SHOT) { await page.evaluate(() => { window.__dbg.setCam(.5, 7); }); await page.waitForTimeout(1200); await page.screenshot({ path: `${SHOT}/blocks-hut.png` }); }
+  await send({ do: 'set', weather: 'clear' });
   helper.close();
   assert.deepEqual(errors, []);
 });

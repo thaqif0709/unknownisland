@@ -63,6 +63,14 @@
     else if (b.s === 'door') return b.o ? [turn4(b.r) % 2 ? [0, 0, 0, 1, 1, .16] : [0, 0, 0, .16, 1, 1]] : [PANEL[turn4(b.r) % 2]];
     else if (b.s === 'window') return [PANEL[turn4(b.r) % 2]];
     else if (b.s === 'ladder') return [];
+    else if (b.s === 'shelf') return [];
+    else if (b.s === 'bed') return [[0, 0, 0, 1, .5, 1]];
+    else if (b.s === 'chest') return [[.08, 0, .08, .92, .8, .92]];
+    else if (b.s === 'table') return [[.04, 0, .04, .96, .85, .96]];
+    else if (b.s === 'stool') return [[.25, 0, .25, .75, .45, .75]];
+    else if (b.s === 'flower_pot') return [[.32, 0, .32, .68, .35, .68]];
+    else if (b.s === 'rug') return [[0, 0, 0, 1, .04, 1]];
+    else if (b.s === 'lamp') return [[.4, 0, .4, .6, .9, .6]];
     else if (b.s === 'fence') {
       out = [[.38, 0, .38, .62, FENCE_H, .62]];
       if (nb) for (const [di, dj, bx] of [[1, 0, [.5, 0, .4, 1, FENCE_H, .6]], [-1, 0, [0, 0, .4, .5, FENCE_H, .6]], [0, 1, [.4, 0, .5, .6, FENCE_H, 1]], [0, -1, [.4, 0, 0, .6, FENCE_H, .5]]]) {
@@ -74,8 +82,11 @@
     return b.u ? out.map(([x0, y0, z0, x1, y1, z1]) => [x0, 1 - y1, z0, x1, 1 - y0, z1]) : out;
   }
   // What you aim at (to break it, or to place against it).
-  const lookBoxes = b => (b.s === 'ladder' ? [LADDER[turn4(b.r)]] : b.s === 'fence' ? [[.3, 0, .3, .7, FENCE_H, .7]] : boxes(b));
+  const lookBoxes = b => (b.s === 'ladder' || b.s === 'shelf' ? [LADDER[turn4(b.r)]] : b.s === 'fence' ? [[.3, 0, .3, .7, FENCE_H, .7]] : boxes(b));
   const full = b => !!b && b.s === 'block';
+  // Which ones you turn (N; they face away from you as you put them down).
+  const TURNS = ['stairs', 'door', 'window', 'ladder', 'shelf', 'bed'];
+  const turns = s => TURNS.includes(s);
 
   // The ground under a cell: its four corners on the drawn terrain.
   function corners(heightAt, i, j) { return [heightAt(i, j), heightAt(i + 1, j), heightAt(i, j + 1), heightAt(i + 1, j + 1)]; }
@@ -164,7 +175,7 @@
     return t0 >= 0 && n ? { t: t0, n } : null;
   }
 
-  const Blocks = { MATS, SHAPES, SPECIAL, ITEMS, IN_WAY, FENCE_H, validBlock, hitsFor, lookBoxes, REACH, STEP, FROG, MAX, ZONES, CHUNK, itemOf, parseItem, key, cellOf, chunkKey, boxes, full, corners, groundLevel, facing, canPlace, zoneAt, raycast };
+  const Blocks = { MATS, SHAPES, SPECIAL, ITEMS, IN_WAY, FENCE_H, validBlock, hitsFor, lookBoxes, turns, DYES: R.DYES || {}, REACH, STEP, FROG, MAX, ZONES, CHUNK, itemOf, parseItem, key, cellOf, chunkKey, boxes, full, corners, groundLevel, facing, canPlace, zoneAt, raycast };
   if (typeof module !== 'undefined' && module.exports) module.exports = Blocks;
   else root.Blocks = Blocks;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

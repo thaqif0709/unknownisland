@@ -210,6 +210,10 @@
     BLOCKS: {
       REACH: 5, STEP: .55, MAX: 50000, STACK: 64,
       ZONES: { SPAWN: 8, CARVING: 4, LANTERN: 4, BOARD: 3, SEA: -1.5 },
+      CHEST: 20,                 // stacks a chest holds (B3)
+      BED_CALM: 20,              // dread gone on waking from a night in a bed, indoors (B3, B4)
+      // Paint (B3): E with one of these in hand on a block tints it that colour.
+      DYES: { berries: 0xB5523B, squid_ink: 0x3A3532, mint: 0x6E9A55, seaweed: 0x4E7A6A, clay: 0xB8734E, salt: 0xEDE6D6 },
       MATS: {
         planks: { name: 'Plank', color: 0xC08A55, hits: 3, tool: 'axe' },
         log: { name: 'Log', color: 0x8A6242, hits: 4, tool: 'axe' },
@@ -226,6 +230,15 @@
         window: { name: 'Window', cost: { planks_block: 2 }, n: 2, hits: 2 },
         fence: { name: 'Fence', cost: { wood: 2 }, n: 3, hits: 2 },
         ladder: { name: 'Ladder', cost: { wood: 3 }, n: 3, hits: 1 },
+        // furniture and decoration (B3)
+        bed: { name: 'Bed', cost: { planks_block: 3, seaweed: 3 }, n: 1, hits: 2 },
+        chest: { name: 'Chest', cost: { planks_block: 4 }, n: 1, hits: 3 },
+        table: { name: 'Table', cost: { planks_block: 2 }, n: 1, hits: 2 },
+        stool: { name: 'Stool', cost: { planks_block: 1 }, n: 2, hits: 1 },
+        shelf: { name: 'Shelf', cost: { planks_block: 1 }, n: 2, hits: 1 },
+        flower_pot: { name: 'Flower pot', cost: { clay: 1, seeds: 1 }, n: 1, hits: 1 },
+        rug: { name: 'Rug', cost: { seaweed: 4 }, n: 1, hits: 1 },
+        lamp: { name: 'Lamp', cost: { planks_block: 1, oil: 1 }, n: 1, hits: 1 },
       },
     },
     // Creative mode, for testing only: admins (the ADMINS env var) type /creative in chat,
@@ -810,6 +823,14 @@
     window: 'A frame you can see through, as big as a block. Still solid: nobody climbs in.',
     fence: 'Too high to jump. Fences join up with each other and with walls.',
     ladder: 'Put it against a wall and walk into it to climb; walk back to climb down.',
+    bed: 'Sleep in it (E): it counts for the night passing, and it’s where you wake after a knockdown. A night in a bed under a roof leaves you calmer.',
+    chest: 'Holds 20 stacks of things, for anyone. E opens it.',
+    table: 'A table. Put a lamp or a flower pot on it.',
+    stool: 'Somewhere to sit (stand on it and press V).',
+    shelf: 'A shelf for a wall.',
+    flower_pot: 'A pot of island flowers.',
+    rug: 'A soft woven rug for the floor (paint it with a dye).',
+    lamp: 'A small oil lamp that glows warm at night.',
   };
   for (const [id, sp] of Object.entries(RULES.BLOCKS.SPECIAL)) {
     ITEMS[id] = sp.name; ITEM_INFO[id] = { stack: RULES.BLOCKS.STACK, block: true };
