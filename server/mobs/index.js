@@ -26,6 +26,8 @@
 const { r2 } = require('../systems/util');
 const WG = require('../shared/world-gen');
 const RULES = () => WG.RULES.COMBAT2;
+// (flag toughmobs) a kind's health from RULES.COMBAT.TOUGH, or null
+const tough = kind => (WG.feature('toughmobs') && WG.feature('combat') && WG.RULES.COMBAT.TOUGH.HP[kind]) || null;
 const c2 = () => WG.feature('combat2') && WG.feature('combat');   // ("Read the Tide": poise, cracks, reeling; systems/combat2.js)
 
 const KINDS = {};
@@ -55,7 +57,7 @@ class Mobs {
   spawn(kind, x, z, opts = {}) {
     const def = KINDS[kind];
     if (!def) throw new Error(`no mob kind "${kind}"`);
-    const hp = opts.hp ?? def.hp ?? 1;
+    const hp = opts.hp ?? tough(kind) ?? def.hp ?? 1;
     const mob = { face: 0, ...opts, id: this.nextId++, kind, x, z, hp, maxHp: hp, state: opts.state || def.start || 'idle', t: 0 };
     this.list.push(mob);
     return mob;
@@ -71,6 +73,7 @@ class Mobs {
     for (const tag of tags) if (def.weak && def.weak[tag]) dmg *= def.weak[tag];
     if (def.adjust) dmg = Math.max(0, def.adjust(this.island, mob, dmg, tags, from));
     mob.hp = Math.max(0, mob.hp - dmg);
+    mob.hitAt = Date.now();
     const hit = { amount: dmg, source: tags, from };
     if (def.onHit) def.onHit(this.island, mob, hit);
     if (c2() && from && dmg > 0 && mob.hp > 0) this.poise(mob, dmg * (tags.includes('heavy') ? RULES().POISE.HEAVY : 1) * RULES().POISE.HIT);
@@ -143,6 +146,13 @@ class Mobs {
     mob.state = state; mob.t = 0;
   }
 
+  // (toughmobs) hurt but left alone a while (TOUGH.MEND.AFTER s), a creature mends itself
+  mend(mob, dt, now = Date.now()) {
+    if (!(mob.hp < mob.maxHp) || !tough(mob.kind)) return;
+    const M = WG.RULES.COMBAT.TOUGH.MEND;
+    if (now - (mob.hitAt || 0) > M.AFTER * 1000) mob.hp = Math.min(mob.maxHp, mob.hp + M.RATE * dt);
+  }
+
   update(dt, lights) {
     const isl = this.island;
     const ctx = { lights, now: Date.now(), players: [...isl.players.values()].filter(p => !p.dead && !isl.watching(p)) };
@@ -150,6 +160,7 @@ class Mobs {
     for (const mob of this.list) {
       if (mob.gone) continue;
       const def = KINDS[mob.kind];
+      this.mend(mob, dt, ctx.now);
       if (c2() && this.reelHold(mob, def, dt)) continue;   // reeling from a parry, stunned by the lantern, or cracked: it stands there
       mob.t += dt;
       const next = def.states[mob.state](mob, isl, dt, ctx);

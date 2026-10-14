@@ -156,7 +156,8 @@ left in a sack where you fell, until someone picks it up.
   (on), up close they fight instead: they come on even while watched, and strike (guard, parry
   or roll), now and then grabbing to knock you down. The Crawler, the Hung and the Leaning
   fight the same way. With `mobbars` (on), a small health bar shows over any creature near
-  you (bosses keep their bar at the top of the screen).
+  you (bosses keep their bar at the top of the screen). They all take many blows (`toughmobs`,
+  on), and one left unhit a few seconds mends itself.
 - **Stone lanterns** push the fog back while they burn lamp oil (pressed from
   seeds). When they run dry, the fog slowly takes the ground back.
 - **Tides, bugs and the journal (J).** Every morning the sea washes things up.
