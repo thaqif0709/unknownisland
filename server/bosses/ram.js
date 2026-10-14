@@ -64,9 +64,11 @@ module.exports = {
         island.mobs.telegraph(mob, { shape: 'cone', x: mob.x, z: mob.z, a, r: HOOK.R, w: HOOK.W, ms: HOOK.MS, tell: 'white' });
         return 'hook';
       }
-      if (mob.t < GAP[mob.phase ? 1 : 0]) return;
-      island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a, len: CHARGE.LEN, w: CHARGE.W, ms: CHARGE.MS[mob.phase ? 1 : 0], tell: 'red' });
-      mob.charge = { a, left: CHARGE.LEN, hit: [], back: mob.phase ? 1 : 0 };
+      if (mob.t < island.bossGap(GAP[mob.phase ? 1 : 0])) return;
+      const at = island.bossAim(prey, CHARGE.MS[mob.phase ? 1 : 0]), aim = Math.atan2(at.x - mob.x, at.z - mob.z);   // (bossrhythm: at where you're going)
+      mob.face = aim;
+      island.mobs.telegraph(mob, { shape: 'line', x: mob.x, z: mob.z, a: aim, len: CHARGE.LEN, w: CHARGE.W, ms: CHARGE.MS[mob.phase ? 1 : 0], tell: 'red' });
+      mob.charge = { a: aim, left: CHARGE.LEN, hit: [], back: mob.phase ? 1 : 0 };
       return 'paw';
     },
     paw(mob) { if (mob.t * 1000 >= CHARGE.MS[mob.phase ? 1 : 0]) return 'charge'; },

@@ -157,7 +157,9 @@ const methods = {
     if (!on() || p.dead) return null;
     const answered = mob && this.answerBlow ? this.answerBlow(p, amount, mob) : null;   // guarded, parried, a perfect roll (combat2.js)
     if (answered) return answered;
-    if (this.dodging(p)) { this.send(p, { t: 'toast', msg: 'You roll clear.' }); return 'dodged'; }
+    // (flag bossrhythm) against a boss's blow a roll only saves you if it was started just before it landed
+    const late = mob && mob.bossId && WG.feature('bossrhythm') && Date.now() - (p.lastDodgeAt || 0) > (WG.RULES.BOSSES.RHYTHM.DODGE + C().LAG) * 1000;
+    if (this.dodging(p) && !late) { this.send(p, { t: 'toast', msg: 'You roll clear.' }); return 'dodged'; }
     if (this.downed(p)) return 'downed';
     if (p.health - amount <= 0) { this.goDown(p); return 'downed'; }
     return null;
