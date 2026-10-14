@@ -127,7 +127,7 @@
         }
         col = mix(col, ink, e * .92);
         // ---- fog is drawn as stipple and cross-hatching that swallows the design ----
-        vec3 fogTint = mix(vec3(.66, .63, .58), vec3(.22, .2, .21), night);
+        vec3 fogTint = mix(vec3(.66, .63, .58), vec3(.07, .08, .12), night);   // (dark blue at night, not grey)
         col = mix(col, fogTint, fog * .62);   // the fog itself: a soft haze
         float dk = smoothstep(.55, .9, dread);   // dots and hatching only come in at high dread
         vec2 fp = gl_FragCoord.xy;

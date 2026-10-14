@@ -39,7 +39,11 @@
 
     let sunI = sky(t);
     const grey = Cut.on && Cut.grey ? Cut.grey : inGame() ? (env.storm ? .6 : env.rain ? .42 : env.fogStorm ? .2 : 0) : 0;
-    if (grey) { skyCol.lerp(cA.setRGB(.55, .55, .56), grey); sunI *= 1 - grey * .6; }
+    // how far into the night (from the sun's height, last frame's: near enough): the sky, its haze,
+    // the fog and the light all go properly dark, a deep blue rather than black
+    const nightDark = clamp((-sunDir.y + .06) / .22, 0, 1);
+    if (grey) { skyCol.lerp(cA.setRGB(.55, .55, .56).multiplyScalar(1 - .8 * nightDark), grey); sunI *= 1 - grey * .6; }   // (rain cloud is dark at night, not grey)
+    skyCol.multiplyScalar(1 - .5 * nightDark);
     if (inGame() && env.storm && (nextFlash -= dt) <= 0) { nextFlash = 6 + Math.random() * 14; flash = .25; }
     if (flash > 0) { flash -= dt; skyCol.lerp(cA.setRGB(1, 1, .96), Math.max(0, flash) * 3); sunI = Math.max(sunI, flash * 3); }
     if (Cut.on) {   // under the waves: dark water closes in
@@ -85,13 +89,13 @@
     mist.position.copy(camera.position); mist.position.y = camera.position.y + 12;
     mist.rotation.y = elapsed * .004;
     // the haze takes on the sky's colour (lighter), and thins out by day so the blue shows
-    mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45).multiplyScalar(.6 + sunI * .4);
+    mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45 * (1 - nightDark)).multiplyScalar((.6 + sunI * .4) * (1 - .4 * nightDark));
     mist.material.opacity = .85 - sunI * .45;
     fireflies.update(elapsed, clamp((-sunDir.y + .08) / .25, 0, 1) * (env.rain ? .15 : 1), focusX, focusZ);
     rain.update(elapsed, inGame() && !!env.rain && !(Cut.on && Cut.under > .5) && !stats.indoors, !!env.storm, camera.position.x, camera.position.y, camera.position.z);
-    sun.color.copy(sunCol); sun.intensity = .15 + sunI * .58;
-    hemi.intensity = .35 + sunI * .2;
-    hemi.color.set(sunI < .2 ? 0x8E9AB8 : 0xFFF6E6);
+    sun.color.copy(sunCol); sun.intensity = (.15 + sunI * .58) * (1 - (.6 - .4 * moonLit) * nightDark);   // (at night: the moon's light, enough to see by, more at full moon)
+    hemi.intensity = (.35 + sunI * .2) * (1 - .5 * nightDark);
+    hemi.color.set(sunI < .2 ? 0x7A8AB6 : 0xFFF6E6);
     const night = isNight(t);
 
     // fog map and the ink shader's fog/dread inputs
