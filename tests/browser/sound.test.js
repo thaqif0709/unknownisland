@@ -81,7 +81,9 @@ test('Settings: the volume sliders turn each channel down, and are remembered', 
 test('footsteps as you walk, a pick-up sound when something comes into your bag, a fire crackling close by', async () => {
   await send({ do: 'set', time: .4, weather: 'clear', hunger: 100, thirst: 100, health: 100 });
   await page.evaluate(() => { window.__dbg.clips = []; });
-  await page.keyboard.down('KeyW'); await page.waitForTimeout(1500); await page.keyboard.up('KeyW');
+  if (await page.isVisible('#settings')) await page.keyboard.press('Escape');   // (the sliders test leaves Settings open)
+  await page.waitForSelector('#settings', { state: 'hidden' });
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
   assert.ok(await page.evaluate(() => (window.__dbg.clips || []).some(n => n.startsWith('step-'))), 'footsteps');
   await send({ do: 'give', inv: { wood: 4, stone: 3 } });
   await page.waitForFunction(() => (window.__dbg.clips || []).includes('pickup'), null, { timeout: 5000 });
