@@ -29,7 +29,7 @@ test('without the graphics card: the panel, your browser\'s steps first, the add
   await page.goto(server.base + '/?gpucheck=force', { waitUntil: 'load' });
   await page.waitForSelector('#gpuCheck', { timeout: 10000 });
   assert.match(await page.textContent('#gpuCheckTitle'), /graphics acceleration/i);
-  assert.match(await page.textContent('#gpuCheck .tabs [aria-selected=true]'), /Chrome \(yours\)/, 'this browser first');
+  assert.match(await page.textContent('#gpuCheck .gpuTabs [aria-selected=true]'), /Chrome \(yours\)/, 'this browser first');
   assert.match(await page.textContent('#gpuSteps'), /Use graphics acceleration when available/);
   assert.equal(await page.textContent('#gpuAddrText'), 'chrome://settings/system');
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/gpu-check.png` });
@@ -37,10 +37,10 @@ test('without the graphics card: the panel, your browser\'s steps first, the add
   await page.waitForFunction(() => document.getElementById('gpuCopy').textContent === 'Copied', null, { timeout: 4000 });
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'chrome://settings/system');
   // another browser's steps
-  await page.click('#gpuCheck .tabs [data-b=firefox]');
+  await page.click('#gpuCheck .gpuTabs [data-b=firefox]');
   assert.match(await page.textContent('#gpuSteps'), /hardware acceleration/);
   assert.equal(await page.textContent('#gpuAddrText'), 'about:preferences');
-  await page.click('#gpuCheck .tabs [data-b=safari]');
+  await page.click('#gpuCheck .gpuTabs [data-b=safari]');
   assert.equal(await page.isVisible('#gpuAddr'), false, 'Safari has no settings address to copy');
   await page.click('#gpuPlay');
   assert.equal(await page.$('#gpuCheck'), null, 'Play anyway: gone');

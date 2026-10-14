@@ -27,41 +27,42 @@
 #gpuCheck .card{max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;background:#F4ECD8;color:#2B211F;border:3px solid #2B211F;border-radius:16px;box-shadow:0 5px 0 #2B211F;padding:18px 20px;font:500 15px/1.5 sans-serif}
 #gpuCheck h2{margin:0 0 6px;font:700 22px/1.2 Fredoka,sans-serif}
 #gpuCheck .why{margin:0 0 12px}
-#gpuCheck .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
-#gpuCheck .tabs button{font:600 13px sans-serif;padding:4px 12px;border-radius:999px;border:2px solid #2B211F;background:#FFFBF0;cursor:pointer}
-#gpuCheck .tabs button[aria-selected=true]{background:#FFD27A}
+#gpuCheck button{all:revert;box-sizing:border-box;width:auto;min-width:0;margin:0;color:#2B211F;font:600 13px sans-serif;line-height:1.3;text-shadow:none;cursor:pointer}
+#gpuCheck .gpuTabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+#gpuCheck .gpuTabs button{font:600 13px sans-serif;padding:4px 12px;border-radius:999px;border:2px solid #2B211F;background:#FFFBF0;cursor:pointer}
+#gpuCheck .gpuTabs button[aria-selected=true]{background:#FFD27A}
 #gpuCheck ol{margin:0 0 10px;padding-left:22px}
 #gpuCheck li{margin:3px 0}
-#gpuCheck .addr{display:flex;gap:8px;align-items:center;margin:0 0 10px}
-#gpuCheck .addr code{flex:1;background:#FFFBF0;border:2px solid #2B211F;border-radius:8px;padding:5px 10px;font:600 14px monospace;user-select:all;overflow:auto;white-space:nowrap}
-#gpuCheck .addr.gone{display:none}
+#gpuCheck .gpuAddr{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+#gpuCheck .gpuAddr code{flex:1;min-width:0;display:block;color:#2B211F;background:#FFFBF0;border:2px solid #2B211F;border-radius:8px;padding:5px 10px;font:600 14px monospace;user-select:all;overflow:auto;white-space:nowrap}
+#gpuCheck .gpuAddr.gone{display:none}
 #gpuCheck .more{font-size:13px;color:#5A4A44;margin:0 0 12px}
-#gpuCheck .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
-#gpuCheck .row button,#gpuCheck .addr button{font:600 14px sans-serif;padding:6px 16px;border-radius:999px;border:2px solid #2B211F;background:#FFFBF0;cursor:pointer}
-#gpuCheck .row .go{background:#FFD27A}`;
+#gpuCheck .gpuRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin:0}
+#gpuCheck .gpuRow button,#gpuCheck .gpuAddr button{flex:none;font:600 14px sans-serif;padding:6px 16px;border-radius:999px;border:2px solid #2B211F;background:#FFFBF0;cursor:pointer}
+#gpuCheck .gpuRow .go{background:#FFD27A}`;
     document.head.appendChild(css);
     const el = document.createElement('div');
     el.id = 'gpuCheck'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'gpuCheckTitle');
     el.innerHTML = `<div class="card">
       <h2 id="gpuCheckTitle">Turn on graphics acceleration</h2>
       <p class="why">Your browser is drawing Unknown Island <b>without your graphics card</b>, so it will crawl along at a few frames a second, however good your computer is. Switch on hardware acceleration and restart your browser, and it runs smoothly.</p>
-      <div class="tabs" role="tablist">${Object.entries(STEPS).map(([k, s]) => `<button type="button" role="tab" data-b="${k}" aria-selected="${k === mine}">${s.name}${k === mine ? ' (yours)' : ''}</button>`).join('')}</div>
+      <div class="gpuTabs" role="tablist">${Object.entries(STEPS).map(([k, s]) => `<button type="button" role="tab" data-b="${k}" aria-selected="${k === mine}">${s.name}${k === mine ? ' (yours)' : ''}</button>`).join('')}</div>
       <ol id="gpuSteps"></ol>
-      <div class="addr" id="gpuAddr"><code id="gpuAddrText"></code><button type="button" id="gpuCopy">Copy</button></div>
+      <div class="gpuAddr" id="gpuAddr"><code id="gpuAddrText"></code><button type="button" id="gpuCopy">Copy</button></div>
       <p class="more">Already on? Update your graphics driver, or check <b>chrome://gpu</b> (WebGL should say "Hardware accelerated"). Drawing with: ${esc(gpuName || 'unknown')}.</p>
-      <div class="row"><button type="button" id="gpuNever">Don't show this again</button><button type="button" class="go" id="gpuPlay">Play anyway</button></div>
+      <div class="gpuRow"><button type="button" id="gpuNever">Don't show this again</button><button type="button" class="go" id="gpuPlay">Play anyway</button></div>
     </div>`;
     document.body.appendChild(el);
     const show = k => {
       const s = STEPS[k];
-      el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.b === k)));
+      el.querySelectorAll('.gpuTabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.b === k)));
       el.querySelector('#gpuSteps').innerHTML = s.steps.map(x => `<li>${x}</li>`).join('');
       el.querySelector('#gpuAddr').classList.toggle('gone', !s.addr);
       el.querySelector('#gpuAddrText').textContent = s.addr;
       el.querySelector('#gpuCopy').textContent = 'Copy';
     };
     show(mine);
-    el.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) show(b.dataset.b); });
+    el.querySelector('.gpuTabs').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) show(b.dataset.b); });
     el.querySelector('#gpuCopy').addEventListener('click', () => {
       const text = el.querySelector('#gpuAddrText').textContent, done = () => { el.querySelector('#gpuCopy').textContent = 'Copied'; };
       try { navigator.clipboard.writeText(text).then(done, () => { /* (select it instead) */ }); } catch (e) { /* (select it by hand) */ }

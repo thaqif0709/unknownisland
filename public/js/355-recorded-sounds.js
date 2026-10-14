@@ -64,7 +64,7 @@
   });
 
   // ---- the ambience ----
-  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, INDOORS: .45, MUFFLE: 700, HIGH: 25 };
+  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, ALL: .75, INDOORS: .45, MUFFLE: 700, HIGH: 25 };   // (ALL: the whole ambience, a quarter down from the first mix)
   let envBus = null, seaNear = 0, seaAt = 0;
   // How much sea there is round you (0..1): sixteen spots at 12 and 28 m, looked at twice a second.
   function seaAround() {
@@ -87,7 +87,7 @@
       storm: env.storm ? ENV.STORM : 0,
     };
     for (const [name, v0] of Object.entries(want)) {
-      const v = out ? v0 * keep * (inside ? ENV.INDOORS : 1) : 0;
+      const v = out ? v0 * ENV.ALL * keep * (inside ? ENV.INDOORS : 1) : 0;
       const l = loops.get(name) || (v > .01 ? Sound.loop(name, envBus) : null);   // (fetched the first time it's wanted)
       if (l) l.want = v;
     }

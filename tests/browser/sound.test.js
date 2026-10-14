@@ -51,10 +51,10 @@ test('on the Landing its background sound plays, and softer at night', async () 
 test('the ambience: by the shore the waves (and the day), at night the night, in rain the rain; none in a cave', async () => {
   const loop = n => page.evaluate(n => window.__dbg.sound().loops.find(l => l.n === n) || null, n);
   await send({ t: 'test', do: 'set', id: 9301, time: .4, weather: 'clear' });
-  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, w = s.find(l => l.n === 'waves'), d = s.find(l => l.n === 'amb-day'); return w && w.playing && w.want > .2 && d && d.playing && d.want > .1; }, null, { timeout: 30000 });   // (the spawn beach)
+  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, w = s.find(l => l.n === 'waves'), d = s.find(l => l.n === 'amb-day'); return w && w.playing && w.want > .1 && d && d.playing && d.want > .05; }, null, { timeout: 30000 });   // (the spawn beach)
   assert.equal(await loop('rain'), null, 'rain not even fetched while it is dry');
   await send({ t: 'test', do: 'set', id: 9302, time: .9, weather: 'rain' });
-  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, n = s.find(l => l.n === 'amb-night'), r = s.find(l => l.n === 'rain'); return n && n.want > .2 && r && r.playing && r.want > .3; }, null, { timeout: 30000 });
+  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, n = s.find(l => l.n === 'amb-night'), r = s.find(l => l.n === 'rain'); return n && n.want > .1 && r && r.playing && r.want > .2; }, null, { timeout: 30000 });
   assert.ok((await loop('amb-day')).want < .05, 'the day sounds gone at night');
   await send({ t: 'test', do: 'set', id: 9303, time: .4, weather: 'clear' });
 });
