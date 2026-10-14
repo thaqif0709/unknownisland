@@ -16,6 +16,7 @@ afterEach(async () => { joined.forEach(c => c.close()); joined = []; await sleep
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const TW = require('../../server/bosses').BOSSES.tidewife, T = TW.tune, BR = WG.RULES.BOSSES;
+const FULL = TW.hp * (WG.feature('toughbosses') ? BR.TOUGH : 1);   // (her health, flag toughbosses)
 const HIGH = .35, LOW = .6, TURNED = .73;   // times of day: high tide; the afternoon's lowest tide (daylight); the tide well on its way back in
 const twMsg = (c, fn, timeout = 5000) => c.next(m => m.t === 'boss' && m.id === 'tidewife' && fn(m), { timeout });
 // Frogs on the east sand, healthy.
@@ -53,10 +54,10 @@ test('the Landing’s chain calls her; she waits for the lowest tide, then comes
 
 test('alone or with friends: four frogs make her 2.8 times as tough', async () => {
   const fs = await frogs('four', 4);
-  const tough = twMsg(fs[0], m => m.state === 'fighting' && m.max >= TW.hp * (1 + BR.PER_FROG * 3) - .01);
+  const tough = twMsg(fs[0], m => m.state === 'fighting' && m.max >= FULL * (1 + BR.PER_FROG * 3) - .01);
   await bring(fs[0]);
   const m = await tough;
-  assert.equal(m.max, +(TW.hp * (1 + BR.PER_FROG * 3)).toFixed(2));
+  assert.equal(m.max, +(FULL * (1 + BR.PER_FROG * 3)).toFixed(2));
 });
 
 test('kelp soaks blows until fire burns it; her shell takes part; her eyes, while she rears, take more', async () => {
@@ -86,7 +87,7 @@ test('when the tide turns she goes back down, whole', async () => {
   const gone = twMsg(a, x => x.state === 'waiting');
   const said = a.next(x => x.t === 'toast' && /tide turns/.test(x.msg));
   await a.test('set', { time: TURNED });
-  assert.equal((await gone).hp, TW.hp, 'whole again');
+  assert.equal((await gone).hp, FULL, 'whole again');
   await said;
 });
 

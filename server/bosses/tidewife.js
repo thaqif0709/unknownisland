@@ -71,7 +71,7 @@ module.exports = {
       const d = Math.hypot(near.x - mob.x, near.z - mob.z);
       mob.face = Math.atan2(near.x - mob.x, near.z - mob.z);
       if (d > 4.5) island.bossStep(b, mob, mob.face, (ph ? 2.6 : 1.8) * dt);
-      if (mob.t < GAP[ph]) return;
+      if (mob.t < island.bossGap(GAP[ph])) return;
       mob.moves = (mob.moves || 0) + 1;
       if (mob.moves % (ph ? 3 : 4) === 0 || (d < 3 && Math.random() < .35)) {   // rear up: eyes open, then down she crashes (and close in, she'd rather crush you)
         island.mobs.telegraph(mob, { shape: 'circle', x: mob.x, z: mob.z, r: REAR.R, ms: REAR.MS[ph], tell: 'red' });
@@ -83,11 +83,11 @@ module.exports = {
       }
       // wreckage at the nearest frog; torn free, at everyone in the arena, and round them too
       const pool = ph ? players.filter(p => !p.under && !island.downed(p) && Math.hypot(p.x - b.x, p.z - b.z) < island.bossArena()) : [];
-      const at = pool.length ? pool[Math.floor(Math.random() * pool.length)] : near;
+      const who = pool.length ? pool[Math.floor(Math.random() * pool.length)] : near, at = island.bossAim(who, THROW.MS[ph]);   // (bossrhythm: where they're going)
       island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: THROW.R, ms: THROW.MS[ph], tell: 'red' });
       island.broadcast({ t: 'bossfx', id: mob.id, k: 'wreck', x: at.x, z: at.z, fx: mob.x, fz: mob.z, ms: THROW.MS[ph] });
       mob.beams = [];
-      if (ph) for (const p of pool) if (p !== at) mob.beams.push({ x: p.x, z: p.z });
+      if (ph) for (const p of pool) if (p !== who) mob.beams.push(island.bossAim(p, THROW.MS[ph]));
       if (ph) for (let i = 0; i < THROW.EXTRA; i++) { const a = Math.random() * Math.PI * 2; mob.beams.push({ x: at.x + Math.sin(a) * 3.2, z: at.z + Math.cos(a) * 3.2 }); }
       for (const q of mob.beams) island.broadcast({ t: 'bossfx', id: mob.id, k: 'wreck', x: q.x, z: q.z, fx: mob.x, fz: mob.z, ms: THROW.MS[ph] });
       for (const q of mob.beams) island.broadcast({ t: 'telegraph', id: mob.id, shape: 'circle', x: Math.round(q.x * 100) / 100, z: Math.round(q.z * 100) / 100, r: THROW.R, ms: THROW.MS[ph], a: 0, len: 0, w: 0, tell: 'red' });

@@ -73,8 +73,9 @@ module.exports = {
       if (!prey) return;
       const a = Math.atan2(prey.x - mob.x, prey.z - mob.z);
       island.bossStep(b, mob, a, Math.min(Math.hypot(prey.x - mob.x, prey.z - mob.z), (mob.phase ? 4 : 3) * dt));
-      if (mob.t < GAP[mob.phase ? 1 : 0]) return;
-      island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: SHADOW.R, ms: SHADOW.MS[mob.phase ? 1 : 0], tell: 'red' });
+      if (mob.t < island.bossGap(GAP[mob.phase ? 1 : 0])) return;
+      const at = island.bossAim(prey, SHADOW.MS[mob.phase ? 1 : 0]);   // (bossrhythm: where you're going)
+      island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: SHADOW.R, ms: SHADOW.MS[mob.phase ? 1 : 0], tell: 'red' });
       mob.drops = mob.phase ? 2 : 1;   // torn up: she drops twice, the second where you've run
       return 'aim';
     },
@@ -90,7 +91,7 @@ module.exports = {
       mob.telegraphed = null;
       if (--mob.drops > 0) {   // straight back up and down again, where you've run
         const b = island.bossOf(mob), prey = b && island.bossTarget(b, [...island.players.values()].filter(p => !p.dead && !island.inLight(p)));
-        if (prey) { island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: SHADOW.R, ms: 800, tell: 'red' }); mob.t = (SHADOW.MS[1] - 800) / 1000; return; }
+        if (prey) { const at = island.bossAim(prey, 800); island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: SHADOW.R, ms: 800, tell: 'red' }); mob.t = (SHADOW.MS[1] - 800) / 1000; return; }
       }
       return 'snatch';
     },

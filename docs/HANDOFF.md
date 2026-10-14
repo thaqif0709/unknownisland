@@ -562,7 +562,7 @@ planned separately by Thaqif):
   (`p.dodgeUntil`, one every `DODGE.GAP` s, checked in the browser too; `players.js` allows the roll's speed), `damagePlayer` / `combatGuard`
   (`systems/stilled.js`'s `knock` asks it first; the Crawler and the Leaning skip a rolling
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or
-  beach). The Stilled get `STILLED_HP` and `weak: { light, silver }`, break into fog
+  beach). The Stilled get `STILLED_HP` (40) and `weak: { light, silver }`, mend `STILLED_MEND.RATE`/s once unhit for `STILLED_MEND.AFTER` s (their `onHit` stamps `hitAt`), break into fog
   (`fogburst`) and re-form after `REFORM` s at night. Browser `public/js/392-combat.js`: click
   (pointer locked), R or the Attack button (flag `armedonly`: only with a weapon, a torch or an
   empty hand, `WG.fightsWith(key)`, checked by the client's `armedNow()` before any swing, charge or
@@ -1471,6 +1471,13 @@ Tests: `tests/server/combat2.test.js`.
   `FADE` m. `mobhit` drops it at once; a pale trail eases down after. `UI.mobBars` for tests.
 Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
 
+## Tougher creatures (flag `toughmobs`)
+- `Mobs.spawn` (server/mobs/index.js) gives the Crawler, the Frozen, the Hung and the Leaning
+  their health from `RULES.COMBAT.TOUGH.HP` (a spawn's own `opts.hp` still wins; needs `combat`).
+  `hit()` stamps `mob.hitAt`; `Mobs.mend(mob, dt)`, run each tick, heals `TOUGH.MEND.RATE`/s once
+  it has gone `TOUGH.MEND.AFTER` s unhit. (The Stilled keep their own `STILLED_HP`/`STILLED_MEND`.)
+Tests: `tests/server/toughmobs.test.js`.
+
 ## Taking a fire apart (flag `firetake`)
 - Server `fires.js` `takeFire` (message `takefire`): the builder (`f.builtBy`, now also set on new
   fires in memory; loaded fires already had it) or an admin, or anyone once it's burnt out (fuel 0);
@@ -1484,6 +1491,22 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
   key press starts the hold (a capture-phase keydown), so the phone's E button still just feeds it.
   The fire's prompt adds "hold E to take it apart" (230-actions.js).
 Tests: `tests/server/firetake.test.js`.
+
+## Bosses' rhythm (flag `bossrhythm`)
+- `RULES.BOSSES.RHYTHM`: `GAP` stretches every boss's wait between attacks (`island.bossGap(g)`,
+  used where each boss file checked `GAP[...]`); its targeted blows (the Keeper's stomps, the
+  Mother's drops, the Tidewife's wreck, the Ram's charge) are aimed by `island.bossAim(p, ms)`:
+  ahead of the frog by `LEAD` of how it's moving over the warning (`p.bossV`, smoothed in the boss
+  system's tick for frogs in the arena), at most `LEAD_MAX` m; and in `combatGuard` a roll only
+  dodges a boss's blow (`mob.bossId`) if it started within `DODGE` (+ `COMBAT.LAG`) s of the blow.
+  The practice boss is left as it was.
+Tests: `tests/server/bossrhythm.test.js` (on the functions themselves).
+
+## Tougher bosses (flag `toughbosses`)
+- `bossHp(def)` in `systems/bosses.js`: a boss's full health is `RULES.BOSSES.TOUGH` times its
+  file's `hp` (the practice boss as it is), used wherever `def.hp` was (calling, appearing, the
+  extra per frog, leaving whole). A fight resumed after a restart keeps its saved health.
+Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.test.js` allows for it.
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.

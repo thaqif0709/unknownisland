@@ -188,6 +188,9 @@
       mouselook: true,   // P1: the mouse turns the camera (pointer lock), crosshair, ink cursor, wheel cycles slots
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
       weaponguard: true, // the guard (combat2) is raised with a sword, the spear or the club only, held up across the blow (WG.guardsWith; the block pose in 392-combat2 and 391); not with bare fists, a torch, a sling or a bow
+      bossrhythm: true,  // bosses attack less often (RULES.BOSSES.RHYTHM.GAP), aim their blows where you're going, and a roll only saves you from one if timed close to the blow (systems/bosses.js bossGap/bossAim, combat.js)
+      toughmobs: true,   // the Crawler, the Hung, the Leaning and the Frozen take many more blows (RULES.COMBAT.TOUGH.HP) and mend when left unhit (mobs/index.js)
+      toughbosses: true, // the bosses have RULES.BOSSES.TOUGH times their health (systems/bosses.js bossHp; not the practice one)
       firetake: true,    // hold E on a fire you built to take it apart: its stones (and the hearth's clay) back, a bucket on it left in a sack, never the village fire (fires.js takeFire, 141-fire-take.js)
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
@@ -365,7 +368,10 @@
       DOWNED: { TIME: 20, REVIVE: 1.5, REACH: 2.5, HEALTH: 30 },   // seconds friends have to pick you up (holding E for REVIVE s, within REACH m); health after
       LIGHT: 7,                 // a lit fire or lantern this close, or a torch in hand: your blows carry light (the Stilled are weak to it)
       LIGHT_SLOW: .5,           // ...and the Stilled stalking you move this much slower
-      STILLED_HP: 12,           // the Stilled take a few blows to break (1 without combat)
+      STILLED_HP: 40,           // the Stilled take a good many blows to break (1 without combat): light or silver halves it
+      STILLED_MEND: { AFTER: 3, RATE: 4 },   // left unhit for AFTER s, a Stilled knits itself back together, RATE health a second
+      // (flag toughmobs) the other creatures take many more blows too, and mend like the Stilled when left unhit
+      TOUGH: { HP: { crawler: 150, frozen: 50, hung: 24, leaning: 20 }, MEND: { AFTER: 3, RATE: 4 } },
       REFORM: 90,               // seconds before a broken Stilled forms again where it broke (at night, in fog)
     },
     // The Weeping Wood (C4, flag region-wood).
@@ -417,6 +423,11 @@
       WIPE: 4,                  // seconds with nobody left standing in the arena: it leaves
       ECHO: 3,                  // after it's beaten, an echo stays where it fell: E within this many m earns the trophy
       SHAKE: 18,                // the camera shakes for frogs within this many m of a boss's heavy blow
+      // (flag bossrhythm) slower, harder: GAP times longer between attacks; the blows aimed where you
+      // are going (LEAD of the way you'd move while the warning lasts, at most LEAD_MAX m); and a roll
+      // only saves you from a boss's blow if you started it within DODGE s of the blow landing.
+      RHYTHM: { GAP: 1.6, LEAD: .75, LEAD_MAX: 4, DODGE: .25 },
+      TOUGH: 2,   // (flag toughbosses) each boss has this many times its own health (not the practice one)
       // Dormant bosses (flag settlement, the Landing's quests S0): one lies in the world from the
       // start, looking like part of it, and is woken by a frog using WAKE_ITEM on it (the last
       // quest asks for that); its fight is in an arena round where it lies, with no time limit.

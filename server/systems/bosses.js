@@ -17,6 +17,8 @@ const { BOSSES, byRegion } = require('../bosses');
 
 const on = () => WG.feature('bosses');
 const B = () => RULES.BOSSES;
+// A boss's full health (flag toughbosses: RULES.BOSSES.TOUGH times its own; the practice one as it is).
+const bossHp = def => def.hp * (WG.feature('toughbosses') && def.id !== 'practice' ? B().TOUGH : 1);
 // A dormant boss (flag settlement): where it lies, or null (BOSSES.DORMANT)
 const dormantOf = id => (on() && WG.feature('settlement') && B().DORMANT && B().DORMANT[id]) || null;
 const SAVE_EVERY = 5000;   // ms between saves during a fight
@@ -36,7 +38,7 @@ const methods = {
   bossView(b) {
     const def = BOSSES[b.id], mob = b.mob && !b.mob.gone ? b.mob : null;
     return { id: b.id, name: def.name, state: b.state, x: r2(b.x), z: r2(b.z), r: B().ARENA, phase: b.phase, phases: def.phases.length + 1, dormant: !!dormantOf(b.id),
-      hp: r2(mob ? mob.hp : b.hp || 0), max: r2(mob ? mob.maxHp : b.maxHp || def.hp), mob: mob ? mob.id : null };
+      hp: r2(mob ? mob.hp : b.hp || 0), max: r2(mob ? mob.maxHp : b.maxHp || bossHp(def)), mob: mob ? mob.id : null };
   },
   bossSave(b) {
     const mob = b.mob && !b.mob.gone ? b.mob : null;
@@ -49,6 +51,16 @@ const methods = {
   // For a boss's states: its record, the frog to go for, and a step that stays in its arena.
   bossOf(mob) { return mob.bossId && this.bossState ? this.bossState.get(mob.bossId) : null; },
   bossArena() { return B().ARENA; },
+  // (flag bossrhythm) the wait between attacks, stretched; and where to aim at p: ahead of them by
+  // the way they're moving (p.bossV, kept by onTick) over the warning's ms
+  bossGap(g) { return WG.feature('bossrhythm') ? g * B().RHYTHM.GAP : g; },
+  bossAim(p, ms) {
+    const R = B().RHYTHM, v = p.bossV;
+    if (!WG.feature('bossrhythm') || !v) return { x: p.x, z: p.z };
+    let dx = v.x * ms / 1000 * R.LEAD, dz = v.z * ms / 1000 * R.LEAD;
+    const d = Math.hypot(dx, dz); if (d > R.LEAD_MAX) { dx *= R.LEAD_MAX / d; dz *= R.LEAD_MAX / d; }
+    return { x: Math.round((p.x + dx) * 100) / 100, z: Math.round((p.z + dz) * 100) / 100 };
+  },
   bossTarget(b, players) {
     let best = null, bd = B().ARENA;
     for (const p of players) {
@@ -83,7 +95,7 @@ const methods = {
     if (old && (old.state === 'fighting' || old.state === 'beaten') && !at.again) return old;
     if (old && old.mob && !old.mob.gone) { this.mobs.remove(old.mob); if (def.onGone) def.onGone(this, old); }   // (out elsewhere: it goes, and its helpers with it)
     const rest = dormantOf(id);   // a dormant boss comes where it lies, facing the way it lies
-    const b = { id, state: 'waiting', hp: def.hp, maxHp: def.hp, phase: 0, defeatedAt: null, frogs: 1, earned: [], returnAt: 0,
+    const b = { id, state: 'waiting', hp: bossHp(def), maxHp: bossHp(def), phase: 0, defeatedAt: null, frogs: 1, earned: [], returnAt: 0,
       x: num(at.x) ? at.x : rest ? rest.x : def.appear.x, z: num(at.z) ? at.z : rest ? rest.z : def.appear.z,
       face: num(at.face) ? at.face : rest ? rest.face : 0, forced: !!at.now, woken: this.bossWakeNext === id };
     if (this.bossWakeNext === id) this.bossWakeNext = null;
@@ -98,7 +110,7 @@ const methods = {
     const def = BOSSES[b.id], resume = b.resume && b.hp > 0;
     const rest = dormantOf(b.id), face = num(b.face) ? b.face : rest ? rest.face : 0;
     const waking = !resume && b.woken && def.states && def.states.wake;   // (woken where it lay: it gets up first)
-    const mob = this.mobs.spawn(def.kind, b.x, b.z, { hp: resume ? b.hp : def.hp, bossId: b.id, phase: resume ? b.phase : 0, face, ...(waking ? { state: 'wake' } : {}) });
+    const mob = this.mobs.spawn(def.kind, b.x, b.z, { hp: resume ? b.hp : bossHp(def), bossId: b.id, phase: resume ? b.phase : 0, face, ...(waking ? { state: 'wake' } : {}) });
     b.woken = false;
     if (resume && b.maxHp) mob.maxHp = b.maxHp;
     Object.assign(b, { state: 'fighting', mob, present: new Set(), emptySince: null, resume: false });
@@ -113,7 +125,7 @@ const methods = {
     const def = BOSSES[b.id];
     if (b.mob && !b.mob.gone) this.mobs.remove(b.mob);
     if (def.onGone) def.onGone(this, b);
-    Object.assign(b, { state: 'waiting', mob: null, hp: def.hp, maxHp: def.hp, phase: 0, frogs: 1, forced: false, returnAt: Date.now() + (def.appear.cooldown || 0) * 1000 });
+    Object.assign(b, { state: 'waiting', mob: null, hp: bossHp(def), maxHp: bossHp(def), phase: 0, frogs: 1, forced: false, returnAt: Date.now() + (def.appear.cooldown || 0) * 1000 });
     const rest = dormantOf(b.id);
     if (rest) { b.woken = false; b.x = rest.x; b.z = rest.z; b.face = rest.face; }   // it settles back where it lay, to be woken again
     this.bossTell(b);
@@ -210,10 +222,16 @@ function onTick() {
     if (b.state !== 'fighting' || !b.mob || b.mob.gone) continue;
     if (def.leaves && !b.forced && !rest && def.leaves(this, b)) { this.bossWipe(b, def.leaveSay); continue; }   // (a dormant one fights to the end)   // its time is over (the tide turns...; not one an admin called)
     const mob = b.mob, inArena = [...this.players.values()].filter(p => !p.dead && !p.under && Math.hypot(p.x - b.x, p.z - b.z) < A);
-    for (const p of inArena) b.present.add(p.id);
+    for (const p of inArena) {
+      b.present.add(p.id);
+      // (bossrhythm) how each frog in the arena is moving, smoothed: for aiming ahead of them
+      if (p.bossP) { const dt = Math.max(.02, (now - p.bossP.t) / 1000), k = Math.min(1, dt * 4), v = p.bossV || { x: 0, z: 0 };
+        p.bossV = { x: v.x + ((p.x - p.bossP.x) / dt - v.x) * k, z: v.z + ((p.z - p.bossP.z) / dt - v.z) * k }; }
+      p.bossP = { x: p.x, z: p.z, t: now };
+    }
     // more frogs: more of it
     if (inArena.length > b.frogs) {
-      const more = (inArena.length - b.frogs) * B().PER_FROG * def.hp;
+      const more = (inArena.length - b.frogs) * B().PER_FROG * bossHp(def);
       mob.hp += more; mob.maxHp += more; b.frogs = inArena.length;
       this.bossTell(b);
     }
