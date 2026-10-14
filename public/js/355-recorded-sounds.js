@@ -83,7 +83,7 @@
   let warmed = false, glidingWas = false;
   UI.onFrame(() => {
     if (!Sound.ctx) return;
-    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-wood-hit', 'sword-iron', 'glider-open', 'parry', 'riposte', 'finisher', 'mine', 'call']); }   // (small: ready for the first swing)
+    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-wood-hit', 'sword-iron', 'glider-open', 'parry', 'riposte', 'finisher', 'mine', 'call', 'chop', 'eat', 'drink', 'pickup', 'step-grass', 'step-sand', 'step-stone', 'step-wood']); }   // (small: ready for the first swing)
     const g = !!(hero && hero.leafGlide) && (state === 'play');
     if (g && !glidingWas) Sound.clip('glider-open', { vol: .6 });   // (yours, the moment it opens)
     glidingWas = g;
@@ -118,7 +118,7 @@
   });
 
   // ---- the ambience ----
-  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, ALL: .75, BEES: .9, BEE_NEAR: 2.5, BEE_FAR: 16, INDOORS: .45, MUFFLE: 700, HIGH: 25 };   // (ALL: the whole ambience, a quarter down from the first mix)
+  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, ALL: .75, FIRE: .75, FIRE_FAR: 12, BEES: .9, BEE_NEAR: 2.5, BEE_FAR: 16, INDOORS: .45, MUFFLE: 700, HIGH: 25 };   // (ALL: the whole ambience, a quarter down from the first mix)
   let envBus = null, seaNear = 0, seaAt = 0;
   // How much sea there is round you (0..1): sixteen spots at 12 and 28 m, looked at twice a second.
   function seaAround() {
@@ -146,6 +146,7 @@
       if (l) l.want = v;
     }
     bees(dt, out, night, keep, inside);
+    fireCrackle(dt, out, keep);
     // indoors the outside comes through the walls: muffled
     const f = inside ? ENV.MUFFLE : 20000;
     envBus.frequency.value += (f - envBus.frequency.value) * Math.min(1, dt * 2);
@@ -168,5 +169,64 @@
     }
   }
   if (window.__dbg) __dbg.bees = () => beeD;
+
+  // ---- a fire's crackle: the nearest lit fire (or hearth), louder close, from its side ----
+  let firePan = null;
+  function fireCrackle(dt, out, keep) {
+    let best = null, bd = ENV.FIRE_FAR;
+    if (out) fires.forEach(f => { if (!(f.fuel > 0)) return; const d = Math.hypot(f.x - px, f.z - pz); if (d < bd) { bd = d; best = f; } });
+    const v = best ? ENV.FIRE * Math.pow(clamp((ENV.FIRE_FAR - bd) / (ENV.FIRE_FAR - 1.5), 0, 1), 2) * ENV.ALL * keep : 0;
+    if (!firePan && v > .01) { firePan = Sound.ctx.createStereoPanner(); firePan.connect(envBus); }
+    const l = loops.get('fire') || (firePan ? Sound.loop('fire', firePan) : null);
+    if (l) l.want = v;
+    if (firePan && best) {
+      const e = camera.matrixWorld.elements, dx = best.x - camera.position.x, dz = best.z - camera.position.z, m = Math.hypot(dx, dz) || 1;
+      firePan.pan.value += ((dx * e[0] + dz * e[2]) / m * .6 - firePan.pan.value) * Math.min(1, dt * 4);
+    }
+  }
+
+  // ---- footsteps: each time a foot comes down (the walk cycle, 120's av.walk), by the ground ----
+  // sand on the beach and in the shallows, stone up high (the Stairs, the peaks, the Teeth) and in
+  // caves, wood on anything built (a deck, the dock, blocks), grass everywhere else. Yours, and
+  // other frogs' near you, quieter further off.
+  const STEP = { VOL: .32, RUN: 1.25, FAR: 18 };
+  const STONE = new Set(['highland', 'peak', 'stair', 'ash', 'teeth']);
+  const groundStep = (x, z, up, cave) => cave ? 'step-stone' : up ? 'step-wood' : (() => {
+    const b = WG.biomeAt(x, z, heightAt(x, z)); return b === 'beach' || b === 'sea' ? 'step-sand' : STONE.has(b) ? 'step-stone' : 'step-grass'; })();
+  const lastFoot = new WeakMap();
+  function footfall(av, x, z, up, cave, running, at) {
+    const k = Math.floor((av.walk || 0) / Math.PI), was = lastFoot.get(av);
+    lastFoot.set(av, k);
+    if (was == null || k <= was) return;
+    Sound.clip(groundStep(x, z, up, cave), { vol: STEP.VOL * (running ? STEP.RUN : 1), at });
+  }
+  UI.onFrame(() => {
+    if (!Sound.ctx || !hero || state !== 'play') return;
+    const walking = (typeof travelPose !== 'function' || !travelPose()) && !hop.air && !sitting;
+    if (walking) footfall(hero, px, pz, hop.y > .25, !!myCave, false, null);
+    else lastFoot.delete(hero);
+    remotes.forEach(r => {
+      if (!r.av || r.dead || r.av.under) return;
+      const q = r.av.root.position;
+      if (Math.hypot(q.x - px, q.z - pz) > STEP.FAR) { lastFoot.delete(r.av); return; }
+      footfall(r.av, q.x, q.z, q.y - groundAt(q.x, q.z) > .25, false, false, r.av);
+    });
+  });
+
+  // ---- eating, drinking, picking up: from what the server says you have ----
+  // (hunger up a few points: a bite; thirst: a sip; more in your bag: you picked something up)
+  let lastMe = null, quietUntil = 0;
+  const bagCount = m => Object.values(m.inv || {}).reduce((a, b) => a + (+b || 0), 0) + (m.tools || []).length + (m.buckets || []).length;
+  UI.net.on('me', m => {
+    const now = performance.now(), cur = { hunger: m.hunger, thirst: m.thirst, bag: bagCount(m), dead: m.dead };
+    const prev = lastMe; lastMe = cur;
+    if (!prev || prev.dead || cur.dead || now < quietUntil || state !== 'play') return;
+    if (cur.hunger - prev.hunger >= 3) Sound.clip('eat', { vol: .7 });
+    else if (cur.thirst - prev.thirst >= 3) Sound.clip('drink', { vol: .7 });
+    else if (cur.bag > prev.bag) Sound.clip('pickup', { vol: .55 });
+  });
+  ['respawned', 'welcome', 'died'].forEach(t => UI.net.on(t, () => { quietUntil = performance.now() + 2500; }));   // (a fresh start isn't a meal)
+  // an axe (or anything) into a tree or palm (220 tells us each blow that lands)
+  UI.chopSound = o => Sound.clip('chop', { vol: .6, at: { x: o.x, z: o.z } });
   if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })),
     vol: Sound.chans ? Object.fromEntries(Object.entries(Sound.chans).map(([k, g]) => [k, +g.gain.value.toFixed(3)])) : null });

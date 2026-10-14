@@ -1,0 +1,2 @@
+step-stone.mp3: Thaqif's single step-stone recording, trimmed, peak-normalised to -6 dB, mono, 96 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

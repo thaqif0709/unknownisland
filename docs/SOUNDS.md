@@ -32,7 +32,7 @@ clips stays silent, so the game never breaks for a missing sound.
 | ✅ `storm` | Thunderstorms, over the rain | Loop, 60 s | In: Thaqif's thunderstorms, looped, mono |
 | `thunder` | Storms, now and then | Once, 3 takes | Far and near |
 | `fog-storm` | Fog storms | Loop, 30–60 s | Muffled, eerie wind |
-| ★ `fire` | Near a lit fire or hearth | Loop, 10–30 s | Crackle |
+| ✅ `fire` | Near a lit fire or hearth (the nearest, from its side) | Loop, 40 s | In: Thaqif's fire_crackling, looped |
 | `torch-flame` | A torch in your hand | Loop, 5–10 s | Very quiet flutter |
 | `cave` | Inside a cave | Loop, 30–60 s | Drips, echo |
 | `amb-stairs` | The Stairs region | Loop | Gusts against rock |
@@ -45,18 +45,19 @@ clips stays silent, so the game never breaks for a missing sound.
 
 | Name | When it plays | Takes | Notes |
 |---|---|---|---|
-| ★ `step-sand` / `step-grass` / `step-stone` | Each footstep, by ground | 4–6 each | Soft, small feet |
-| `step-snow` / `step-wood` / `step-water` | Snow, the Wood's walkways, wading | 4 each | |
+| ✅ `step-sand` / `step-grass` / `step-stone` | Each footstep, by ground (beach; high ground and caves; elsewhere) | 1 each so far (more takes welcome) | In: Thaqif's step recordings |
+| ✅ `step-wood` | Footsteps on anything built (decks, the dock, blocks) | 6 | In: cut from Thaqif's steps-wood |
+| `step-snow` / `step-water` | Snow, wading | 4 each | |
 | `jump` / `land` | Jumping and landing | 2 each | |
-| ★ `chop` | Axe hitting a tree | 3–4 | |
+| ✅ `chop` | Axe (or anything) hitting a tree or palm | 1 (more takes welcome) | In: Thaqif's wood_chop |
 | `tree-fall` | A tree comes down | 1–2 | |
 | ✅ `mine` | Pickaxe hitting rock or ore | 4 | In: Thaqif's mining, its four strikes cut apart |
 | `rock-break` | A rock or ore runs out | 1–2 | |
 | `dig` | Shovel into soft soil | 2–3 | |
-| ★ `pickup` | Picking up anything (berries, coconuts, stones, a sack) | 2–3 | Short and soft |
+| ✅ `pickup` | Something new in your bag (picked up, given, crafted) | 1 | In: Thaqif's pick_up |
 | `drop` | Dropping an item | 2 | |
-| ★ `eat` | Each bite while eating | 3 | |
-| ★ `drink` | Each sip (bucket, spring, sea) | 3 | |
+| ✅ `eat` | Eating (hunger goes up) | 1 | In: Thaqif's eat |
+| ✅ `drink` | Drinking (thirst goes up) | 1 | In: Thaqif's drink |
 | `craft` | Making something from the recipe book | 2 | |
 | `build-fire` | Placing a campfire or hearth | 1 | |
 | `fire-flare` | Adding wood to a fire | 2 | Whoosh |

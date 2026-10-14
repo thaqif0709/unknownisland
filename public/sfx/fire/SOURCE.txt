@@ -1,0 +1,2 @@
+fire.mp3: from fire_crackling.mp3 (80 s), 2-42 s used, its end crossfaded into its start so it loops, normalised to -23 LUFS, mono, 64 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

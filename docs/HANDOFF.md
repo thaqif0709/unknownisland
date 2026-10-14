@@ -1590,6 +1590,10 @@ it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `E
 (`UI.swingSound` from 120's `startSwing`: `sword-wood` for every sword/club/spear swing, `sword-wood-hit`
 (wood, club, spear) or `sword-iron` (metal) on a `mobhit` within 0.7 s of a swing), `parry`/`riposte`/`finisher` on those `cfx`, `mine` on a
 rock or ore struck (220's `fx`), the recorded `call` in 285 (`Sound.has`; the synth is the fallback),
+`chop` on a tree or palm struck, the nearest lit fire's `fire` crackle (loop, panned, `ENV.FIRE_FAR`),
+footsteps (`step-sand/grass/stone/wood` on each half-turn of 120's `av.walk`: beach, high ground and
+caves, else grass; wood when standing on something built, `hop.y` > .25; others' within 18 m), and
+`eat`/`drink`/`pickup` from the `me` message (hunger or thirst up 3+, or more in the bag),
 `glider-open` when a leaf glider opens (yours on `hero.leafGlide`'s rising edge, others' from 386),
 and the soft `gliding` loop while you glide. 386 opens the leaf in ~0.4 s (`dt * 2.4`). besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
