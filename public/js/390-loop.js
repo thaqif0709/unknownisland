@@ -171,13 +171,25 @@
     });
     if (UI.villageLamps) for (const l of UI.villageLamps()) lit.push({ f: l, s: 1, d: Math.hypot(l.x - px, l.z - pz), lamp: true });   // the village's lamp posts (399-settlement.js)
     lit.sort((a, b) => a.d - b.d);
+    // The few lights go to the nearest fires and lamps, but each stays with its own as you walk:
+    // one no longer among the nearest fades out where it is, and only then moves on to fade in at
+    // the next (no lamp going suddenly dark while another lights up at once).
+    const near = new Map(); for (const e of lit.slice(0, fireLights.length)) near.set(e.f, e);
+    const lightHeld = new Set(fireLights.map(l => l.userData.src).filter(Boolean));
+    const lightFree = fireLights.filter(l => !l.userData.src);
+    for (const [f, e] of near) if (!lightHeld.has(f) && lightFree.length) { const u = lightFree.shift().userData; u.src = f; u.k = 0; u.e = e; }
+    const ease = Math.min(1, dt * 2.5);
     fireLights.forEach((l, i) => {
-      const e = lit[i];
-      if (!e) { l.intensity = 0; return; }
-      const h = e.lamp ? e.f.y - groundAt(e.f.x, e.f.z) : e.lantern ? (e.f.big ? 2.8 : 1.6) : 1.1;
-      l.position.set(e.f.x, groundAt(e.f.x, e.f.z) + h, e.f.z);
-      l.distance = e.lamp ? 12 : e.lantern ? (e.f.big ? 30 : 18) : 14;
-      l.intensity = e.lamp ? 1.25 + Math.sin(elapsed * 4 + i) * .06 : e.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * e.s;
+      const u = l.userData;
+      if (!u.src) { l.intensity = 0; return; }
+      const e = near.get(u.src);
+      if (e) u.e = e;
+      u.k = (u.k || 0) + ((e ? 1 : 0) - (u.k || 0)) * ease;
+      if (!e && u.k < .02) { u.src = null; l.intensity = 0; return; }
+      const E = u.e, h = E.lamp ? E.f.y - groundAt(E.f.x, E.f.z) : E.lantern ? (E.f.big ? 2.8 : 1.6) : 1.1;
+      l.position.set(E.f.x, groundAt(E.f.x, E.f.z) + h, E.f.z);
+      l.distance = E.lamp ? 12 : E.lantern ? (E.f.big ? 30 : 18) : 14;
+      l.intensity = u.k * (E.lamp ? 1.25 + Math.sin(elapsed * 4 + i) * .06 : E.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * E.s);
     });
 
     // Your own castaway: moved locally, reported to the server.
@@ -423,18 +435,31 @@
       scene.traverse(o => { if (o.isPointLight && !o.userData.spare) pooledLights.push(o); });
       while (spareLights.length < 8) { const l = new THREE.PointLight(0x000000, 0, 1); l.position.set(0, -2000, 0); l.userData.spare = true; scene.add(l); spareLights.push(l); }
     }
+    // A light coming into the budget fades up (and one dropping out of it fades from what it was),
+    // over about half a second, and one already lit keeps its place unless another is clearly nearer,
+    // so walking about never makes the ground round you jump brighter or darker. The owner's own
+    // intensity (fires flicker, torches burn down) is kept in userData.base; we scale it by userData.k.
     const budget = prefs.quality === 'high' ? 8 : lowGfx ? 2 : 4, wanted = [];
     for (const l of pooledLights) {
-      l.visible = false;
-      if (!(l.intensity > .001) || !l.parent) continue;
+      const u = l.userData;
+      if (u.set == null || l.intensity !== u.set) u.base = l.intensity;   // (its owner wrote a new one this frame)
+      const was = l.visible; l.visible = false;
+      if (!(u.base > .001) || !l.parent) { u.bk = 0; continue; }
       let shown = true; for (let p = l.parent; p; p = p.parent) if (!p.visible) { shown = false; break; }
-      if (!shown) continue;
+      if (!shown) { u.bk = 0; continue; }
       const d = l.getWorldPosition(_lightAt).distanceTo(camera.position);
-      if (l.distance && d > l.distance + 45) continue;   // (too far to light anything you can see)
-      wanted.push([l.intensity / (1 + d * d * .02), l]);
+      if (l.distance && d > l.distance + 45) { u.bk = 0; continue; }   // (too far to light anything you can see)
+      wanted.push([u.base / (1 + d * d * .02) * (was ? 1.35 : 1), l]);   // (the lit ones hold their place)
     }
     wanted.sort((a, b) => b[0] - a[0]);
-    let lightsLit = 0; for (const [, l] of wanted) { if (lightsLit >= budget) break; l.visible = true; lightsLit++; }
+    const fade = Math.min(1, dt * 3);
+    let lightsLit = 0; for (const [, l] of wanted) {
+      const u = l.userData;
+      if (lightsLit >= budget) { u.bk = 0; continue; }
+      l.visible = true; lightsLit++;
+      u.bk = (u.bk || 0) + (1 - (u.bk || 0)) * fade;
+    }
+    for (const l of pooledLights) { const u = l.userData; if (u.base != null) { l.intensity = u.base * (l.visible ? u.bk : 1); u.set = l.intensity; } }
     for (let i = 0; i < spareLights.length; i++) spareLights[i].visible = i < budget - lightsLit;
     // Shadows: drawn with the colour pass (not again for the normal pass). With Auto quality, every
     // other frame: they barely move from one frame to the next, and they cost a pass of their own.

@@ -1240,7 +1240,11 @@ only the nearest, brightest point lights, Low 2, Auto 4, High 8, every point lig
 counted (the dock's lanterns too), and always exactly that many (spare unlit ones in `spareLights`
 make up the number), so the shaders never rebuild when one comes or goes; the rest still glow, they
 just don't light the ground (every light costs every pixel, and a change in their number recompiled
-every shader: a stall at dusk); the pixel ratio tops out at 1.5.
+every shader: a stall at dusk); a light coming into the budget fades up over ~0.5 s (`userData.bk`
+scales the owner's own intensity, kept in `userData.base`) and lit ones hold their place unless
+another is clearly nearer (x1.35). The 4 `fireLights` (fires, lanterns, village lamps) each stay
+with their source (`userData.src`) while it's among the nearest, fading out there before moving to
+fade in at the next, so walking never pops the light round you; the pixel ratio tops out at 1.5.
 Trees (`102-tree-studies.js`) are drawn through `drawBatches()`: one InstancedMesh per part of each
 variant, level and lift (and per picture, and for the shadow proxies within 24 m), filled each
 frame from the live trees that pass a sphere test against the view; each tree keeps its own
