@@ -84,36 +84,31 @@
     }
     sail.geometry.attributes.position.needsUpdate = true; sail.geometry.computeVertexNormals();
   }
-  // She's solid while she lies there (asleep, or her broken shell): a row of circles along her
-  // hull, measured from her model, that you walk round like a rock (390-loop.js pushes you out of
-  // UI.blockers). Too tall to jump onto. Gone while she's up and fighting.
-  // Her solid footprint follows her model: every point of her (not the sail) that stands out of the
-  // sand, up to head height, marks the 1 m cell it's over; each marked cell is a small circle you
-  // walk round. So the hull, the stern and the eyestalks block you where they are, and the open sand
-  // beside them doesn't.
+  // She's solid while she lies there (asleep, or her broken shell): circles over her hull, measured
+  // from her model, that you walk round like a rock (390-loop.js pushes you out of UI.blockers),
+  // each as high as she stands there, so you can glide over her or jump up onto her. Gone while
+  // she's up and fighting. (Not her sail: it flaps.)
   function hullBlockers(d) {
-    const m = d.mesh, v = new THREE.Vector3(), cells = new Map(), C = 1;
-    m.updateMatrixWorld(true);
-    m.userData.body.traverse(o => {
-      if (!o.isMesh || !o.visible || o === m.userData.sail || !o.geometry || !o.geometry.attributes.position) return;
-      for (let q = o; q && q !== m; q = q.parent) if (!q.visible) return;
-      const pos = o.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i += 2) {
-        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-        const gy = groundAt(v.x, v.z);
-        if (v.y < gy + .15 || v.y > gy + 2.2) continue;   // under the sand, or high overhead
-        const k = Math.floor(v.x / C) + ',' + Math.floor(v.z / C), c = cells.get(k) || { n: 0, x: 0, z: 0 };
-        c.n++; c.x += v.x; c.z += v.z; cells.set(k, c);
-      }
-    });
-    return [...cells.values()].filter(c => c.n >= 3).map(c => ({ type: 'wreck', state: {}, r: .7, x: c.x / c.n, z: c.z / c.n }));
+    // from her measured shape (381: sampled across every panel, not just at its corners, so a big
+    // flat side of the hull is solid all along): a blocker on each metre of it that stands up off the
+    // sand and comes down low enough to walk into (an eyestalk high overhead you walk under), as high
+    // as she stands there (glide over, land on her)
+    const out = new Map();
+    for (const c of UI.solidTops.cells(wreckKey(d))) {
+      const gy = groundAt(c.x, c.z);
+      if (c.top < gy + .3 || c.low > gy + 1.6) continue;
+      const k = Math.floor(c.x) + ',' + Math.floor(c.z), q = out.get(k) || { n: 0, x: 0, z: 0, top: -1e9 };
+      q.n++; q.x += c.x; q.z += c.z; q.top = Math.max(q.top, c.top); out.set(k, q);
+    }
+    return [...out.values()].map(q => ({ type: 'wreck', state: {}, r: .75, x: q.x / q.n, z: q.z / q.n, top: q.top }));
   }
+  const wreckKey = d => 'wreck:' + (d.id || 'tidewife');
   function setSolid(d, on) {
     UI.blockers = UI.blockers.filter(o => !(d.hull || []).includes(o));
-    if (on) d.hull = hullBlockers(d);   // (again each time: asleep and beaten she lies differently)
+    const pose = on ? (d.beatenPose ? 'beaten' : 'asleep') : 'gone';   // (measured again only when she lies differently)
+    if (on && d.mesh.userData.sail) d.mesh.userData.sail.userData.noSolid = true;
+    if (d._topsPose !== pose) { d._topsPose = pose; UI.solidTops.set(wreckKey(d), on ? d.mesh.userData.body : null); d.hull = on ? hullBlockers(d) : []; }   // (her shape: solid, glide over, land on her: 381)
     if (on) UI.blockers.push(...d.hull);
-    const pose = on ? (d.beatenPose ? 'beaten' : 'asleep') : 'gone';   // (measured again only when she lies differently: it's slow)
-    if (d._topsPose !== pose) { d._topsPose = pose; UI.solidTops.set('wreck:' + (d.id || 'tidewife'), on ? d.mesh.userData.body : null); }   // (her hull's height: glide over, land on her: 381)
   }
   function dormantShow(d) {
     if (!d.debris && typeof BK !== 'undefined') d.debris = debrisAround(d);

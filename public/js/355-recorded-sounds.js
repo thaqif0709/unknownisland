@@ -189,7 +189,7 @@
   // sand on the beach and in the shallows, stone up high (the Stairs, the peaks, the Teeth) and in
   // caves, wood on anything built (a deck, the dock, blocks), grass everywhere else. Yours, and
   // other frogs' near you, quieter further off.
-  const STEP = { VOL: .18, RUN: 1.25, FAR: 18 };   // (subtle: a soft patter under everything else)
+  const STEP = { VOL: .18, RUN: 1.25, FAR: 18, SOFT: { 'step-grass': .3 } };   // (grass: a whisper next to sand, stone and wood)   // (subtle: a soft patter under everything else)
   const STONE = new Set(['highland', 'peak', 'stair', 'ash', 'teeth']);
   const groundStep = (x, z, up, cave) => cave ? 'step-stone' : up ? 'step-wood' : (() => {
     const b = WG.biomeAt(x, z, heightAt(x, z)); return b === 'beach' || b === 'sea' ? 'step-sand' : STONE.has(b) ? 'step-stone' : 'step-grass'; })();
@@ -198,7 +198,8 @@
     const k = Math.floor((av.walk || 0) / Math.PI), was = lastFoot.get(av);
     lastFoot.set(av, k);
     if (was == null || k <= was) return;
-    Sound.clip(groundStep(x, z, up, cave), { vol: STEP.VOL * (running ? STEP.RUN : 1), at });
+    const step = groundStep(x, z, up, cave);
+    Sound.clip(step, { vol: STEP.VOL * (STEP.SOFT[step] || 1) * (running ? STEP.RUN : 1), at });
   }
   UI.onFrame(() => {
     if (!Sound.ctx || !hero || state !== 'play') return;

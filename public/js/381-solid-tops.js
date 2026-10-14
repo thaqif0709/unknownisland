@@ -8,16 +8,17 @@
   // UI.solidTops.set(key, object3d) measures (null forgets), .at(x, z) is the top there (world y, or
   // null), .topIn(x, z, r) the highest in a circle.
   const solidTops = (() => {
-    const C = .5, grids = new Map();   // key -> Map(cell -> world y)
+    const C = .5, grids = new Map(), lowsOf = new WeakMap();   // key -> Map(cell -> world y); a grid -> its lowest points
     let version = 0; const took = {};   // (ms each measuring took, for __dbg)
     const cellOf = (x, z) => Math.floor(x / C) + ',' + Math.floor(z / C);
     const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), p = new THREE.Vector3(), M = new THREE.Matrix4(), IM = new THREE.Matrix4();
     function measure(root) {
       const cells = new Map();
-      const put = v => { const k = cellOf(v.x, v.z), was = cells.get(k); if (was == null || v.y > was) cells.set(k, v.y); };
+      const lows = new Map();   // (and the lowest point over each cell: what you'd walk into, or under)
+      const put = v => { const k = cellOf(v.x, v.z), was = cells.get(k); if (was == null || v.y > was) cells.set(k, v.y); const lo = lows.get(k); if (lo == null || v.y < lo) lows.set(k, v.y); };
       root.updateMatrixWorld(true);
       root.traverse(o => {
-        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position) return;
+        if (!o.isMesh || !o.geometry || !o.geometry.attributes.position || o.userData.noSolid) return;   // (noSolid: a flapping sail)
         for (let q = o; q; q = q.parent) if (!q.visible) return;
         if (o.material && (o.material.transparent && o.material.opacity < .5)) return;   // (glows, halos, smoke)
         const pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pos.count;
@@ -43,7 +44,8 @@
         }
       });
       // only what stands up off the ground counts (a log's top, not the sand under it): checked once a cell
-      for (const [k, y] of cells) { const [cx, cz] = k.split(',').map(Number); if (y < groundAt((cx + .5) * C, (cz + .5) * C) + .3) cells.delete(k); }
+      for (const [k, y] of cells) { const [cx, cz] = k.split(',').map(Number); if (y < groundAt((cx + .5) * C, (cz + .5) * C) + .3) { cells.delete(k); lows.delete(k); } }
+      lowsOf.set(cells, lows);
       return cells;
     }
     return {
@@ -56,6 +58,9 @@
         }
         return top;
       },
+      // a model's measured cells: [{ x, z (the cell's middle), top, low (world y) }]
+      cells(key) { const g = grids.get(key), lo = g && lowsOf.get(g); return g ? [...g].map(([k, top]) => { const [cx, cz] = k.split(',').map(Number); return { x: (cx + .5) * C, z: (cz + .5) * C, top, low: lo.get(k) }; }) : []; },
+      C,
       get version() { return version; },
       took,
     };
@@ -69,3 +74,5 @@
     return o._gridTop;
   }
   if (window.__dbg) __dbg.solidTops = () => ({ took: solidTops.took, tops: UI.blockers.filter(o => o.type === 'village' || o.type === 'project' || o.type === 'wreck').map(o => { const t = blockerTop(o); return t == null ? null : +(t - groundAt(o.x, o.z)).toFixed(2); }) });
+  // (debug: does a measured model stand where you'd walk into it, at x, z)
+  if (window.__dbg) __dbg.solidHere = (key, x, z) => UI.solidTops.cells(key).some(c => Math.abs(c.x - x) < UI.solidTops.C / 2 && Math.abs(c.z - z) < UI.solidTops.C / 2 && c.top > groundAt(c.x, c.z) + .3 && c.low < groundAt(c.x, c.z) + 1.6);

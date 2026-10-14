@@ -1244,7 +1244,8 @@ every shader: a stall at dusk); `381-solid-tops.js` measures the village, the pr
 dormant wreck once each time they're (re)built (a half-metre grid of their highest point, every
 vertex plus samples inside big triangles; tens of ms): their `UI.blockers` stand that high
 (`blockerTop`: glide or jump over them), and every cell's top is a floor in 380's `floorAt`, so you
-land on roofs and on the wreck; a light coming into the budget fades up over ~0.5 s (`userData.bk`
+land on roofs and on the wreck (her walls, 398 `hullBlockers`, come from that grid too: each metre
+whose shape stands above the sand and reaches below head height, so a big flat hull panel has no gap); a light coming into the budget fades up over ~0.5 s (`userData.bk`
 scales the owner's own intensity, kept in `userData.base`) and lit ones hold their place unless
 another is clearly nearer (x1.35). The 4 `fireLights` (fires, lanterns, village lamps) each stay
 with their source (`userData.src`) while it's among the nearest, fading out there before moving to
