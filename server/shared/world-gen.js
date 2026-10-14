@@ -366,7 +366,8 @@
       DOWNED: { TIME: 20, REVIVE: 1.5, REACH: 2.5, HEALTH: 30 },   // seconds friends have to pick you up (holding E for REVIVE s, within REACH m); health after
       LIGHT: 7,                 // a lit fire or lantern this close, or a torch in hand: your blows carry light (the Stilled are weak to it)
       LIGHT_SLOW: .5,           // ...and the Stilled stalking you move this much slower
-      STILLED_HP: 12,           // the Stilled take a few blows to break (1 without combat)
+      STILLED_HP: 40,           // the Stilled take a good many blows to break (1 without combat): light or silver halves it
+      STILLED_MEND: { AFTER: 3, RATE: 4 },   // left unhit for AFTER s, a Stilled knits itself back together, RATE health a second
       REFORM: 90,               // seconds before a broken Stilled forms again where it broke (at night, in fog)
     },
     // The Weeping Wood (C4, flag region-wood).

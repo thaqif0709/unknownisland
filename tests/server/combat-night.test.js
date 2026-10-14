@@ -62,7 +62,7 @@ test('two friends fight a Stilled together, then pick each other up', async () =
   await a.test('place', { ...at, face: 0 });
   await b.test('place', { ...bt, face: 0 });
   await a.test('set', { time: MIDNIGHT, weather: 'clear' });
-  const { mob } = await a.test('spawn', { kind: 'stilled', x: at.x + .6, z: at.z + 1.6, opts: { face: Math.PI } });
+  const { mob } = await a.test('spawn', { kind: 'stilled', x: at.x + .6, z: at.z + 1.6, opts: { face: Math.PI, hp: 12 } });   // (a weak one: the pair, not the blow count, is the point)
   // both looking at it (so it holds still), aiming at it
   const aimA = Math.atan2(.6, 1.6), aimB = Math.atan2(-.6, 1.6);
   look(a, at, aimA); look(b, bt, aimB);

@@ -13,6 +13,7 @@ module.exports = {
   radius: .3,
   start: 'stalk',
   weak: { light: 2, silver: 2 },   // (P6) blows carrying light, and silver, hit twice as hard
+  onHit(island, s) { s.hitAt = Date.now(); },   // (for its mending: RULES.COMBAT.STILLED_MEND)
 
   // Once a tick for all of them: fade the ones whose fog has gone, and spawn new ones.
   tick(island, dt, { lights, players }) {
@@ -27,6 +28,11 @@ module.exports = {
         else { if (WG.nightFactor(island.time) > .6) s.lingering = false; keep = true; }
       } else keep = island.fogHere(s.x, s.z, lights) > .2 && players.some(p => Math.hypot(p.x - s.x, p.z - s.z) < 90);
       if (!keep) mobs.remove(s);
+    }
+    // hurt but left alone a while, a Stilled knits itself back together (you have to keep at it)
+    if (WG.feature('combat')) {
+      const M = RULES.COMBAT.STILLED_MEND, now = Date.now();
+      for (const s of mobs.of('stilled')) if (s.hp < s.maxHp && now - (s.hitAt || 0) > M.AFTER * 1000) s.hp = Math.min(s.maxHp, s.hp + M.RATE * dt);
     }
     // broken into fog by a fight (P6): they form again where they broke, if it's still a foggy night
     if (st.reform && st.reform.length) {
