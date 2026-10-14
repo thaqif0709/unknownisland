@@ -488,6 +488,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Heavy swing:</b> hold the attack for a moment, then let go. While you hold, your frog winds up and a ring fills beside the crosshair; gold means ready (held much longer, it swings by itself). With a sword or the club it raises the weapon high over its shoulder, and the blow comes straight down. It hits <span data-r="COMBAT.HEAVY.MULT"></span>&times; as hard and costs <span data-r="COMBAT.HEAVY.ENERGY"></span> energy.</li>
         <li data-feature="toughmobs"><b>Tough creatures:</b> the other night things take many blows too: the Crawler has <span data-r="COMBAT.TOUGH.HP.crawler"></span> health, the Frozen <span data-r="COMBAT.TOUGH.HP.frozen"></span>, a Hung <span data-r="COMBAT.TOUGH.HP.hung"></span> and a Leaning <span data-r="COMBAT.TOUGH.HP.leaning"></span> (their weaknesses still hit harder). Like the Stilled, one left unhit for <span data-r="COMBAT.TOUGH.MEND.AFTER"></span> seconds mends, <span data-r="COMBAT.TOUGH.MEND.RATE"></span> health a second.</li>
         <li data-feature="mobhits">They hit hard, too: every creature's blow lands <span data-r="COMBAT.MOB_HIT"></span>&times; as hard as it used to (the straw dummy aside). Guard, parry or roll.</li>
+        <li data-feature="mobspeed">And they are quicker: the Stilled, the Crawler, the Leaning and the Frozen move <span data-r="COMBAT.MOB_SPEED"></span>&times; as fast as they used to (the Hung only drops, so it is as it was).</li>
         <li data-feature="mobbars"><b>Health bars:</b> any creature within <span data-r="MOBBARS.NEAR"></span> m of you (not a boss: its bar is at the top of the screen) shows how much health it has left in a small red bar over its head, with a pale trail showing what your last blow took.</li>
         <li><b>Roll:</b> double-tap <kbd>Shift</kbd> (on a phone, swipe the sword button). For <span data-r="COMBAT.DODGE.TIME"></span> s nothing can touch you, for <span data-r="COMBAT.DODGE.ENERGY"></span> energy, and you can roll again after <span data-r="COMBAT.DODGE.GAP"></span> s. Every creature's attack is marked on the ground before it lands: that's your moment.</li>
         <li><b>Light is a weapon:</b> holding a torch, or close to a lit fire or lantern, your blows carry light. The things of the fog don't like it.</li>
@@ -506,6 +507,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <h3>Poise, cracks and finishers</h3>
       <ul>
         <li>Under a boss's health bar is its <b>poise</b>. Every blow fills it, heavy swings <span data-r="COMBAT2.POISE.HEAVY"></span>&times; as much, and a parry fills it fast. Stop hitting and it ebbs.</li>
+        <li data-feature="bosspoise">A boss is hard to stagger: it has <span data-r="BOSSES.STAGGER.POISE"></span>&times; the poise to break, and when you do crack it, or parry it into a reel, it shakes it off in <span data-r="BOSSES.STAGGER.TIME"></span>&times; the time (the Straw Giant aside).</li>
         <li>Full, the creature <b>cracks</b>: it stands there for <span data-r="COMBAT2.CRACK.TIME"></span> s with a gold ring at its feet. A <b>heavy swing</b> on it then is a <b>finisher</b>: <span data-r="COMBAT2.CRACK.FINISH"></span>&times; damage.</li>
         <li>Small creatures crack too. A boss doesn't crack while it's already open (the Keeper on its knees, the Ram dazed, the Mother fallen).</li>
       </ul>
@@ -1026,6 +1028,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="bosspoise"><b>The bosses are harder to stagger:</b> it takes twice as much to crack a boss's poise, and a crack or a parried reel wears off sooner.</li>
+        <li data-feature="mobspeed"><b>The creatures are faster:</b> the Stilled stalk, the Crawler hunts, the Leaning are blown and the Frozen walk quicker than before.</li>
         <li data-feature="forage"><b>Glowcaps glow:</b> the little blue mushrooms that come up at night now shine with a soft blue light you can see through the fog, so you can find them in the dark.</li>
         <li data-feature="bossspeed"><b>The bosses are faster:</b> they stride, drift and charge after you quicker than before (the Straw Giant is left as it was).</li>
         <li data-feature="combat2"><b>The guard no longer sticks:</b> holding the guard (right click) and swinging (left click) at the same time, then letting one go first, could leave your guard (or a heavy wind-up) stuck up. Each button now lets go properly.</li>

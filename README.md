@@ -157,7 +157,7 @@ left in a sack where you fell, until someone picks it up.
   or roll), now and then grabbing to knock you down. The Crawler, the Hung and the Leaning
   fight the same way. With `mobbars` (on), a small health bar shows over any creature near
   you (bosses keep their bar at the top of the screen). They all take many blows (`toughmobs`,
-  on), and one left unhit a few seconds mends itself.
+  on), and one left unhit a few seconds mends itself; they also move faster (`mobspeed`, on).
 - **Stone lanterns** push the fog back while they burn lamp oil (pressed from
   seeds). When they run dry, the fog slowly takes the ground back.
 - **Tides, bugs and the journal (J).** Every morning the sea washes things up.
@@ -278,7 +278,7 @@ red one (roll: double-tap **Shift**). Blows crack a creature's poise for a heavy
 Glow from fighting well powers a lantern burst (**L**). The bosses fight harder with it, and
 (`bossrhythm`) take longer between attacks but aim where you're going, and only a roll timed close
 to the blow gets you through. They also have twice their health (`toughbosses`, on)
-and hit half as hard again (`bosshits`, on), and move faster (`bossspeed`, on); so do the other creatures (`mobhits`, on).
+and hit half as hard again (`bosshits`, on), move faster (`bossspeed`, on) and are harder to stagger (`bosspoise`, on); so do the other creatures (`mobhits`, on).
 
 The sea is swimmable (`swim`, on): past the shallows you swim instead of being stopped, hold **Z**
 (the Dive button on phones) to dive and **Space** to come up. Under water your breath runs down,

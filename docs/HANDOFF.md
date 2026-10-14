@@ -1480,6 +1480,9 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
   their health from `RULES.COMBAT.TOUGH.HP` (a spawn's own `opts.hp` still wins; needs `combat`).
   `hit()` stamps `mob.hitAt`; `Mobs.mend(mob, dt)`, run each tick, heals `TOUGH.MEND.RATE`/s once
   it has gone `TOUGH.MEND.AFTER` s unhit. (The Stilled keep their own `STILLED_HP`/`STILLED_MEND`.)
+- (flag `mobspeed`) `pace()` (exported from mobs/index.js) is `RULES.COMBAT.MOB_SPEED`: the Stilled's
+  stalk and creep, the Crawler's `follow`, the Leaning's gust and the Frozen's walk are multiplied by
+  it. (The Hung only hangs and drops; the Stilled dousing a fire for the quest are left alone.)
 Tests: `tests/server/toughmobs.test.js`.
 
 ## Taking a fire apart (flag `firetake`)
@@ -1526,6 +1529,12 @@ Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js` (both flags).
   drift, the Tidewife's wade, the Ram's walk), and the Ram's charge (`CHARGE.SPEED`) too. Wind-ups
   and gaps between attacks are unchanged.
 Tests: the `(bossspeed)` test in `tests/server/bossrhythm.test.js`.
+
+## Bosses harder to stagger (flag `bosspoise`)
+- `stagger(mob)` in mobs/index.js: `RULES.BOSSES.STAGGER` for a boss itself (its kind's def has an
+  `id`; not the practice boss, not the helpers it brings), else null. `poiseMax` is multiplied by
+  `STAGGER.POISE`; `reel()` (a parry, the lantern) and a crack's length by `STAGGER.TIME`.
+Tests: the `(bosspoise)` test in `tests/server/bossrhythm.test.js`.
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.

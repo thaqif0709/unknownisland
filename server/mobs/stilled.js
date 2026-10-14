@@ -88,7 +88,7 @@ module.exports = {
       if (fight && watched && d > K.NEAR) return;   // looked at from further off, it still holds still
       if (!fight && d < S.REACH) { module.exports.onTouch(island, s, best, now); return; }
       const slow = WG.feature('combat') && island.inLight && island.inLight(best) ? RULES.COMBAT.LIGHT_SLOW : 1;   // (P6) light slows them
-      const step = Math.min(d, (watched ? K.CREEP : S.SPEED) * dt * slow), base = Math.atan2(dx, dz);
+      const step = Math.min(d, (watched ? K.CREEP : S.SPEED) * dt * slow * require('./index').pace()), base = Math.atan2(dx, dz);
       for (const off of [0, .6, -.6, 1.2, -1.2]) {   // go round clear patches if it can
         const nx = s.x + Math.sin(base + off) * step, nz = s.z + Math.cos(base + off) * step;
         if (island.fogHere(nx, nz, lights) >= S.FOG_MIN && heightAt(nx, nz) > .2) { s.x = nx; s.z = nz; s.face = base; break; }
