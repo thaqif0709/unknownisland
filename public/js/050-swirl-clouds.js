@@ -242,7 +242,17 @@
   // hidden(x, y, z): is a hill between the camera and that point (three looks along the way).
   const glowLayer = (() => {
     const scene = new THREE.Scene();
-    const hidden = (x, y, z) => { const cp = camera.position; for (const k of [.3, .55, .8]) { const qx = cp.x + (x - cp.x) * k, qz = cp.z + (z - cp.z) * k; if (heightAt(qx, qz) > cp.y + (y - cp.y) * k + .2) return true; } return false; };
+    const hidden = (x, y, z) => {
+      const cp = camera.position;
+      for (const k of [.3, .55, .8]) { const qx = cp.x + (x - cp.x) * k, qz = cp.z + (z - cp.z) * k; if (heightAt(qx, qz) > cp.y + (y - cp.y) * k + .2) return true; }
+      // your own frog in the way (the glow is drawn over everything: it mustn't show through you)
+      if (hero && hero.root && !firstPerson) {
+        const h = hero.root.position, dx = x - cp.x, dy = y - cp.y, dz = z - cp.z, L2 = dx * dx + dy * dy + dz * dz;
+        const t = ((h.x - cp.x) * dx + (h.y + .7 - cp.y) * dy + (h.z - cp.z) * dz) / (L2 || 1);
+        if (t > 0 && t < 1) { const ex = cp.x + dx * t - h.x, ey = cp.y + dy * t - (h.y + .7), ez = cp.z + dz * t - h.z; if (ex * ex + ey * ey * .35 + ez * ez < .5 * .5) return true; }
+      }
+      return false;
+    };
     return { scene, hidden };
   })();
 

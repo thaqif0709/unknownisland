@@ -166,25 +166,31 @@
   const lowTideNow = () => Caves.tideLevel(t) < RULES.FORAGE.LOW_TIDE;
   let forT = 0;
   UI.onFrame(dt => {
-    if ((forT -= dt) > 0) return; forT = .5;
+    if ((forT -= dt) > 0) return; forT = .2;
     const low = lowTideNow(), night = WG.nightFactor(t) > .5;
     for (const o of tideShown) { if (!o.parts) { tideShown.delete(o); continue; } o.parts.full.visible = low && !o.state.picked; o.parts.wet.visible = !low; }
     for (const o of nightShown) {
-      if (!o.parts) { nightShown.delete(o); if (o._halo) { glowLayer.scene.remove(o._halo); o._halo.material.dispose(); o._halo = null; } continue; }
+      if (!o.parts) { nightShown.delete(o); if (o._halo) { glowLayer.scene.remove(o._halo); o._halo = null; } continue; }
       o.parts.full.visible = night && !o.state.picked; o.parts.stub.visible = !o.parts.full.visible;
-      // and they glow: a soft blue halo over the patch, on top of the night's fog (050's glowLayer,
+      // and they glow: a small soft light on each cap, on top of the night's fog (050's glowLayer,
       // like the glowing bugs: 170), when you're near enough and no hill is in the way
-      const gy = groundAt(o.x, o.z) + .12;
-      capHalo(o, o.parts.full.visible && !myCave && Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 40 && !glowLayer.hidden(o.x, gy, o.z), gy);
+      capHalo(o, o.parts.full.visible && !myCave && Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 40 && !glowLayer.hidden(o.x, groundAt(o.x, o.z) + .12, o.z));
     }
   });
-  function capHalo(o, on, y) {
+  let capGlowMat = null;   // (one material for every cap's glow: made the first time, 170's halo texture)
+  function capHalo(o, on) {
+    if (!capGlowMat) capGlowMat = new THREE.SpriteMaterial({ map: haloTex, color: 0x7FE0F0, transparent: true, opacity: .4, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false });
     if (!on) { if (o._halo) o._halo.visible = false; return; }
-    if (!o._halo) {
-      o._halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0x7FE0F0, transparent: true, opacity: .8, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
-      o._halo.scale.set(1.1, 1.1, 1); glowLayer.scene.add(o._halo);
+    if (!o._halo) {   // a small soft glow on each cap itself (not one big light over the patch)
+      o._halo = new THREE.Group(); const at = new THREE.Vector3();
+      o.parts.full.updateWorldMatrix(true, true);   // (its parents too: where the patch really stands)
+      o.parts.full.children.forEach(m => {
+        if (m.material !== forM.glowCap) return;
+        const sp = new THREE.Sprite(capGlowMat); m.getWorldPosition(at); sp.position.copy(at); sp.position.y += .02; sp.scale.set(.3, .3, 1); o._halo.add(sp);   // (subtle: a faint shine on the cap, not a lamp)
+      });
+      glowLayer.scene.add(o._halo);
     }
-    o._halo.visible = true; o._halo.position.set(o.x, y, o.z);
+    o._halo.visible = true;
   }
 
   Object.assign(UI.things, {
