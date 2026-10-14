@@ -224,7 +224,7 @@
     if (!prev || prev.dead || cur.dead || now < quietUntil || state !== 'play') return;
     if (cur.hunger - prev.hunger >= 3) Sound.clip('eat', { vol: .7 });
     else if (cur.thirst - prev.thirst >= 3) Sound.clip('drink', { vol: .7 });
-    else if (cur.bag > prev.bag) Sound.clip('pickup', { vol: .55 });
+    else if (cur.bag > prev.bag) Sound.clip('pickup', { vol: .2 });   // (soft: it happens a lot)
   });
   ['respawned', 'welcome', 'died'].forEach(t => UI.net.on(t, () => { quietUntil = performance.now() + 2500; }));   // (a fresh start isn't a meal)
   // an axe (or anything) into a tree or palm (220 tells us each blow that lands)
