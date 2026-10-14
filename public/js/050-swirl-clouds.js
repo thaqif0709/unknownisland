@@ -237,47 +237,12 @@
   })();
   let flash = 0, nextFlash = 8, tremor = 0, nextTremor = 20;   // lightning; small tremors on Drowning nights
 
-  // Fireflies: soft blinking lights over the grass and among the trees at night. Drawn after the
-  // ink pass (390: their own little scene, on top), so the night's fog and the painted filter don't
-  // swallow them; any a hill stands in front of are left dark (looked at a few times a second), and
-  // none in a cave or under the waves.
-  const fireflies = (() => {
-    // They live in an 80-unit window that follows you (wrapping in world space),
-    // so there are always some nearby without simulating the whole island.
-    const N = 180, WIN = 80, r = mulberry32(555), base = [];
-    for (let i = 0; i < N; i++) base.push({ ox: r() * WIN, oz: r() * WIN, ph: r() * 6.28, sp: .6 + r() * .9, ph2: r() * 6.28, cx: NaN, cz: NaN, h: 0 });
-    const wrap = (v, c) => c + ((((v - c) % WIN) + WIN * 1.5) % WIN) - WIN / 2;
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d'), grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grd.addColorStop(0, 'rgba(255,255,220,1)'); grd.addColorStop(.25, 'rgba(230,245,140,.9)'); grd.addColorStop(1, 'rgba(200,230,90,0)');
-    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 1, map: new THREE.CanvasTexture(c), vertexColors: true,
-      transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
-    pts.frustumCulled = false;
-    const over = new THREE.Scene(); over.add(pts);
-    let seenAt = 0;
-    // is the ground (a hill) between the camera and this one? Three looks along the way.
+  // The glow layer: things that shine at night (170's fireflies and other glowing bugs) are drawn
+  // here, after the ink pass (390), so the night's fog and the painted filter don't swallow them.
+  // hidden(x, y, z): is a hill between the camera and that point (three looks along the way).
+  const glowLayer = (() => {
+    const scene = new THREE.Scene();
     const hidden = (x, y, z) => { const cp = camera.position; for (const k of [.3, .55, .8]) { const qx = cp.x + (x - cp.x) * k, qz = cp.z + (z - cp.z) * k; if (heightAt(qx, qz) > cp.y + (y - cp.y) * k + .2) return true; } return false; };
-    return { pts, base, scene: over, update(elapsed, amount, fx, fz) {
-      pts.visible = amount > .01 && !myCave && !(Cut.on && Cut.under > .5) && camera.position.y > -.3;
-      if (!pts.visible) return;
-      const p = geo.attributes.position.array, col = geo.attributes.color.array, look = elapsed - seenAt > .25;
-      if (look) seenAt = elapsed;
-      base.forEach((f, i) => {
-        const { ph, sp, ph2 } = f, x = wrap(f.ox, fx), z = wrap(f.oz, fz);
-        if (!(Math.abs(x - f.cx) <= .5 && Math.abs(z - f.cz) <= .5)) { f.cx = x; f.cz = z; f.h = heightAt(x, z); f.land = f.h > 1.1 && f.h < 12; }   // (written so the first time counts: cx starts as NaN, and NaN > .5 is false)
-        const h = f.h;
-        p[i * 3] = x + Math.sin(elapsed * .35 * sp + ph) * .9;
-        p[i * 3 + 1] = h + .7 + Math.sin(elapsed * .8 * sp + ph2) * .35;
-        p[i * 3 + 2] = z + Math.cos(elapsed * .3 * sp + ph2) * .9;
-        if (look) { const d = Math.hypot(p[i * 3] - camera.position.x, p[i * 3 + 2] - camera.position.z); f.vis = d > 42 ? 0 : hidden(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]) ? 0 : 1 - Math.max(0, (d - 30) / 12); }
-        const blink = f.land ? Math.pow(Math.max(0, Math.sin(elapsed * 1.7 * sp + ph)), 2) * amount * (f.vis ?? 1) * 1.3 : 0;
-        col[i * 3] = .9 * blink; col[i * 3 + 1] = 1 * blink; col[i * 3 + 2] = .5 * blink;
-      });
-      geo.attributes.position.needsUpdate = true; geo.attributes.color.needsUpdate = true;
-    } };
+    return { scene, hidden };
   })();
 
