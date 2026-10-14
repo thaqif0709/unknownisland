@@ -1464,7 +1464,9 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
 
 ## Taking a fire apart (flag `firetake`)
 - Server `fires.js` `takeFire` (message `takefire`): the builder (`f.builtBy`, now also set on new
-  fires in memory; loaded fires already had it) or an admin; never an `eternal` (village) fire.
+  fires in memory; loaded fires already had it) or an admin, or anyone once it's burnt out (fuel 0);
+  never an `eternal` (village) fire. `crumbleFires` (from time.js) removes a campfire cold for
+  `FIRES.campfire.crumble` s (in memory `f.coldFor`; not hearths, not with a bucket on).
   Removes it like the fog does in lanterns.js (a bucket on it to a sack, `deleteFire`, `unfire`),
   clears any online frog's checkpoint on it, and gives back `FIRES[kind].back`. `fireView` now
   carries `by` (and `eternal`).

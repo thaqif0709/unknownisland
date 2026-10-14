@@ -265,11 +265,12 @@ const COMMANDS = {
   async knock(p) { await this.knock(p); return { until: p.knockedUntil }; },
   // Change a fire: { fire: id, fuel } sets its fuel; { fire: id, remove: true } takes it away
   // (as the fog does when it reclaims a clearing).
-  fire(p, { fire, fuel, remove }) {
+  fire(p, { fire, fuel, remove, coldFor }) {   // (coldFor: seconds it has already been cold, for crumbling: fires.js)
     const f = this.fires.find(x => x.id === fire);
     if (!f) return { error: `no fire ${fire}` };
     if (remove) { this.fires = this.fires.filter(x => x !== f); this.broadcast({ t: 'unfire', id: f.id }); return { removed: true }; }
     if (typeof fuel === 'number') f.fuel = fuel;
+    if (typeof coldFor === 'number') f.coldFor = coldFor;
     return { fuel: f.fuel };
   },
   state(p) {

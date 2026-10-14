@@ -910,8 +910,10 @@
   // Fire types: warmth radius, how fast they burn (1 = one fuel per second), fuel.
   const FIRES = {
     // burn is fuel per real second (scaled to the 20-minute day: a fresh campfire lasts most of a night)
-    // back: what you get back when you take it apart (flag firetake: hold E on a fire you built)
-    campfire: { warm: 5.5, burn: 0.2, start: 110, add: 55, max: 200, back: { stone: 3 } },
+    // back: what you get back when you take it apart (flag firetake: hold E on a fire you built, or
+    // on anyone's once it's burnt out); crumble: seconds a campfire stays cold before it falls apart
+    // by itself (so old ones don't litter the island; a hearth stays: it's somebody's place to wake)
+    campfire: { warm: 5.5, burn: 0.2, start: 110, add: 55, max: 200, back: { stone: 3 }, crumble: 600 },
     hearth: { warm: 8, burn: 0.1, start: 160, add: 70, max: 300, back: { stone: 4, clay: 2 } },
   };
 

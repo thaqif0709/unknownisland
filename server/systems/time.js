@@ -22,6 +22,7 @@ const methods = {
       if (f.pot && f.pot.left > 0) f.pot.left = Math.max(0, f.pot.left - (f.eternal ? sec : Math.min(sec, f.fuel / FIRES[f.kind].burn)));
       if (!f.eternal) f.fuel = Math.max(0, f.fuel - sec * FIRES[f.kind].burn);   // (the village fire never burns down: settlement.js)
     }
+    if (!opts.free && this.crumbleFires) this.crumbleFires(sec);   // (old cold campfires fall apart: fires.js)
     if (!opts.free) for (const l of this.lanterns || []) this.burnLantern(l, sec);
     if (sunrises > 0) {
       this.day += sunrises;

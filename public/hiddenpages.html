@@ -138,7 +138,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td><kbd>Space</kbd></td><td>Jump. Hold to charge a leap: higher and forward<span data-feature="swim">. In deep water: swim up</span></td></tr>
         <tr data-feature="swim"><td><kbd>Z</kbd></td><td>Dive (hold, in deep water; let go and you float back up). On a phone, the Dive button that shows while you swim</td></tr>
         <tr><td><kbd>E</kbd></td><td>Use / pick up / talk to what's in front of you (the prompt at the bottom says what)</td></tr>
-        <tr data-feature="firetake"><td>Hold <kbd>E</kbd> on a fire you built</td><td>Take it apart (its stones come back)</td></tr>
+        <tr data-feature="firetake"><td>Hold <kbd>E</kbd> on a fire you built, or any burnt-out campfire</td><td>Take it apart (its stones come back)</td></tr>
         <tr><td><kbd>1</kbd>&ndash;<kbd>8</kbd></td><td>Hold the item in that slot (press again to put it away; an empty slot is empty hands)</td></tr>
         <tr><td><kbd>Q</kbd> / <kbd>Shift</kbd>+<kbd>Q</kbd></td><td>Next / previous slot, empty ones too</td></tr>
         <tr data-feature="farming"><td>Right click (a shovel in hand) / <kbd>E</kbd> by soil</td><td>Dig a plot / plant the seed you hold, water with the bucket you hold, harvest what's ripe</td></tr>
@@ -412,7 +412,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     </section>
 
     <section id="fires"><h2>Fires</h2>
-      <p>Fires keep you warm at night, keep the fog and the Stilled away, calm your dread, and boil buckets. Feed them wood with <kbd>E</kbd>.<span data-feature="firetake"> Built one in the wrong place? <b>Hold</b> <kbd>E</kbd> on it and you take it apart: a campfire gives back <span data-r="FIRES.campfire.back.stone"></span> stone, a hearth <span data-r="FIRES.hearth.back.stone"></span> stone and <span data-r="FIRES.hearth.back.clay"></span> clay (the wood has burned). Only the frog who built a fire can take it down; a bucket on it is left in a sack, and anyone whose hearth it was wakes on the beach again.</span></p>
+      <p>Fires keep you warm at night, keep the fog and the Stilled away, calm your dread, and boil buckets. Feed them wood with <kbd>E</kbd>.<span data-feature="firetake"> Built one in the wrong place? <b>Hold</b> <kbd>E</kbd> on it and you take it apart: a campfire gives back <span data-r="FIRES.campfire.back.stone"></span> stone, a hearth <span data-r="FIRES.hearth.back.stone"></span> stone and <span data-r="FIRES.hearth.back.clay"></span> clay (the wood has burned). While it burns, only the frog who built it can take it down; once it has burnt out, anyone can clear it away. A bucket on it is left in a sack, and anyone whose hearth it was wakes on the beach again. A campfire left cold for <span data-r="FIRES.campfire.crumble"></span> seconds crumbles away by itself (a hearth stays).</span></p>
       <table id="firetable"><tr><th>Fire</th><th>Warms within</th><th>Starts with</th><th>Each wood adds</th><th>Holds at most</th></tr></table>
       <p class="muted">Times are real minutes of burning. Rain shrinks the warm circle.</p>
       <div data-feature="checkpoints">
@@ -1020,6 +1020,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="firetake"><b>No more campfire litter:</b> a burnt-out campfire can be taken apart by anyone (hold <kbd>E</kbd>; you get its stones), and one left cold for a while crumbles away by itself. A lit fire is still only its builder's to take down, and hearths stay.</li>
         <li><b>A wooden thunk:</b> a wooden sword (or the club, or the spear) landing on a creature now thunks like wood; metal blades still ring.</li>
         <li><b>Explore at night:</b> the dark, the night fog and being alone now only unsettle you, raising dread slowly and only to <span data-r="DREAD.UNEASE"></span>; it takes something real (a Stilled close by, a cave's Dark, the Drowning Moon) to frighten you more.</li>
         <li><b>Fights and picks sound right:</b> every sword swing whooshes, and rings when it lands on a creature; parries clang, ripostes and finishers hit hard; a pickaxe on rock or ore strikes with a real chink; and calling out (C) is a real frog's call. You hear friends' fights nearby too.</li>

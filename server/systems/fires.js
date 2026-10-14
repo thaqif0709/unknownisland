@@ -30,8 +30,8 @@ const methods = {
     return say('The fire flares up.');
   },
 
-  // Taking a fire apart (flag firetake): only the frog who built it (or an admin), never the
-  // village's fire. Its stones come back (FIRES[kind].back), a bucket on it is left in a sack, and
+  // Taking a fire apart (flag firetake): the frog who built it (or an admin), or anyone once it has
+  // burnt out; never the village's fire. Its stones come back (FIRES[kind].back), a bucket on it is left in a sack, and
   // anyone whose hearth it was wakes somewhere else now.
   async takeFire(p, id) {
     const say = msg => this.send(p, { t: 'toast', msg });
@@ -40,7 +40,7 @@ const methods = {
     if (!f || Math.hypot(f.x - p.x, f.z - p.z) - 0.6 > RULES.REACH + REACH_SLACK) return;
     const name = f.kind === 'hearth' ? 'hearth' : 'campfire';
     if (f.eternal) return say('The village fire stays. It never goes out.');
-    if (f.builtBy !== p.id && !isAdmin(p)) return say(`Someone else built this ${name}. Only they can take it apart.`);
+    if (f.builtBy !== p.id && !isAdmin(p) && f.fuel > 0) return say(`Someone else built this ${name}. Only they can take it apart while it burns.`);   // (burnt out: anyone may clear it)
     this.fires = this.fires.filter(x => x !== f);
     if (f.pot) this.sackAt(f.x, f.z, { buckets: [this.potToBucket(f.pot)] });
     this.store.deleteFire(f.id).catch(e => console.error('[island] could not delete fire', e.message));
@@ -51,6 +51,24 @@ const methods = {
     this.fx(p, 'swing');
     this.sendMe(p);
     say(`You take the ${name} apart${Object.keys(back).length ? ` and get back ${costText(back)}` : ''}.`);
+  },
+  // Cold campfires crumble: one burnt out for FIRES.campfire.crumble seconds falls apart by itself
+  // (no stones back), unless a bucket sits on it (time.js calls this as the clock runs).
+  crumbleFires(sec) {
+    const gone = [];
+    for (const f of this.fires) {
+      const k = FIRES[f.kind];
+      if (f.eternal || !k || !k.crumble || f.pot || f.fuel > 0) { f.coldFor = 0; continue; }
+      f.coldFor = (f.coldFor || 0) + sec;
+      if (f.coldFor >= k.crumble) gone.push(f);
+    }
+    if (!gone.length) return;
+    this.fires = this.fires.filter(f => !gone.includes(f));
+    for (const f of gone) {
+      this.store.deleteFire(f.id).catch(e => console.error('[island] could not delete fire', e.message));
+      if (this.players.size) this.broadcast({ t: 'unfire', id: f.id });
+      for (const q of this.players.values()) if (q.checkpoint === f.id) { q.checkpoint = null; this.broadcast({ t: 'checkpoint', id: q.id, fire: null }); }
+    }
   },
 };
 
