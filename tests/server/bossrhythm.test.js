@@ -52,3 +52,15 @@ test('(bossspeed) a boss moves SPEED times as far each step; the practice one as
   assert.ok(Math.abs(step('keeper') - S) < 1e-9, 'faster');
   assert.equal(step('practice'), 1);
 });
+
+test('(bosspoise) a boss has STAGGER.POISE times the poise, and reels and stays cracked STAGGER.TIME as long', () => {
+  const { Mobs } = require('../../server/mobs');
+  const S = WG.RULES.BOSSES.STAGGER, C2 = WG.RULES.COMBAT2, m = new Mobs({ broadcast() {} });
+  const keeper = m.spawn('boss_keeper', 0, 0, { bossId: 'keeper' }), straw = m.spawn('boss_practice', 0, 0, { bossId: 'practice' });
+  const { BOSSES } = require('../../server/bosses');
+  assert.equal(m.poiseMax(keeper), BOSSES.keeper.poise * S.POISE);
+  assert.equal(m.poiseMax(straw), BOSSES.practice.poise || straw.maxHp * C2.POISE.BOSS, 'the practice one as it was');
+  const t0 = Date.now();
+  m.reel(keeper, 1); assert.ok(Math.abs(keeper.reelUntil - t0 - S.TIME * 1000) < 50, 'a shorter reel');
+  m.poise(keeper, 1e6); assert.ok(Math.abs(keeper.crackUntil - t0 - C2.CRACK.TIME * S.TIME * 1000) < 50, 'cracked for less long');
+});

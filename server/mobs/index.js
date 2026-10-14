@@ -30,6 +30,8 @@ const RULES = () => WG.RULES.COMBAT2;
 const tough = kind => (WG.feature('toughmobs') && WG.feature('combat') && WG.RULES.COMBAT.TOUGH.HP[kind]) || null;
 // (flag mobspeed) how much faster the creatures move than their own numbers say
 const pace = () => (WG.feature('mobspeed') ? WG.RULES.COMBAT.MOB_SPEED : 1);
+// (flag bosspoise) a boss itself (not the practice one, nor the parts it brings) is harder to stagger: RULES.BOSSES.STAGGER, or null
+const stagger = mob => (WG.feature('bosspoise') && mob.bossId && mob.bossId !== 'practice' && KINDS[mob.kind] && KINDS[mob.kind].id ? WG.RULES.BOSSES.STAGGER : null);
 const c2 = () => WG.feature('combat2') && WG.feature('combat');   // ("Read the Tide": poise, cracks, reeling; systems/combat2.js)
 
 const KINDS = {};
@@ -90,7 +92,7 @@ class Mobs {
 
   // ---- poise, cracks and reeling ("Read the Tide", flag combat2) ----
   // How much poise a creature has (a boss's own `poise`, else a share of its health).
-  poiseMax(mob) { const def = KINDS[mob.kind], P = RULES().POISE; return def.poise || (mob.maxHp ?? def.hp ?? 10) * (def.id ? P.BOSS : P.MOB); }
+  poiseMax(mob) { const def = KINDS[mob.kind], P = RULES().POISE, S = stagger(mob); return (def.poise || (mob.maxHp ?? def.hp ?? 10) * (def.id ? P.BOSS : P.MOB)) * (S ? S.POISE : 1); }
   cracked(mob) { return (mob.crackUntil || 0) > Date.now(); }
   reeling(mob) { return (mob.reelUntil || 0) > Date.now() || this.cracked(mob); }
   // Poise taken off a creature (a blow, a parry); full, it cracks. Not in a state it's already
@@ -101,12 +103,13 @@ class Mobs {
     mob.poise = (mob.poise || 0) + amount; mob.poiseAt = Date.now();
     if (mob.poise < this.poiseMax(mob)) return;
     mob.poise = this.poiseMax(mob);
-    mob.crackUntil = Date.now() + RULES().CRACK.TIME * 1000;
+    const S = stagger(mob), crack = RULES().CRACK.TIME * (S ? S.TIME : 1);
+    mob.crackUntil = Date.now() + crack * 1000;
     mob.telegraphed = null;
-    this.island.broadcast({ t: 'cfx', k: 'crack', id: mob.id, x: r2(mob.x), z: r2(mob.z), ms: RULES().CRACK.TIME * 1000 });
+    this.island.broadcast({ t: 'cfx', k: 'crack', id: mob.id, x: r2(mob.x), z: r2(mob.z), ms: crack * 1000 });
   }
   // A parry or the lantern: it reels for `s` seconds, its attack lost.
-  reel(mob, s) { mob.reelUntil = Math.max(mob.reelUntil || 0, Date.now() + s * 1000); mob.telegraphed = null; }
+  reel(mob, s) { const S = stagger(mob); if (S) s *= S.TIME; mob.reelUntil = Math.max(mob.reelUntil || 0, Date.now() + s * 1000); mob.telegraphed = null; }
 
   // A warning drawn on the ground before an attack lands: a circle, a line or a cone. `tell`:
   // 'white' (it can be guarded and parried) or 'red' (it can't: roll), flag combat2.

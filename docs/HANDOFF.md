@@ -1530,6 +1530,12 @@ Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js` (both flags).
   and gaps between attacks are unchanged.
 Tests: the `(bossspeed)` test in `tests/server/bossrhythm.test.js`.
 
+## Bosses harder to stagger (flag `bosspoise`)
+- `stagger(mob)` in mobs/index.js: `RULES.BOSSES.STAGGER` for a boss itself (its kind's def has an
+  `id`; not the practice boss, not the helpers it brings), else null. `poiseMax` is multiplied by
+  `STAGGER.POISE`; `reel()` (a parry, the lantern) and a crack's length by `STAGGER.TIME`.
+Tests: the `(bosspoise)` test in `tests/server/bossrhythm.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server
