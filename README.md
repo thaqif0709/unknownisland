@@ -274,7 +274,9 @@ Fighting is "Read the Tide" (`combat2`, on, with `combat`): creatures flash a wh
 (guard it with the right mouse button or **X**, a sword, spear or club in hand (`weaponguard`), or
 parry it by guarding at the last moment) or a
 red one (roll: double-tap **Shift**). Blows crack a creature's poise for a heavy finisher, and
-Glow from fighting well powers a lantern burst (**L**). The bosses fight harder with it.
+Glow from fighting well powers a lantern burst (**L**). The bosses fight harder with it, and
+(`bossrhythm`) take longer between attacks but aim where you're going, and only a roll timed close
+to the blow gets you through.
 
 The sea is swimmable (`swim`, on): past the shallows you swim instead of being stopped, hold **Z**
 (the Dive button on phones) to dive and **Space** to come up. Under water your breath runs down,

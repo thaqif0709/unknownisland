@@ -49,6 +49,16 @@ const methods = {
   // For a boss's states: its record, the frog to go for, and a step that stays in its arena.
   bossOf(mob) { return mob.bossId && this.bossState ? this.bossState.get(mob.bossId) : null; },
   bossArena() { return B().ARENA; },
+  // (flag bossrhythm) the wait between attacks, stretched; and where to aim at p: ahead of them by
+  // the way they're moving (p.bossV, kept by onTick) over the warning's ms
+  bossGap(g) { return WG.feature('bossrhythm') ? g * B().RHYTHM.GAP : g; },
+  bossAim(p, ms) {
+    const R = B().RHYTHM, v = p.bossV;
+    if (!WG.feature('bossrhythm') || !v) return { x: p.x, z: p.z };
+    let dx = v.x * ms / 1000 * R.LEAD, dz = v.z * ms / 1000 * R.LEAD;
+    const d = Math.hypot(dx, dz); if (d > R.LEAD_MAX) { dx *= R.LEAD_MAX / d; dz *= R.LEAD_MAX / d; }
+    return { x: Math.round((p.x + dx) * 100) / 100, z: Math.round((p.z + dz) * 100) / 100 };
+  },
   bossTarget(b, players) {
     let best = null, bd = B().ARENA;
     for (const p of players) {
@@ -210,7 +220,13 @@ function onTick() {
     if (b.state !== 'fighting' || !b.mob || b.mob.gone) continue;
     if (def.leaves && !b.forced && !rest && def.leaves(this, b)) { this.bossWipe(b, def.leaveSay); continue; }   // (a dormant one fights to the end)   // its time is over (the tide turns...; not one an admin called)
     const mob = b.mob, inArena = [...this.players.values()].filter(p => !p.dead && !p.under && Math.hypot(p.x - b.x, p.z - b.z) < A);
-    for (const p of inArena) b.present.add(p.id);
+    for (const p of inArena) {
+      b.present.add(p.id);
+      // (bossrhythm) how each frog in the arena is moving, smoothed: for aiming ahead of them
+      if (p.bossP) { const dt = Math.max(.02, (now - p.bossP.t) / 1000), k = Math.min(1, dt * 4), v = p.bossV || { x: 0, z: 0 };
+        p.bossV = { x: v.x + ((p.x - p.bossP.x) / dt - v.x) * k, z: v.z + ((p.z - p.bossP.z) / dt - v.z) * k }; }
+      p.bossP = { x: p.x, z: p.z, t: now };
+    }
     // more frogs: more of it
     if (inArena.length > b.frogs) {
       const more = (inArena.length - b.frogs) * B().PER_FROG * def.hp;

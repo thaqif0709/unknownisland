@@ -96,12 +96,13 @@ module.exports = {
       const a = Math.atan2(prey.x - mob.x, prey.z - mob.z), d = Math.hypot(prey.x - mob.x, prey.z - mob.z), ph = mob.phase ? 1 : 0;
       mob.face = a;
       if (d > 3) island.bossStep(b, mob, a, Math.min(d - 3, STRIDE[ph] * dt));
-      if (mob.t < GAP[ph]) return;
+      if (mob.t < island.bossGap(GAP[ph])) return;
       if (d < SWEEP.R - .5) {
         island.mobs.telegraph(mob, { shape: 'cone', x: mob.x, z: mob.z, a, r: SWEEP.R, w: SWEEP.W, ms: SWEEP.MS[ph], tell: 'white' });
         return 'sweep';
       }
-      island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: STOMP.MS[ph], tell: 'red' });
+      const at = island.bossAim(prey, STOMP.MS[ph]);   // (bossrhythm: where you're going)
+      island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: STOMP.R, ms: STOMP.MS[ph], tell: 'red' });
       mob.stamps = ph ? 2 : 1;   // full height: two stamps, the second where you've gone
       return 'stamp';
     },
@@ -116,7 +117,7 @@ module.exports = {
       mob.telegraphed = null;
       if (--mob.stamps > 0) {   // the other foot, where you are now
         const b = island.bossOf(mob), prey = b && island.bossTarget(b, [...island.players.values()].filter(p => !p.dead));
-        if (prey) { mob.face = Math.atan2(prey.x - mob.x, prey.z - mob.z); island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: 750, tell: 'red' }); mob.t = (STOMP.MS[1] - 750) / 1000; return; }
+        if (prey) { const at = island.bossAim(prey, 750); mob.face = Math.atan2(at.x - mob.x, at.z - mob.z); island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: STOMP.R, ms: 750, tell: 'red' }); mob.t = (STOMP.MS[1] - 750) / 1000; return; }
       }
       return 'stride';
     },
@@ -129,7 +130,7 @@ module.exports = {
       mob.telegraphed = null;
       if (mob.phase) {   // full height: the sweep carries on into a stamp where you are
         const b = island.bossOf(mob), prey = b && island.bossTarget(b, [...island.players.values()].filter(p => !p.dead));
-        if (prey) { island.mobs.telegraph(mob, { shape: 'circle', x: prey.x, z: prey.z, r: STOMP.R, ms: STOMP.MS[1], tell: 'red' }); mob.stamps = 1; return 'stamp'; }
+        if (prey) { const at = island.bossAim(prey, STOMP.MS[1]); island.mobs.telegraph(mob, { shape: 'circle', x: at.x, z: at.z, r: STOMP.R, ms: STOMP.MS[1], tell: 'red' }); mob.stamps = 1; return 'stamp'; }
       }
       return 'stride';
     },

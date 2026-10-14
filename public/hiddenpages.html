@@ -548,6 +548,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Everyone within <span data-r="BOSSES.ARENA"></span> m</b> takes part. Each extra frog makes it tougher (<span data-r="BOSSES.PER_FROG"></span>&times; its health more each), so bring friends, but not just for the numbers.</li>
         <li>A bar at the top shows its health. The notches are where it changes: each boss fights harder as it weakens.</li>
         <li>Every blow is marked on the ground before it lands (<span data-feature="combat">roll out of it, or </span>step out of it).<span data-feature="combat2"> White marks can be parried, red ones only rolled through (see <a href="#fighting">Fighting</a>). Bosses come in combinations now: one blow straight after another, and the second aimed where you went.</span> Its heaviest shake the ground.<span data-feature="combat"> While it's attacking, your hits don't push it back: it holds its ground until the blow has landed.</span></li>
+        <li data-feature="bossrhythm"><b>A boss takes its time</b> (<span data-r="BOSSES.RHYTHM.GAP"></span>&times; as long between attacks), <b>but aims where you're going:</b> keep running the same way and its mark lands ahead of you. Change direction instead. <b>Roll late:</b> a roll only gets you through a boss's blow if you start it within <span data-r="BOSSES.RHYTHM.DODGE"></span> s of the blow landing; roll too early and it still hits.</li>
         <li><b>If nobody is left standing</b> for <span data-r="BOSSES.WIPE"></span> s, it leaves, whole again, and comes back at its next time.</li>
         <li><b>Beaten:</b> everyone who fought it keeps a trophy (for the journal, and for a cloak patch). The way to the next region opens at dawn, and its stone falls quiet.</li>
         <li>Missed it? An <b>echo</b> stays where it fell. Press <kbd>E</kbd> beside it to earn the same trophy.</li>
@@ -1020,6 +1021,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="bossrhythm"><b>Bosses take their time, and hit truer:</b> they wait longer between attacks, but the blows aimed at you land where you're going, not where you were, and a roll only saves you from a boss if you start it just before the blow lands.</li>
         <li><b>The wreck holds:</b> the Tidewife's hull is solid all the way round now (there was a gap you could walk through), and footsteps in grass are a soft whisper.</li>
         <li><b>Up on the roofs:</b> the village's buildings, the projects and the Tidewife's wreck are only as tall as they look now: glide over them, and jump or glide down onto their roofs and her hull. Also: softer footsteps.</li>
         <li><b>The island sounds alive:</b> footsteps that change with the ground (sand, grass, stone, wooden decks), a crackle from the nearest fire, the chop of an axe into a tree, and little sounds when you eat, drink or pick something up.</li>

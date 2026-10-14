@@ -1485,6 +1485,16 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
   The fire's prompt adds "hold E to take it apart" (230-actions.js).
 Tests: `tests/server/firetake.test.js`.
 
+## Bosses' rhythm (flag `bossrhythm`)
+- `RULES.BOSSES.RHYTHM`: `GAP` stretches every boss's wait between attacks (`island.bossGap(g)`,
+  used where each boss file checked `GAP[...]`); its targeted blows (the Keeper's stomps, the
+  Mother's drops, the Tidewife's wreck, the Ram's charge) are aimed by `island.bossAim(p, ms)`:
+  ahead of the frog by `LEAD` of how it's moving over the warning (`p.bossV`, smoothed in the boss
+  system's tick for frogs in the arena), at most `LEAD_MAX` m; and in `combatGuard` a roll only
+  dodges a boss's blow (`mob.bossId`) if it started within `DODGE` (+ `COMBAT.LAG`) s of the blow.
+  The practice boss is left as it was.
+Tests: `tests/server/bossrhythm.test.js` (on the functions themselves).
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

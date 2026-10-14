@@ -1,0 +1,30 @@
+// Bosses' rhythm (flag bossrhythm): longer waits between attacks, blows aimed where you're going,
+// and a roll that only saves you from a boss's blow when it's timed close to it. Checked on the
+// systems' own functions (the roll's window is a tenth of a second: too fine to time over the wire).
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const WG = require('../../server/shared/world-gen');
+const bosses = require('../../server/systems/bosses').methods;
+const combat = require('../../server/systems/combat').methods;
+const R = WG.RULES.BOSSES.RHYTHM, LAG = WG.RULES.COMBAT.LAG;
+
+test('the wait between attacks is stretched', () => {
+  assert.equal(bosses.bossGap(2), 2 * R.GAP);
+});
+
+test('a blow is aimed ahead of a moving frog, not too far, and right at a still one', () => {
+  assert.deepEqual(bosses.bossAim({ x: 10, z: 5, bossV: { x: 2, z: 0 } }, 1000), { x: 10 + 2 * R.LEAD, z: 5 });
+  const far = bosses.bossAim({ x: 0, z: 0, bossV: { x: 0, z: 40 } }, 1000);
+  assert.ok(Math.abs(far.z - R.LEAD_MAX) < .01, `at most LEAD_MAX ahead (${far.z})`);
+  assert.deepEqual(bosses.bossAim({ x: 3, z: 4 }, 1000), { x: 3, z: 4 });
+});
+
+test('against a boss, only a roll started just before the blow saves you', () => {
+  const island = Object.assign(Object.create(null), combat, { send() {}, goDown() {} });
+  const now = Date.now(), boss = { bossId: 'tidewife' }, beast = { kind: 'crawler' };
+  const frog = since => ({ health: 100, lastDodgeAt: now - since, dodgeUntil: now - since + (WG.RULES.COMBAT.DODGE.TIME + LAG) * 1000 });
+  const early = (R.DODGE + LAG) * 1000 + 60;   // still rolling, but started too soon
+  assert.equal(island.combatGuard(frog(early), 20, { mob: boss }), null, 'rolled too early: the boss’s blow lands');
+  assert.equal(island.combatGuard(frog(80), 20, { mob: boss }), 'dodged', 'rolled just before it: clear');
+  assert.equal(island.combatGuard(frog(early), 20, { mob: beast }), 'dodged', 'other creatures: the whole roll still counts');
+});
