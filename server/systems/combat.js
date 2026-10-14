@@ -168,6 +168,7 @@ const methods = {
   // with `mob` (the creature whose telegraphed blow it is) and flag combat2 also 'perfect', 'parried' or 'blocked'.
   damagePlayer(p, amount, { knock = false, mob = null } = {}) {
     if (mob && mob.bossId && mob.bossId !== 'practice' && WG.feature('bosshits')) amount *= WG.RULES.BOSSES.HIT;   // (a boss hits harder)
+    else if (mob && !mob.bossId && mob.kind !== 'dummy' && WG.feature('mobhits')) amount *= WG.RULES.COMBAT.MOB_HIT;   // (and so do the creatures)
     const g = this.combatGuard(p, amount, { mob });
     if (g) return g;
     if (knock) { this.knock(p); return 'knocked'; }
