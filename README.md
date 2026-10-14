@@ -278,7 +278,7 @@ red one (roll: double-tap **Shift**). Blows crack a creature's poise for a heavy
 Glow from fighting well powers a lantern burst (**L**). The bosses fight harder with it, and
 (`bossrhythm`) take longer between attacks but aim where you're going, and only a roll timed close
 to the blow gets you through. They also have twice their health (`toughbosses`, on)
-and hit half as hard again (`bosshits`, on); so do the other creatures (`mobhits`, on).
+and hit half as hard again (`bosshits`, on), and move faster (`bossspeed`, on); so do the other creatures (`mobhits`, on).
 
 The sea is swimmable (`swim`, on): past the shallows you swim instead of being stopped, hold **Z**
 (the Dive button on phones) to dive and **Space** to come up. Under water your breath runs down,

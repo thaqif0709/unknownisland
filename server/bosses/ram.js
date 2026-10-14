@@ -76,7 +76,7 @@ module.exports = {
     charge(mob, island, dt) {
       const c = mob.charge, b = island.bossOf(mob);
       if (!c || !b) return 'stalk';
-      let step = Math.min(c.left, CHARGE.SPEED * dt);
+      let step = Math.min(c.left, CHARGE.SPEED * island.bossPace(mob.bossId) * dt);   // (bossspeed: faster)
       while (step > 0) {
         const s = Math.min(step, .5);
         if (rockAhead(island, mob.x, mob.z, c.a, s)) {

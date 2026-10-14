@@ -1520,6 +1520,13 @@ Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.
   dummy) is multiplied by `RULES.COMBAT.MOB_HIT`.
 Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js` (both flags).
 
+## Faster bosses (flag `bossspeed`)
+- `island.bossPace(id)` (systems/bosses.js): `RULES.BOSSES.SPEED`, or 1 for the practice boss or
+  with the flag off. `bossStep` multiplies every step by it (the Keeper's stride, the Mother's
+  drift, the Tidewife's wade, the Ram's walk), and the Ram's charge (`CHARGE.SPEED`) too. Wind-ups
+  and gaps between attacks are unchanged.
+Tests: the `(bossspeed)` test in `tests/server/bossrhythm.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

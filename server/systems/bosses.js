@@ -70,7 +70,10 @@ const methods = {
     }
     return best;
   },
+  // (flag bossspeed) how much faster a boss moves than its file says (the practice one as it is)
+  bossPace(id) { return WG.feature('bossspeed') && id !== 'practice' ? B().SPEED : 1; },
   bossStep(b, mob, a, step) {
+    step *= this.bossPace(b.id);
     const x = mob.x + Math.sin(a) * step, z = mob.z + Math.cos(a) * step;
     if (Math.hypot(x - b.x, z - b.z) < B().ARENA * .8 && heightAt(x, z) > -.8) { mob.x = x; mob.z = z; }
   },
