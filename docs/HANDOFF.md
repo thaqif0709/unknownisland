@@ -877,7 +877,11 @@ else needs to know.
 Which graphics card the browser draws with: `gpuName` (010, from WEBGL_debug_renderer_info) and
 `gpuSoftware` (SwiftShader, llvmpipe, Microsoft Basic Render...: hardware acceleration off or the card
 blocked, a few frames a second on any computer); the perf line (315) ends with its short name and,
-drawn in software (not under `navigator.webdriver`), a notice says how to turn acceleration back on.
+drawn in software (also caught by a `failIfMajorPerformanceCaveat` context being refused), the
+graphics check (316, `#gpuCheck`; not under `navigator.webdriver` unless `?gpucheck=force`; "Don't show
+this again" in localStorage `unknown-island-gpu-ok`) shows the steps for the browser it detects and
+the settings address to copy. With no WebGL at all, 010 puts a message on the page before the game
+stops. The ink pass's fog thins over the sky as you look up (`up`, 020), so stars show overhead.
 The renderer asks for `powerPreference: 'high-performance'`. The sea's swell is a vertex-shader
 displacement chained onto `seaMat`/`seaInkMat` in 390 (`seaWave`), the rain's fall a vertex shader
 too (050): neither rewrites a buffer each frame any more.

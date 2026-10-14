@@ -101,6 +101,11 @@
           float fPix = fogField(wp);
           fog = max(max(fPix * smoothstep(1.5, 18., d0), fCam * smoothstep(2., 16., d0)), fPix * .35);
         }
+        if (sky) {   // the fog lies on the ground: thick towards the horizon, thinning as you look up, so the stars show overhead (052)
+          vec4 sv = invProj * vec4(uv * 2. - 1., 1., 1.); sv /= sv.w;
+          float up = normalize((camWorld * vec4(sv.xyz, 0.)).xyz).y;
+          fog *= mix(1., .25, smoothstep(.1, .55, up));
+        }
         fog = clamp(fog * (.85 + noise(gl_FragCoord.xy * .015 + time * .06) * .3) * seeFar, 0., 1.);
         float bay = bayer(floor(gl_FragCoord.xy / 2.));
         // ---- ink lines (they blow out wider as dread rises) ----
