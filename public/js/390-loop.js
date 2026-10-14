@@ -91,7 +91,6 @@
     // the haze takes on the sky's colour (lighter), and thins out by day so the blue shows
     mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45 * (1 - nightDark)).multiplyScalar((.6 + sunI * .4) * (1 - .4 * nightDark));
     mist.material.opacity = .85 - sunI * .45;
-    fireflies.update(elapsed, clamp((-sunDir.y + .08) / .25, 0, 1) * (env.rain ? .15 : 1), focusX, focusZ);
     rain.update(elapsed, inGame() && !!env.rain && !(Cut.on && Cut.under > .5) && !stats.indoors, !!env.storm, camera.position.x, camera.position.y, camera.position.z);
     sun.color.copy(sunCol); sun.intensity = (.15 + sunI * .58) * (1 - (.6 - .4 * moonLit) * nightDark);   // (at night: the moon's light, enough to see by, more at full moon)
     hemi.intensity = (.35 + sunI * .2) * (1 - .5 * nightDark);
@@ -473,7 +472,7 @@
     renderer.setRenderTarget(colorRT); renderer.render(scene, camera);
     // (the painted style draws no ink lines, 031: no normal pass, until dread brings the lines back)
     const noLines = inkMat.uniforms.paint.value > .5 && inkMat.uniforms.dread.value <= .3;
-    const overlays = () => { if (fireflies.pts.visible) { renderer.autoClear = false; renderer.render(fireflies.scene, camera); renderer.autoClear = true; } };   // (on top of the ink: 050)
+    const overlays = () => { if (glowLayer.scene.children.length) { renderer.autoClear = false; renderer.render(glowLayer.scene, camera); renderer.autoClear = true; } };   // (on top of the ink: 170's glowing bugs, 050)
     if (lowGfx || noLines) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); overlays(); requestAnimationFrame(tick); return; }
     const bg = scene.background, fog = scene.fog;
     scene.background = null; scene.fog = null; scene.overrideMaterial = normalMat;
@@ -500,6 +499,5 @@
     requestAnimationFrame(tick);
   }
 
-  if (window.__dbg) __dbg.fireflies = () => ({ shown: fireflies.pts.visible, land: fireflies.base.filter(f => f.land).length, seen: fireflies.base.filter(f => f.land && f.vis > 0).length });   // debug only
   boot();
   tick();

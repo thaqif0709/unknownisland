@@ -7,6 +7,20 @@
     rain_beetle: soft(0x3F5F6A), shroomCap: new THREE.MeshBasicMaterial({ color: 0x9FE3C8 }), shroomStem: new THREE.MeshBasicMaterial({ color: 0xE9F1DA }),
     lanternFish: soft(0x3E4A5A), lure: new THREE.MeshBasicMaterial({ color: 0xF3D27A }) };
   const GLOW_BUGS = new Set(['firefly', 'moon_moth', 'glow_mushroom', 'lantern_fish']);
+  // The glowing ones shine: a soft halo round each, drawn on top of the night's fog (050's glowLayer,
+  // after the ink pass; hidden behind hills and in caves), the
+  // firefly's pulsing as it blinks, and a firefly lights the grass under it a little (a small light,
+  // in the light budget with the fires: 390).
+  const GLOW = { firefly: [0xE8F27A, 1.9], moon_moth: [0xEDE6FF, 1], glow_mushroom: [0x9FE3C8, 1.1], lantern_fish: [0xF3D27A, 1.1] };
+  const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,255,255,.75)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  function addGlow(b) {
+    const [col, size] = GLOW[b.key] || [0xFFFFFF, .8];
+    b.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
+    b.halo.scale.set(size, size, 1); b.haloSize = size; glowLayer.scene.add(b.halo);
+    if (b.key === 'firefly') { b.light = new THREE.PointLight(col, 0, 4.5, 1.8); b.mesh.add(b.light); }
+  }
   function makeBug(key) {
     const g = new THREE.Group(), add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
     if (key === 'firefly') { add(new THREE.SphereGeometry(.07, 8, 6), bugMats.firefly, 0, 0, 0); add(new THREE.SphereGeometry(.05, 6, 4), bugMats.bark_beetle, 0, .02, .06); }
@@ -33,9 +47,11 @@
     for (const [id, key, x, z] of list) {
       seen.add(id);
       if (!bugs.has(id)) { const mesh = makeBug(key); scene.add(mesh); if (GLOW_BUGS.has(key)) noInk.add(mesh);
-        bugs.set(id, { id, key, x, z, type: 'bug', r: .3, mesh, state: {}, ph: Math.random() * 6.28 }); }
+        const b = { id, key, x, z, type: 'bug', r: .3, mesh, state: {}, ph: Math.random() * 6.28 };
+        if (GLOW_BUGS.has(key)) addGlow(b);
+        bugs.set(id, b); }
     }
-    for (const [id, b] of bugs) if (!seen.has(id)) { scene.remove(b.mesh); noInk.delete(b.mesh); bugs.delete(id); }
+    for (const [id, b] of bugs) if (!seen.has(id)) { scene.remove(b.mesh); noInk.delete(b.mesh); if (b.halo) { glowLayer.scene.remove(b.halo); b.halo.material.dispose(); } bugs.delete(id); }
   }
   function animateBugs(elapsed) {
     bugs.forEach(b => {
@@ -51,7 +67,15 @@
       else { x += Math.sin(e * .25) * .5; z += Math.cos(e * .2) * .5; y += .05; }
       b.mesh.position.set(x, y, z); if (b.key !== 'glow_mushroom') b.mesh.rotation.y = e * .5;
       b.cx = x; b.cz = z;   // where it actually is, for catching
+      if (b.halo) {
+        const pulse = b.key === 'firefly' ? .35 + .65 * Math.pow(Math.max(0, Math.sin(e * 2.1)), 2) : .8 + .2 * Math.sin(e * 1.3);
+        const look = (b.seenAt == null || elapsed - b.seenAt > .25); if (look) { b.seenAt = elapsed; b.seen = !myCave && !(Cut.on && Cut.under > .5) && !glowLayer.hidden(x, y, z); }
+        b.halo.visible = b.seen; b.halo.position.set(x, y + (b.key === 'glow_mushroom' ? .15 : 0), z);
+        b.halo.material.opacity = pulse; const s = b.haloSize * (.85 + .3 * pulse); b.halo.scale.set(s, s, 1);
+        if (b.light) b.light.intensity = 1.3 * pulse;
+      }
       if (b.mesh.userData['wing-1']) { const f = Math.sin(e * 14) * .6; b.mesh.userData['wing-1'].rotation.y = f; b.mesh.userData.wing1.rotation.y = -f; }
     });
   }
 
+  setTimeout(() => { if (window.__dbg) __dbg.glowBugs = () => [...bugs.values()].filter(b => b.halo).map(b => ({ key: b.key, seen: !!b.seen, vis: b.halo.visible, x: b.cx, z: b.cz })); });   // debug only
