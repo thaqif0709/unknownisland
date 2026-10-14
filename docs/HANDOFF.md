@@ -29,7 +29,9 @@ colour identifies the player (`CLOAKS`). Feet sit at y=0 and everything stands o
 
 Sky: east is +x and north is -z. The sun rises in the east, passes slightly
 south (`SUN_TILT`) and sets in the west; the moon is opposite. Shadows follow
-whichever is up. Also: varied swirl clouds, a mist band around the horizon,
+whichever is up. Dawn and dusk (051) blend a golden-hour palette
+(`goldLow/Mid/Top`, clouds `goldLit/goldShade`) within 0.1 of a day of
+sunrise/sunset; the moon by day is drawn additive and pale (390, `dayMoon`). Also: varied swirl clouds, a mist band around the horizon,
 fireflies at night, inked smoke puffs over fires, curling wave crests off the
 shore, and per-id shape variation for trees (round/tall/wide/forked, pine
 tiers), bushes and lumpy stones. Settings has a Graphics option (Auto/High/Low;

@@ -83,7 +83,7 @@
           if (sunVis > .01 && rays > .01) {
             vec2 dl = (sunUv - uv) / 20., su = uv; float acc = 0., w = 1.;
             for (int k = 0; k < 20; k++) { su += dl; acc += step(far * .98, lin(su)) * w; w *= .93; }
-            col += rayCol * acc / 20. * rays * sunVis * 1.2;
+            col += rayCol * acc / 20. * rays * sunVis * .8;
             col += rayCol * smoothstep(.55, .0, length((uv - sunUv) * vec2(res.x / res.y, 1.))) * .14 * rays * sunVis;
           }
           // ---- the grade: a little richer, cool in the shadows, warm in the lights ----

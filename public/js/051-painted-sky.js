@@ -75,7 +75,8 @@
     dome.renderOrder = -10; dome.frustumCulled = false; dome.visible = false;
     scene.add(dome); noInk.add(dome);
 
-    const hsl = {}, warm = new THREE.Color(0xFFD6A8), white = new THREE.Color(1, 1, 1), tmp = new THREE.Color(), goldLow = new THREE.Color(0xFFC58C), goldMid = new THREE.Color(0x8F8CC0);
+    const hsl = {}, warm = new THREE.Color(0xFFD6A8), white = new THREE.Color(1, 1, 1), tmp = new THREE.Color(), goldLow = new THREE.Color(0xFF9E62), goldMid = new THREE.Color(0xE49BB2), goldTop = new THREE.Color(0x4A5FA6),
+      goldLit = new THREE.Color(0xFFBE8E), goldShade = new THREE.Color(0x8A76AE);   // (sunrise and sunset: orange horizon, rose above it, deep blue overhead; peach clouds, lavender shade)
     UI.onFrame(() => {
       const on = paintOn();
       dome.visible = on;
@@ -86,9 +87,11 @@
       skyCol.getHSL(hsl);
       U.mid.value.setHSL(hsl.h, Math.min(1, hsl.s * 1.3), hsl.l * .86);
       U.top.value.setHSL(hsl.h + .015, Math.min(1, hsl.s * 1.45), hsl.l * .5);
-      const gold = clamp(1 - Math.min(Math.abs(t - .27), Math.abs(t - .73)) / .06, 0, 1) * (sunDir.y > -.1 ? 1 : 0);
-      U.low.value.copy(skyCol).lerp(sunCol, .55).lerp(white, .12).lerp(goldLow, gold * .55);   // (sunrise and sunset: a peach horizon)
-      U.mid.value.lerp(goldMid, gold * .25);
+      // the golden hours: about a quarter of the day either side of sunrise and sunset, strongest as the sun touches the sea
+      const gold = Math.pow(clamp(1 - Math.min(Math.abs(t - .27), Math.abs(t - .73)) / .1, 0, 1), 1.3) * (sunDir.y > -.12 ? 1 : 0);
+      U.low.value.copy(skyCol).lerp(sunCol, .5).lerp(white, .08 * (1 - gold)).lerp(goldLow, gold * .85);
+      U.mid.value.lerp(goldMid, gold * .55);
+      U.top.value.lerp(goldTop, gold * .45);
       // night: a deep, dark sky for the stars (052), darkest overhead
       const nightK = clamp((-sunDir.y + .06) / .22, 0, 1);
       U.top.value.multiplyScalar(1 - .7 * nightK); U.mid.value.multiplyScalar(1 - .55 * nightK); U.low.value.multiplyScalar(1 - .3 * nightK);
@@ -99,13 +102,14 @@
       sunDisc.visible = false; sunRays.visible = false;   // (the sun is the dome's own glow)
       // clouds warm at sunrise and sunset, grey-blue at night
       tmp.copy(white).lerp(warm, gold * .7).multiplyScalar(.5 + sunI * .5);
+      const goldK = gold * (1 - nightK);
       if (sunI < .3) tmp.lerp(U.mid.value, (.3 - sunI) * 1.2);
       clouds.forEach(c => c.material.color.copy(tmp));
       // the dome's cloud layer: the cards' colour, shaded towards the sky's above; heavier in rain,
       // and shown whenever the cards would be (caves, under water and cutscenes hide them)
       const wet = env.storm ? 1 : env.rain ? .7 : env.fogStorm ? .4 : 0;
-      U.cLit.value.copy(tmp).lerp(U.mid.value, wet * .35);
-      U.cShade.value.copy(tmp).multiplyScalar(.78).lerp(U.mid.value, .35 + wet * .2);
+      U.cLit.value.copy(tmp).lerp(U.mid.value, wet * .35).lerp(goldLit, goldK * .8);
+      U.cShade.value.copy(tmp).multiplyScalar(.78).lerp(U.mid.value, .35 + wet * .2).lerp(goldShade, goldK * .7);
       U.cCover.value = CLOUDS.COVER - (CLOUDS.COVER - CLOUDS.RAIN_COVER) * wet;
       U.cOff.value.set((camera.position.x + elapsed * CLOUDS.WIND[0] * CLOUDS.SCALE) / CLOUDS.SCALE, (camera.position.z + elapsed * CLOUDS.WIND[1] * CLOUDS.SCALE) / CLOUDS.SCALE);
       U.cAmt.value = clouds.some(c => c.visible) ? Math.max(wet, 1 - nightK) : 0;   // (a clear night has no cloud: the stars; rain keeps it overcast)

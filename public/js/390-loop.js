@@ -75,7 +75,10 @@
     }
     const moonLit = 1 - Math.abs(((env.phase || 0) % 8) - 4) / 4;   // 1 full, 0 new
     sunGlow.material.opacity = .85 * sunUp * clear; sunRays.material.opacity = .45 * sunUp * clear;
-    moonGlow.material.opacity = (.25 + .75 * moonLit) * moonUp * clear;
+    // by day the moon is pale: only its lit part shows against the blue (the dark side lets the sky through), no glow
+    const dayMoon = clamp((sunDir.y + .05) / .25, 0, 1);
+    moonGlow.material.opacity = (.25 + .75 * moonLit) * moonUp * clear * (1 - dayMoon);
+    moonDisc.material.blending = dayMoon > .05 ? THREE.AdditiveBlending : THREE.NormalBlending; moonDisc.material.opacity = 1 - .45 * dayMoon;
     sunRays.material.rotation = elapsed * .03;
     sunGlow.visible = sunRays.visible = sunDisc.visible; moonGlow.visible = moonDisc.visible;
     if (Cut.on && Cut.under > .5) sunDisc.visible = moonDisc.visible = false;
