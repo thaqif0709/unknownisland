@@ -46,6 +46,13 @@
   window.addEventListener('keyup', e => { if (e.code === prefs.binds.guard) { guardKey = false; setGuard(); } });
   stage.addEventListener('pointerdown', e => { if (e.button === 2 && e.pointerType === 'mouse' && pointerLocked() && c2On() && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) { guardMouse = true; setGuard(); } });   // (a block in hand: the right click places it, 402-blocks.js)   // (an instrument in hand: the right click plays its other sound, 400-music.js)
   window.addEventListener('pointerup', e => { if (e.button === 2) { guardMouse = false; setGuard(); } });
+  // (with the other button already down, a browser sends no pointerdown/up for this one, only a
+  // pointermove: so a right click pressed or let go mid-swing is caught here, and the guard can't stick)
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (guardMouse && !(e.buttons & 2)) { guardMouse = false; setGuard(); }
+    else if (!guardMouse && e.button === 2 && (e.buttons & 2) && pointerLocked() && c2On() && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) { guardMouse = true; setGuard(); }
+  });
   stage.addEventListener('contextmenu', e => { if (c2On() && state === 'play') e.preventDefault(); });
   window.addEventListener('blur', () => { guardKey = guardMouse = guardPad = false; setGuard(); });
   function lanternBurst() {
