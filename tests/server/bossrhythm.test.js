@@ -28,3 +28,10 @@ test('against a boss, only a roll started just before the blow saves you', () =>
   assert.equal(island.combatGuard(frog(80), 20, { mob: boss }), 'dodged', 'rolled just before it: clear');
   assert.equal(island.combatGuard(frog(early), 20, { mob: beast }), 'dodged', 'other creatures: the whole roll still counts');
 });
+
+test('(toughbosses) a boss has TOUGH times its own health; the practice one as it is', () => {
+  const island = Object.assign(Object.create(null), bosses, { bossState: new Map(), bossesReady() {}, bossSave() {}, bossTell() {}, store: null });
+  const { BOSSES } = require('../../server/bosses');
+  assert.equal(island.bossCall('tidewife', {}).maxHp, BOSSES.tidewife.hp * WG.RULES.BOSSES.TOUGH);
+  assert.equal(island.bossCall('practice', {}).maxHp, BOSSES.practice.hp);
+});
