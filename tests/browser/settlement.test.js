@@ -60,6 +60,11 @@ test('drawn for its stage, rebuilt as it grows; the map marks it once you have b
   await page.waitForFunction(n => window.__dbg.village().seats === n, S.SEATS.camp, { timeout: 5000 });
   await test_('village', { stage: 'home' });
   await page.waitForFunction(n => window.__dbg.village().seats === n && window.__dbg.village().blockers > 8, S.SEATS.settlement, { timeout: 5000 });
+  // its buildings stand as high as they're built (381): glide over them, land on top
+  const st = await page.evaluate(() => window.__dbg.solidTops());
+  const tall = st.tops.filter(t => t != null && t > .5 && t < 12);
+  assert.ok(tall.length > 8, `the village's blockers have heights (${JSON.stringify(st.tops.slice(0, 12))})`);
+  assert.ok(st.took.village < 1500, `measured quickly enough (${st.took.village} ms)`);
 });
 
 test('V by a seat sits you on it, facing the fire', async () => {

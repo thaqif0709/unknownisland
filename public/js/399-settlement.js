@@ -21,7 +21,7 @@
   const vLampGlow = new THREE.MeshBasicMaterial({ color: 0xFFC46B });
 
   function villageBuild() {
-    if (village.group) { scene.remove(village.group); village.group = null; }
+    if (village.group) { scene.remove(village.group); village.group = null; UI.solidTops.set('village', null); }
     UI.blockers = UI.blockers.filter(o => !village.blockers.includes(o));
     village.blockers = []; village.seats = []; village.halos = []; village.pools = []; village.lampSpots = []; village.lights = [];
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
@@ -201,7 +201,7 @@
     const dark = villageDark(), now = performance.now();
     for (const L of village.lights) { L.k = villageLevel(); L.on = L.want = dark; L.at = now; L.cols = L.cols || []; L.mats = L.mats || []; }   // (as it should be now: no waiting when it's just been built)
     village.dark = dark;
-    scene.add(g); village.group = g;
+    scene.add(g); village.group = g; UI.solidTops.set('village', g);   // (how high it stands, to glide over and land on: 381)
     UI.blockers.push(...village.blockers);
   }
 
@@ -1625,7 +1625,7 @@
   };
   // ---- end project models ----
   function projBuild() {
-    if (projs.group) { scene.remove(projs.group); projs.group = null; }
+    if (projs.group) { scene.remove(projs.group); projs.group = null; UI.solidTops.set('projects', null); }
     UI.blockers = UI.blockers.filter(o => o.type !== 'project');
     projs.seats = [];
     if (!WG.feature('settlement') || village.stage == null || typeof BK === 'undefined') return;
@@ -1675,7 +1675,7 @@
     for (const L of projs.lights) { L.k = villageLevel(); L.on = L.want = dark; L.at = now; }
     g.traverse(o => { if (o.isMesh && !keep.includes(o)) { o.castShadow = true; o.receiveShadow = true; } });
     bake(g, keep);
-    scene.add(g); projs.group = g;
+    scene.add(g); projs.group = g; UI.solidTops.set('projects', g);
   }
   function projUpdate(m) {
     if (!m || !m.projects) return;

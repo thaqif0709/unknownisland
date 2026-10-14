@@ -93,6 +93,8 @@
     if (seat != null && seat <= y + .08 && seat > f) f = seat;
     const deck = !myCave && UI.walkways ? UI.walkways.at(x, z) : null;   // a canopy walkway in the Wood (113-wood-walkways.js)
     if (deck != null) { const top = deck - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
+    const built = !myCave && UI.solidTops ? UI.solidTops.at(x, z) : null;   // the top of a building, a project, the wreck (381-solid-tops.js)
+    if (built != null) { const top = built - groundAt(x, z); if (top <= y + .08 && top > f) f = top; }
     const blk = !myCave && UI.blocks ? UI.blocks.floor(x, z, y) : null;   // the top of a block (402-blocks.js), or a slab you step up onto
     if (blk != null && blk > f) f = blk;
     const dock = dockTop(x, z);   // the Fishing Dock (399-settlement.js): a little step up onto it from the sand

@@ -189,7 +189,7 @@
   // sand on the beach and in the shallows, stone up high (the Stairs, the peaks, the Teeth) and in
   // caves, wood on anything built (a deck, the dock, blocks), grass everywhere else. Yours, and
   // other frogs' near you, quieter further off.
-  const STEP = { VOL: .32, RUN: 1.25, FAR: 18 };
+  const STEP = { VOL: .18, RUN: 1.25, FAR: 18 };   // (subtle: a soft patter under everything else)
   const STONE = new Set(['highland', 'peak', 'stair', 'ash', 'teeth']);
   const groundStep = (x, z, up, cave) => cave ? 'step-stone' : up ? 'step-wood' : (() => {
     const b = WG.biomeAt(x, z, heightAt(x, z)); return b === 'beach' || b === 'sea' ? 'step-sand' : STONE.has(b) ? 'step-stone' : 'step-grass'; })();

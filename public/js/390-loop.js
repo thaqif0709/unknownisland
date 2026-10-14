@@ -227,7 +227,8 @@
           const under = cs.k === 'in';   // in a cave, the things up on the ground aren't in your way
           const push = o => {
             if (o.state.gone || o.type === 'dig' || (UI.things[o.type] && UI.things[o.type].solid === false)) return;
-            const top = o.top != null ? o.top - Math.max(groundAt(nx, nz), -.75) : topOf(o);   // (a blocker with its own top: a height over the sea, e.g. a crate on the dock)
+            const bt = o.type === 'village' || o.type === 'project' || o.type === 'wreck' ? blockerTop(o) : o.top;   // (the village, projects and the wreck: as high as their models stand there, 381)
+            const top = bt != null ? bt - Math.max(groundAt(nx, nz), -.75) : topOf(o);   // (a blocker with its own top: a height over the sea, e.g. a crate on the dock)
             if (hop.y > 0 && hop.y >= top - .05) return;   // high enough (or standing on top): pass over it
             if (o.base != null && hop.y + FROG_H < o.base - Math.max(groundAt(nx, nz), -.75)) return;   // (and wading under the dock, the things on it are over your head)
             // off the ground (jumping, or standing on something) and up among the leaves: they're solid.

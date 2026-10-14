@@ -112,6 +112,8 @@
     UI.blockers = UI.blockers.filter(o => !(d.hull || []).includes(o));
     if (on) d.hull = hullBlockers(d);   // (again each time: asleep and beaten she lies differently)
     if (on) UI.blockers.push(...d.hull);
+    const pose = on ? (d.beatenPose ? 'beaten' : 'asleep') : 'gone';   // (measured again only when she lies differently: it's slow)
+    if (d._topsPose !== pose) { d._topsPose = pose; UI.solidTops.set('wreck:' + (d.id || 'tidewife'), on ? d.mesh.userData.body : null); }   // (her hull's height: glide over, land on her: 381)
   }
   function dormantShow(d) {
     if (!d.debris && typeof BK !== 'undefined') d.debris = debrisAround(d);
@@ -126,7 +128,7 @@
       d.mesh.rotation.y = d.face;
       scene.add(d.mesh);
     }
-    if (d.mesh) { d.mesh.visible = want; if (want) stillPose(d, st === 'beaten'); setSolid(d, want); }
+    if (d.mesh) { d.mesh.visible = want; if (want) stillPose(d, st === 'beaten'); d.beatenPose = st === 'beaten'; setSolid(d, want); }
   }
   UI.net.on('welcome', m => {
     dormant.forEach(d => { if (d.mesh) scene.remove(d.mesh); if (d.debris) scene.remove(d.debris); setSolid(d, false); });
