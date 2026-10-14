@@ -1512,7 +1512,9 @@ Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.
 - `damagePlayer` (systems/combat.js) multiplies a blow by `RULES.BOSSES.HIT` when its `mob` has a
   `bossId` (not the practice boss), before the guard/parry/roll checks. Blows passed without
   `mob` (the Keeper's wrong-stone jolt) are left as they were.
-Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js`.
+- (flag `mobhits`) likewise any other creature's blow (`mob` without `bossId`, not the straw
+  dummy) is multiplied by `RULES.COMBAT.MOB_HIT`.
+Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js` (both flags).
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
