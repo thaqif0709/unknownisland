@@ -44,3 +44,11 @@ test('(bosshits) a boss’s blow lands HIT times as hard; the practice one’s a
   assert.equal(took({ kind: 'crawler' }), 20 * (WG.feature('mobhits') ? WG.RULES.COMBAT.MOB_HIT : 1));
   assert.equal(took({ kind: 'dummy' }), 20, 'the straw dummy as it was');
 });
+
+test('(bossspeed) a boss moves SPEED times as far each step; the practice one as it was', () => {
+  const S = WG.RULES.BOSSES.SPEED;
+  const { x, z } = WG.SPAWN;   // (on land)
+  const step = id => { const mob = { x, z }; bosses.bossStep.call(bosses, { id, x, z }, mob, 0, 1); return mob.z - z; };
+  assert.ok(Math.abs(step('keeper') - S) < 1e-9, 'faster');
+  assert.equal(step('practice'), 1);
+});

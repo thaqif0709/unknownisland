@@ -193,6 +193,7 @@
       toughbosses: true, // the bosses have RULES.BOSSES.TOUGH times their health (systems/bosses.js bossHp; not the practice one)
       bosshits: true,    // the bosses' blows land RULES.BOSSES.HIT times as hard (combat.js damagePlayer; not the practice one)
       mobhits: true,     // the creatures' blows land RULES.COMBAT.MOB_HIT times as hard (combat.js damagePlayer; not the straw dummy)
+      bossspeed: true,   // the bosses move RULES.BOSSES.SPEED times as fast (systems/bosses.js bossPace, bossStep; the Ram's charge; not the practice one)
       firetake: true,    // hold E on a fire you built to take it apart: its stones (and the hearth's clay) back, a bucket on it left in a sack, never the village fire (fires.js takeFire, 141-fire-take.js)
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
@@ -430,6 +431,7 @@
       // are going (LEAD of the way you'd move while the warning lasts, at most LEAD_MAX m); and a roll
       // only saves you from a boss's blow if you started it within DODGE s of the blow landing.
       RHYTHM: { GAP: 1.6, LEAD: .75, LEAD_MAX: 4, DODGE: .25 },
+      SPEED: 1.4,   // (flag bossspeed) bosses move (stride, drift, charge) this many times as fast (not the practice one)
       HIT: 1.5,   // (flag bosshits) a boss's blows land this many times as hard (not the practice one)
       TOUGH: 2,   // (flag toughbosses) each boss has this many times its own health (not the practice one)
       // Dormant bosses (flag settlement, the Landing's quests S0): one lies in the world from the
