@@ -1508,6 +1508,12 @@ Tests: `tests/server/bossrhythm.test.js` (on the functions themselves).
   extra per frog, leaving whole). A fight resumed after a restart keeps its saved health.
 Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.test.js` allows for it.
 
+## Bosses hit harder (flag `bosshits`)
+- `damagePlayer` (systems/combat.js) multiplies a blow by `RULES.BOSSES.HIT` when its `mob` has a
+  `bossId` (not the practice boss), before the guard/parry/roll checks. Blows passed without
+  `mob` (the Keeper's wrong-stone jolt) are left as they were.
+Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js`.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server

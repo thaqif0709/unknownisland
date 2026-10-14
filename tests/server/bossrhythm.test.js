@@ -35,3 +35,11 @@ test('(toughbosses) a boss has TOUGH times its own health; the practice one as i
   assert.equal(island.bossCall('tidewife', {}).maxHp, BOSSES.tidewife.hp * WG.RULES.BOSSES.TOUGH);
   assert.equal(island.bossCall('practice', {}).maxHp, BOSSES.practice.hp);
 });
+
+test('(bosshits) a boss’s blow lands HIT times as hard; the practice one’s and other creatures’ as they were', () => {
+  const island = Object.assign(Object.create(null), combat, { send() {}, sendMe() {}, goDown() {} });
+  const took = mob => { const p = { health: 100 }; island.damagePlayer(p, 20, { mob }); return 100 - p.health; };
+  assert.equal(took({ bossId: 'tidewife' }), 20 * WG.RULES.BOSSES.HIT);
+  assert.equal(took({ bossId: 'practice' }), 20);
+  assert.equal(took({ kind: 'crawler' }), 20);
+});
