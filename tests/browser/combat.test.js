@@ -52,7 +52,7 @@ test('R swings the sword in your hand the way the frog faces, wherever the camer
   const hit = bot.next(m => m.t === 'mobhit', { timeout: 10000 });
   await page.keyboard.press('KeyR');
   assert.ok((await hit).dmg >= 6, 'hit with the sword');
-  await page.waitForFunction(() => ['sword-wood', 'sword-iron'].every(n => (window.__dbg.clips || []).includes(n)), null, { timeout: 5000 });   // (its whoosh, and the ring of it landing)
+  await page.waitForFunction(() => ['sword-wood', 'sword-wood-hit'].every(n => (window.__dbg.clips || []).includes(n)), null, { timeout: 5000 });   // (its whoosh, and the ring of it landing)
   assert.ok(Math.abs((await page.evaluate(() => window.__dbg.face())) - f) < .01, 'the frog did not turn to the camera');
 });
 

@@ -95,7 +95,8 @@ clips stays silent, so the game never breaks for a missing sound.
 |---|---|---|---|
 | ★ `swing` | Any swing that misses (fist, tool) | 3 | Whoosh |
 | ✅ `sword-wood` | Every sword, club or spear swing (the whoosh); lower for a heavy blow | 1 (more takes welcome) | In: Thaqif's wooden_sword_attack |
-| ✅ `sword-iron` | A swing that lands on a creature (the ring of the hit) | 1 (more takes welcome) | In: Thaqif's iron_sword_attack, trimmed |
+| ✅ `sword-wood-hit` | A wooden sword (or club, spear) landing on a creature | 2 | In: Thaqif's wooden_sword_hit_attack, its two hits cut apart |
+| ✅ `sword-iron` | A metal sword landing on a creature (the ring of the hit) | 1 (more takes welcome) | In: Thaqif's iron_sword_attack, trimmed |
 | ✅ `parry` | A parry (guard raised just before a white blow) | 1 | In: Thaqif's parry, trimmed |
 | ✅ `riposte` | The blow straight after a parry | 1 | In: Thaqif's riposte |
 | ✅ `finisher` | A heavy blow on a cracked creature | 1 | In: Thaqif's finisher, trimmed |

@@ -59,13 +59,15 @@
     });
   };
   // a sword's swing (any sword, the club, the spear) whooshes (`sword-wood`), a heavy blow lower; a
-  // blow that lands on a creature rings (`sword-iron`, from the creature) if a swing went just before
-  let lastSwing = -1e9;
-  UI.swingSound = (av, heavy) => { lastSwing = performance.now(); Sound.clip('sword-wood', { vol: .7, rate: heavy ? .85 : 1, at: av }); };
+  // blow that lands on a creature, if a swing went just before, thunks (`sword-wood-hit`: the wooden
+  // sword, the club and the spear) or rings (`sword-iron`: a metal blade), heard from the creature
+  const WOOD = new Set(['sword_wood', 'club', 'spear']);
+  let lastSwing = -1e9, lastSwingKey = null;
+  UI.swingSound = (av, heavy) => { lastSwing = performance.now(); lastSwingKey = av.heldKey; Sound.clip('sword-wood', { vol: .7, rate: heavy ? .85 : 1, at: av }); };
   UI.net.on('mobhit', m => {
     if (!(m.dmg > 0) || performance.now() - lastSwing > 700) return;
     const mob = mobs.get(m.id); if (!mob) return;
-    Sound.clip('sword-iron', { vol: .75, at: { x: mob.mesh.position.x, z: mob.mesh.position.z } });
+    Sound.clip(WOOD.has(lastSwingKey) ? 'sword-wood-hit' : 'sword-iron', { vol: .75, at: { x: mob.mesh.position.x, z: mob.mesh.position.z } });
   });
   // the leaf glider: the snap of it opening (anyone's), and a soft rush of air while you glide
   UI.gliderSound = av => { if (av !== hero) Sound.clip('glider-open', { vol: .6, at: av }); };   // (others' leaves, as they open: 386)
@@ -81,7 +83,7 @@
   let warmed = false, glidingWas = false;
   UI.onFrame(() => {
     if (!Sound.ctx) return;
-    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-iron', 'glider-open', 'parry', 'riposte', 'finisher', 'mine', 'call']); }   // (small: ready for the first swing)
+    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-wood-hit', 'sword-iron', 'glider-open', 'parry', 'riposte', 'finisher', 'mine', 'call']); }   // (small: ready for the first swing)
     const g = !!(hero && hero.leafGlide) && (state === 'play');
     if (g && !glidingWas) Sound.clip('glider-open', { vol: .6 });   // (yours, the moment it opens)
     glidingWas = g;
