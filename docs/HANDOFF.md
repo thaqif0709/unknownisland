@@ -1577,7 +1577,11 @@ plays `amb-landing` on the Landing, softer at night, off in caves and away from 
 rain or storms and `storm` in storms, `bees` by the nearest unrobbed hive (`bees()`, from 111's
 `UI.hiveNear`, panned to its side, `ENV.BEE_NEAR`-`BEE_FAR` m, mostly quiet at night), all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
 indoors) and silent in caves and the cinematic's underwater; a loop is fetched the first time
-it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. besides that, only the dread sounds, the bell, the call and the
+it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. One-shots: `Sound.clip(name, { vol, rate, at })`
+(a random take, a little detuned; `at` an avatar, quieter with distance) — the swords' whoosh
+(`UI.swingSound` from 120's `startSwing`: `sword-wood` for wood/club/spear, `sword-iron` for metal),
+`glider-open` when a leaf glider opens (yours on `hero.leafGlide`'s rising edge, others' from 386),
+and the soft `gliding` loop while you glide. 386 opens the leaf in ~0.4 s (`dt * 2.4`). besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
 Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fixed-size sheet
 (`.craft`): recipe icons by kind (`CRAFT_CATS`; a recipe's kind is `CRAFT_OF[id]` or worked out

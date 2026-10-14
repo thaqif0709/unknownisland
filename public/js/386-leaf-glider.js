@@ -75,7 +75,8 @@
     let L = av._leaf;
     if (!L) { if (!av.leafGlide) return; L = av._leaf = { G: make(), k: 0, yaw: av.root.rotation.y, bank: 0, bankV: 0 }; av.root.add(L.G.g); }
     if (L.G.g.parent !== av.root) av.root.add(L.G.g);   // (back on the frog, posed afresh: see the end)
-    L.k = Math.max(0, Math.min(1, L.k + dt * (av.leafGlide ? 1.1 : -2.2)));
+    if (av.leafGlide && L.k === 0 && UI.gliderSound) UI.gliderSound(av);   // (the snap of it opening: 355)
+    L.k = Math.max(0, Math.min(1, L.k + dt * (av.leafGlide ? 2.4 : -2.2)));   // (opens in about 0.4 s, with the sound)
     const G = L.G, k = L.k;
     G.g.visible = k > .01;
     if (av.held) { if (k > .3 && av.held.visible) { av.held.visible = false; L.hidHeld = true; } else if (k <= .3 && L.hidHeld) { av.held.visible = !av.swingTool; L.hidHeld = false; } }

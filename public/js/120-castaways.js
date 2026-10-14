@@ -173,6 +173,7 @@
       const now = performance.now(), quick = now - (av.swordAt || 0) < RULES.COMBAT.COMBO.WINDOW * 1000;
       av.swordAt = now; av.swordN = heavy ? 2 : quick ? ((av.swordN ?? -1) + 1) % 3 : 0;
       av.swingT = av.swingDur = t; av.swingKind = 'sword'; av.atk = UI.swords.rest();
+      if (UI.swingSound) UI.swingSound(av, heavy);   // (its whoosh: 355)
       setSwingTool(av, null);
       return;
     }

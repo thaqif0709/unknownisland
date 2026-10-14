@@ -36,6 +36,38 @@
     });
     return l;
   };
+  // A recorded clip played once (one of the folder's takes at random, a little higher or lower):
+  // `vol` 0..1, `rate` its speed, `at` an avatar for one that isn't yours (quieter with distance, gone
+  // by CLIP_FAR m), through the 'sfx' channel. Short clips are fetched when first wanted: Sound.preload.
+  const CLIP_FAR = 30;
+  Sound.preload = names => names.forEach(clipBuffers);
+  Sound.clip = function (name, { vol = 1, rate = 1, at = null } = {}) {
+    if (!this.ctx || prefs.sounds === false) return;
+    if (at && at !== hero && at.root) { const d = Math.hypot(at.root.position.x - px, at.root.position.z - pz); vol *= Math.max(0, 1 - d / CLIP_FAR) ** 2; }
+    if (vol < .01) return;
+    clipBuffers(name).then(bs => {
+      if (!bs.length) return;
+      const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
+      src.buffer = bs[Math.floor(Math.random() * bs.length)]; src.playbackRate.value = rate * (.94 + Math.random() * .12);
+      g.gain.value = vol; src.connect(g); g.connect(this.out('sfx')); src.start();
+      if (window.__dbg) (__dbg.clips = __dbg.clips || []).push(name);
+    });
+  };
+  // the swords' whoosh: the wooden sword's own, the iron one's for every metal blade; a heavy blow lower
+  const SWING = { sword_wood: 'sword-wood', club: 'sword-wood', spear: 'sword-wood' };
+  UI.swingSound = (av, heavy) => Sound.clip(SWING[av.heldKey] || 'sword-iron', { vol: .7, rate: heavy ? .85 : 1, at: av });
+  // the leaf glider: the snap of it opening (anyone's), and a soft rush of air while you glide
+  UI.gliderSound = av => { if (av !== hero) Sound.clip('glider-open', { vol: .6, at: av }); };   // (others' leaves, as they open: 386)
+  let warmed = false, glidingWas = false;
+  UI.onFrame(() => {
+    if (!Sound.ctx) return;
+    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-iron', 'glider-open']); }   // (small: ready for the first swing)
+    const g = !!(hero && hero.leafGlide) && (state === 'play');
+    if (g && !glidingWas) Sound.clip('glider-open', { vol: .6 });   // (yours, the moment it opens)
+    glidingWas = g;
+    const l = loops.get('gliding') || (g ? Sound.loop('gliding', 'sfx') : null);
+    if (l) l.want = g ? .22 : 0;
+  });
   // Ease every loop towards the volume it wants (no clicks, gentle fades).
   function easeLoops(dt) {
     const on = prefs.sounds !== false;

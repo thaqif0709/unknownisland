@@ -82,11 +82,14 @@ test('glide: the leaf opens overhead, a friend sees it, and it folds away on lan
   await page.keyboard.down('Space');
   await page.waitForFunction(() => window.__dbg.travel().glide, null, { timeout: 30000 });
   await page.waitForFunction(() => { const L = window.__dbg.hero()._leaf; return L && L.G.g.visible && L.k > .5; }, null, { timeout: 15000 });
+  await page.waitForFunction(() => (window.__dbg.clips || []).includes('glider-open'), null, { timeout: 5000 });   // (the snap of it opening)
+  await page.waitForFunction(() => { const l = window.__dbg.sound().loops.find(l => l.n === 'gliding'); return l && l.want > .1; }, null, { timeout: 5000 });   // (and the air, softly)
   const until = async (fn, ms) => { for (const end = Date.now() + ms; Date.now() < end; await new Promise(r => setTimeout(r, 200))) if (fn()) return true; return false; };
   assert.ok(await until(() => { const r = myRow(); return r && r[8] === 2; }, 8000), 'the friend sees us gliding');
   await page.keyboard.up('Space');
   await page.waitForFunction(() => { const t = window.__dbg.travel(); return !t.glide && !t.climb && t.y < .05; }, null, { timeout: 60000 });
   await page.waitForFunction(() => { const L = window.__dbg.hero()._leaf; return L && !L.G.g.visible; }, null, { timeout: 10000 });
+  assert.equal(await page.evaluate(() => window.__dbg.sound().loops.find(l => l.n === 'gliding').want), 0, 'the air goes quiet on landing');
   await page.waitForTimeout(300);
   const arms = await page.evaluate(() => { const h = window.__dbg.hero(); return [h.armL.rotation.z, h.armR.rotation.z]; });
   assert.ok(Math.abs(arms[0]) < .5 && Math.abs(arms[1]) < .5, `both arms back down after landing (${arms.map(a => a.toFixed(2))})`);

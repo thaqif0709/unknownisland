@@ -80,7 +80,8 @@ clips stays silent, so the game never breaks for a missing sound.
 | `zip-post` | Setting a zip line post / stringing the line | 1 each | |
 | `zip-ride` | Riding a zip line | Loop, 2–4 s | Whirr |
 | `climb` | Climbing a trunk | Loop or 3 takes | Scraping |
-| `glide` | Gliding | Loop | Wind and cloth |
+| ✅ `gliding` | Gliding (yours, soft) | Loop, 42 s | In: Thaqif's gliding, looped, mono |
+| ✅ `glider-open` | The leaf glider snapping open (anyone's, quieter further off) | Once | In: Thaqif's open_glider, trimmed |
 | `fish-cast` | Casting the rod | 1–2 | Whip and plop |
 | `fish-bite` | Something bites | 1 | Splash |
 | `fish-reel` | Reeling in | Loop, 1–2 s | Reel clicks |
@@ -93,7 +94,8 @@ clips stays silent, so the game never breaks for a missing sound.
 | Name | When it plays | Takes | Notes |
 |---|---|---|---|
 | ★ `swing` | Any swing that misses (fist, tool) | 3 | Whoosh |
-| ★ `sword-swing` | Sword, spear or club swing | 3 | |
+| ✅ `sword-wood` | Wooden sword swing (also the club and spear); lower for a heavy blow | 1 (more takes welcome) | In: Thaqif's wooden_sword_attack |
+| ✅ `sword-iron` | Iron sword swing (also bronze, silver, obsidian) | 1 (more takes welcome) | In: Thaqif's iron_sword_attack, trimmed |
 | `heavy-swing` | A heavy (held) swing | 2 | |
 | ★ `hit` | A blow landing on a creature | 3–4 | |
 | `hit-boss` | A blow on a boss's shell or hide | 3 | Heavier |
