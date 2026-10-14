@@ -169,8 +169,23 @@
     if ((forT -= dt) > 0) return; forT = .5;
     const low = lowTideNow(), night = WG.nightFactor(t) > .5;
     for (const o of tideShown) { if (!o.parts) { tideShown.delete(o); continue; } o.parts.full.visible = low && !o.state.picked; o.parts.wet.visible = !low; }
-    for (const o of nightShown) { if (!o.parts) { nightShown.delete(o); continue; } o.parts.full.visible = night && !o.state.picked; o.parts.stub.visible = !o.parts.full.visible; }
+    for (const o of nightShown) {
+      if (!o.parts) { nightShown.delete(o); if (o._halo) { glowLayer.scene.remove(o._halo); o._halo.material.dispose(); o._halo = null; } continue; }
+      o.parts.full.visible = night && !o.state.picked; o.parts.stub.visible = !o.parts.full.visible;
+      // and they glow: a soft blue halo over the patch, on top of the night's fog (050's glowLayer,
+      // like the glowing bugs: 170), when you're near enough and no hill is in the way
+      const gy = groundAt(o.x, o.z) + .12;
+      capHalo(o, o.parts.full.visible && !myCave && Math.hypot(o.x - camera.position.x, o.z - camera.position.z) < 40 && !glowLayer.hidden(o.x, gy, o.z), gy);
+    }
   });
+  function capHalo(o, on, y) {
+    if (!on) { if (o._halo) o._halo.visible = false; return; }
+    if (!o._halo) {
+      o._halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: 0x7FE0F0, transparent: true, opacity: .8, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
+      o._halo.scale.set(1.1, 1.1, 1); glowLayer.scene.add(o._halo);
+    }
+    o._halo.visible = true; o._halo.position.set(o.x, y, o.z);
+  }
 
   Object.assign(UI.things, {
     // wild garlic: a low clump of broad bright leaves, white star flowers on thin stalks
