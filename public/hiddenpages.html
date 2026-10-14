@@ -507,6 +507,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <h3>Poise, cracks and finishers</h3>
       <ul>
         <li>Under a boss's health bar is its <b>poise</b>. Every blow fills it, heavy swings <span data-r="COMBAT2.POISE.HEAVY"></span>&times; as much, and a parry fills it fast. Stop hitting and it ebbs.</li>
+        <li data-feature="bosspoise">A boss is hard to stagger: it has <span data-r="BOSSES.STAGGER.POISE"></span>&times; the poise to break, and when you do crack it, or parry it into a reel, it shakes it off in <span data-r="BOSSES.STAGGER.TIME"></span>&times; the time (the Straw Giant aside).</li>
         <li>Full, the creature <b>cracks</b>: it stands there for <span data-r="COMBAT2.CRACK.TIME"></span> s with a gold ring at its feet. A <b>heavy swing</b> on it then is a <b>finisher</b>: <span data-r="COMBAT2.CRACK.FINISH"></span>&times; damage.</li>
         <li>Small creatures crack too. A boss doesn't crack while it's already open (the Keeper on its knees, the Ram dazed, the Mother fallen).</li>
       </ul>
@@ -1027,6 +1028,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="bosspoise"><b>The bosses are harder to stagger:</b> it takes twice as much to crack a boss's poise, and a crack or a parried reel wears off sooner.</li>
         <li data-feature="mobspeed"><b>The creatures are faster:</b> the Stilled stalk, the Crawler hunts, the Leaning are blown and the Frozen walk quicker than before.</li>
         <li data-feature="bossspeed"><b>The bosses are faster:</b> they stride, drift and charge after you quicker than before (the Straw Giant is left as it was).</li>
         <li data-feature="combat2"><b>The guard no longer sticks:</b> holding the guard (right click) and swinging (left click) at the same time, then letting one go first, could leave your guard (or a heavy wind-up) stuck up. Each button now lets go properly.</li>
