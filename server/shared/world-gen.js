@@ -189,6 +189,7 @@
       slots: true,       // P2: 8 hotbar slots and a 30-slot bag (I), stacks, dragging; berries and coconuts are carried, to eat later
       weaponguard: true, // the guard (combat2) is raised with a sword, the spear or the club only, held up across the blow (WG.guardsWith; the block pose in 392-combat2 and 391); not with bare fists, a torch, a sling or a bow
       bossrhythm: true,  // bosses attack less often (RULES.BOSSES.RHYTHM.GAP), aim their blows where you're going, and a roll only saves you from one if timed close to the blow (systems/bosses.js bossGap/bossAim, combat.js)
+      toughmobs: true,   // the Crawler, the Hung, the Leaning and the Frozen take many more blows (RULES.COMBAT.TOUGH.HP) and mend when left unhit (mobs/index.js)
       firetake: true,    // hold E on a fire you built to take it apart: its stones (and the hearth's clay) back, a bucket on it left in a sack, never the village fire (fires.js takeFire, 141-fire-take.js)
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
@@ -368,6 +369,8 @@
       LIGHT_SLOW: .5,           // ...and the Stilled stalking you move this much slower
       STILLED_HP: 40,           // the Stilled take a good many blows to break (1 without combat): light or silver halves it
       STILLED_MEND: { AFTER: 3, RATE: 4 },   // left unhit for AFTER s, a Stilled knits itself back together, RATE health a second
+      // (flag toughmobs) the other creatures take many more blows too, and mend like the Stilled when left unhit
+      TOUGH: { HP: { crawler: 150, frozen: 50, hung: 24, leaning: 20 }, MEND: { AFTER: 3, RATE: 4 } },
       REFORM: 90,               // seconds before a broken Stilled forms again where it broke (at night, in fog)
     },
     // The Weeping Wood (C4, flag region-wood).

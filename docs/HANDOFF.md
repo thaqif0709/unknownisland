@@ -1471,6 +1471,13 @@ Tests: `tests/server/combat2.test.js`.
   `FADE` m. `mobhit` drops it at once; a pale trail eases down after. `UI.mobBars` for tests.
 Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
 
+## Tougher creatures (flag `toughmobs`)
+- `Mobs.spawn` (server/mobs/index.js) gives the Crawler, the Frozen, the Hung and the Leaning
+  their health from `RULES.COMBAT.TOUGH.HP` (a spawn's own `opts.hp` still wins; needs `combat`).
+  `hit()` stamps `mob.hitAt`; `Mobs.mend(mob, dt)`, run each tick, heals `TOUGH.MEND.RATE`/s once
+  it has gone `TOUGH.MEND.AFTER` s unhit. (The Stilled keep their own `STILLED_HP`/`STILLED_MEND`.)
+Tests: `tests/server/toughmobs.test.js`.
+
 ## Taking a fire apart (flag `firetake`)
 - Server `fires.js` `takeFire` (message `takefire`): the builder (`f.builtBy`, now also set on new
   fires in memory; loaded fires already had it) or an admin, or anyone once it's burnt out (fuel 0);
