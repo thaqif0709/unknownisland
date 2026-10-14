@@ -473,7 +473,8 @@
     renderer.setRenderTarget(colorRT); renderer.render(scene, camera);
     // (the painted style draws no ink lines, 031: no normal pass, until dread brings the lines back)
     const noLines = inkMat.uniforms.paint.value > .5 && inkMat.uniforms.dread.value <= .3;
-    if (lowGfx || noLines) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); requestAnimationFrame(tick); return; }
+    const overlays = () => { if (fireflies.pts.visible) { renderer.autoClear = false; renderer.render(fireflies.scene, camera); renderer.autoClear = true; } };   // (on top of the ink: 050)
+    if (lowGfx || noLines) { renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); overlays(); requestAnimationFrame(tick); return; }
     const bg = scene.background, fog = scene.fog;
     scene.background = null; scene.fog = null; scene.overrideMaterial = normalMat;
     noInk.forEach(o => { o.visible = false; });
@@ -495,9 +496,10 @@
     noInk.forEach(o => { o.visible = true; });
     for (const o of liteHid) o.visible = true;
     scene.background = bg; scene.fog = fog;
-    renderer.setRenderTarget(null); renderer.render(inkScene, inkCam);
+    renderer.setRenderTarget(null); renderer.render(inkScene, inkCam); overlays();
     requestAnimationFrame(tick);
   }
 
+  if (window.__dbg) __dbg.fireflies = () => ({ shown: fireflies.pts.visible, land: fireflies.base.filter(f => f.land).length, seen: fireflies.base.filter(f => f.land && f.vis > 0).length });   // debug only
   boot();
   tick();
