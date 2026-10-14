@@ -1502,6 +1502,12 @@ Tests: `tests/server/firetake.test.js`.
   The practice boss is left as it was.
 Tests: `tests/server/bossrhythm.test.js` (on the functions themselves).
 
+## Tougher bosses (flag `toughbosses`)
+- `bossHp(def)` in `systems/bosses.js`: a boss's full health is `RULES.BOSSES.TOUGH` times its
+  file's `hp` (the practice boss as it is), used wherever `def.hp` was (calling, appearing, the
+  extra per frog, leaving whole). A fight resumed after a restart keeps its saved health.
+Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.test.js` allows for it.
+
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.
   The `FEATURES` env var on Render overrides them (`"slots,combat"`, `"-slots"`); the server
