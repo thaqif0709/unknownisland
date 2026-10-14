@@ -119,3 +119,33 @@ test('a friend nearby parries: you hear the clang (public/sfx/parry)', async () 
   bot.send({ t: 'guard', on: false });
   await page.waitForFunction(() => (window.__dbg.clips || []).includes('parry'), null, { timeout: 5000 });
 });
+
+test('spamming guard and swing on both mouse buttons never leaves the guard or a wind-up stuck', async () => {
+  await test_('give', { inv: { sword_wood: 1 } });
+  await page.waitForFunction(() => (window.__dbg.stats.slots || []).some(s => s && s.k === 'sword_wood'), null, { timeout: 10000 });
+  const slot = await page.evaluate(() => window.__dbg.stats.slots.findIndex(s => s && s.k === 'sword_wood'));
+  await page.keyboard.press(`Digit${slot + 1}`);
+  // (headless: no real pointer lock, so pretend the game has it)
+  await page.evaluate(() => Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => document.getElementById('stage') }));
+  await page.mouse.move(320, 240);
+  const state = () => page.evaluate(() => ({ guard: window.__dbg.combat2().guard, charge: UI.heavyCharge() }));
+  try {
+    // guard up, swing while it's up, let the guard go before the swing (and the other way round)
+    await page.mouse.down({ button: 'right' });
+    await page.waitForTimeout(80);
+    assert.equal((await state()).guard, true, 'the guard is up');
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.down({ button: 'left' }); await page.waitForTimeout(40);
+      await page.mouse.up({ button: 'right' }); await page.waitForTimeout(40);
+      await page.mouse.down({ button: 'right' }); await page.waitForTimeout(40);
+      await page.mouse.up({ button: 'left' }); await page.waitForTimeout(40);
+    }
+    await page.mouse.up({ button: 'right' });
+    await page.mouse.down({ button: 'left' }); await page.mouse.down({ button: 'right' });
+    await page.mouse.up({ button: 'left' }); await page.mouse.up({ button: 'right' });
+    await page.waitForTimeout(150);
+    assert.deepEqual(await state(), { guard: false, charge: 0 }, 'both buttons up: no guard, no wind-up');
+  } finally {
+    await page.evaluate(() => delete document.pointerLockElement);
+  }
+});

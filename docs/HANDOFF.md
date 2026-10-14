@@ -1426,6 +1426,10 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   `UI.wguard`, `UI.wparry` and `UI.fpGuard` tune them live.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
+  Both mouse buttons at once: a browser sends pointerdown/up only for the first button pressed and
+  the last let go; the other one's press or release is only a `pointermove` (with `e.button` and
+  `e.buttons`). So 392-combat2.js (guard) and 392-combat.js (the swing, `byMouse`) also watch
+  pointermove, or a guard or wind-up let go mid-chord stays stuck.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
   blows mixed, follow-ups aimed where you went (Tidewife claw2 and surge, Keeper double stamp,
   sweep into stamp and the rising quake, Mother's double drop and her thrash while fallen, Ram's
