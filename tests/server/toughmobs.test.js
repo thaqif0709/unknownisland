@@ -28,3 +28,9 @@ test('hurt and left alone, it mends; while it is being hit, it does not', () => 
   m.mend(mob, 100, mob.hitAt + (T.MEND.AFTER + 1) * 1000);
   assert.equal(mob.hp, mob.maxHp, 'never past whole');
 });
+
+test('(mobspeed) the creatures move MOB_SPEED times as fast', () => {
+  const { pace } = require('../../server/mobs');
+  assert.equal(pace(), WG.feature('mobspeed') ? WG.RULES.COMBAT.MOB_SPEED : 1);
+  assert.ok(pace() > 1, 'faster');
+});

@@ -60,7 +60,7 @@ module.exports = {
       mob.face = a;
       if (Fight.on() && bd < Fight.R('frozen').RANGE && Fight.open(island, best)) return Fight.begin(island, mob, best);
       if (bd < F().REACH + .4) return module.exports.onTouch(island, mob, best);
-      const step = Math.min(bd, F().SPEED * dt), nx = mob.x + Math.sin(a) * step, nz = mob.z + Math.cos(a) * step;
+      const step = Math.min(bd, F().SPEED * require('./index').pace() * dt), nx = mob.x + Math.sin(a) * step, nz = mob.z + Math.cos(a) * step;
       if (WG.slopeAt(nx, nz).g <= 1.2 && heightAt(nx, nz) > .3) { mob.x = nx; mob.z = nz; }
     },
     // after a touch it stands a moment

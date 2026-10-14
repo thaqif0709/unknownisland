@@ -64,7 +64,7 @@ const caveOf = (island, mob) => island.caveById && island.caveById(mob.cave);
 const level = (island, cave) => Caves.waterLevel(cave, island.time);
 // Walk the path at `speed`; true when it has got to the end.
 function follow(mob, cave, speed, dt) {
-  let left = speed * dt;
+  let left = speed * require('./index').pace() * dt;   // (mobspeed: faster)
   while (left > 0 && mob.path && mob.path.length) {
     const n = cave.nodes[mob.path[0]], dx = n.x - mob.x, dz = n.z - mob.z, d = Math.hypot(dx, dz);
     if (d > .01) mob.face = Math.atan2(dx, dz);
