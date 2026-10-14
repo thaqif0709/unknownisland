@@ -10,7 +10,7 @@
   const K = () => RULES.COMBAT;
   const aimFace = () => Math.atan2(-Math.sin(yaw), -Math.cos(yaw));   // where the camera (and the crosshair) look
   const weaponNow = () => { const s = slotsOn() && selSlot >= 0 ? stats.slots[selSlot] : null; return s && K().WEAPONS[s.k] ? s.k : 'fist'; };
-  let attackAt = -1, lastSwingAt = 0, heavyJolt = 0;
+  let attackAt = -1, lastSwingAt = 0, heavyJolt = 0, byMouse = false;   // (byMouse: this wind-up started with the left button)
   // Charging a heavy blow (holding attack): a ring by the crosshair fills over HEAVY.HOLD s and turns
   // gold when it's ready (let go to strike; held on, it strikes by itself after HEAVY_AUTO s); the frog
   // draws its arm back over its shoulder and trembles at full (here in third person, 391 in first).
@@ -144,8 +144,14 @@
     }
   });
   window.addEventListener('keyup', e => { if (e.code === prefs.binds.attack) attackRelease(); });
-  stage.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse' && pointerLocked() && !(UI.fishing && UI.fishing.rod()) && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) attackStart(); });   // (a block in hand: the click breaks blocks, 402-blocks.js)   // (an instrument in hand: the click plays it, 400-music.js)   // (a rod in hand: the click fishes, 393)
+  stage.addEventListener('pointerdown', e => { if (e.button === 0 && e.pointerType === 'mouse' && pointerLocked() && !(UI.fishing && UI.fishing.rod()) && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) { attackStart(); byMouse = attackAt >= 0; } });   // (a block in hand: the click breaks blocks, 402-blocks.js)   // (an instrument in hand: the click plays it, 400-music.js)   // (a rod in hand: the click fishes, 393)
   window.addEventListener('pointerup', e => { if (e.button === 0 && e.pointerType === 'mouse') attackRelease(); });
+  // (the left button pressed or let go while the right is held for the guard: only a pointermove, no pointerdown/up)
+  window.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (byMouse && attackAt >= 0 && !(e.buttons & 1)) { byMouse = false; attackRelease(); }
+    else if (attackAt < 0 && e.button === 0 && (e.buttons & 1) && pointerLocked() && !(UI.fishing && UI.fishing.rod()) && !(UI.music && UI.music.held()) && !(UI.blocks && UI.blocks.held())) { attackStart(); byMouse = attackAt >= 0; }
+  });
   // phones: the Attack button (tap, or hold for heavy); swipe it to roll
   const btnAttack = $('btnAttack');
   let swipe = null;

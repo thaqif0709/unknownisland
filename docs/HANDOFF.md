@@ -1426,6 +1426,10 @@ Rules in `RULES.COMBAT2`; server `server/systems/combat2.js`, client `public/js/
   `UI.wguard`, `UI.wparry` and `UI.fpGuard` tune them live.
 - Controls: guard = right mouse (pointer locked) or bind `guard` (X), phone Guard button; roll =
   double-tap Shift (as before); lantern = bind `lantern` (L), phone Lantern button.
+  Both mouse buttons at once: a browser sends pointerdown/up only for the first button pressed and
+  the last let go; the other one's press or release is only a `pointermove` (with `e.button` and
+  `e.buttons`). So 392-combat2.js (guard) and 392-combat.js (the swing, `byMouse`) also watch
+  pointermove, or a guard or wind-up let go mid-chord stays stuck.
 - Bosses were made harder alongside (each file's header and `tune`): shorter gaps, red and white
   blows mixed, follow-ups aimed where you went (Tidewife claw2 and surge, Keeper double stamp,
   sweep into stamp and the rising quake, Mother's double drop and her thrash while fallen, Ram's
@@ -1507,6 +1511,21 @@ Tests: `tests/server/bossrhythm.test.js` (on the functions themselves).
   file's `hp` (the practice boss as it is), used wherever `def.hp` was (calling, appearing, the
   extra per frog, leaving whole). A fight resumed after a restart keeps its saved health.
 Tests: the `(toughbosses)` test in `tests/server/bossrhythm.test.js`; `tidewife.test.js` allows for it.
+
+## Bosses hit harder (flag `bosshits`)
+- `damagePlayer` (systems/combat.js) multiplies a blow by `RULES.BOSSES.HIT` when its `mob` has a
+  `bossId` (not the practice boss), before the guard/parry/roll checks. Blows passed without
+  `mob` (the Keeper's wrong-stone jolt) are left as they were.
+- (flag `mobhits`) likewise any other creature's blow (`mob` without `bossId`, not the straw
+  dummy) is multiplied by `RULES.COMBAT.MOB_HIT`.
+Tests: the `(bosshits)` test in `tests/server/bossrhythm.test.js` (both flags).
+
+## Faster bosses (flag `bossspeed`)
+- `island.bossPace(id)` (systems/bosses.js): `RULES.BOSSES.SPEED`, or 1 for the practice boss or
+  with the flag off. `bossStep` multiplies every step by it (the Keeper's stride, the Mother's
+  drift, the Tidewife's wade, the Ram's walk), and the Ram's charge (`CHARGE.SPEED`) too. Wind-ups
+  and gaps between attacks are unchanged.
+Tests: the `(bossspeed)` test in `tests/server/bossrhythm.test.js`.
 
 ## Feature flags and migrations
 - **Flags:** `RULES.FEATURES` in `world-gen.js`, read with `WG.feature(name)` on both sides.

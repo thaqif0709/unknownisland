@@ -191,6 +191,9 @@
       bossrhythm: true,  // bosses attack less often (RULES.BOSSES.RHYTHM.GAP), aim their blows where you're going, and a roll only saves you from one if timed close to the blow (systems/bosses.js bossGap/bossAim, combat.js)
       toughmobs: true,   // the Crawler, the Hung, the Leaning and the Frozen take many more blows (RULES.COMBAT.TOUGH.HP) and mend when left unhit (mobs/index.js)
       toughbosses: true, // the bosses have RULES.BOSSES.TOUGH times their health (systems/bosses.js bossHp; not the practice one)
+      bosshits: true,    // the bosses' blows land RULES.BOSSES.HIT times as hard (combat.js damagePlayer; not the practice one)
+      mobhits: true,     // the creatures' blows land RULES.COMBAT.MOB_HIT times as hard (combat.js damagePlayer; not the straw dummy)
+      bossspeed: true,   // the bosses move RULES.BOSSES.SPEED times as fast (systems/bosses.js bossPace, bossStep; the Ram's charge; not the practice one)
       firetake: true,    // hold E on a fire you built to take it apart: its stones (and the hearth's clay) back, a bucket on it left in a sack, never the village fire (fires.js takeFire, 141-fire-take.js)
       armedonly: true,   // only a weapon (sword, spear, club, sling, bow), a torch or bare hands fights: with a tool (axe, pickaxe, shovel) or anything else in hand, attack, the heavy blow and the guard do nothing, and no swing plays (WG.fightsWith)
       mobbars: true,     // a health bar over an ordinary creature's head (not a boss's: they have theirs at the top of the screen) while you're near it (136-mob-bars.js; the snapshot's mob rows carry their health)
@@ -371,6 +374,7 @@
       STILLED_HP: 40,           // the Stilled take a good many blows to break (1 without combat): light or silver halves it
       STILLED_MEND: { AFTER: 3, RATE: 4 },   // left unhit for AFTER s, a Stilled knits itself back together, RATE health a second
       // (flag toughmobs) the other creatures take many more blows too, and mend like the Stilled when left unhit
+      MOB_HIT: 1.5,   // (flag mobhits) the creatures' blows (not a boss's, not the straw dummy's) land this many times as hard
       TOUGH: { HP: { crawler: 150, frozen: 50, hung: 24, leaning: 20 }, MEND: { AFTER: 3, RATE: 4 } },
       REFORM: 90,               // seconds before a broken Stilled forms again where it broke (at night, in fog)
     },
@@ -427,6 +431,8 @@
       // are going (LEAD of the way you'd move while the warning lasts, at most LEAD_MAX m); and a roll
       // only saves you from a boss's blow if you started it within DODGE s of the blow landing.
       RHYTHM: { GAP: 1.6, LEAD: .75, LEAD_MAX: 4, DODGE: .25 },
+      SPEED: 1.4,   // (flag bossspeed) bosses move (stride, drift, charge) this many times as fast (not the practice one)
+      HIT: 1.5,   // (flag bosshits) a boss's blows land this many times as hard (not the practice one)
       TOUGH: 2,   // (flag toughbosses) each boss has this many times its own health (not the practice one)
       // Dormant bosses (flag settlement, the Landing's quests S0): one lies in the world from the
       // start, looking like part of it, and is woken by a frog using WAKE_ITEM on it (the last

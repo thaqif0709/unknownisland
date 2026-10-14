@@ -35,3 +35,20 @@ test('(toughbosses) a boss has TOUGH times its own health; the practice one as i
   assert.equal(island.bossCall('tidewife', {}).maxHp, BOSSES.tidewife.hp * WG.RULES.BOSSES.TOUGH);
   assert.equal(island.bossCall('practice', {}).maxHp, BOSSES.practice.hp);
 });
+
+test('(bosshits) a boss’s blow lands HIT times as hard; the practice one’s as it was', () => {
+  const island = Object.assign(Object.create(null), combat, { send() {}, sendMe() {}, goDown() {} });
+  const took = mob => { const p = { health: 100 }; island.damagePlayer(p, 20, { mob }); return 100 - p.health; };
+  assert.equal(took({ bossId: 'tidewife' }), 20 * WG.RULES.BOSSES.HIT);
+  assert.equal(took({ bossId: 'practice' }), 20);
+  assert.equal(took({ kind: 'crawler' }), 20 * (WG.feature('mobhits') ? WG.RULES.COMBAT.MOB_HIT : 1));
+  assert.equal(took({ kind: 'dummy' }), 20, 'the straw dummy as it was');
+});
+
+test('(bossspeed) a boss moves SPEED times as far each step; the practice one as it was', () => {
+  const S = WG.RULES.BOSSES.SPEED;
+  const { x, z } = WG.SPAWN;   // (on land)
+  const step = id => { const mob = { x, z }; bosses.bossStep.call(bosses, { id, x, z }, mob, 0, 1); return mob.z - z; };
+  assert.ok(Math.abs(step('keeper') - S) < 1e-9, 'faster');
+  assert.equal(step('practice'), 1);
+});
