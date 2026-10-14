@@ -562,7 +562,7 @@ planned separately by Thaqif):
   (`p.dodgeUntil`, one every `DODGE.GAP` s, checked in the browser too; `players.js` allows the roll's speed), `damagePlayer` / `combatGuard`
   (`systems/stilled.js`'s `knock` asks it first; the Crawler and the Leaning skip a rolling
   player; the dummy uses it), down and `revive` (a friend's held E; out of time: hearth or
-  beach). The Stilled get `STILLED_HP` and `weak: { light, silver }`, break into fog
+  beach). The Stilled get `STILLED_HP` (40) and `weak: { light, silver }`, mend `STILLED_MEND.RATE`/s once unhit for `STILLED_MEND.AFTER` s (their `onHit` stamps `hitAt`), break into fog
   (`fogburst`) and re-form after `REFORM` s at night. Browser `public/js/392-combat.js`: click
   (pointer locked), R or the Attack button (flag `armedonly`: only with a weapon, a torch or an
   empty hand, `WG.fightsWith(key)`, checked by the client's `armedNow()` before any swing, charge or

@@ -199,16 +199,34 @@ test('dying while down (starving) ends being down: up again on respawn, no frien
   b.close();
 });
 
-test('a Stilled breaks into fog after a few blows', async () => {
+test('a Stilled breaks into fog after a good many blows', async () => {
   const { c, at } = await fighter('fog');
   await c.test('set', { time: .02, weather: 'fogstorm' });   // a foggy night
   await hold(c, 'sword_wood');
   const s = await spawn(c, 'stilled', at.x, at.z + 1.8, { face: Math.PI });
   assert.equal(s.hp, K.STILLED_HP);
-  const burst = c.next(m => m.t === 'fogburst', { timeout: 5000 });
-  for (let i = 0; i < 4 && !c.messages.some(m => m.t === 'fogburst'); i++) await swing(c, {}, W.sword_wood.swing * 1000 + 30);
+  const burst = c.next(m => m.t === 'fogburst', { timeout: 30000 });
+  const blows = Math.ceil(K.STILLED_HP / W.sword_wood.damage);
+  for (let i = 0; i < blows * 3 && !c.messages.some(m => m.t === 'fogburst'); i++) {
+    const m = (await c.test('mobs')).mobs.find(q => q.id === s.id);   // (it fights back and knocks you off: step back in front of it)
+    if (m) await c.test('place', { x: m.x, z: m.z - 1.6, face: 0 });
+    await swing(c, {}, W.sword_wood.swing * 1000 + 30);
+  }
   await burst;
   assert.ok(!(await c.test('mobs')).mobs.some(m => m.id === s.id), 'gone (for now)');
+  await c.test('set', { time: .5, weather: 'clear' });
+});
+
+test('a Stilled left alone knits itself back together', async () => {
+  const { c, at } = await fighter('mend');
+  await c.test('set', { time: .02, weather: 'fogstorm' });
+  await hold(c, 'sword_wood');
+  const s = await spawn(c, 'stilled', at.x, at.z + 1.8, { face: Math.PI });
+  const hit = (await swing(c, {}, 300)).find(m => m.id === s.id);
+  assert.ok(hit && hit.hp < K.STILLED_HP, 'hurt');
+  await sleep((K.STILLED_MEND.AFTER + .8) * 1000);
+  const now = (await c.test('mobs')).mobs.find(m => m.id === s.id);
+  assert.ok(now && now.hp > hit.hp, `mending (${hit.hp} -> ${now && now.hp})`);
   await c.test('set', { time: .5, weather: 'clear' });
 });
 
