@@ -50,7 +50,7 @@ clips stays silent, so the game never breaks for a missing sound.
 | `jump` / `land` | Jumping and landing | 2 each | |
 | ★ `chop` | Axe hitting a tree | 3–4 | |
 | `tree-fall` | A tree comes down | 1–2 | |
-| ★ `mine` | Pickaxe hitting rock or ore | 3–4 | |
+| ✅ `mine` | Pickaxe hitting rock or ore | 4 | In: Thaqif's mining, its four strikes cut apart |
 | `rock-break` | A rock or ore runs out | 1–2 | |
 | `dig` | Shovel into soft soil | 2–3 | |
 | ★ `pickup` | Picking up anything (berries, coconuts, stones, a sack) | 2–3 | Short and soft |
@@ -87,15 +87,18 @@ clips stays silent, so the game never breaks for a missing sound.
 | `fish-reel` | Reeling in | Loop, 1–2 s | Reel clicks |
 | `fish-catch` / `fish-snap` | Landing a fish / the line snapping | 1 each | |
 | `minigame-win` / `minigame-lose` | Winning or losing a landing minigame | 1 each | Short sting |
-| `call` | Calling out to friends (C) | 1–2 | A frog's call (one is made in code now) |
+| ✅ `call` | Calling out to friends (C) | 1 | In: Thaqif's callout (the one made in code is the fallback) |
 
 ## Combat
 
 | Name | When it plays | Takes | Notes |
 |---|---|---|---|
 | ★ `swing` | Any swing that misses (fist, tool) | 3 | Whoosh |
-| ✅ `sword-wood` | Wooden sword swing (also the club and spear); lower for a heavy blow | 1 (more takes welcome) | In: Thaqif's wooden_sword_attack |
-| ✅ `sword-iron` | Iron sword swing (also bronze, silver, obsidian) | 1 (more takes welcome) | In: Thaqif's iron_sword_attack, trimmed |
+| ✅ `sword-wood` | Every sword, club or spear swing (the whoosh); lower for a heavy blow | 1 (more takes welcome) | In: Thaqif's wooden_sword_attack |
+| ✅ `sword-iron` | A swing that lands on a creature (the ring of the hit) | 1 (more takes welcome) | In: Thaqif's iron_sword_attack, trimmed |
+| ✅ `parry` | A parry (guard raised just before a white blow) | 1 | In: Thaqif's parry, trimmed |
+| ✅ `riposte` | The blow straight after a parry | 1 | In: Thaqif's riposte |
+| ✅ `finisher` | A heavy blow on a cracked creature | 1 | In: Thaqif's finisher, trimmed |
 | `heavy-swing` | A heavy (held) swing | 2 | |
 | ★ `hit` | A blow landing on a creature | 3–4 | |
 | `hit-boss` | A blow on a boss's shell or hide | 3 | Heavier |

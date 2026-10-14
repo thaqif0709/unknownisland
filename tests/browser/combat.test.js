@@ -52,7 +52,7 @@ test('R swings the sword in your hand the way the frog faces, wherever the camer
   const hit = bot.next(m => m.t === 'mobhit', { timeout: 10000 });
   await page.keyboard.press('KeyR');
   assert.ok((await hit).dmg >= 6, 'hit with the sword');
-  await page.waitForFunction(() => (window.__dbg.clips || []).includes('sword-wood'), null, { timeout: 5000 });   // (its whoosh: public/sfx/sword-wood)
+  await page.waitForFunction(() => ['sword-wood', 'sword-iron'].every(n => (window.__dbg.clips || []).includes(n)), null, { timeout: 5000 });   // (its whoosh, and the ring of it landing)
   assert.ok(Math.abs((await page.evaluate(() => window.__dbg.face())) - f) < .01, 'the frog did not turn to the camera');
 });
 
@@ -98,4 +98,24 @@ test('down: the countdown shows; a friend down nearby: hold E to pick them up', 
   await up;
   await page.keyboard.up('KeyE');
   assert.deepEqual(errors, []);
+});
+
+test('a friend nearby parries: you hear the clang (public/sfx/parry)', async () => {
+  const p = await page.evaluate(() => window.__dbg.pos());
+  await bot.test('place', { x: p.x + 4, z: p.z });
+  bot.send({ t: 'pos', x: p.x + 4, z: p.z, face: 0, moving: false, sprint: false, cam: 0 });
+  await bot.test('set', { health: 100, energy: 100 });
+  await bot.test('give', { inv: { sword_wood: 1 } });   // (the guard is raised with a weapon only)
+  await bot.settle();
+  bot.send({ t: 'select', slot: bot.me.slots.findIndex(s => s && s.k === 'sword_wood') });
+  await new Promise(r => setTimeout(r, 150));
+  const d = (await bot.test('spawn', { kind: 'dummy', x: p.x + 4, z: p.z + 2 }));
+  const id = d.mob.id;
+  const tg = await bot.next(m => m.t === 'telegraph' && m.id === id, { timeout: 8000 });
+  await new Promise(r => setTimeout(r, Math.max(0, tg.ms - 120)));
+  const parried = bot.next(m => m.t === 'cfx' && m.k === 'parry', { timeout: 3000 });
+  bot.send({ t: 'guard', on: true });
+  await parried;
+  bot.send({ t: 'guard', on: false });
+  await page.waitForFunction(() => (window.__dbg.clips || []).includes('parry'), null, { timeout: 5000 });
 });

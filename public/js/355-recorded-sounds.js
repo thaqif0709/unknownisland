@@ -37,31 +37,51 @@
     return l;
   };
   // A recorded clip played once (one of the folder's takes at random, a little higher or lower):
-  // `vol` 0..1, `rate` its speed, `at` an avatar for one that isn't yours (quieter with distance, gone
-  // by CLIP_FAR m), through the 'sfx' channel. Short clips are fetched when first wanted: Sound.preload.
+  // `vol` 0..1, `rate` its speed, `at` where it happens (an avatar, or { x, z }) when it isn't you:
+  // quieter with distance, gone by CLIP_FAR m. Out through the 'sfx' channel, or `to` a node of
+  // its own. Short clips are fetched when first wanted: Sound.preload. Sound.has(name): is there a
+  // recording (once /api/sfx has answered), so a sound made in code can step aside for one.
   const CLIP_FAR = 30;
+  let clipNames = null; clipList.then(l => { clipNames = l; });
+  Sound.has = name => !!(clipNames && clipNames[name] && clipNames[name].length);
   Sound.preload = names => names.forEach(clipBuffers);
-  Sound.clip = function (name, { vol = 1, rate = 1, at = null } = {}) {
+  Sound.clip = function (name, { vol = 1, rate = 1, at = null, to = null } = {}) {
     if (!this.ctx || prefs.sounds === false) return;
-    if (at && at !== hero && at.root) { const d = Math.hypot(at.root.position.x - px, at.root.position.z - pz); vol *= Math.max(0, 1 - d / CLIP_FAR) ** 2; }
+    const q = at && at !== hero ? (at.root ? at.root.position : at) : null;
+    if (q) vol *= Math.max(0, 1 - Math.hypot(q.x - px, q.z - pz) / CLIP_FAR) ** 2;
     if (vol < .01) return;
     clipBuffers(name).then(bs => {
       if (!bs.length) return;
       const c = this.ctx, src = c.createBufferSource(), g = c.createGain();
       src.buffer = bs[Math.floor(Math.random() * bs.length)]; src.playbackRate.value = rate * (.94 + Math.random() * .12);
-      g.gain.value = vol; src.connect(g); g.connect(this.out('sfx')); src.start();
+      g.gain.value = vol; src.connect(g); g.connect(to || this.out('sfx')); src.start();
       if (window.__dbg) (__dbg.clips = __dbg.clips || []).push(name);
     });
   };
-  // the swords' whoosh: the wooden sword's own, the iron one's for every metal blade; a heavy blow lower
-  const SWING = { sword_wood: 'sword-wood', club: 'sword-wood', spear: 'sword-wood' };
-  UI.swingSound = (av, heavy) => Sound.clip(SWING[av.heldKey] || 'sword-iron', { vol: .7, rate: heavy ? .85 : 1, at: av });
+  // a sword's swing (any sword, the club, the spear) whooshes (`sword-wood`), a heavy blow lower; a
+  // blow that lands on a creature rings (`sword-iron`, from the creature) if a swing went just before
+  let lastSwing = -1e9;
+  UI.swingSound = (av, heavy) => { lastSwing = performance.now(); Sound.clip('sword-wood', { vol: .7, rate: heavy ? .85 : 1, at: av }); };
+  UI.net.on('mobhit', m => {
+    if (!(m.dmg > 0) || performance.now() - lastSwing > 700) return;
+    const mob = mobs.get(m.id); if (!mob) return;
+    Sound.clip('sword-iron', { vol: .75, at: { x: mob.mesh.position.x, z: mob.mesh.position.z } });
+  });
   // the leaf glider: the snap of it opening (anyone's), and a soft rush of air while you glide
   UI.gliderSound = av => { if (av !== hero) Sound.clip('glider-open', { vol: .6, at: av }); };   // (others' leaves, as they open: 386)
+  // the fight's big moments (combat2's answers, everyone's, nearer louder): a parry's clang, the
+  // riposte after it, the finisher on a cracked creature
+  const CFX = { parry: ['parry', .8], riposte: ['riposte', .75], finish: ['finisher', .9] };
+  UI.net.on('cfx', m => {
+    const c = CFX[m.k]; if (!c || !me) return;
+    Sound.clip(c[0], { vol: c[1], at: m.p === me.id ? null : { x: m.x, z: m.z } });
+  });
+  // a pickaxe (or anything) striking rock or ore (220 tells us each blow that lands)
+  UI.mineSound = o => Sound.clip('mine', { vol: .55, at: { x: o.x, z: o.z } });
   let warmed = false, glidingWas = false;
   UI.onFrame(() => {
     if (!Sound.ctx) return;
-    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-iron', 'glider-open']); }   // (small: ready for the first swing)
+    if (!warmed) { warmed = true; Sound.preload(['sword-wood', 'sword-iron', 'glider-open', 'parry', 'riposte', 'finisher', 'mine', 'call']); }   // (small: ready for the first swing)
     const g = !!(hero && hero.leafGlide) && (state === 'play');
     if (g && !glidingWas) Sound.clip('glider-open', { vol: .6 });   // (yours, the moment it opens)
     glidingWas = g;

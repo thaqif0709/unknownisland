@@ -108,6 +108,7 @@
           const o = objectById(m.o);
           o.mesh.rotation.z = .06;
           if (['tree', 'palm', 'rock', 'ore'].includes(o.type)) spawnChips(o);
+          if ((o.type === 'rock' || o.type === 'ore') && UI.mineSound) UI.mineSound(o);   // (the pick's strike: 355)
         }
         if (me && m.id !== me.id) {
           const r = remotes.get(m.id);
