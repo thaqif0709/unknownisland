@@ -1480,6 +1480,9 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
   their health from `RULES.COMBAT.TOUGH.HP` (a spawn's own `opts.hp` still wins; needs `combat`).
   `hit()` stamps `mob.hitAt`; `Mobs.mend(mob, dt)`, run each tick, heals `TOUGH.MEND.RATE`/s once
   it has gone `TOUGH.MEND.AFTER` s unhit. (The Stilled keep their own `STILLED_HP`/`STILLED_MEND`.)
+- (flag `mobspeed`) `pace()` (exported from mobs/index.js) is `RULES.COMBAT.MOB_SPEED`: the Stilled's
+  stalk and creep, the Crawler's `follow`, the Leaning's gust and the Frozen's walk are multiplied by
+  it. (The Hung only hangs and drops; the Stilled dousing a fire for the quest are left alone.)
 Tests: `tests/server/toughmobs.test.js`.
 
 ## Taking a fire apart (flag `firetake`)

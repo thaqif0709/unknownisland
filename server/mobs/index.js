@@ -28,6 +28,8 @@ const WG = require('../shared/world-gen');
 const RULES = () => WG.RULES.COMBAT2;
 // (flag toughmobs) a kind's health from RULES.COMBAT.TOUGH, or null
 const tough = kind => (WG.feature('toughmobs') && WG.feature('combat') && WG.RULES.COMBAT.TOUGH.HP[kind]) || null;
+// (flag mobspeed) how much faster the creatures move than their own numbers say
+const pace = () => (WG.feature('mobspeed') ? WG.RULES.COMBAT.MOB_SPEED : 1);
 const c2 = () => WG.feature('combat2') && WG.feature('combat');   // ("Read the Tide": poise, cracks, reeling; systems/combat2.js)
 
 const KINDS = {};
@@ -185,4 +187,4 @@ class Mobs {
   }
 }
 
-module.exports = { Mobs, KINDS };
+module.exports = { Mobs, KINDS, pace };

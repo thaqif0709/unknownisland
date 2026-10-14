@@ -97,7 +97,7 @@ module.exports = {
       }
       const steer = L.STEER + (best && island.has(best.p, 'stone_patch') ? .4 : 0);   // (the Keeper's stone patch draws them, C3)
       const a = w.a + (best ? Math.max(-steer, Math.min(steer, best.da)) : 0);
-      const nx = mob.x + Math.sin(a) * L.SPEED * dt, nz = mob.z + Math.cos(a) * L.SPEED * dt;
+      const v = L.SPEED * require('./index').pace(), nx = mob.x + Math.sin(a) * v * dt, nz = mob.z + Math.cos(a) * v * dt;   // (mobspeed: faster)
       if (WG.regionAt(nx, nz) === 'stair' && heightAt(nx, nz) > .3) { mob.x = nx; mob.z = nz; }
       mob.face = w.a;
       if (!best || bd > L.REACH) return;
