@@ -548,6 +548,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <ul>
         <li><b>Everyone within <span data-r="BOSSES.ARENA"></span> m</b> takes part. Each extra frog makes it tougher (<span data-r="BOSSES.PER_FROG"></span>&times; its health more each), so bring friends, but not just for the numbers.</li>
         <li data-feature="toughbosses">Each one is a long fight: it has <span data-r="BOSSES.TOUGH"></span>&times; the health it once had (the Straw Giant aside), so pace yourself and keep its poise cracking.</li>
+        <li data-feature="bosshits">And they hit hard: a boss's blows land <span data-r="BOSSES.HIT"></span>&times; as hard as they used to, so a couple of them can put you down. Guard, parry or roll.</li>
         <li>A bar at the top shows its health. The notches are where it changes: each boss fights harder as it weakens.</li>
         <li>Every blow is marked on the ground before it lands (<span data-feature="combat">roll out of it, or </span>step out of it).<span data-feature="combat2"> White marks can be parried, red ones only rolled through (see <a href="#fighting">Fighting</a>). Bosses come in combinations now: one blow straight after another, and the second aimed where you went.</span> Its heaviest shake the ground.<span data-feature="combat"> While it's attacking, your hits don't push it back: it holds its ground until the blow has landed.</span></li>
         <li data-feature="bossrhythm"><b>A boss takes its time</b> (<span data-r="BOSSES.RHYTHM.GAP"></span>&times; as long between attacks), <b>but aims where you're going:</b> keep running the same way and its mark lands ahead of you. Change direction instead. <b>Roll late:</b> a roll only gets you through a boss's blow if you start it within <span data-r="BOSSES.RHYTHM.DODGE"></span> s of the blow landing; roll too early and it still hits.</li>
@@ -1023,6 +1024,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="bosshits"><b>The bosses hit harder:</b> every blow from a boss lands half as hard again as it did (the Straw Giant is left as it was).</li>
         <li data-feature="toughbosses"><b>The bosses are harder to bring down:</b> each one has twice the health it had, so a boss fight is a long one now (the Straw Giant is left as it was).</li>
         <li data-feature="toughmobs"><b>Every creature is harder to put down:</b> the Crawler, the Hung, the Leaning and the Frozen take many more blows now, and like the Stilled, one you stop hitting slowly mends itself.</li>
         <li data-feature="combat"><b>The Stilled are harder to break:</b> they take a good many more blows now, and one you stop hitting slowly mends itself.</li>

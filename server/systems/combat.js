@@ -167,6 +167,7 @@ const methods = {
   // Damage from a creature: { knock, mob }. Returns 'dodged', 'downed', 'knocked', 'hurt' or 'immune' (creative mode);
   // with `mob` (the creature whose telegraphed blow it is) and flag combat2 also 'perfect', 'parried' or 'blocked'.
   damagePlayer(p, amount, { knock = false, mob = null } = {}) {
+    if (mob && mob.bossId && mob.bossId !== 'practice' && WG.feature('bosshits')) amount *= WG.RULES.BOSSES.HIT;   // (a boss hits harder)
     const g = this.combatGuard(p, amount, { mob });
     if (g) return g;
     if (knock) { this.knock(p); return 'knocked'; }
