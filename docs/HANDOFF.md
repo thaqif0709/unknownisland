@@ -29,7 +29,10 @@ colour identifies the player (`CLOAKS`). Feet sit at y=0 and everything stands o
 
 Sky: east is +x and north is -z. The sun rises in the east, passes slightly
 south (`SUN_TILT`) and sets in the west; the moon is opposite. Shadows follow
-whichever is up. Also: varied swirl clouds, a mist band around the horizon,
+whichever is up. Dawn and dusk (051) blend a golden-hour palette
+(`goldLow/Mid/Top`, clouds `goldLit/goldShade`) within 0.1 of a day of
+sunrise/sunset; the moon by day is drawn additive and pale (390, `dayMoon`). At night 390's `nightDark` darkens
+`skyCol` (so fog and the horizon mist), rain's grey, the hemi and moon light (with the phase). Also: varied swirl clouds, a mist band around the horizon,
 fireflies at night, inked smoke puffs over fires, curling wave crests off the
 shore, and per-id shape variation for trees (round/tall/wide/forked, pine
 tiers), bushes and lumpy stones. Settings has a Graphics option (Auto/High/Low;
@@ -164,7 +167,9 @@ planned separately by Thaqif):
   pixel's world position to draw fog as tint + stipple + cross-hatching; ink lines
   dissolve into dots in fog. Dread (0-100, saved in `island_members.dread`) rises
   in fog, darkness and solitude and falls near fire, in daylight, with friends and
-  when eating (`RULES.DREAD`). The shader's `dread` uniform drains colour, spreads
+  when eating (`RULES.DREAD`). The night's own part (fog, dark, alone) only takes it
+  up to `DREAD.UNEASE` (40; `UNEASE_DROWN`/`UNEASE_FOGSTORM` on those nights), so the
+  dark can be explored; Stilled nearby, the cave Dark and events go past it (players.js). The shader's `dread` uniform drains colour, spreads
   stippling, trembles and blows out lines, and creeps ink in from the edges. At
   high dread the client shows phantom frogs and plays footsteps/whispers (Web Audio,
   toggle in Settings). `Island.knock(p)` knocks a player down (health, dread,
@@ -874,6 +879,17 @@ room to spare; `__dbg.pr()`; `dynK` is the share of `fullPR`). Below High the in
 (`normalRT`, crease lines only; silhouettes use the full-size depth from `colorRT`) is drawn at
 half size each way (`NORMAL_SCALE` in `310-resize.js`); the shader samples it by uv, so nothing
 else needs to know.
+Which graphics card the browser draws with: `gpuName` (010, from WEBGL_debug_renderer_info) and
+`gpuSoftware` (SwiftShader, llvmpipe, Microsoft Basic Render...: hardware acceleration off or the card
+blocked, a few frames a second on any computer); the perf line (315) ends with its short name and,
+drawn in software (also caught by a `failIfMajorPerformanceCaveat` context being refused), the
+graphics check (316, `#gpuCheck`; not under `navigator.webdriver` unless `?gpucheck=force`; "Don't show
+this again" in localStorage `unknown-island-gpu-ok`) shows the steps for the browser it detects and
+the settings address to copy. With no WebGL at all, 010 puts a message on the page before the game
+stops. The ink pass's fog thins over the sky as you look up (`up`, 020), so stars show overhead.
+The renderer asks for `powerPreference: 'high-performance'`. The sea's swell is a vertex-shader
+displacement chained onto `seaMat`/`seaInkMat` in 390 (`seaWave`), the rain's fall a vertex shader
+too (050): neither rewrites a buffer each frame any more.
 Bushes, rocks, ores and soft soil (flag `propbatch`, `103-prop-batches.js`): each kind (type,
 species, ore) is grown in `VARIANTS` shapes from fixed seeds; an object takes one, turned and
 sized its own way. Its `o.mesh` is still a full model (berries/mound/hole groups for
@@ -1190,6 +1206,21 @@ the wind; they thin out below about 11 degrees into the haze, take 050's cloud c
 water and cutscenes hide those). 050's 14 swirl cloud sprites are only drawn with the style off
 (`material.visible`): as screen-aligned sprites they turned with the view. The
 moon uses `moonTexture(phase, true)` (no ink ring). Mist and `scene.fog` take the horizon colour.
+The stars (`public/js/052-stars.js`, any style): `public/data/sky.json` holds every star to
+magnitude 5.6 (ra, dec in degrees J2000, magnitude, B-V; from XHIP via d3-celestial, BSD:
+`public/data/SKY-LICENSE.txt`) and the 12 zodiac figures; drawn as one Points (size and brightness
+from magnitude, colour from B-V, a twinkle, dimmed near the horizon) plus LineSegments and name
+sprites (`prefs.starLines`), in a group centred on the camera whose matrix is the sky's turn. The
+astronomy: the island is on the equator (east +x, north -z, so the celestial pole is on the -z
+horizon); `sunAt(day, t)` puts the sun at ecliptic longitude L0 + 360 * (day + t) / YEAR (96 days, 226
+degrees at day 0, where the old fixed tilt had it) and gives its declination and right ascension;
+sidereal time = the sun's RA + its hour angle ((t - .5) turns); a body at hour angle H and
+declination d is at (-cos d sin H, cos d cos H, -sin d). 390 takes the sun's direction from `sunAt`
+and the moon's from `moonAt` (ahead of the sun by its phase, `WG.moonPhase`: new beside it, full opposite;
+with both down the night light comes from overhead, `upLight`), so its noon height follows the seasons. Stars show with the dark
+(`-sunDir.y`), not in rain, storms, caves or the cinematic's underwater; with no depth written the
+ink pass and the painted filter still treat them as sky. The painted dome (051) darkens at night
+and its cloud layer clears on clear nights (`cAmt`), staying in rain.
 The sea (`public/js/139-painted-sea.js`, same flag and pref) chains onto `seaMat.onBeforeCompile`
 (after 135's cave cut-out) and, at `wOn`, repaints the toon result: colour from the water's depth
 (a 128x128 map at 3 m round the camera of `heightAt` below sea level, 0-8 m, double-buffered and
@@ -1204,8 +1235,21 @@ old 60-120 m.
 Performance (measured with `renderer.info` per pass): the normal pass draws only to
 `RULES.INK.FAR` + 8 m (camera.far shortened for it, with `inknear`); the shadow map is drawn once a
 frame (`shadowMap.autoUpdate` off, `needsUpdate` set before the colour pass; it used to be
-redrawn for the normal pass too), over a 44 m square; pooled point lights at zero brightness are
-switched off before drawing (every light costs every pixel); the pixel ratio tops out at 1.5.
+redrawn for the normal pass too), over a 44 m square; a light budget (390, before drawing) lights
+only the nearest, brightest point lights, Low 2, Auto 4, High 8, every point light in the scene
+counted (the dock's lanterns too), and always exactly that many (spare unlit ones in `spareLights`
+make up the number), so the shaders never rebuild when one comes or goes; the rest still glow, they
+just don't light the ground (every light costs every pixel, and a change in their number recompiled
+every shader: a stall at dusk); `381-solid-tops.js` measures the village, the projects and the
+dormant wreck once each time they're (re)built (a half-metre grid of their highest point, every
+vertex plus samples inside big triangles; tens of ms): their `UI.blockers` stand that high
+(`blockerTop`: glide or jump over them), and every cell's top is a floor in 380's `floorAt`, so you
+land on roofs and on the wreck (her walls, 398 `hullBlockers`, come from that grid too: each metre
+whose shape stands above the sand and reaches below head height, so a big flat hull panel has no gap); a light coming into the budget fades up over ~0.5 s (`userData.bk`
+scales the owner's own intensity, kept in `userData.base`) and lit ones hold their place unless
+another is clearly nearer (x1.35). The 4 `fireLights` (fires, lanterns, village lamps) each stay
+with their source (`userData.src`) while it's among the nearest, fading out there before moving to
+fade in at the next, so walking never pops the light round you; the pixel ratio tops out at 1.5.
 Trees (`102-tree-studies.js`) are drawn through `drawBatches()`: one InstancedMesh per part of each
 variant, level and lift (and per picture, and for the shadow proxies within 24 m), filled each
 frame from the live trees that pass a sphere test against the view; each tree keeps its own
@@ -1429,7 +1473,9 @@ Tests: the `(mobbars)` test in `tests/server/mobfight.test.js`.
 
 ## Taking a fire apart (flag `firetake`)
 - Server `fires.js` `takeFire` (message `takefire`): the builder (`f.builtBy`, now also set on new
-  fires in memory; loaded fires already had it) or an admin; never an `eternal` (village) fire.
+  fires in memory; loaded fires already had it) or an admin, or anyone once it's burnt out (fuel 0);
+  never an `eternal` (village) fire. `crumbleFires` (from time.js) removes a campfire cold for
+  `FIRES.campfire.crumble` s (in memory `f.coldFor`; not hearths, not with a bucket on).
   Removes it like the fog does in lanterns.js (a bucket on it to a sack, `deleteFire`, `unfire`),
   clears any online frog's checkpoint on it, and gives back `FIRES[kind].back`. `fireView` now
   carries `by` (and `eternal`).
@@ -1551,9 +1597,20 @@ Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sou
 plays `amb-landing` on the Landing, softer at night, off in caves and away from it). The ambience
 (`ambience()` there, the `env` channel and its Ambience slider) mixes `amb-day`/`amb-night` by
 `nightFactor` on land, `waves` by how much of sixteen spots round you (12 and 28 m) are sea, `rain` in
-rain or storms and `storm` in storms, all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
+rain or storms and `storm` in storms, `bees` by the nearest unrobbed hive (`bees()`, from 111's
+`UI.hiveNear`, panned to its side, `ENV.BEE_NEAR`-`BEE_FAR` m, mostly quiet at night), all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
 indoors) and silent in caves and the cinematic's underwater; a loop is fetched the first time
-it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. besides that, only the dread sounds, the bell, the call and the
+it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. One-shots: `Sound.clip(name, { vol, rate, at })`
+(a random take, a little detuned; `at` an avatar, quieter with distance) — the swords' whoosh
+(`UI.swingSound` from 120's `startSwing`: `sword-wood` for every sword/club/spear swing, `sword-wood-hit`
+(wood, club, spear) or `sword-iron` (metal) on a `mobhit` within 0.7 s of a swing), `parry`/`riposte`/`finisher` on those `cfx`, `mine` on a
+rock or ore struck (220's `fx`), the recorded `call` in 285 (`Sound.has`; the synth is the fallback),
+`chop` on a tree or palm struck, the nearest lit fire's `fire` crackle (loop, panned, `ENV.FIRE_FAR`),
+footsteps (`step-sand/grass/stone/wood` on each half-turn of 120's `av.walk`: beach, high ground and
+caves, else grass; wood when standing on something built, `hop.y` > .25; others' within 18 m), and
+`eat`/`drink`/`pickup` from the `me` message (hunger or thirst up 3+, or more in the bag),
+`glider-open` when a leaf glider opens (yours on `hero.leafGlide`'s rising edge, others' from 386),
+and the soft `gliding` loop while you glide. 386 opens the leaf in ~0.4 s (`dt * 2.4`). besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).
 Crafting (B, `renderBook` in `public/js/300-recipe-book-and-settings.js`): a fixed-size sheet
 (`.craft`): recipe icons by kind (`CRAFT_CATS`; a recipe's kind is `CRAFT_OF[id]` or worked out

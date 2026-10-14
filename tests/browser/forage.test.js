@@ -47,8 +47,11 @@ test('each is drawn as itself; E picks it, with an icon, and it shows as picked'
     await send({ do: 'place', x: o.x + o.r + .5, z: o.z });
     await page.waitForFunction(id => { const o = window.__dbg.objects()[id]; return o.mesh && o.parts && o.parts.full; }, o.id, { timeout: 15000 });
     await page.waitForFunction(re => new RegExp(re).test(document.getElementById('prompt').textContent), prompt.source, { timeout: 15000 });
-    await page.keyboard.press('KeyE');
-    await page.waitForFunction(k => (window.__dbg.stats.inv[k] || 0) > 0, item, { timeout: 10000 });
+    for (let i = 0; i < 4; i++) {   // (a press that came too soon is tried again)
+      await page.keyboard.press('KeyE');
+      if (await page.waitForFunction(k => (window.__dbg.stats.inv[k] || 0) > 0, item, { timeout: 3000 }).then(() => true, () => false)) break;
+    }
+    assert.ok(await page.evaluate(k => (window.__dbg.stats.inv[k] || 0) > 0, item), `${item} picked`);
     await page.waitForFunction(n => { const i = document.querySelector(`#invList .slot img[alt="${n}"]`); return i && i.src.startsWith('data:image/png'); }, name, { timeout: 5000 });
     await page.waitForFunction(id => { const o = window.__dbg.objects()[id]; return o.state.picked && o.parts.stub.visible && !o.parts.full.visible; }, o.id, { timeout: 10000 });
     await page.waitForTimeout(500);
@@ -94,5 +97,16 @@ test('the recipe book has a Food page with the new dishes', async () => {
   const names = await page.$$eval('#recipes .ctile[data-recipe]', b => b.map(x => x.dataset.recipe));
   for (const id of ['forager_stew', 'seaweed_wrap', 'mint_coconut', 'seed_cake', 'fish_taro', 'salted_fish', 'honey_tea', 'seafood_stew']) assert.ok(names.includes(id) || (await page.$$('#craftPager button')).length, `${id} in ${names}`);
   await page.keyboard.press('Escape');
+  assert.deepEqual(errors, []);
+});
+
+test('by a beehive you hear its bees; far off, not', async () => {
+  await send({ do: 'set', time: .45, weather: 'clear' });
+  const h = await nearestOf('hive');
+  await send({ do: 'place', x: h.x + h.r + 1.5, z: h.z });
+  await page.waitForFunction(() => { const b = window.__dbg.sound().loops.find(l => l.n === 'bees'); return b && b.playing && b.want > .2; }, null, { timeout: 30000 });
+  assert.ok(await page.evaluate(() => window.__dbg.bees()) < 6, 'the nearest hive is the one beside you');
+  await send({ do: 'place', x: h.x + 40, z: h.z });
+  await page.waitForFunction(() => window.__dbg.sound().loops.find(l => l.n === 'bees').want < .01, null, { timeout: 15000 });
   assert.deepEqual(errors, []);
 });

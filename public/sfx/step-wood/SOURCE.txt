@@ -1,0 +1,2 @@
+step-wood-1..6.mp3: six steps cut from Thaqif's steps-wood.mp3 (10 s of walking on wood), peak-normalised to -6 dB, mono, 96 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

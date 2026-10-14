@@ -1,11 +1,11 @@
   // ================= Taking a fire apart (flag firetake) =================
-  // Hold E on a fire you built (not the village's) and after a moment you take it apart: its stones
+  // Hold E on a fire you built, or anyone's that has burnt out (not the village's), and after a moment you take it apart: its stones
   // (and a hearth's clay) come back to you, and a bucket on it is left in a sack (fires.js takeFire).
   // A quick tap still feeds it, as before. A ring by the crosshair fills while you hold.
   (() => {
   const HOLD = .9;   // s
   const on = () => WG.feature('firetake');
-  const mine = f => !!f && f.type === 'fire' && !f.eternal && me && f.by != null && f.by === me.id;
+  const mine = f => !!f && f.type === 'fire' && !f.eternal && me && ((f.by != null && f.by === me.id) || !(f.fuel > 0));   // (yours, or anyone's burnt out)
   let hold = null, keyAt = -1e9;   // hold: { fire, at } while the key is down on one of your fires
   const ring = document.createElement('div');
   ring.className = 'takering hidden'; ring.setAttribute('aria-hidden', 'true');

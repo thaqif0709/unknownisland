@@ -195,37 +195,44 @@
   }
 
   // Rain: short inked streaks falling around the camera.
-  // Rain: streaks falling round the camera, each a thin quad turned to face it (a line one pixel
-  // wide vanished, the more so under the painted style's brush filter, 031), pale against the grey
-  // sky and dark ground alike. More, longer and slanted in a storm.
+  // Rain: streaks falling round the camera, each a thin quad turned across the view (a line one
+  // pixel wide vanished, the more so under the painted style's brush filter, 031), pale against the
+  // grey sky and dark ground alike; more, longer and slanted in a storm. Built once: the falling is
+  // worked out on the graphics card (uTime), so nothing is rewritten or sent to it each frame (that
+  // upload, every frame, slowed older computers right down in the rain). Only near you (3-14 m),
+  // where a streak can be seen.
   const rain = (() => {
-    const N = 2200, R = 18, H = 22, geo = new THREE.BufferGeometry(), pos = new Float32Array(N * 12), seed = [];
-    const r = mulberry32(99);   // (drops thicker close by, where a streak reads)
-    for (let i = 0; i < N; i++) { const a = r() * Math.PI * 2, d = 3 + Math.pow(r(), 1.6) * R; seed.push([Math.cos(a) * d, r() * H, Math.sin(a) * d, .8 + r() * .4]); }
-    const idx = new Uint32Array(N * 6);
-    for (let i = 0; i < N; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    const mat = new THREE.MeshBasicMaterial({ color: 0xDCE6EE, transparent: true, opacity: .5, fog: false, depthWrite: false, side: THREE.DoubleSide });
+    const N = 1400, R = 11, H = 18, geo = new THREE.BufferGeometry();
+    const seed = new Float32Array(N * 4 * 4), corner = new Float32Array(N * 4 * 3), idx = new Uint32Array(N * 6), r = mulberry32(99);   // (drops thicker close by, where a streak reads)
+    for (let i = 0; i < N; i++) {
+      const a = r() * Math.PI * 2, d = 3 + Math.pow(r(), 1.4) * R, s = [Math.cos(a) * d, r() * H, Math.sin(a) * d, .8 + r() * .4];
+      for (let k = 0; k < 4; k++) { seed.set(s, (i * 4 + k) * 4); corner.set([k & 1 ? 1 : -1, k < 2 ? 1 : 0, i], (i * 4 + k) * 3); }   // (which corner, and which drop)
+      idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 4 * 3), 3));   // (unused: the shader places each corner)
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 4)); geo.setAttribute('aCorner', new THREE.BufferAttribute(corner, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    const U = { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uSide: { value: new THREE.Vector3(1, 0, 0) }, uFall: { value: 17 }, uSlant: { value: .14 },
+      uLen: { value: 1 }, uW: { value: .022 }, uCount: { value: N }, uOpacity: { value: .55 } };
+    const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide,
+      vertexShader: `attribute vec4 aSeed; attribute vec3 aCorner; uniform float uTime, uFall, uSlant, uLen, uW, uCount; uniform vec3 uCam, uSide;
+        void main() {
+          if (aCorner.z >= uCount) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          float y = uCam.y - 7.0 + mod(aSeed.y - uTime * uFall * aSeed.w, ${H.toFixed(1)});
+          vec3 p = vec3(uCam.x + aSeed.x, y, uCam.z + aSeed.z) + uSide * (aCorner.x * uW) + vec3(uSlant, uLen, 0.0) * aCorner.y;
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }`,
+      fragmentShader: `uniform float uOpacity; void main() { gl_FragColor = vec4(0.86, 0.9, 0.93, uOpacity); }`,
+    });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 5;
+    mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 5; mesh.matrixAutoUpdate = false;
     scene.add(mesh); noInk.add(mesh);
-    const side = new THREE.Vector3();
     return { update(elapsed, on, heavy, cx, cy, cz) {
       mesh.visible = on; if (!on) return;
-      const n = heavy ? N : Math.round(N * .75), fall = heavy ? 24 : 17, slant = heavy ? .45 : .14, len = heavy ? 1.3 : 1, w = heavy ? .022 : .022;
-      mat.opacity = heavy ? .62 : .55;
-      side.set(1, 0, 0).applyQuaternion(camera.quaternion); side.y = 0; side.normalize().multiplyScalar(w);   // (across the view, so each streak shows its width)
-      for (let i = 0; i < N; i++) {
-        const j = i * 12;
-        if (i >= n) { pos.fill(0, j, j + 12); continue; }
-        const [ox, oy, oz, sp] = seed[i], y = cy - 8 + ((oy - elapsed * fall * sp) % H + H) % H, x = cx + ox, z = cz + oz;
-        // top two corners (up the slant), then the bottom two
-        pos[j] = x + slant - side.x; pos[j + 1] = y + len; pos[j + 2] = z - side.z;
-        pos[j + 3] = x + slant + side.x; pos[j + 4] = y + len; pos[j + 5] = z + side.z;
-        pos[j + 6] = x - side.x; pos[j + 7] = y; pos[j + 8] = z - side.z;
-        pos[j + 9] = x + side.x; pos[j + 10] = y; pos[j + 11] = z + side.z;
-      }
-      geo.attributes.position.needsUpdate = true;
+      U.uTime.value = elapsed; U.uCam.value.set(cx, cy, cz);
+      U.uCount.value = heavy ? N : Math.round(N * .7); U.uFall.value = heavy ? 24 : 17; U.uSlant.value = heavy ? .45 : .14;
+      U.uLen.value = heavy ? .95 : .7; U.uOpacity.value = heavy ? .45 : .36; U.uW.value = heavy ? .013 : .011;   // (fine streaks: you can tell it's raining without a curtain in front of you)
+      U.uSide.value.set(1, 0, 0).applyQuaternion(camera.quaternion); U.uSide.value.y = 0; U.uSide.value.normalize();   // (across the view, so each streak shows its width)
     } };
   })();
   let flash = 0, nextFlash = 8, tremor = 0, nextTremor = 20;   // lightning; small tremors on Drowning nights

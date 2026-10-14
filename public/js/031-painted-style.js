@@ -91,7 +91,7 @@
     const vis = _sunUv.z < 1 && sunDir.y > -.05 ? clamp(1.4 - Math.max(Math.abs(_sunUv.x), Math.abs(_sunUv.y)) * .55, 0, 1) * clamp(sunDir.y * 5 + .4, 0, 1) : 0;
     U.sunUv.value.set(_sunUv.x * .5 + .5, _sunUv.y * .5 + .5);
     U.sunVis.value = (Cut.on && Cut.under > .5) ? 0 : vis;
-    U.rays.value = fxCut >= 1 ? 0 : .25 + g * .45;
+    U.rays.value = fxCut >= 1 ? 0 : .12 + g * .2;   // (gentle: strong rays washed the morning sky out white)
     U.rayCol.value.copy(sun.color).lerp(_rayWarm, .5);
   });
   const _rayWarm = new THREE.Color(0xFFD9A0);

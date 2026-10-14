@@ -1,0 +1,2 @@
+gliding.mp3: from gliding.mp3 (43 s), looped with its end crossfaded into its start, mono, normalised to -23 LUFS, 64 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

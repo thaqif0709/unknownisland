@@ -79,6 +79,17 @@ test('asleep on the west shore: dark lanterns, E looks; the last quest and lamp 
   const me = await page.evaluate(() => window.__dbg.pos());
   for (const [x, z, r] of hull) assert.ok(Math.hypot(me.x - x, me.z - z) > r, `kept out of her hull (${me.x.toFixed(1)}, ${me.z.toFixed(1)} vs ${x}, ${z} r ${r})`);
   assert.equal((await dormant()).near, true, 'against her hull, still close enough to touch');
+  // and from every side: walking straight at her middle, you never end up inside her
+  const mid = hull.reduce((a, [x, z]) => [a[0] + x / hull.length, a[1] + z / hull.length], [0, 0]);
+  for (let i = 0; i < 8; i++) {
+    const ang = i / 8 * Math.PI * 2;
+    await goTo({ x: mid[0] + Math.sin(ang) * 7, z: mid[1] + Math.cos(ang) * 7 });
+    await page.evaluate(([x, z]) => window.__dbg.lookAt(x, z), mid);
+    await page.keyboard.down('KeyW'); await page.waitForTimeout(2200); await page.keyboard.up('KeyW');
+    const q = await page.evaluate(() => window.__dbg.pos());
+    assert.equal(await page.evaluate(q => window.__dbg.solidHere('wreck:tidewife', q.x, q.z), q), false, `from side ${i} you stop at her hull (${q.x.toFixed(1)}, ${q.z.toFixed(1)})`);
+  }
+  await goTo({ x: REST.x + 5, z: REST.z + 1.5 });
   if (process.env.SHOT) console.log('hull', JSON.stringify(hull), 'me', me.x.toFixed(1), me.z.toFixed(1));
   assert.match(await page.textContent('.revivetag:not(.hidden)'), /look at the old wreck/);
   await page.keyboard.press('KeyE');

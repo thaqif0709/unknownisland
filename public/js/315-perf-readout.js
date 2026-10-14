@@ -25,8 +25,13 @@
     if (now - since < 500) return;
     const fps = frames * 1000 / (now - since), q = prefs.quality === 'high' ? 'High' : prefs.quality === 'low' ? 'Low' : lowGfx ? 'Auto (Low)' : fxCut ? `Auto (lighter ${fxCut})` : 'Auto';
     const drawn = window.__dbg ? '' : ` · ${Math.round(calls / frames)} draws · ${Math.round(tris / frames / 1000)}k tris`;
-    el.textContent = `${Math.round(fps)} fps · slowest ${Math.round(worst)} ms${drawn} · ${Math.round(PR / fullPR * 100)}% res · ${q}`;
+    el.textContent = `${Math.round(fps)} fps · slowest ${Math.round(worst)} ms${drawn} · ${Math.round(PR / fullPR * 100)}% res · ${q} · ${gpuShort}`;
     frames = worst = calls = tris = 0; since = now;
   });
   show(!!prefs.perf);
+  })();
+  // The graphics card, shortened for the perf line ("ANGLE (NVIDIA, NVIDIA GeForce GTX 1070 Direct3D11 ...)": "GeForce GTX 1070").
+  const gpuShort = gpuSoftware ? 'NO GRAPHICS CARD (software)' : (() => {
+    const inner = (/^ANGLE \((?:[^,]*), ([^,]*)/.exec(gpuName) || [, gpuName])[1];   // ("ANGLE (vendor, the card ..., D3D11)")
+    return inner.replace(/\s*(Direct3D|OpenGL|vs_|ps_|\(0x).*$/i, '').replace(/^NVIDIA |\(R\)|\(TM\)/g, '').trim().slice(0, 40) || 'graphics card unknown';
   })();

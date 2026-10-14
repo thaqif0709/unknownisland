@@ -83,7 +83,7 @@
           if (sunVis > .01 && rays > .01) {
             vec2 dl = (sunUv - uv) / 20., su = uv; float acc = 0., w = 1.;
             for (int k = 0; k < 20; k++) { su += dl; acc += step(far * .98, lin(su)) * w; w *= .93; }
-            col += rayCol * acc / 20. * rays * sunVis * 1.2;
+            col += rayCol * acc / 20. * rays * sunVis * .8;
             col += rayCol * smoothstep(.55, .0, length((uv - sunUv) * vec2(res.x / res.y, 1.))) * .14 * rays * sunVis;
           }
           // ---- the grade: a little richer, cool in the shadows, warm in the lights ----
@@ -100,6 +100,11 @@
           vec3 wp = (camWorld * v).xyz;
           float fPix = fogField(wp);
           fog = max(max(fPix * smoothstep(1.5, 18., d0), fCam * smoothstep(2., 16., d0)), fPix * .35);
+        }
+        if (sky) {   // the fog lies on the ground: thick towards the horizon, thinning as you look up, so the stars show overhead (052)
+          vec4 sv = invProj * vec4(uv * 2. - 1., 1., 1.); sv /= sv.w;
+          float up = normalize((camWorld * vec4(sv.xyz, 0.)).xyz).y;
+          fog *= mix(1., .25, smoothstep(.1, .55, up));
         }
         fog = clamp(fog * (.85 + noise(gl_FragCoord.xy * .015 + time * .06) * .3) * seeFar, 0., 1.);
         float bay = bayer(floor(gl_FragCoord.xy / 2.));
@@ -122,7 +127,7 @@
         }
         col = mix(col, ink, e * .92);
         // ---- fog is drawn as stipple and cross-hatching that swallows the design ----
-        vec3 fogTint = mix(vec3(.66, .63, .58), vec3(.22, .2, .21), night);
+        vec3 fogTint = mix(vec3(.66, .63, .58), vec3(.07, .08, .12), night);   // (dark blue at night, not grey)
         col = mix(col, fogTint, fog * .62);   // the fog itself: a soft haze
         float dk = smoothstep(.55, .9, dread);   // dots and hatching only come in at high dread
         vec2 fp = gl_FragCoord.xy;

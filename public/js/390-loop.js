@@ -2,8 +2,24 @@
   const clock = new THREE.Clock();
   const tagV = new THREE.Vector3();
   let elapsed = 0, lastDayLabel = '', growTimer = 0, pooledLights = null, seaWasHidden = false, frameNo = 0;
+  // The sea's swell, worked out on the graphics card from where each corner of the sea is (it used to
+  // be 12,800 corners worked out and sent to it every frame): chained on after the caves' cut-out
+  // (135) and the painted sea (139), for the sea and its flat ink colour alike.
+  const seaWave = { sTime: { value: 0 }, sAmp: { value: 1 } };
+  for (const m of [seaMat, seaInkMat]) {
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev.call(m, sh, r);
+      Object.assign(sh.uniforms, seaWave);
+      sh.vertexShader = 'uniform float sTime, sAmp;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  { vec4 sw = modelMatrix * vec4(transformed, 1.0); transformed.y += (sin(sw.x * .25 + sTime * 1.1) * .09 + cos(sw.z * .3 + sTime * .9) * .09) * sAmp; }`);
+    };
+    m.needsUpdate = true;
+  }
+  let lightScanAt = 0; const spareLights = [], _lightAt = new THREE.Vector3();   // (the light budget, before the render)
   const inGame = () => state === 'play' || state === 'dead';
 
+  const upLight = new THREE.Vector3(0, 1, .25).normalize();   // (night light with the moon down: 390 tick)
   function tick() {
     const raw = clock.getDelta(), dt = Math.min(raw, .05); elapsed += dt;
     if (window.__dbg) renderer.info.reset();
@@ -23,7 +39,11 @@
 
     let sunI = sky(t);
     const grey = Cut.on && Cut.grey ? Cut.grey : inGame() ? (env.storm ? .6 : env.rain ? .42 : env.fogStorm ? .2 : 0) : 0;
-    if (grey) { skyCol.lerp(cA.setRGB(.55, .55, .56), grey); sunI *= 1 - grey * .6; }
+    // how far into the night (from the sun's height, last frame's: near enough): the sky, its haze,
+    // the fog and the light all go properly dark, a deep blue rather than black
+    const nightDark = clamp((-sunDir.y + .06) / .22, 0, 1);
+    if (grey) { skyCol.lerp(cA.setRGB(.55, .55, .56).multiplyScalar(1 - .8 * nightDark), grey); sunI *= 1 - grey * .6; }   // (rain cloud is dark at night, not grey)
+    skyCol.multiplyScalar(1 - .5 * nightDark);
     if (inGame() && env.storm && (nextFlash -= dt) <= 0) { nextFlash = 6 + Math.random() * 14; flash = .25; }
     if (flash > 0) { flash -= dt; skyCol.lerp(cA.setRGB(1, 1, .96), Math.max(0, flash) * 3); sunI = Math.max(sunI, flash * 3); }
     if (Cut.on) {   // under the waves: dark water closes in
@@ -35,9 +55,13 @@
     }
     scene.background = skyCol; scene.fog.color.copy(skyCol).lerp(cB.set(0xEFE6D2), .35 * sunI);
     const ang = (t - .25) * Math.PI * 2;
-    sunDir.set(Math.cos(ang), Math.sin(ang), SUN_TILT).normalize();
-    moonDir.set(-Math.cos(ang), -Math.sin(ang), SUN_TILT).normalize();
-    const lightDir = sunDir.y > -.05 ? sunDir : moonDir;   // shadows follow whichever is up
+    // the sun's path through the year: its declination from where it is on the ecliptic (052; on the
+    // equator it always rises due east and sets due west, a little north or south of overhead at noon)
+    const dec = UI.stars ? UI.stars.sunAt(day, t).dec : -Math.atan(SUN_TILT), cd = Math.cos(dec);
+    sunDir.set(cd * Math.cos(ang), cd * Math.sin(ang), -Math.sin(dec));
+    if (UI.stars) { const m = UI.stars.moonAt(day, t); UI.stars.dirOf(m.ra, m.dec, UI.stars.lstAt(day, t), moonDir); }   // (where its phase puts it: 052)
+    else moonDir.set(-cd * Math.cos(ang), -cd * Math.sin(ang), Math.sin(dec));
+    const lightDir = sunDir.y > -.05 ? sunDir : moonDir.y > .05 ? moonDir : upLight;   // shadows follow whichever is up (with neither, from overhead)
     sun.position.set(px + lightDir.x * 50, Math.max(lightDir.y, .12) * 50, pz + lightDir.z * 50);
     sun.target.position.set(px, 0, pz);
     // the sun and moon sit just inside the camera's far limit (2 km with the far view), so far-off
@@ -55,20 +79,23 @@
     }
     const moonLit = 1 - Math.abs(((env.phase || 0) % 8) - 4) / 4;   // 1 full, 0 new
     sunGlow.material.opacity = .85 * sunUp * clear; sunRays.material.opacity = .45 * sunUp * clear;
-    moonGlow.material.opacity = (.25 + .75 * moonLit) * moonUp * clear;
+    // by day the moon is pale: only its lit part shows against the blue (the dark side lets the sky through), no glow
+    const dayMoon = clamp((sunDir.y + .05) / .25, 0, 1);
+    moonGlow.material.opacity = (.25 + .75 * moonLit) * moonUp * clear * (1 - dayMoon);
+    moonDisc.material.blending = dayMoon > .05 ? THREE.AdditiveBlending : THREE.NormalBlending; moonDisc.material.opacity = 1 - .45 * dayMoon;
     sunRays.material.rotation = elapsed * .03;
     sunGlow.visible = sunRays.visible = sunDisc.visible; moonGlow.visible = moonDisc.visible;
     if (Cut.on && Cut.under > .5) sunDisc.visible = moonDisc.visible = false;
     mist.position.copy(camera.position); mist.position.y = camera.position.y + 12;
     mist.rotation.y = elapsed * .004;
     // the haze takes on the sky's colour (lighter), and thins out by day so the blue shows
-    mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45).multiplyScalar(.6 + sunI * .4);
+    mist.material.color.copy(skyCol).lerp(cB.setRGB(1, 1, 1), .45 * (1 - nightDark)).multiplyScalar((.6 + sunI * .4) * (1 - .4 * nightDark));
     mist.material.opacity = .85 - sunI * .45;
     fireflies.update(elapsed, clamp((-sunDir.y + .08) / .25, 0, 1) * (env.rain ? .15 : 1), focusX, focusZ);
     rain.update(elapsed, inGame() && !!env.rain && !(Cut.on && Cut.under > .5) && !stats.indoors, !!env.storm, camera.position.x, camera.position.y, camera.position.z);
-    sun.color.copy(sunCol); sun.intensity = .15 + sunI * .58;
-    hemi.intensity = .35 + sunI * .2;
-    hemi.color.set(sunI < .2 ? 0x8E9AB8 : 0xFFF6E6);
+    sun.color.copy(sunCol); sun.intensity = (.15 + sunI * .58) * (1 - (.6 - .4 * moonLit) * nightDark);   // (at night: the moon's light, enough to see by, more at full moon)
+    hemi.intensity = (.35 + sunI * .2) * (1 - .5 * nightDark);
+    hemi.color.set(sunI < .2 ? 0x7A8AB6 : 0xFFF6E6);
     const night = isNight(t);
 
     // fog map and the ink shader's fog/dread inputs
@@ -116,12 +143,7 @@
     });
     const cell = SEA_W / SEA_SEG;
     sea.position.set(Math.round(camera.position.x / cell) * cell, 0, Math.round(camera.position.z / cell) * cell);
-    const sp = seaGeo.attributes.position;
-    for (let i = 0; i < sp.count; i++) {
-      const x = seaBase[i * 3] + sea.position.x, z = seaBase[i * 3 + 2] + sea.position.z;
-      sp.setY(i, (Math.sin(x * .25 + elapsed * 1.1) * .09 + Math.cos(z * .3 + elapsed * .9) * .09) * seaAmp);
-    }
-    sp.needsUpdate = true;
+    seaWave.sTime.value = elapsed; seaWave.sAmp.value = seaAmp;   // (the swell itself is the vertex shader's: below)
 
     // Fires: burn down locally, the server corrects about once a second.
     const lit = [];
@@ -149,13 +171,25 @@
     });
     if (UI.villageLamps) for (const l of UI.villageLamps()) lit.push({ f: l, s: 1, d: Math.hypot(l.x - px, l.z - pz), lamp: true });   // the village's lamp posts (399-settlement.js)
     lit.sort((a, b) => a.d - b.d);
+    // The few lights go to the nearest fires and lamps, but each stays with its own as you walk:
+    // one no longer among the nearest fades out where it is, and only then moves on to fade in at
+    // the next (no lamp going suddenly dark while another lights up at once).
+    const near = new Map(); for (const e of lit.slice(0, fireLights.length)) near.set(e.f, e);
+    const lightHeld = new Set(fireLights.map(l => l.userData.src).filter(Boolean));
+    const lightFree = fireLights.filter(l => !l.userData.src);
+    for (const [f, e] of near) if (!lightHeld.has(f) && lightFree.length) { const u = lightFree.shift().userData; u.src = f; u.k = 0; u.e = e; }
+    const ease = Math.min(1, dt * 2.5);
     fireLights.forEach((l, i) => {
-      const e = lit[i];
-      if (!e) { l.intensity = 0; return; }
-      const h = e.lamp ? e.f.y - groundAt(e.f.x, e.f.z) : e.lantern ? (e.f.big ? 2.8 : 1.6) : 1.1;
-      l.position.set(e.f.x, groundAt(e.f.x, e.f.z) + h, e.f.z);
-      l.distance = e.lamp ? 12 : e.lantern ? (e.f.big ? 30 : 18) : 14;
-      l.intensity = e.lamp ? 1.25 + Math.sin(elapsed * 4 + i) * .06 : e.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * e.s;
+      const u = l.userData;
+      if (!u.src) { l.intensity = 0; return; }
+      const e = near.get(u.src);
+      if (e) u.e = e;
+      u.k = (u.k || 0) + ((e ? 1 : 0) - (u.k || 0)) * ease;
+      if (!e && u.k < .02) { u.src = null; l.intensity = 0; return; }
+      const E = u.e, h = E.lamp ? E.f.y - groundAt(E.f.x, E.f.z) : E.lantern ? (E.f.big ? 2.8 : 1.6) : 1.1;
+      l.position.set(E.f.x, groundAt(E.f.x, E.f.z) + h, E.f.z);
+      l.distance = E.lamp ? 12 : E.lantern ? (E.f.big ? 30 : 18) : 14;
+      l.intensity = u.k * (E.lamp ? 1.25 + Math.sin(elapsed * 4 + i) * .06 : E.lantern ? 1.4 + Math.sin(elapsed * 3 + i) * .1 : (1.5 + Math.sin(elapsed * 11 + i) * .25) * E.s);
     });
 
     // Your own castaway: moved locally, reported to the server.
@@ -193,7 +227,8 @@
           const under = cs.k === 'in';   // in a cave, the things up on the ground aren't in your way
           const push = o => {
             if (o.state.gone || o.type === 'dig' || (UI.things[o.type] && UI.things[o.type].solid === false)) return;
-            const top = o.top != null ? o.top - Math.max(groundAt(nx, nz), -.75) : topOf(o);   // (a blocker with its own top: a height over the sea, e.g. a crate on the dock)
+            const bt = o.type === 'village' || o.type === 'project' || o.type === 'wreck' ? blockerTop(o) : o.top;   // (the village, projects and the wreck: as high as their models stand there, 381)
+            const top = bt != null ? bt - Math.max(groundAt(nx, nz), -.75) : topOf(o);   // (a blocker with its own top: a height over the sea, e.g. a crate on the dock)
             if (hop.y > 0 && hop.y >= top - .05) return;   // high enough (or standing on top): pass over it
             if (o.base != null && hop.y + FROG_H < o.base - Math.max(groundAt(nx, nz), -.75)) return;   // (and wading under the dock, the things on it are over your head)
             // off the ground (jumping, or standing on something) and up among the leaves: they're solid.
@@ -390,9 +425,43 @@
     }
     if (Cut.on) { camera.position.copy(cutCam); camera.lookAt(cutLook); if (Cut.roll) camera.rotateZ(Cut.roll); }   // (roll: the opening cinematic's swell, 361)
     if (window.__dbg && __dbg.camOverride) { const c = __dbg.camOverride; camera.position.set(c[0], c[1], c[2]); camera.lookAt(c[3], c[4], c[5]); camera.updateMatrixWorld(); }   // debug only
-    // Lights waiting unused (fires out, torches unlit) are switched off: every light in the scene costs every pixel.
-    if (!pooledLights) pooledLights = scene.children.filter(o => o.isPointLight);
-    for (const l of pooledLights) l.visible = l.intensity > .001;
+    // A light budget: every point light in the scene is worked out for every pixel of every object
+    // (wherever it is: the dock's lanterns lit the whole island's shading), and when the number lit
+    // changes every shader in the game is rebuilt (a stall: a fire going out, a lamp at dusk). So only
+    // the LIGHT_BUDGET nearest and brightest are lit, and always exactly that many (spare unlit ones
+    // make up the number): fires, torches, lanterns further off still glow, they just don't light the
+    // ground round them. Looked for anew every second (lights come and go with chunks and builds).
+    if (!pooledLights || performance.now() > lightScanAt) {
+      lightScanAt = performance.now() + 1000; pooledLights = [];
+      scene.traverse(o => { if (o.isPointLight && !o.userData.spare) pooledLights.push(o); });
+      while (spareLights.length < 8) { const l = new THREE.PointLight(0x000000, 0, 1); l.position.set(0, -2000, 0); l.userData.spare = true; scene.add(l); spareLights.push(l); }
+    }
+    // A light coming into the budget fades up (and one dropping out of it fades from what it was),
+    // over about half a second, and one already lit keeps its place unless another is clearly nearer,
+    // so walking about never makes the ground round you jump brighter or darker. The owner's own
+    // intensity (fires flicker, torches burn down) is kept in userData.base; we scale it by userData.k.
+    const budget = prefs.quality === 'high' ? 8 : lowGfx ? 2 : 4, wanted = [];
+    for (const l of pooledLights) {
+      const u = l.userData;
+      if (u.set == null || l.intensity !== u.set) u.base = l.intensity;   // (its owner wrote a new one this frame)
+      const was = l.visible; l.visible = false;
+      if (!(u.base > .001) || !l.parent) { u.bk = 0; continue; }
+      let shown = true; for (let p = l.parent; p; p = p.parent) if (!p.visible) { shown = false; break; }
+      if (!shown) { u.bk = 0; continue; }
+      const d = l.getWorldPosition(_lightAt).distanceTo(camera.position);
+      if (l.distance && d > l.distance + 45) { u.bk = 0; continue; }   // (too far to light anything you can see)
+      wanted.push([u.base / (1 + d * d * .02) * (was ? 1.35 : 1), l]);   // (the lit ones hold their place)
+    }
+    wanted.sort((a, b) => b[0] - a[0]);
+    const fade = Math.min(1, dt * 3);
+    let lightsLit = 0; for (const [, l] of wanted) {
+      const u = l.userData;
+      if (lightsLit >= budget) { u.bk = 0; continue; }
+      l.visible = true; lightsLit++;
+      u.bk = (u.bk || 0) + (1 - (u.bk || 0)) * fade;
+    }
+    for (const l of pooledLights) { const u = l.userData; if (u.base != null) { l.intensity = u.base * (l.visible ? u.bk : 1); u.set = l.intensity; } }
+    for (let i = 0; i < spareLights.length; i++) spareLights[i].visible = i < budget - lightsLit;
     // Shadows: drawn with the colour pass (not again for the normal pass). With Auto quality, every
     // other frame: they barely move from one frame to the next, and they cost a pass of their own.
     renderer.shadowMap.needsUpdate = prefs.quality === 'high' || (frameNo & 1) === 0;

@@ -60,7 +60,23 @@
   })();
   const stage = document.getElementById('stage');
   const coarse = matchMedia('(pointer: coarse)').matches;
-  const renderer = new THREE.WebGLRenderer({ antialias: false });
+  // No WebGL at all (switched off, or a very old browser): say so on the page before the game stops.
+  if (!(() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })()) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#F4ECD8;color:#2B211F;font:500 16px/1.5 sans-serif;padding:24px;text-align:center';
+    d.innerHTML = '<div style="max-width:520px"><h2 style="margin:0 0 8px">Your browser can\'t draw 3D</h2>Unknown Island needs WebGL, and this browser has it switched off or doesn\'t have it. Turn on <b>graphics acceleration</b> in your browser\'s settings (in Chrome or Edge: Settings &rarr; System), restart it, and come back; or try another up-to-date browser.</div>';
+    document.body.appendChild(d);
+  }
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });   // (on a computer with two graphics chips, the strong one)
+  // Which graphics card the browser draws with (the perf line shows it, 315). With hardware
+  // acceleration off, or the card blocked by the browser, WebGL is drawn on the processor instead
+  // ("SwiftShader", "llvmpipe", "Microsoft Basic Render"): a few frames a second on any computer.
+  const gpuName = (() => { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); return String(x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)); } catch (e) { return ''; } })();
+  // ...and the browser's own word on it: a context that must not be slow is refused when WebGL would
+  // be drawn in software or on a blocked card (failIfMajorPerformanceCaveat), whatever it's called.
+  const gpuSoftware = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpuName) || (() => {
+    try { const c = document.createElement('canvas'), o = { failIfMajorPerformanceCaveat: true }; return !(c.getContext('webgl2', o) || c.getContext('webgl', o)); } catch (e) { return false; }
+  })();
   let PR = Math.min(window.devicePixelRatio || 1, 1.5);   // (at most 1.5x the screen's pixels: the ink look needs no more; lowered by the Low graphics setting)
   renderer.setPixelRatio(PR);
   renderer.shadowMap.enabled = true;

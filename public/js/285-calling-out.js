@@ -31,6 +31,7 @@
     node.connect(lp); node = lp;
     if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); node.connect(p); node = p; }
     node.connect(Sound.out('sfx'));
+    if (Sound.has('call')) { Sound.clip('call', { vol: 1.6, to: out }); return; }   // (Thaqif's recorded call, through the same distance, muffle and side)
     const t0 = c.currentTime + .02;
     [[0, 520, 430, .34], [.42, 470, 360, .5]].forEach(([at, f0, f1, dur]) => {
       const o = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();

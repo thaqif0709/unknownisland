@@ -132,7 +132,7 @@
     $('invertY').checked = prefs.invertY;
     $('mouseNote').hidden = !mouseLookOn();
     $('quality').value = prefs.quality;
-    $('painted').checked = prefs.painted !== false; $('paintedRow').hidden = !WG.feature('painted');
+    $('painted').checked = prefs.painted !== false; $('starLines').checked = prefs.starLines !== false; $('paintedRow').hidden = !WG.feature('painted');
     $('sounds').checked = prefs.sounds !== false;
     renderVolumes();
   }
@@ -155,7 +155,8 @@
   $('sens').addEventListener('input', e => { prefs.sens = +e.target.value; savePrefs(); });
   $('invertY').addEventListener('change', e => { prefs.invertY = e.target.checked; savePrefs(); });
   $('quality').addEventListener('change', e => { prefs.quality = e.target.value; savePrefs(); autoLow = false; fxCut = 0; applyQuality(); });   // (Auto picked again: it may try full graphics again)
-  $('painted').addEventListener('change', e => { prefs.painted = e.target.checked; savePrefs(); });   // (the painted style, 031)
+  $('painted').addEventListener('change', e => { prefs.painted = e.target.checked; savePrefs(); });
+  $('starLines').addEventListener('change', e => { prefs.starLines = e.target.checked; savePrefs(); });   // (052)   // (the painted style, 031)
   $('sounds').addEventListener('change', e => { prefs.sounds = e.target.checked; savePrefs(); if (prefs.sounds) Sound.init(); renderVolumes(); });
   $('resume').addEventListener('click', closePanels);
   $('galleryNote').hidden = !WG.feature('gallery');   // the model gallery page (/gallery)

@@ -206,11 +206,15 @@ const methods = {
       p.fog = p.under ? 0 : WG.fogAt(p.x, p.z, heightAt(p.x, p.z), this.time, lights, this.env);   // no fog underground
       let alone = true;
       for (const q of this.players.values()) if (q !== p && !q.dead && Math.hypot(q.x - p.x, q.z - p.z) < D.FRIEND_RADIUS) { alone = false; break; }
-      let dd = D.FOG * p.fog;
+      // the night's unease (fog, dark, alone): only up to UNEASE (see RULES.DREAD); the rest is real
+      let uneasy = D.FOG * p.fog, dd = 0;
       if (p.under) dd += this.caveDark(p);   // underground, the Dark instead of the night (W9)
-      else if (nf > .5 && !fireWarm) dd += D.DARK * nf * (this.has(p, 'violet_charm') ? 1.5 : 1);
-      if (alone) dd += nf > .5 ? D.ALONE_NIGHT : D.ALONE_DAY;
+      else if (nf > .5 && !fireWarm) uneasy += D.DARK * nf * (this.has(p, 'violet_charm') ? 1.5 : 1);
+      if (alone) uneasy += nf > .5 ? D.ALONE_NIGHT : D.ALONE_DAY;
       else dd += D.FRIENDS * (this.has(p, 'conch_charm') ? 2 : 1);
+      const unease = this.env.drowning ? D.UNEASE_DROWN : this.env.fogStorm ? D.UNEASE_FOGSTORM : D.UNEASE;
+      if (uneasy > 0 && !p.under) uneasy = Math.min(uneasy, Math.max(0, unease - p.dread) / Math.max(dt, 1e-3));
+      dd += uneasy;
       if (fireWarm) dd += D.LIGHT * (p.sitting ? 2 : 1);   // resting by the fire calms you faster
       if (nf < .5 && p.fog < .3 && !p.under) dd += D.DAY;
       if (this.mobs.of('stilled').some(s => Math.hypot(s.x - p.x, s.z - p.z) < RULES.STILLED.NEAR_RADIUS)) dd += RULES.STILLED.NEAR_DREAD;

@@ -1,0 +1,2 @@
+mine-1..4.mp3: the four pick strikes of mining.mp3, cut apart, mono, 96 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

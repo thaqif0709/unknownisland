@@ -1,0 +1,2 @@
+sword-wood-hit-1/2.mp3: the two hits in wooden_sword_hit_attack.mp3, cut apart, mono, 96 kbit/s, provided by Thaqif on 14 Oct 2026.
+Licence: provided by Thaqif for the game (their other clips are CC0 from a free sound library).

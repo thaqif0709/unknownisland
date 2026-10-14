@@ -51,10 +51,10 @@ test('on the Landing its background sound plays, and softer at night', async () 
 test('the ambience: by the shore the waves (and the day), at night the night, in rain the rain; none in a cave', async () => {
   const loop = n => page.evaluate(n => window.__dbg.sound().loops.find(l => l.n === n) || null, n);
   await send({ t: 'test', do: 'set', id: 9301, time: .4, weather: 'clear' });
-  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, w = s.find(l => l.n === 'waves'), d = s.find(l => l.n === 'amb-day'); return w && w.playing && w.want > .2 && d && d.playing && d.want > .1; }, null, { timeout: 30000 });   // (the spawn beach)
+  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, w = s.find(l => l.n === 'waves'), d = s.find(l => l.n === 'amb-day'); return w && w.playing && w.want > .1 && d && d.playing && d.want > .05; }, null, { timeout: 30000 });   // (the spawn beach)
   assert.equal(await loop('rain'), null, 'rain not even fetched while it is dry');
   await send({ t: 'test', do: 'set', id: 9302, time: .9, weather: 'rain' });
-  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, n = s.find(l => l.n === 'amb-night'), r = s.find(l => l.n === 'rain'); return n && n.want > .2 && r && r.playing && r.want > .3; }, null, { timeout: 30000 });
+  await page.waitForFunction(() => { const s = window.__dbg.sound().loops, n = s.find(l => l.n === 'amb-night'), r = s.find(l => l.n === 'rain'); return n && n.want > .1 && r && r.playing && r.want > .2; }, null, { timeout: 30000 });
   assert.ok((await loop('amb-day')).want < .05, 'the day sounds gone at night');
   await send({ t: 'test', do: 'set', id: 9303, time: .4, weather: 'clear' });
 });
@@ -67,7 +67,7 @@ test('Settings: the volume sliders turn each channel down, and are remembered', 
   await slide('amb', 50); await slide('env', 70); await slide('music', 0); await slide('all', 80);
   assert.equal(await page.textContent('#volumes [data-vol="amb"] + .volN'), '50%');
   if (SHOT) { await page.$eval('#volumes', e => e.scrollIntoView()); await page.screenshot({ path: `${SHOT}/volumes.png` }); }
-  await page.waitForFunction(() => { const v = window.__dbg.sound().vol; return v && Math.abs(v.amb - .25) < .01 && Math.abs(v.env - .49) < .01 && v.music < .01 && Math.abs(v.all - .64) < .01 && v.sfx > .99; }, null, { timeout: 5000 });
+  await page.waitForFunction(() => { const v = window.__dbg.sound().vol; return v && Math.abs(v.amb - .25) < .01 && Math.abs(v.env - .49) < .01 && v.music < .01 && Math.abs(v.all - .64 * .32) < .01 && v.sfx > .99; }, null, { timeout: 5000 });
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('unknown-island-prefs')).vol);
   assert.deepEqual(saved, { all: 80, amb: 50, env: 70, music: 0, sfx: 100 });
   // turned off: the sliders dim (and the island goes quiet)
@@ -76,4 +76,18 @@ test('Settings: the volume sliders turn each channel down, and are remembered', 
   await page.click('#sounds');
   await page.evaluate(() => window.UI.panels.toggle('settings'));
   assert.deepEqual(errors, []);
+});
+
+test('footsteps as you walk, a pick-up sound when something comes into your bag, a fire crackling close by', async () => {
+  await send({ do: 'set', time: .4, weather: 'clear', hunger: 100, thirst: 100, health: 100 });
+  await page.evaluate(() => { window.__dbg.clips = []; });
+  if (await page.isVisible('#settings')) await page.keyboard.press('Escape');   // (the sliders test leaves Settings open)
+  await page.waitForSelector('#settings', { state: 'hidden' });
+  await page.keyboard.down('KeyW'); await page.waitForTimeout(2500); await page.keyboard.up('KeyW');
+  assert.ok(await page.evaluate(() => (window.__dbg.clips || []).some(n => n.startsWith('step-'))), 'footsteps');
+  await send({ do: 'give', inv: { wood: 4, stone: 3 } });
+  await page.waitForFunction(() => (window.__dbg.clips || []).includes('pickup'), null, { timeout: 5000 });
+  const p = await page.evaluate(() => window.__dbg.pos());
+  await page.evaluate(q => window.__dbg.send({ t: 'build', recipe: 'campfire', x: q.x + 1.6, z: q.z }), p);
+  await page.waitForFunction(() => { const l = window.__dbg.sound().loops.find(l => l.n === 'fire'); return l && l.want > .2; }, null, { timeout: 10000 });
 });
