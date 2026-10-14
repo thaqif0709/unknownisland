@@ -149,6 +149,18 @@
       for (const b of sw.children) b.position.y += Math.sin(now * 3 + b.userData.ph) * .002;
     }
   });
+  // the nearest hive with its bees (not robbed) to (x, z), for their hum (355): { d, x, y, z } or null
+  const hiveAt = new THREE.Vector3();
+  UI.hiveNear = (x, z) => {
+    let best = null;
+    for (const sw of hives) {
+      if (!sw.parent || !sw.parent.visible || !sw.parent.parent || !sw.parent.parent.visible) continue;
+      sw.getWorldPosition(hiveAt);
+      const d = Math.hypot(hiveAt.x - x, hiveAt.z - z);
+      if (!best || d < best.d) best = { d, x: hiveAt.x, y: hiveAt.y, z: hiveAt.z };
+    }
+    return best;
+  };
   // which of these show depends on the clock: shellfish at low tide, glowcaps at night (onFrame)
   const tideShown = new Set(), nightShown = new Set();
   const lowTideNow = () => Caves.tideLevel(t) < RULES.FORAGE.LOW_TIDE;

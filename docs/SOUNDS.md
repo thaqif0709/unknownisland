@@ -26,6 +26,7 @@ clips stays silent, so the game never breaks for a missing sound.
 | ✅ `amb-day` | On land by day (anywhere; softer in the Teeth) | Loop, 90 s | In: Thaqif's day_ambiance, looped, mono |
 | ✅ `amb-night` | On land at night | Loop, 90 s | In: Thaqif's night_ambiance, looped, mono |
 | ✅ `waves` | Near the shore, louder the more sea there is round you | Loop, 90 s | In: Thaqif's beach_ambiance, looped, mono |
+| ✅ `bees` | Near a wild beehive (flag forage) that hasn't been robbed; from its side, quieter at night | Loop, 45 s | In: Thaqif's bee_hive, looped, mono |
 | `wind` | High up and out in the open | Loop, 30–60 s | Soft |
 | ✅ `rain` | Rain and storms (muffled indoors) | Loop, 90 s | In: Thaqif's rain, 90 s of it, looped, mono |
 | ✅ `storm` | Thunderstorms, over the rain | Loop, 60 s | In: Thaqif's thunderstorms, looped, mono |

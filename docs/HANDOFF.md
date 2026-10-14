@@ -1574,7 +1574,8 @@ Recordings go in `public/sfx/<name>/` (the server lists them at `/api/sfx`; `Sou
 plays `amb-landing` on the Landing, softer at night, off in caves and away from it). The ambience
 (`ambience()` there, the `env` channel and its Ambience slider) mixes `amb-day`/`amb-night` by
 `nightFactor` on land, `waves` by how much of sixteen spots round you (12 and 28 m) are sea, `rain` in
-rain or storms and `storm` in storms, all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
+rain or storms and `storm` in storms, `bees` by the nearest unrobbed hive (`bees()`, from 111's
+`UI.hiveNear`, panned to its side, `ENV.BEE_NEAR`-`BEE_FAR` m, mostly quiet at night), all through one low-pass (`envBus`, down to `ENV.MUFFLE` Hz
 indoors) and silent in caves and the cinematic's underwater; a loop is fetched the first time
 it's wanted (each decoded loop is ~15 MB, so they're mono, ~90 s). Numbers in `ENV`. besides that, only the dread sounds, the bell, the call and the
 Crawler are made in code (`public/js/350-dread-sounds.js` has the `Sound` helper).

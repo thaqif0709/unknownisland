@@ -7,7 +7,7 @@
   // from the Landing; and the ambience (the 'env' slider), mixed from where you are, the hour and
   // the weather: `amb-day` and `amb-night` on land, `waves` louder the more sea there is round you,
   // `rain` in rain and storms and `storm` over it in storms; all muffled indoors (a low-pass, B4)
-  // and gone in caves. A loop is only fetched the first time it's wanted (rain only once it rains):
+  // and gone in caves; `bees` near a beehive that hasn't been robbed, from its side, softer at night. A loop is only fetched the first time it's wanted (rain only once it rains):
   // each one decoded is some 15 MB of memory.
   const clipList = fetch('/api/sfx').then(r => r.json()).catch(() => ({}));
   const buffers = new Map();   // name -> Promise<AudioBuffer[]>
@@ -64,7 +64,7 @@
   });
 
   // ---- the ambience ----
-  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, ALL: .75, INDOORS: .45, MUFFLE: 700, HIGH: 25 };   // (ALL: the whole ambience, a quarter down from the first mix)
+  const ENV = { DAY: .5, NIGHT: .55, WAVES: .75, RAIN: .6, STORM: .7, ALL: .75, BEES: .9, BEE_NEAR: 2.5, BEE_FAR: 16, INDOORS: .45, MUFFLE: 700, HIGH: 25 };   // (ALL: the whole ambience, a quarter down from the first mix)
   let envBus = null, seaNear = 0, seaAt = 0;
   // How much sea there is round you (0..1): sixteen spots at 12 and 28 m, looked at twice a second.
   function seaAround() {
@@ -91,9 +91,28 @@
       const l = loops.get(name) || (v > .01 ? Sound.loop(name, envBus) : null);   // (fetched the first time it's wanted)
       if (l) l.want = v;
     }
+    bees(dt, out, night, keep, inside);
     // indoors the outside comes through the walls: muffled
     const f = inside ? ENV.MUFFLE : 20000;
     envBus.frequency.value += (f - envBus.frequency.value) * Math.min(1, dt * 2);
   }
+  // a beehive's hum: louder as you get close (from where you stand; gone by ENV.BEE_FAR), heard from its side, mostly
+  // quiet at night when the bees are in; robbed, the bees are gone (111-forage.js: UI.hiveNear)
+  let beePan = null, beeD = null;
+  function bees(dt, out, night, keep, inside) {
+    const h = out && UI.hiveNear ? UI.hiveNear(px, pz) : null;
+    beeD = h ? +h.d.toFixed(1) : null;
+    const near = h ? Math.pow(clamp((ENV.BEE_FAR - h.d) / (ENV.BEE_FAR - ENV.BEE_NEAR), 0, 1), 2) : 0;
+    const v = ENV.BEES * near * (1 - .85 * night) * ENV.ALL * keep * (inside ? ENV.INDOORS : 1);
+    if (!beePan && v > .01) { beePan = Sound.ctx.createStereoPanner(); beePan.connect(envBus); }
+    const l = loops.get('bees') || (beePan ? Sound.loop('bees', beePan) : null);
+    if (l) l.want = v;
+    if (beePan && h) {   // left or right of where the camera faces
+      const e = camera.matrixWorld.elements, dx = h.x - camera.position.x, dz = h.z - camera.position.z, m = Math.hypot(dx, dz) || 1;
+      const side = (dx * e[0] + dz * e[2]) / m;
+      beePan.pan.value += (side * .7 - beePan.pan.value) * Math.min(1, dt * 4);
+    }
+  }
+  if (window.__dbg) __dbg.bees = () => beeD;
   if (window.__dbg) __dbg.sound = () => ({ ctx: !!Sound.ctx, loops: [...loops].map(([n, l]) => ({ n, want: l.want, gain: l.gain.gain.value, playing: !!l.src })),
     vol: Sound.chans ? Object.fromEntries(Object.entries(Sound.chans).map(([k, g]) => [k, +g.gain.value.toFixed(3)])) : null });
