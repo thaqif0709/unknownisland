@@ -167,7 +167,9 @@ planned separately by Thaqif):
   pixel's world position to draw fog as tint + stipple + cross-hatching; ink lines
   dissolve into dots in fog. Dread (0-100, saved in `island_members.dread`) rises
   in fog, darkness and solitude and falls near fire, in daylight, with friends and
-  when eating (`RULES.DREAD`). The shader's `dread` uniform drains colour, spreads
+  when eating (`RULES.DREAD`). The night's own part (fog, dark, alone) only takes it
+  up to `DREAD.UNEASE` (40; `UNEASE_DROWN`/`UNEASE_FOGSTORM` on those nights), so the
+  dark can be explored; Stilled nearby, the cave Dark and events go past it (players.js). The shader's `dread` uniform drains colour, spreads
   stippling, trembles and blows out lines, and creeps ink in from the edges. At
   high dread the client shows phantom frogs and plays footsteps/whispers (Web Audio,
   toggle in Settings). `Island.knock(p)` knocks a player down (health, dread,

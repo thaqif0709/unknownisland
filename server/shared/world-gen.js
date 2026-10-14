@@ -77,9 +77,14 @@
     },
     // Dread (0-100) changes what you perceive. Per-second rates:
     DREAD: {
-      FOG: 2.4,          // times the fog density where you stand
-      DARK: 1,           // at night with no light nearby
-      ALONE_NIGHT: .6,   // no friend within FRIEND_RADIUS, at night
+      // The night itself (its fog, the dark, being alone) only unsettles you: those three raise dread
+      // up to UNEASE and no further (UNEASE_DROWN on the Drowning Moon, UNEASE_FOGSTORM in a fog storm),
+      // so you can explore in the dark. What goes past it is something real: a Stilled close, the cave
+      // Dark, strange finds, the Sleeper's events, a knock-down.
+      FOG: 1.2,          // times the fog density where you stand
+      DARK: .5,          // at night with no light nearby
+      ALONE_NIGHT: .3,   // no friend within FRIEND_RADIUS, at night
+      UNEASE: 40, UNEASE_DROWN: 100, UNEASE_FOGSTORM: 70,
       ALONE_DAY: .1,
       LIGHT: -5,         // warm by a fire (or lantern)
       DAY: -1.5,         // daylight, out of the fog

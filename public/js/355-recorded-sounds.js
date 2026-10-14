@@ -86,7 +86,7 @@
     if (g && !glidingWas) Sound.clip('glider-open', { vol: .6 });   // (yours, the moment it opens)
     glidingWas = g;
     const l = loops.get('gliding') || (g ? Sound.loop('gliding', 'sfx') : null);
-    if (l) l.want = g ? .22 : 0;
+    if (l) l.want = g ? .4 : 0;
   });
   // Ease every loop towards the volume it wants (no clicks, gentle fades).
   function easeLoops(dt) {
