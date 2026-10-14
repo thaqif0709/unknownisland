@@ -6,8 +6,9 @@
   const cSand = C(0xE9D7AE), cWet = C(0xD4BE92), cDeep = C(0x7E9EAE), cGrassA = C(0xA3B27E), cGrassB = C(0x7F9A64),
     cForest = C(0x6F8A5A), cHigh = C(0x9AA283), cRock = C(0xA9A193), cMoss = C(0x7C9A6B), cSnow = C(0xF1F4F6);
   // (flag grass3: the ground under the field of blades, 092, is the blades' own deep greens, so where
-  // the field thins out far off the land carries on the same colour)
-  const cGrassA3 = C(0x5F9E3C), cGrassB3 = C(0x3D7A35), cForest3 = C(0x4E7A32);
+  // the field thins out far off the land carries on the same colour: matched to the blades as they
+  // look in the sun, measured off the screen, as the blades' colours are scaled down for the light)
+  const cGrassA3 = C(0x468B2E), cGrassB3 = C(0x2D6B28), cForest3 = C(0x3A6B26);
   const tmp = new THREE.Color();
   function smoothT(a, b, x) { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
   function colorAt(x, z, h) {
