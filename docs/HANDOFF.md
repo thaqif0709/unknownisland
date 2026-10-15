@@ -1757,3 +1757,7 @@ seed, water with the held bucket: seawater empties it, clean water is one drink;
 roof (`roofOver`). Seeds are recipes from the crop (world-gen `SEEDS`). Browser (402): crops drawn by
 `cropBoxes` (bigger with each day; fruit or flowers when ripe; dull when thirsty), the plot ghost for
 a held shovel, E by soil. A shelf's things are sprites of their icons (`shelfSprites`); `shelf-use`.
+
+Bandwidth: `sendMe` (players.js, ~4 Hz) carries what you carry (inv, tools, buckets, slots: ~2 KB)
+only when it changed, and in full every `ME_FULL` (8)th time; the browser (220) and the test client
+keep the last one. That took a player from ~11 KB/s to ~3 KB/s; the rest is `snap` (others' moves).

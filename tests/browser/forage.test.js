@@ -40,11 +40,22 @@ const nearestOf = type => page.evaluate(t => {
     .sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)).map(o => ({ id: o.id, x: o.x, z: o.z, r: o.r }))[0];
 }, type);
 
+// Stand right beside o: tried from each side in turn (on a steep bank the frog slides off, out of reach).
+async function standBeside(o) {
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2, at = { x: o.x + Math.cos(a) * (o.r + .5), z: o.z + Math.sin(a) * (o.r + .5) };
+    await send({ do: 'place', x: at.x, z: at.z });
+    await page.waitForTimeout(700);
+    if (await page.evaluate(at => { const p = window.__dbg.pos(); return Math.hypot(p.x - at.x, p.z - at.z) < .4; }, at)) return;
+  }
+  assert.fail(`could not stand beside the ${o.type || 'thing'} at ${o.x}, ${o.z}`);
+}
+
 test('each is drawn as itself; E picks it, with an icon, and it shows as picked', async () => {
   for (const [type, prompt, item, name] of [['mushroom', /Pick mushrooms/, 'mushroom', 'Mushrooms'], ['mint', /Pick wild mint/, 'mint', 'Wild mint'], ['seaweed', /Gather seaweed/, 'seaweed', 'Seaweed']]) {
     const o = await nearestOf(type);
     assert.ok(o, `a ${type}`);
-    await send({ do: 'place', x: o.x + o.r + .5, z: o.z });
+    await standBeside(o);
     await page.waitForFunction(id => { const o = window.__dbg.objects()[id]; return o.mesh && o.parts && o.parts.full; }, o.id, { timeout: 15000 });
     await page.waitForFunction(re => new RegExp(re).test(document.getElementById('prompt').textContent), prompt.source, { timeout: 15000 });
     for (let i = 0; i < 4; i++) {   // (a press that came too soon is tried again)
