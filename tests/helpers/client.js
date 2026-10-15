@@ -22,7 +22,7 @@ class TestClient {
     this.ws.on('message', raw => {
       let m; try { m = JSON.parse(raw); } catch { return; }
       if (m.t === 'snap') { this.snap = m; return; }   // positions, 12 times a second: kept, not logged
-      if (m.t === 'me') this.me = m;
+      if (m.t === 'me') this.me = { ...this.me, ...m };   // (what you carry only comes when it changed: players.js sendMe)
       this.messages.push(m);
       for (const w of [...this.waiters]) if (w.match(m)) { this.waiters.splice(this.waiters.indexOf(w), 1); w.resolve(m); }
     });

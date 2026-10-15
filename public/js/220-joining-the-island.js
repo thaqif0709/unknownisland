@@ -83,8 +83,8 @@
         }
         break;
       case 'me':
-        Object.assign(stats, { health: m.health, hunger: m.hunger, thirst: m.thirst, inv: m.inv, tools: m.tools, buckets: m.buckets || [], slots: m.slots, warm: m.warm,
-          dread: m.dread, fog: m.fog, down: m.down });
+        Object.assign(stats, { health: m.health, hunger: m.hunger, thirst: m.thirst, warm: m.warm, dread: m.dread, fog: m.fog, down: m.down });
+        if (m.inv) Object.assign(stats, { inv: m.inv, tools: m.tools, buckets: m.buckets || [], slots: m.slots });   // (what you carry: only when it changed, players.js sendMe)
         // Energy runs locally for a snappy feel; follow the server if we drift.
         if (Math.abs(nrg.energy - m.energy) > 12 || nrg.exhausted !== m.exhausted) { nrg.energy = m.energy; nrg.exhausted = m.exhausted; }
         if (!ui.book.classList.contains('gone')) renderBook();

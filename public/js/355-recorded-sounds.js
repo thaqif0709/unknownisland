@@ -219,7 +219,7 @@
   let lastMe = null, quietUntil = 0;
   const bagCount = m => Object.values(m.inv || {}).reduce((a, b) => a + (+b || 0), 0) + (m.tools || []).length + (m.buckets || []).length;
   UI.net.on('me', m => {
-    const now = performance.now(), cur = { hunger: m.hunger, thirst: m.thirst, bag: bagCount(m), dead: m.dead };
+    const now = performance.now(), cur = { hunger: m.hunger, thirst: m.thirst, bag: m.inv ? bagCount(m) : (lastMe ? lastMe.bag : 0), dead: m.dead };   // (the bag only comes when it changed)
     const prev = lastMe; lastMe = cur;
     if (!prev || prev.dead || cur.dead || now < quietUntil || state !== 'play') return;
     if (cur.hunger - prev.hunger >= 3) Sound.clip('eat', { vol: .7 });

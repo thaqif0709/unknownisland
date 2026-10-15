@@ -1,4 +1,5 @@
 // Players: joining and leaving, what others see, movement, survival, and small show-only messages.
+const ME_FULL = 8;   // (sendMe: what you carry goes in full at least every 8th time, ~2 s)
 const WG = require('../shared/world-gen');
 const { RULES, FIRES, ITEMS, heightAt, SPAWN } = WG;
 const { r2, num, isAdmin } = require('./util');
@@ -117,8 +118,15 @@ const methods = {
   },
   publicView(p) { return { id: p.id, name: p.name, x: r2(p.x), z: r2(p.z), under: p.under || 0, sleep: !!p.sleeping, face: r2(p.face), dead: p.dead, patches: p.patches, hoodDown: p.hoodDown, hold: p.hold || null, sit: !!p.sitting, look: p.look }; },
 
+  // Your own stats, a few times a second. What you carry (inv, tools, buckets, slots: about 2 KB,
+  // most of this message) goes only when it has changed, and in full every ME_FULL-th time anyway
+  // (so a guess the browser made, a bite it ate ahead of the server, never stays wrong for long).
   sendMe(p) {
-    this.send(p, { t: 'me', health: r2(p.health), hunger: r2(p.hunger), thirst: r2(p.thirst), ...this.inventoryView(p),
+    const view = this.inventoryView(p), key = JSON.stringify(view);
+    p.meN = (p.meN || 0) + 1;
+    const bag = key !== p.bagSent || p.meN % ME_FULL === 0 ? view : null;
+    if (bag) p.bagSent = key;
+    this.send(p, { t: 'me', health: r2(p.health), hunger: r2(p.hunger), thirst: r2(p.thirst), ...(bag || {}),
       energy: r2(p.energy), exhausted: p.exhausted, warm: p.warm, indoors: !!p.indoors, dead: p.dead, dread: r2(p.dread), fog: r2(p.fog),
       down: p.knockedUntil > Date.now(), bites: p.bites || 0, fed: this.fedView ? this.fedView(p) : null });
   },
