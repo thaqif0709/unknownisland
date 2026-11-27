@@ -24,10 +24,10 @@
           _c.set(o.col ? o.col(i / (R - 1), a) : (o.color ?? 0xffffff)); col.push(_c.r, _c.g, _c.b);
         }
       }
-      for (let i = 0; i < R - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+      for (let i = 0; i < R - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }   // (wound so the outside is the front: inside-out, the near side was culled and you saw through to the far eye)
       for (const [i, flip] of [[0, false], [R - 1, true]]) {   // closed at both ends
         const r = rings[i], c = pos.length / 3; pos.push(r[0], r[1], r[2]); _c.set(o.col ? o.col(i ? 1 : 0, 0) : (o.color ?? 0xffffff)); col.push(_c.r, _c.g, _c.b);
-        for (let j = 0; j < n; j++) { const a = i * (n + 1) + j; flip ? idx.push(c, a, a + 1) : idx.push(c, a + 1, a); }
+        for (let j = 0; j < n; j++) { const a = i * (n + 1) + j; flip ? idx.push(c, a + 1, a) : idx.push(c, a, a + 1); }
       }
       const geo = new THREE.BufferGeometry(); geo.setIndex(idx);
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals();

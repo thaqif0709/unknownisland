@@ -159,19 +159,29 @@
     }
     function blob(rx, ry, rz, top, bot, o = {}) {
       const g = new THREE.IcosahedronGeometry(1, Math.max(0, (o.detail ?? 3) + Q.det)), a = g.attributes.position, v = V(), cols = [];
-      const s = R(0, 9), ct = C(top), cb = C(bot), c = new THREE.Color(), lumps = o.lumps ?? 1, nrm = [], nv = V();
+      const s = R(0, 9), ct = C(top), cb = C(bot), c = new THREE.Color(), lumps = o.lumps ?? 1, nrm = [], clump = o.clump || 0;
+      if (clump) cb.lerp(ct, .38);   // (a leafy crown's underside is in shade already: painted nearly black as well, every clump read as a block)
+      // where a point of the ball ends up: the small lumps, and for a leafy crown (clump) big soft
+      // clumps like a cauliflower's, bulging out between hollows, with the underside drawn up flat
+      const at = (d, out) => {
+        let n = 1 + lumps * (.09 * Math.sin(d.x * 5 + s) + .07 * Math.sin(d.y * 9 + s * 2) + .05 * Math.cos(d.z * 13 - s) + .04 * Math.sin((d.x + d.z) * 17 + s));
+        if (clump) n += clump * (.2 * Math.sin(d.x * 3.1 + s) * Math.sin(d.y * 2.7 + s * 1.3) * Math.sin(d.z * 3.3 - s) + .13 * Math.sin(d.x * 6.2 + d.z * 5.1 + s * 2) * Math.cos(d.y * 5.6 - s) + .1 * Math.abs(Math.sin(d.y * 4.3 + d.x * 3.9 + s)));
+        return out.set(d.x * rx * n, d.y * ry * n * (clump && d.y < 0 ? .62 : 1), d.z * rz * n);
+      };
+      const p0 = V(), p1 = V(), p2 = V(), t1 = V(), t2 = V(), d1 = V(), nv = V();
       for (let i = 0; i < a.count; i++) {
         v.fromBufferAttribute(a, i);
-        nv.set(v.x / rx, v.y / ry, v.z / rz).normalize(); nrm.push(nv.x, nv.y, nv.z);   // (round, not faceted: see below)
-        const n = 1 + lumps * (.09 * Math.sin(v.x * 5 + s) + .07 * Math.sin(v.y * 9 + s * 2) + .05 * Math.cos(v.z * 13 - s) + .04 * Math.sin((v.x + v.z) * 17 + s));
+        // lit as the rounded shape it stands for: the normal of the bumpy surface itself at each corner
+        // (worked out from two points a step away on it), the same for every triangle that meets there,
+        // so a crown is soft masses of light and shade and not a ball of flat triangles
+        t1.set(-v.z, 0, v.x); if (t1.lengthSq() < 1e-4) t1.set(1, 0, 0); t1.normalize(); t2.crossVectors(v, t1).normalize();
+        at(v, p0); at(d1.copy(v).addScaledVector(t1, .06).normalize(), p1); at(d1.copy(v).addScaledVector(t2, .06).normalize(), p2);
+        nv.crossVectors(p2.sub(p0), p1.sub(p0)).normalize(); if (nv.dot(v) < 0) nv.negate(); nrm.push(nv.x, nv.y, nv.z);
         const k = THREE.MathUtils.clamp((v.y + 1) / 2 + .15 * Math.sin(v.x * 11 + s), 0, 1);
         c.copy(cb).lerp(ct, k * k); c.offsetHSL(0, 0, (Math.sin(v.z * 23 + s) * .03));
         cols.push(c.r, c.g, c.b);
-        a.setXYZ(i, v.x * rx * n, v.y * ry * n, v.z * rz * n);
+        a.setXYZ(i, p0.x, p0.y, p0.z);
       }
-      // lit as the rounded shape it stands for (each corner's normal is the smooth egg's there), so a
-      // crown is a soft mass of light and shade and not a ball of flat triangles: the geometry has no
-      // shared corners, and normals worked out from its faces made every triangle its own flat tone
       g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
       return add(new THREE.Mesh(g, o.mat || MAT.crown));
     }
@@ -260,8 +270,9 @@
       const greens = blossom ? ['#f2b8c8', '#e89cb2', '#f7cbd8', '#e4a6bb'] : ['#6f8d48', '#7f9a50', '#5d7a3c', '#8aa058'];
       for (const t of tips) {
         const s = R(.55, .95), c = t.p.clone().add(V(0, s * .25, 0)), autumn = rng() < .12;
-        blob(s, s * .85, s, blossom ? '#efb3c4' : autumn ? '#a9a04a' : '#7d9a52', blossom ? '#8a4f60' : '#25361d').position.copy(c);
-        leafCloud('oak', c, s * 1.05, s * .92, s * 1.05, 22, .36, blossom ? greens : autumn ? ['#c0a24a', '#a7843a'] : greens);
+        // a clumped mass of leaves (not a ball), and leaves standing out all over it so its edge is leaves
+        blob(s * .95, s * .82, s * .95, blossom ? '#efb3c4' : autumn ? '#a9a04a' : '#7d9a52', blossom ? '#8a4f60' : '#25361d', { clump: 1 }).position.copy(c);
+        leafCloud('oak', c, s * 1.12, s * .98, s * 1.12, 40, .42, blossom ? greens : autumn ? ['#c0a24a', '#a7843a'] : greens);
       }
       onGround(() => { for (let k = 0; k < 7; k++) {   // roots creeping over the ground
         const a = k / 7 * Math.PI * 2 + R(-.2, .2), L = R(2.4, 3.4);
@@ -338,7 +349,7 @@
       }
       const willow = ['#8fa64e', '#7a9443', '#a4b45c'];
       for (const tp of tips) {
-        const s = R(.9, 1.4); blob(s, s * .6, s, '#4d6a35', '#1b2715').position.copy(tp.p).add(V(0, .15, 0));
+        const s = R(.9, 1.4); blob(s, s * .6, s, '#4d6a35', '#1b2715', { clump: .8 }).position.copy(tp.p).add(V(0, .15, 0));
         leafCloud('willow', tp.p.clone().add(V(0, .15, 0)), s * 1.05, s * .62, s * 1.05, 18, .42, willow, .5);
         for (let j = 0; j < 7; j++) {   // weeping strands
           const st = tp.p.clone().add(V(R(-.8, .8), -.05, R(-.8, .8))), L = R(2.5, 6.5), sp = [];
@@ -377,7 +388,7 @@
         grow(q, V(Math.cos(a), R(-.05, .25), Math.sin(a)), (1 - t) * 3 + 1.1, .11, 0, P, tips);
       }
       for (const tp of tips) {
-        const s = R(.5, .85); blob(s, s * .4, s * .9, '#6b7a3c', '#28311a').position.copy(tp.p);
+        const s = R(.5, .85); blob(s, s * .4, s * .9, '#6b7a3c', '#28311a', { clump: .7 }).position.copy(tp.p);
         leafCloud('needle', tp.p, s, s * .42, s * .9, 12, s * .8, ['#6d7c3e', '#5b6a33', '#7c8a47'], .5);
         for (let j = 0; j < 4; j++) {   // moss hanging like hair
           const st = tp.p.clone().add(V(R(-.6, .6), -.1, R(-.6, .6))), L = R(.9, 2.6), sp = [];
@@ -412,8 +423,8 @@
     };
     const LODS = [
       { rad: 1, seg: 1, det: -1, leaf: 1, frond: 1 },         // as drawn in the studies (the crowns' lumps one step coarser: the toon shading can't tell)
-      { rad: .5, seg: .5, det: -2, leaf: 3, frond: 2 },       // lighter: half the segments, a third of the leaf cards
-      { rad: .3, seg: .25, det: -3, leaf: 0, frond: 3, minR: .05 },   // the bare form, far off (no twigs)
+      { rad: .5, seg: .5, det: -1, leaf: 2, frond: 2 },       // lighter: half the segments, half the leaf cards (the crowns as round as close by: at a third of the triangles they were plainly blocks from a few steps off)
+      { rad: .3, seg: .25, det: -2, leaf: 4, frond: 3, minR: .05 },   // the bare form, far off (no twigs; a fifth of the leaves, each bigger, so the crown's edge is still leaves)
     ];
 
     // ---------- one variant, grown and merged: { parts: [{ geo, mat }], nuts: [{ geo, mat, pos }] } per level ----------

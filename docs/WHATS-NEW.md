@@ -79,16 +79,29 @@ fire: **they will not step into the light** of a fire, a lit lantern or the vill
 
 ## 5. Sculpted models
 
-The reef fish (clownfish, blue tang, parrotfish) and three of the night folk (Black Shuck, the
-Leshy, the Draugr) were rebuilt in detail: shaped bodies with painted markings, ribs and bark,
-rayed fins, fur, rags and weed, jaws with teeth, antlers, jointed knees and elbows.
+Rebuilt in detail (shaped bodies with painted markings, rayed fins, feathers, fur, rags and weed,
+jaws with teeth, jointed limbs):
+
+- **Fish:** clownfish, blue tang, parrotfish, anglerfish, seahorse.
+- **Sea:** sea turtle, manta ray.
+- **Birds:** shore gull, meadow finch, wood owl, storm petrel, cliff swift.
+- **Land:** sand lizard, rock gecko, field mouse, rock pika.
+- **Night folk:** Black Shuck, the Leshy, the Draugr.
+
+## 6. Trees and seeing into the sea
+
+- **Tree crowns** are clumped masses of foliage with leaves standing out all over them (oaks,
+  blossom trees, giants, cypresses), and keep that shape further off.
+- **The reef shows from above**: looking down from the surface or a raft, the water is clear
+  enough to see the corals and fish; towards the horizon the surface takes over.
 
 ## Not done yet
 
-- **The older creatures** (the Stilled, the Crawler, the Leaning and the bosses) and the rest of
-  the sea creatures and small animals still have their first models.
+- **Still on their first models:** the bugs, the crabs, the octopus, lobster, urchin, starfish and
+  moon jelly, and the Fetch. The Stilled, the Crawler, the Leaning and the bosses are as they were
+  before this work.
 - **The shape of the other regions' land** has not been touched. Changing it moves ground that
   saved things stand on (fires, carvings, buildings, the village), so it needs a decision first.
-- **Tree shapes** are the same; only the way their crowns are lit changed.
+- **Trunks, pines and palms** are unchanged; only the leafy crowns were reshaped.
 - **How it runs on a real graphics card** was not measured: everything was checked in a
   software renderer, where frame times vary too much to trust.

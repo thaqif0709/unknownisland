@@ -1569,6 +1569,13 @@ server holds one spot per creature and E catches it (`systems/bugs.js`).
 - Tests: `tests/server/wildlife.test.js`; the hooks `bug` (put one down) and `bugKinds`.
   To look at the models: `__dbg.wild()` lists what's drawn round you.
 
+## Tree crowns (102-tree-studies.js `blob`)
+A leafy crown is a `blob` with `clump`: big soft bulges and hollows over the ball, its underside
+drawn up, lit by the true normal of that bumpy surface at each corner (two more points a step away,
+a cross product), shared by every triangle meeting there, so it shades as rounded masses. Oaks get
+40 leaf cards a clump (was 22). The lighter level uses the same crown detail as the full one (320
+triangles a clump; it had 80, which read as blocks from a few steps away) and the bare far form 80.
+
 ## Sculpted models (173-sculpted.js, 174-sculpted-folk.js)
 The second, detailed pass over the reef fish and the night folk. `UI.sculpt` is the kit:
 - `loft(g, rings, { col(u, a), shape(a, u), n, up })`: a skin over rings `[x, y, z, rx, ry]` along
@@ -1581,7 +1588,10 @@ The second, detailed pass over the reef fish and the night folk. `UI.sculpt` is 
 rear third on a pivot so the body bends as the tail beats. 174 re-registers `shuck`, `leshy` and
 `draugr` with sculpted models that keep the first models' joints (`userData.nf`: `legs`, `arms`,
 `body`, `head`, `jaw`, `tail`) and add `knees` and `elbows`, bent by a wrapper round
-`UI.nightfolk.pose`. To look at any model without playing: build it in an empty scene and render
+`UI.nightfolk.pose`. 175-sculpted-creatures.js does the birds, lizards, mouse, pika, turtle, manta,
+anglerfish and seahorse the same way, keeping each first model's joints (`...was` keeps its path and
+anim). `loft` winds its faces outward: a first version was inside-out, which culled the near side
+and showed a fish's far eye through its head. To look at any model without playing: build it in an empty scene and render
 to a target (the session's `sheet.js` did this; `__dbg.renderer` and `THREE` are on the page).
 
 ## The night folk (flag `nightfolk`, with `combat`)
@@ -1619,7 +1629,9 @@ after the single-kind files): `leshy`, `shuck`, `draugr`, `fetch`. Numbers in `R
   `trench`; journal category `sea`. Their looks have `sea: true`, which keeps them below the
   surface (170). Loot as for wildlife; `deep_scale` makes the diver's draught, a `fed` buff
   `breath` that slows breath loss to `SWIM.DRAUGHT` (swimming.js).
-- The sea is drawn opaque from above (139), so none of this shows until the camera is under.
+- From above, the painted sea (139) lets you see down into it: its alpha falls with how steeply you
+  look down (`Vw.y`) and rises with depth (to .93 at 7.5 m), so the reef shows under you and the
+  surface closes over towards the horizon.
 
 ## Depth, cloud shadows and life in the air (the graphics pass)
 All in the screen pass (`020-ink-pass.js`) and one new part (`053-ambient-life.js`); nothing on the server.

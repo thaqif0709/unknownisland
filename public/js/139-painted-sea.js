@@ -6,7 +6,8 @@
   //  - brushed ripples and long streaks along the swell, the sky's own horizon colour
   //    reflected where you look across it, and sun glints that sparkle;
   //  - soft white foam where it meets the shore, washing in and out;
-  //  - shallow water you can see the sand through.
+  //  - water you can see into: the sand through the shallows, and looking down from above, the
+  //    reefs and the sea floor several metres under.
   // Its light (sun, shadows, night, fires) is the toon light the sea already gets, so it darkens
   // with everything else. 080's inked wave crests become soft white curls. Off, the old sea.
   (() => {
@@ -59,7 +60,10 @@
             float wash = smoothstep(.65, 1., sin(dep * 8. - wTime * 1.5 + fb * 4.)) * smoothstep(1.3, .35, dep);
             float fk = clamp(foam * .9 + wash * .55, 0., 1.);
             wc = mix(wc, vec3(.97, .97, .93) * clamp(lum, .25, 1.05), fk);
-            float a = mix(.55, .96, smoothstep(.15, 2.4, dep));
+            // how much you see through it: looking down into it, the bottom shows a long way down (the reefs,
+            // the weed, what swims there: 172); looking across it, the surface takes over as it does on real water
+            float down = clamp(Vw.y, 0., 1.), clear = mix(.5, .93, smoothstep(.15, 7.5, dep));
+            float a = mix(max(clear, mix(.55, .96, smoothstep(.15, 2.4, dep))), clear, smoothstep(.25, .7, down));
             gl_FragColor = vec4(wc, max(a, fk * .95) * diffuseColor.a / .92);
           }`);
     };
