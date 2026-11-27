@@ -123,7 +123,7 @@ test('the Stairs have a chain of five requests, one of them for the old mine', (
   for (const k of stair.requests) assert.ok(CONTENT.SLEEPER.some(r => r.key === k && r.pool === false), `${k} is a chain step`);
   const mine = CONTENT.SLEEPER.find(r => r.key === 'stair_mine');
   assert.deepEqual([mine.conditions.type, mine.conditions.cave], ['in_cave', 'oldmine']);
-  assert.ok(CONTENT.BUGS.filter(b => b.region === 'stair').length === 3, 'three bugs of its own');
+  assert.ok(CONTENT.BUGS.filter(b => b.region === 'stair' && b.flag === 'region-stair').length === 3, 'three bugs of its own');   // (the wildlife flag adds two creatures here besides)
 });
 
 test('the bronze tier: a bronze pickaxe and axe are made from copper and the Stairs’ tin', async () => {
