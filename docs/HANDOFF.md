@@ -1569,6 +1569,21 @@ server holds one spot per creature and E catches it (`systems/bugs.js`).
 - Tests: `tests/server/wildlife.test.js`; the hooks `bug` (put one down) and `bugKinds`.
   To look at the models: `__dbg.wild()` lists what's drawn round you.
 
+## Sculpted models (173-sculpted.js, 174-sculpted-folk.js)
+The second, detailed pass over the reef fish and the night folk. `UI.sculpt` is the kit:
+- `loft(g, rings, { col(u, a), shape(a, u), n, up })`: a skin over rings `[x, y, z, rx, ry]` along
+  a spine, coloured per vertex by how far along (`u`) and round (`a`) it is (bands, ribs, bark
+  grooves, countershading). Bands need rings where they change: the fish resample their profile.
+- `card(g, id, draw, w, h, at, xAxis, yAxis, { bend })`: an alpha-cut card drawn on a 64 px canvas
+  (`finDraw`, `tuftDraw`, `ragDraw`, `weedDraw`), hinged at its root; returns the pivot.
+- `piv`, `ball`, `cone`, `eye`.
+`fishLook(spec)` builds a fish from a profile (half height and width along the body) with the
+rear third on a pivot so the body bends as the tail beats. 174 re-registers `shuck`, `leshy` and
+`draugr` with sculpted models that keep the first models' joints (`userData.nf`: `legs`, `arms`,
+`body`, `head`, `jaw`, `tail`) and add `knees` and `elbows`, bent by a wrapper round
+`UI.nightfolk.pose`. To look at any model without playing: build it in an empty scene and render
+to a target (the session's `sheet.js` did this; `__dbg.renderer` and `THREE` are on the page).
+
 ## The night folk (flag `nightfolk`, with `combat`)
 Four hostile kinds from one file, `server/mobs/nightfolk.js` (`defs`, registered in `mobs/index.js`
 after the single-kind files): `leshy`, `shuck`, `draugr`, `fetch`. Numbers in `RULES.NIGHTFOLK`

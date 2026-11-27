@@ -182,6 +182,6 @@
       if (inGame() && !myCave && [...UI.mobs.all().values()].some(m => m.mesh.userData.nf)) { const a = Math.random() * 6.283; voice('wail', px + Math.sin(a) * 45, pz + Math.cos(a) * 45, .9); }
     });
     for (const [kind, make] of Object.entries({ leshy, shuck, draugr, fetch })) UI.mobs.register(kind, { make, pose });
-    return { voice, heard, halos, make: { leshy, shuck, draugr, fetch }, pose };
+    return { voice, heard, halos, make: { leshy, shuck, draugr, fetch }, pose, eyes };
   })();
   UI.nightfolk = NF;
