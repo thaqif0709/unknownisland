@@ -114,5 +114,18 @@ const JOURNAL = [
   { key: 'storm_petrel', flag: 'wildlife', category: 'animals', name: 'Storm petrel', rarity: 'rare', description: 'A small dark sea bird that only comes ashore when a storm drives it in. It sits out the wind on the beach, facing into it.' },
   { key: 'cliff_swift', flag: 'wildlife', category: 'animals', name: 'Cliff swift', rarity: 'uncommon', description: 'Nests in the high risers of the Stairs and rests on the terraces between flights. It is never still for long.' },
   { key: 'rock_pika', flag: 'wildlife', category: 'animals', name: 'Rock pika', rarity: 'uncommon', description: 'A round little thing with round ears that gathers herbs on the Stairs and dries them in the sun. It whistles when it sees you.' },
+  // ---- flag seafloor: under the sea (category 'sea') ----
+  { key: 'clownfish', flag: 'seafloor', category: 'sea', name: 'Clownfish', rarity: 'common', description: 'Orange with white bands, and never more than a dart away from its anemone. It will come and look you in the eye.' },
+  { key: 'blue_tang', flag: 'seafloor', category: 'sea', name: 'Blue tang', rarity: 'common', description: 'A flat blue fish with a yellow tail that moves over the reef in loose company, picking at it.' },
+  { key: 'parrotfish', flag: 'seafloor', category: 'sea', name: 'Parrotfish', rarity: 'uncommon', description: 'Green, pink and blue all at once, with a beak. You can hear it biting the coral. The white sand on the beach is what it leaves behind.' },
+  { key: 'seahorse', flag: 'seafloor', category: 'sea', name: 'Seahorse', rarity: 'uncommon', description: 'Holds on to the weed with its tail and lets the sea rock it. It is very hard to see until it moves.' },
+  { key: 'octopus', flag: 'seafloor', category: 'sea', name: 'Reef octopus', rarity: 'rare', description: 'It was a rock a moment ago. Eight arms, no bones, and it watches you with an eye like a keyhole.' },
+  { key: 'spiny_lobster', flag: 'seafloor', category: 'sea', name: 'Spiny lobster', rarity: 'common', description: 'Walks the reef at night with feelers longer than itself. It has no claws and does not seem to mind.' },
+  { key: 'sea_urchin', flag: 'seafloor', category: 'sea', name: 'Sea urchin', rarity: 'common', description: 'A black ball of needles on the sea floor. Pick it up from underneath.' },
+  { key: 'starfish', flag: 'seafloor', category: 'sea', name: 'Starfish', rarity: 'common', description: 'Five orange arms, flat on the sand. It is moving. You will never see it move.' },
+  { key: 'sea_turtle', flag: 'seafloor', category: 'sea', name: 'Sea turtle', rarity: 'rare', description: 'It flies through the water as slowly as a cloud. Older than the lanterns, by the look of its shell.' },
+  { key: 'moon_jelly', flag: 'seafloor', category: 'sea', name: 'Moon jelly', rarity: 'common', description: 'A pale bell that pulses up through the dark water at night, lit from inside. Hundreds of them, some nights.' },
+  { key: 'manta_ray', flag: 'seafloor', category: 'sea', name: 'Manta ray', rarity: 'rare', description: 'A black shape wider than a raft, beating its wings over the deep water. It turns to look at you, and goes on.' },
+  { key: 'anglerfish', flag: 'seafloor', category: 'sea', name: 'Anglerfish', rarity: 'rare', description: 'Down in the trenches, a small light hangs in the dark. Behind the light there are teeth.' },
 ];
 module.exports = { JOURNAL };

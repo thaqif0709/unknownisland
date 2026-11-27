@@ -158,6 +158,7 @@
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
     // See docs/roadmap/CONTRACTS.md section 1.
     FEATURES: {
+      seafloor: true,    // the open sea's floor has a shape: reef banks, rolling sand and trenches down to 14 m, where it was flat at 6 m (heightAt's seaFloor); corals, kelp and sea creatures live on it (172-sea-life.js, content/bugs.js)
       wildlife: true,    // many more bugs and small animals (butterflies, beetles, crabs, lizards, birds...), each with a proper model that moves its own way and shies from you; catching one gives its own loot (glow dust, chitin, wing scales, silk, feathers, venom...), and the loot makes tonics, lures, rope and lamp oil (content/bugs.js, systems/bugs.js, 171-wildlife.js)
       dance: false,      // the villagers dance round the fire at a celebration (Reed plays for them, sparks fly up); off, a celebration is just Hob's feast
       trophy: false,     // the village's trophy at Home: one of the Tidewife's lantern eyes on a post by the fire (off until it's redrawn)
@@ -513,7 +514,7 @@
     // BREATH s run down; at the surface they come back REFILL times as fast; out of breath you lose
     // DROWN health a second.
     SWIM: { DEEP: -1, RANGE: 6000, SURFACE: .2, SPEED: 2.4, SPRINT: 1.4, ENERGY: 2.2, TREAD: .3,
-      DIVE: 1.8, RISE: 2.4, FLOAT: .7, MAX_DEPTH: 14, UNDER: .5, BREATH: 25, REFILL: 5, DROWN: 9 },
+      DIVE: 1.8, RISE: 2.4, FLOAT: .7, MAX_DEPTH: 14, UNDER: .5, BREATH: 25, REFILL: 5, DROWN: 9, DRAUGHT: .4 },   // (DRAUGHT: how fast breath runs down after a diver's draught)
     TRAVEL: {
       CLIMB_SPEED: 1.6,        // up or down a trunk or a cliff
       CLIMB_ENERGY: 9,         // while moving on it
@@ -634,6 +635,7 @@
     // what the island's creatures give (flag wildlife), and what's made of it
     glow_dust: 'Glow dust', chitin: 'Chitin', wing_scales: 'Wing scales', silk: 'Silk', feather: 'Feathers', venom: 'Sting venom', glass_shell: 'Glass shell',
     lizard_tail: 'Lizard tail', roast_tail: 'Roast lizard tail',
+    reef_fish: 'Reef fish', jelly: 'Jellyfish jelly', deep_scale: 'Deep scale', diver_draught: 'Diver’s draught',   // (under the sea, flag seafloor)
     glow_tonic: 'Glow tonic', scale_tea: 'Wing-scale tea', beetle_brittle: 'Beetle brittle', sting_draught: 'Sting draught', glass_elixir: 'Glass elixir' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
@@ -687,6 +689,7 @@
   };
   ITEM_INFO.forager_stew.fed = ['warm', 180];
   Object.assign(ITEM_INFO, {   // (flag wildlife)
+    reef_fish: { kind: 'food', food: 6, cooks: 'cooked_fish' }, jelly: { kind: 'food', food: 2, water: 10 }, diver_draught: { kind: 'food', food: 4, water: 10, fed: ['breath', 300] },
     lizard_tail: { kind: 'food', food: 3, cooks: 'roast_tail' }, roast_tail: { kind: 'food', food: 14 },
     glow_tonic: { kind: 'food', food: 2, water: 8, fed: ['sight', 300] }, scale_tea: { kind: 'food', food: 2, water: 20, calm: 25, fed: ['calm', 240] },
     beetle_brittle: { kind: 'food', food: 22, fed: ['energy', 240] }, sting_draught: { kind: 'food', food: 4, water: 6, calm: -10, fed: ['energy', 420] },
@@ -873,6 +876,11 @@
       desc: 'Grilled squid on taro "rice" stained black with its ink. Fills your energy, and running costs no food for five minutes. Made at the Cooking Shelter.' },
     { id: 'puffer_sashimi', kind: 'item', name: 'Pufferfish sashimi', cost: { cooked_puffer: 1, salt: 1 }, at: 'cookhouse', gives: { puffer_sashimi: 1 }, flag: 'forage',
       desc: 'Pufferfish cut thin by someone who knows how. A brave dish: it takes a lot of dread away, and for six minutes dread rises half as fast. Made at the Cooking Shelter.' },
+    // from under the sea (flag seafloor)
+    { id: 'diver_draught', kind: 'item', name: 'Diver’s draught', cost: { deep_scale: 1, seaweed: 2, mint: 1 }, gives: { diver_draught: 2 }, flag: 'seafloor',
+      desc: 'A scale from something that lives in the deep, steeped with seaweed and mint. For five minutes your breath lasts two and a half times as long under water.' },
+    { id: 'jelly_oil', kind: 'item', name: 'Jelly oil', cost: { jelly: 2 }, gives: { oil: 1 }, flag: 'seafloor',
+      desc: 'Moon jelly rendered down. It burns in a lantern with a pale blue flame.' },
     // from what the island's creatures give (flag wildlife)
     { id: 'glow_tonic', kind: 'item', name: 'Glow tonic', cost: { glow_dust: 2, mint: 1 }, gives: { glow_tonic: 1 }, flag: 'wildlife',
       desc: 'Glow dust stirred into crushed mint. Drink it and the dark and the fog are thinner for a good while.' },
@@ -1164,7 +1172,26 @@
   }
   const bigOn = () => !!(activeFeatures || RULES.FEATURES).bigworld;
   // The ground height anywhere. With the big world off it's just the Landing.
+  // The sea floor (flag seafloor). The open sea was one flat floor 6 m down. Now it has a shape to
+  // dive over: wide reef banks rising to 3 m or so under the surface, rolling sand between them, and
+  // trenches falling away to 14 m (as deep as you can dive, SWIM.MAX_DEPTH). Only where the old
+  // floor had already levelled out (deeper than 5.2 m), eased in, so every shore, shallow and
+  // beach is exactly as it was, and nothing that was deep water becomes shallow enough to stand in.
+  // seaShape(x, z) -> { reef: 0-1 (on a reef bank), trench: 0-1 }, for what grows and swims there.
+  const seaOn = () => feature('seafloor');
+  function seaShape(x, z) {
+    const n = fbm(x * .011 + 40, z * .011 - 17);
+    return { reef: smoothstep(.55, .7, n), trench: smoothstep(.45, .3, n) };
+  }
+  function seaFloor(x, z, h) {
+    const k = clamp((-5.2 - h) / .8, 0, 1), sh = seaShape(x, z), d = fbm(x * .06 - 9, z * .06 + 23) - .5;
+    return h + k * (sh.reef * (2.7 + d * 1.6) - sh.trench * (7 + d * 2) + d * 1.1);
+  }
   function heightAt(x, z) {
+    const h = landHeightAt(x, z);
+    return h > -5.2 || !seaOn() ? h : seaFloor(x, z, h);
+  }
+  function landHeightAt(x, z) {
     if (!bigOn()) return landingHeightAt(x, z);
     const dl = Math.hypot(x, z);
     if (dl >= 420) return mainlandHeightAt(x, z);
@@ -1693,7 +1720,7 @@
 
   const WorldGen = {
     RULES, ITEMS, ITEM_INFO, itemInfo, fightsWith, guardsWith, RECIPES, FIRES, PATCHES, MOON_NAMES, moonPhase, ISL, SPRING, SPRINGS, HILLS, SPAWN, recipeById, nearestSpring, biomeAt, forestMask,
-    isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, mulberry32,
+    isNight, phaseName, nightFactor, fogFront, fogAt, hash2, vnoise, fbm, clamp, smooth, heightAt, seaShape, mulberry32,
     generateObjects, generateLanterns, generateCarvings, defaultState, isDefaultState, growth, sizeOf, treeHeight, tooBigToChop, chopsFor, stepEnergy, spendJump, advanceT, secondsUntil, speedMult,
     feature, features, setFeatures, resolveFeatures,
     COOK_SEATS, cleanLook, wheelColourOk, colourHSL, REGIONS, regionAt, worldRegionAt, climbAt, slopeAt, landingHeightAt, WORLD, RIVERS, walkways, walkwayAt, bridgeY,

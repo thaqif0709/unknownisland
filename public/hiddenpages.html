@@ -256,6 +256,24 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li><b>Breath:</b> you can stay under for <span data-r="SWIM.BREATH"></span> seconds. The bubbles at the top of the screen show what's left (they turn red when it's short); at the surface it comes back <span data-r="SWIM.REFILL"></span> times as fast. Out of breath, you drown: <span data-r="SWIM.DROWN"></span> health a second until you come up.</li>
         <li>Friends see you swimming, and see you under the water.</li>
       </ul>
+      <div data-feature="seafloor">
+      <h3>Under the sea</h3>
+      <p>The sea floor isn't flat. Off every coast there are <b>reef banks</b> that rise to within a few metres of the surface, covered in coral, sea fans, sponges and anemones; open sand between them with rocks, seagrass and tall kelp; and <b>trenches</b> that fall away to <span data-r="SWIM.MAX_DEPTH"></span> m, as deep as you can dive. You can't see any of it from above: swim out and go under.</p>
+      <p>Things live down there, by depth and by the hour, and you catch them with <kbd>E</kbd> like anything else (they go under <b>Under the sea</b> in the Journal):</p>
+      <table>
+        <tr><th>Where</th><th>What</th><th>Gives</th></tr>
+        <tr><td>On the reefs, by day</td><td>Clownfish, blue tang, parrotfish</td><td>Reef fish (cook them at a fire)</td></tr>
+        <tr><td>On the reefs</td><td>Seahorses, an octopus now and then; spiny lobsters at night</td><td>Seaweed; squid ink; shrimp</td></tr>
+        <tr><td>On the sea floor</td><td>Starfish, sea urchins</td><td>Sea salt; sting venom</td></tr>
+        <tr><td>Anywhere deep enough, at night</td><td>Moon jellies, glowing</td><td>Jelly: 2 make <b>lamp oil</b></td></tr>
+      </table>
+      <details class="spoiler"><summary>The rare ones, and what they're for</summary>
+        <ul>
+          <li>A <b>sea turtle</b> crosses the reefs by day, a <b>manta ray</b> flies over the deep water (8 m and more), and down in the trenches there's a small light: the <b>anglerfish</b>.</li>
+          <li>The ray and the anglerfish (and sometimes the turtle) give a <b>deep scale</b>. With 2 seaweed and 1 mint it makes two <b>diver's draughts</b>: for 5 minutes your breath lasts two and a half times as long, which is what you need to work the trenches.</li>
+        </ul>
+      </details>
+      </div>
     </section>
 
     <section id="rafts" data-feature="rafts"><h2>Rafts and zip lines</h2>
@@ -1054,6 +1072,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="seafloor"><b>An ocean to explore:</b> the sea floor now has reef banks, open sand and deep trenches where it was flat, with corals, sea fans, sponges, anemones, kelp and seagrass growing on it. Twelve sea creatures live there by depth and time of day (reef fish, seahorses, an octopus, lobsters, starfish, urchins, moon jellies, a sea turtle, a manta ray, and something with a light in the trenches). Dive with <kbd>Z</kbd>. A <b>diver's draught</b>, made from what the deep ones give, makes your breath last far longer. See <a href="#swimming">Swimming and diving</a>.</li>
         <li><b>Softer trees:</b> the leafy crowns of the trees are lit as rounded masses of light and shade, where each little triangle used to show as its own flat tone.</li>
         <li data-feature="wildlife"><b>The island is alive:</b> two dozen new bugs and small animals (butterflies, ladybirds, bumblebees, wasps, cicadas, spiders in their webs, stag beetles, glow-worms, mayflies at dawn, hermit crabs and ghost crabs, lizards, gulls, finches, an owl, mice&hellip;), and every bug that was already here has been redrawn with legs, feelers and wings that beat. They move their own way, face where they're going, and the animals shy from you. Each one gives its own thing when you catch it, and those make new tonics, lures, rope and lamp oil. See <a href="#wildlife">Bugs and creatures</a>.</li>
         <li><b>Glows no longer shine through things:</b> a firefly behind one of the Stilled, a tree or a wall is hidden by it.</li>

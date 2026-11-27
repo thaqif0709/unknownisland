@@ -73,7 +73,7 @@
   });
 
   // ---- being well fed ----
-  const FED_NAME = { full: 'Well fed: hunger slower', energy: 'Full of energy: running is free', calm: 'Calm: dread rises slower', warm: 'Warm inside: the cold bites less', sight: 'Bright-eyed: you see further' };
+  const FED_NAME = { breath: 'Deep breath: you can stay under much longer', full: 'Well fed: hunger slower', energy: 'Full of energy: running is free', calm: 'Calm: dread rises slower', warm: 'Warm inside: the cold bites less', sight: 'Bright-eyed: you see further' };
   let fed = null, fedAt = 0;
   UI.net.on('me', m => { fed = m.fed || null; fedAt = performance.now(); });
   UI.fed = () => (fed && fed.left - (performance.now() - fedAt) / 1000 > 0 ? fed.k : null);

@@ -129,6 +129,18 @@ test('wildlife: creatures have proper models, face the way they go, and a glow h
   assert.deepEqual(errors, []);   // (the models, their wing textures and the glow's depth check all compile and draw)
 });
 
+test('under the sea: the reef grows from the seed, and its creatures have models', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('seafloor'))) return;
+  const r = await page.evaluate(() => {
+    const W = window.WorldGen; let reef = null;
+    for (let x = -300; x <= 300 && !reef; x += 8) for (let z = 100; z <= 500 && !reef; z += 8) if (W.heightAt(x, z) < -3 && W.seaShape(x, z).reef > .9) reef = { x, z };
+    const a = window.UI.seaLife.cellAt(reef.x, reef.z), b = window.UI.seaLife.cellAt(reef.x, reef.z);
+    return { reef, n: a.length, same: JSON.stringify(a) === JSON.stringify(b), kinds: [...new Set(a.map(i => i[0]))], looks: ['clownfish', 'sea_turtle', 'moon_jelly', 'anglerfish', 'manta_ray'].every(k => window.UI.wildLooks[k] && window.UI.wildLooks[k].sea) };
+  });
+  assert.ok(r.n >= 5 && r.same && r.looks, JSON.stringify(r));
+  assert.deepEqual(errors, []);
+});
+
 test('life in the air: leaves and gulls by day, a shooting star at night; cloud shadows by day only', async () => {
   // by day
   await page.waitForFunction(() => { const a = window.__dbg.ambient(); return a.k > .9 && a.leaves && a.gulls && a.pollen; }, null, { timeout: 90000 });

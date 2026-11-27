@@ -42,7 +42,8 @@ const methods = {
       && (!k.weather || (k.weather === 'rain' && this.env.rain) || (k.weather === 'storm' && this.env.storm))
       && (!k.hours || (this.time >= k.hours[0] && this.time <= k.hours[1])) && (k.maxH == null || h <= k.maxH)
       && (!k.moon || (k.moon === 'full' && this.env.fullMoon))
-      && (!k.shallow || (h > -1.3 && h < -.15)) && (k.shallow || h > .2)
+      && (!k.shallow || (h > -1.3 && h < -.15)) && (k.shallow || k.sea || h > .2)
+      && (!k.sea || (-h >= k.sea[0] && -h <= k.sea[1] && (!k.reef || WG.seaShape(x, z).reef > .5) && (!k.trench || WG.seaShape(x, z).trench > .5)))   // (under the sea, flag seafloor)
       && (!k.region || WG.regionAt(x, z) === k.region) && (!k.flag || WG.feature(k.flag)) && (!k.minH || h >= k.minH));   // a region's own (C3 ...)
   },
   catchBug(p, id) {

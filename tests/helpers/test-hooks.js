@@ -56,7 +56,8 @@ const COMMANDS = {
   // Put the player at x, z (the client is told with a 'correct'). `under`: a cave id to
   // put them in that cave, or '' to bring them out (caves, W9).
   breath(p, { v }) { p.breath = v; return { breath: p.breath }; },   // (swimming.js: how much breath is left)
-  place(p, { x, z, face, under }) {
+  place(p, { x, z, face, under, who }) {
+    if (who) { const q = [...this.players.values()].find(q => q.name === who); if (!q) return { error: 'nobody called ' + who }; p = q; }   // (someone else: the browser's frog, from a bot)
     if (p.ride) this.dismount(p);   // (off a raft or a zip line first, P10)
     p.x = x; p.z = z; if (typeof face === 'number') p.face = face;
     p.lastPosAt = Date.now(); p.moving = false;

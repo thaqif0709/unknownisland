@@ -23,7 +23,8 @@ function onTick(dt) {
     if (p.breath == null) p.breath = max;
     if (p.dead) { p.breath = max; continue; }
     const under = p.pose === 'dive' && (p.stand || 0) < -S().UNDER && !p.creative && this.swimming(p);
-    p.breath = under ? Math.max(0, p.breath - dt) : Math.min(max, p.breath + dt * S().REFILL);
+    const slow = this.fedBy && this.fedBy(p, 'breath') ? S().DRAUGHT : 1;   // (a diver's draught, flag seafloor: your breath lasts longer)
+    p.breath = under ? Math.max(0, p.breath - dt * slow) : Math.min(max, p.breath + dt * S().REFILL);
     if (under && p.breath <= 0) { p.health -= S().DROWN * dt; p.cause = 'drown'; }   // (players.js updatePlayers sees it reach 0)
     // your breath, a few times a second while it's changing
     const shown = Math.round(p.breath * 2) / 2;

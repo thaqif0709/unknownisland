@@ -6,12 +6,12 @@
     snailShell: new THREE.MeshBasicMaterial({ color: 0xCFE6EA, transparent: true, opacity: .6 }), snail: soft(0xE7DCC8), heart: new THREE.MeshBasicMaterial({ color: 0xD9605A }),
     rain_beetle: soft(0x3F5F6A), shroomCap: new THREE.MeshBasicMaterial({ color: 0x9FE3C8 }), shroomStem: new THREE.MeshBasicMaterial({ color: 0xE9F1DA }),
     lanternFish: soft(0x3E4A5A), lure: new THREE.MeshBasicMaterial({ color: 0xF3D27A }) };
-  const GLOW_BUGS = new Set(['firefly', 'moon_moth', 'glow_mushroom', 'lantern_fish', 'glow_worm', 'lantern_beetle']);
+  const GLOW_BUGS = new Set(['firefly', 'moon_moth', 'glow_mushroom', 'lantern_fish', 'glow_worm', 'lantern_beetle', 'moon_jelly', 'anglerfish']);
   // The glowing ones shine: a soft halo round each, drawn on top of the night's fog (050's glowLayer,
   // after the ink pass; hidden behind hills and in caves), the
   // firefly's pulsing as it blinks, and a firefly lights the grass under it a little (a small light,
   // in the light budget with the fires: 390).
-  const GLOW = { firefly: [0xE8F27A, 1.9], moon_moth: [0xEDE6FF, 1], glow_mushroom: [0x9FE3C8, 1.1], lantern_fish: [0xF3D27A, 1.1], glow_worm: [0xB6FF7A, .7], lantern_beetle: [0xF2A04A, .9] };
+  const GLOW = { firefly: [0xE8F27A, 1.9], moon_moth: [0xEDE6FF, 1], glow_mushroom: [0x9FE3C8, 1.1], lantern_fish: [0xF3D27A, 1.1], glow_worm: [0xB6FF7A, .7], lantern_beetle: [0xF2A04A, .9], moon_jelly: [0xBFE8FF, 1.3], anglerfish: [0xFFE08A, .8] };
   const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,255,255,.75)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
@@ -76,7 +76,8 @@
         b.sx += (wx - b.sx) * ease; b.sz += (wz - b.sz) * ease; b.up += (wantUp - b.up) * Math.min(1, dt * (wantUp ? 4 : 1.5));
         const lim = Math.hypot(dx + b.sx, dz + b.sz), k = lim > 1.1 ? 1.1 / lim : 1;   // (never further from its spot than you can reach it from)
         x = b.x + (dx + b.sx) * k; z = b.z + (dz + b.sz) * k;
-        const gh = groundAt(x, z); y = Math.max(gh, b.key === 'water_strider' ? 0 : -9) + dy + b.up;
+        const gh = groundAt(x, z); y = Math.max(gh, b.key === 'water_strider' ? 0 : -99) + dy + b.up;
+        if (W.sea) y = Math.min(y, -1.2);   // (a sea creature stays under the surface, however shallow its spot)
         const mvx = x - (b.cx ?? x), mvz = z - (b.cz ?? z), sp = Math.hypot(mvx, mvz) / Math.max(dt, .001), moving = sp > .15;
         if (!W.still && Math.hypot(mvx, mvz) > .0015) { const want = Math.atan2(mvx, mvz) + (W.side ? Math.PI / 2 : 0); let d = want - (b.head ?? want); d = Math.atan2(Math.sin(d), Math.cos(d)); b.head = (b.head ?? want) + d * Math.min(1, dt * 9); }
         b.mesh.position.set(x, y, z); b.mesh.rotation.y = b.head || 0;

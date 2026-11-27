@@ -35,6 +35,7 @@ const methods = {
     if (b) {
       const when = b.when === 'night' ? 'At night' : b.when === 'day' ? 'By day' : 'Day or night';
       const extra = b.weather === 'rain' ? ', only in the rain' : b.weather === 'storm' ? ', only in a storm' : b.moon === 'full' ? ', only under a full moon' : b.nearWater ? ', near water' : '';
+      if (b.sea) return `${when} under the sea${b.reef ? ', on the reefs' : b.trench ? ', down in the trenches' : b.sea[0] >= 8 ? ', in deep water' : ''} (dive with Z).`;
       if (b.hours) return `At ${b.hours[1] < .5 ? 'dawn' : 'dusk'} in ${list(b.biomes.map(x => place[x] || x))}${extra}.`;
       return `${when} in ${list(b.biomes.map(x => place[x] || x))}${extra}.`;
     }

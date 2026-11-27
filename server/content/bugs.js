@@ -50,6 +50,20 @@ const BUGS = [
   { key: 'storm_petrel', when: 'any', biomes: ['beach'], weight: 5, weather: 'storm', animal: true, flag: 'wildlife' },
   { key: 'cliff_swift', when: 'day', biomes: ['highland'], weight: 2, region: 'stair', minH: 60, animal: true, flag: 'wildlife' },
   { key: 'rock_pika', when: 'day', biomes: ['meadow', 'highland'], weight: 1.5, region: 'stair', minH: 30, animal: true, flag: 'wildlife' },
+  // ---- flag seafloor: under the sea. `sea: [from, to]`: how deep the floor is there (m); `reef`: on a
+  // reef bank; `trench`: down in a trench. You catch them diving (hold Z). Journal category 'sea'.
+  { key: 'clownfish', when: 'day', biomes: ['sea'], sea: [2, 6], reef: true, weight: 5, flag: 'seafloor' },
+  { key: 'blue_tang', when: 'day', biomes: ['sea'], sea: [2, 7], reef: true, weight: 4, flag: 'seafloor' },
+  { key: 'parrotfish', when: 'day', biomes: ['sea'], sea: [2.5, 7], reef: true, weight: 1.5, flag: 'seafloor' },
+  { key: 'seahorse', when: 'any', biomes: ['sea'], sea: [2, 6], reef: true, weight: 1, flag: 'seafloor' },
+  { key: 'octopus', when: 'any', biomes: ['sea'], sea: [3, 8], reef: true, weight: .8, flag: 'seafloor' },
+  { key: 'spiny_lobster', when: 'night', biomes: ['sea'], sea: [2, 8], reef: true, weight: 3, flag: 'seafloor' },
+  { key: 'sea_urchin', when: 'any', biomes: ['sea'], sea: [2, 9], weight: 2, flag: 'seafloor' },
+  { key: 'starfish', when: 'any', biomes: ['sea'], sea: [1.5, 7], weight: 2.5, flag: 'seafloor' },
+  { key: 'sea_turtle', when: 'day', biomes: ['sea'], sea: [3, 9], weight: .6, flag: 'seafloor' },
+  { key: 'moon_jelly', when: 'night', biomes: ['sea'], sea: [3, 14], weight: 4, flag: 'seafloor' },
+  { key: 'manta_ray', when: 'any', biomes: ['sea'], sea: [8, 14], weight: .7, flag: 'seafloor' },
+  { key: 'anglerfish', when: 'any', biomes: ['sea'], sea: [10, 14], trench: true, weight: 3, flag: 'seafloor' },
 ];
 // What catching each one gives (flag wildlife): { item: how many }, and now and then (`rare`: [item, n, chance]) something more.
 const BUG_LOOT = {
@@ -63,5 +77,8 @@ const BUG_LOOT = {
   hermit_crab: { chitin: 1, rare: ['salt', 1, .3] }, ghost_crab: { chitin: 1 }, sand_lizard: { lizard_tail: 1 }, rock_gecko: { lizard_tail: 1, rare: ['glow_dust', 1, .3] },
   shore_gull: { feather: 1 }, meadow_finch: { feather: 1, rare: ['seeds', 2, .4] }, night_owl: { feather: 3 }, field_mouse: { seeds: 2 },
   storm_petrel: { feather: 2 }, cliff_swift: { feather: 2 }, rock_pika: { herbs: 1 },
+  clownfish: { reef_fish: 1 }, blue_tang: { reef_fish: 1 }, parrotfish: { reef_fish: 2 }, seahorse: { seaweed: 2 }, octopus: { squid_ink: 1 },
+  spiny_lobster: { shrimp: 2 }, sea_urchin: { venom: 1 }, starfish: { salt: 2 }, sea_turtle: { seaweed: 1, rare: ['deep_scale', 1, .5] },
+  moon_jelly: { jelly: 1 }, manta_ray: { deep_scale: 1 }, anglerfish: { deep_scale: 1, glow_dust: 2 },
 };
 module.exports = { BUGS, BUG_LOOT };

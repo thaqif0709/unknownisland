@@ -1569,6 +1569,22 @@ server holds one spot per creature and E catches it (`systems/bugs.js`).
 - Tests: `tests/server/wildlife.test.js`; the hooks `bug` (put one down) and `bugKinds`.
   To look at the models: `__dbg.wild()` lists what's drawn round you.
 
+## Under the sea (flag `seafloor`)
+- **The floor** (`world-gen.js`): `heightAt` is now a wrapper. `landHeightAt` is the old function;
+  where it had levelled out below -5.2 m, `seaFloor` adds reef banks (up to about -2.2), rolling
+  sand and trenches (to about -13.5), eased in over 0.8 m so nothing above -5.2 changes at all
+  (a test checks every shore and shallow is bit-for-bit the same). `seaShape(x, z)` gives
+  `{ reef, trench }` (0-1). Deep water stays deep (never above -1.5), so swimming, rafts and the
+  walls round the sea behave as before.
+- **Scenery** (`172-sea-life.js`): corals, fans, sponges, anemones, rocks, kelp and seagrass in 8 m
+  cells from the seed, within 46 m, one InstancedMesh per kind with instance colours; kelp, grass
+  and the soft corals sway in the vertex shader. No collision. `UI.seaLife.count()`.
+- **Creatures**: they are bugs (`content/bugs.js`) with `sea: [minDepth, maxDepth]`, `reef` or
+  `trench`; journal category `sea`. Their looks have `sea: true`, which keeps them below the
+  surface (170). Loot as for wildlife; `deep_scale` makes the diver's draught, a `fed` buff
+  `breath` that slows breath loss to `SWIM.DRAUGHT` (swimming.js).
+- The sea is drawn opaque from above (139), so none of this shows until the camera is under.
+
 ## Depth, cloud shadows and life in the air (the graphics pass)
 All in the screen pass (`020-ink-pass.js`) and one new part (`053-ambient-life.js`); nothing on the server.
 - **Contact shading** (`ao`, `aoK` uniforms): three pairs of depth samples either side of a pixel,

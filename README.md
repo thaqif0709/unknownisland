@@ -271,6 +271,9 @@ Wildlife is the `wildlife` flag, on: about forty bugs and small animals by place
 and moon (`server/content/bugs.js`), each with a model and its own movement (`171-wildlife.js`),
 each giving its own loot, which makes tonics, lures, rope and lamp oil.
 
+The sea floor is the `seafloor` flag, on: reef banks and trenches where the open sea was flat
+(`heightAt`'s `seaFloor`), corals and kelp on it and twelve sea creatures (`172-sea-life.js`).
+
 On top of either style the screen pass adds contact shading (corners a little darker) and soft
 cloud shadows drifting over the land by day, and `053-ambient-life.js` puts pollen, leaves, gulls
 and the odd shooting star in the air. Low quality leaves these out.
