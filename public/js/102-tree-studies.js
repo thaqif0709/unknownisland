@@ -159,16 +159,20 @@
     }
     function blob(rx, ry, rz, top, bot, o = {}) {
       const g = new THREE.IcosahedronGeometry(1, Math.max(0, (o.detail ?? 3) + Q.det)), a = g.attributes.position, v = V(), cols = [];
-      const s = R(0, 9), ct = C(top), cb = C(bot), c = new THREE.Color(), lumps = o.lumps ?? 1;
+      const s = R(0, 9), ct = C(top), cb = C(bot), c = new THREE.Color(), lumps = o.lumps ?? 1, nrm = [], nv = V();
       for (let i = 0; i < a.count; i++) {
         v.fromBufferAttribute(a, i);
+        nv.set(v.x / rx, v.y / ry, v.z / rz).normalize(); nrm.push(nv.x, nv.y, nv.z);   // (round, not faceted: see below)
         const n = 1 + lumps * (.09 * Math.sin(v.x * 5 + s) + .07 * Math.sin(v.y * 9 + s * 2) + .05 * Math.cos(v.z * 13 - s) + .04 * Math.sin((v.x + v.z) * 17 + s));
         const k = THREE.MathUtils.clamp((v.y + 1) / 2 + .15 * Math.sin(v.x * 11 + s), 0, 1);
         c.copy(cb).lerp(ct, k * k); c.offsetHSL(0, 0, (Math.sin(v.z * 23 + s) * .03));
         cols.push(c.r, c.g, c.b);
         a.setXYZ(i, v.x * rx * n, v.y * ry * n, v.z * rz * n);
       }
-      g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.computeVertexNormals();
+      // lit as the rounded shape it stands for (each corner's normal is the smooth egg's there), so a
+      // crown is a soft mass of light and shade and not a ball of flat triangles: the geometry has no
+      // shared corners, and normals worked out from its faces made every triangle its own flat tone
+      g.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
       return add(new THREE.Mesh(g, o.mat || MAT.crown));
     }
     function leaf(kind, p, n, s, col, tilt = .7, solid = true) { const k = kind + (solid ? ':s' : '') + (placing ? ':' + placing : ''); (leafSets[k] = leafSets[k] || { kind, solid, placing, list: [] }).list.push({ p, n, s, col: C(col), tilt }); }
