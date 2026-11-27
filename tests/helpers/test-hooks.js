@@ -265,6 +265,15 @@ const COMMANDS = {
   async knock(p) { await this.knock(p); return { until: p.knockedUntil }; },
   // Change a fire: { fire: id, fuel } sets its fuel; { fire: id, remove: true } takes it away
   // (as the fog does when it reclaims a clearing).
+  // a bug or small animal of that kind beside the player, to catch (bugs.js)
+  bug(p, { key, x, z, clear }) {
+    if (clear) this.bugs = [];   // (and the ones already about are gone)
+    const b = { id: this.nextBug++, key, x: x ?? p.x + .6, z: z ?? p.z, until: Date.now() + 600000 };
+    this.bugs.push(b); this.broadcast({ t: 'bugs', list: this.bugs.map(q => [q.id, q.key, q.x, q.z]) });
+    return { bug: b.id };
+  },
+  // which kinds could turn up at a spot now (as updateBugs chooses): { time, weather, x, z } optional
+  bugKinds(p, { x = p.x, z = p.z }) { return { kinds: this.bugKindsAt ? this.bugKindsAt(x, z).map(k => k.key) : [] }; },
   fire(p, { fire, fuel, remove, coldFor }) {   // (coldFor: seconds it has already been cold, for crumbling: fires.js)
     const f = this.fires.find(x => x.id === fire);
     if (!f) return { error: `no fire ${fire}` };

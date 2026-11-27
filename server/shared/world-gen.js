@@ -158,6 +158,7 @@
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
     // See docs/roadmap/CONTRACTS.md section 1.
     FEATURES: {
+      wildlife: true,    // many more bugs and small animals (butterflies, beetles, crabs, lizards, birds...), each with a proper model that moves its own way and shies from you; catching one gives its own loot (glow dust, chitin, wing scales, silk, feathers, venom...), and the loot makes tonics, lures, rope and lamp oil (content/bugs.js, systems/bugs.js, 171-wildlife.js)
       dance: false,      // the villagers dance round the fire at a celebration (Reed plays for them, sparks fly up); off, a celebration is just Hob's feast
       trophy: false,     // the village's trophy at Home: one of the Tidewife's lantern eyes on a post by the fire (off until it's redrawn)
       chains: false,     // W8: Sleeper request chains per region (goes live with the first boss)
@@ -629,7 +630,11 @@
     honey_tea: 'Honey mint tea', breakfast: 'Fisherman’s breakfast', glow_broth: 'Glowcap broth',
     pearl: 'Pearl', black_pearl: 'Black pearl',
     scrap: 'Tide scrap', village_meal: 'Village meal', lute: 'Lute', seed_shaker: 'Seed shaker', log_drum: 'Log drum',   // (music, S9)
-    red_snapper: 'Red snapper', sunfish: 'Ocean sunfish' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
+    red_snapper: 'Red snapper', sunfish: 'Ocean sunfish',
+    // what the island's creatures give (flag wildlife), and what's made of it
+    glow_dust: 'Glow dust', chitin: 'Chitin', wing_scales: 'Wing scales', silk: 'Silk', feather: 'Feathers', venom: 'Sting venom', glass_shell: 'Glass shell',
+    lizard_tail: 'Lizard tail', roast_tail: 'Roast lizard tail',
+    glow_tonic: 'Glow tonic', scale_tea: 'Wing-scale tea', beetle_brittle: 'Beetle brittle', sting_draught: 'Sting draught', glass_elixir: 'Glass elixir' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
   // water: how much it gives), stack is how many fit in one slot (RULES.SLOTS.STACK otherwise).
   const ITEM_INFO = {
@@ -681,6 +686,12 @@
     glow_broth: { kind: 'food', food: 14, water: 20, fed: ['sight', 240] },
   };
   ITEM_INFO.forager_stew.fed = ['warm', 180];
+  Object.assign(ITEM_INFO, {   // (flag wildlife)
+    lizard_tail: { kind: 'food', food: 3, cooks: 'roast_tail' }, roast_tail: { kind: 'food', food: 14 },
+    glow_tonic: { kind: 'food', food: 2, water: 8, fed: ['sight', 300] }, scale_tea: { kind: 'food', food: 2, water: 20, calm: 25, fed: ['calm', 240] },
+    beetle_brittle: { kind: 'food', food: 22, fed: ['energy', 240] }, sting_draught: { kind: 'food', food: 4, water: 6, calm: -10, fed: ['energy', 420] },
+    glass_elixir: { kind: 'food', food: 10, water: 30, calm: 40, warm: 30, fed: ['sight', 600] },
+  });
   // Hob's shared meal (S5): together: the well-fed part only when eaten in company (meals.js)
   ITEM_INFO.red_snapper = { kind: 'food', food: 9, cooks: 'cooked_fish' }; ITEM_INFO.sunfish = { kind: 'food', food: 14, cooks: 'cooked_fish' };   // (the dock's fish, S6)
   ITEM_INFO.lute = { stack: 1 }; ITEM_INFO.seed_shaker = { stack: 1 }; ITEM_INFO.log_drum = { stack: 1 };   // (instruments, S9: one to a slot)
@@ -862,6 +873,23 @@
       desc: 'Grilled squid on taro "rice" stained black with its ink. Fills your energy, and running costs no food for five minutes. Made at the Cooking Shelter.' },
     { id: 'puffer_sashimi', kind: 'item', name: 'Pufferfish sashimi', cost: { cooked_puffer: 1, salt: 1 }, at: 'cookhouse', gives: { puffer_sashimi: 1 }, flag: 'forage',
       desc: 'Pufferfish cut thin by someone who knows how. A brave dish: it takes a lot of dread away, and for six minutes dread rises half as fast. Made at the Cooking Shelter.' },
+    // from what the island's creatures give (flag wildlife)
+    { id: 'glow_tonic', kind: 'item', name: 'Glow tonic', cost: { glow_dust: 2, mint: 1 }, gives: { glow_tonic: 1 }, flag: 'wildlife',
+      desc: 'Glow dust stirred into crushed mint. Drink it and the dark and the fog are thinner for a good while.' },
+    { id: 'scale_tea', kind: 'item', name: 'Wing-scale tea', cost: { wing_scales: 2, mint: 1 }, gives: { scale_tea: 1 }, flag: 'wildlife',
+      desc: 'The dust off a butterfly’s wings, steeped. It shimmers in the cup and settles a frightened mind.' },
+    { id: 'beetle_brittle', kind: 'item', name: 'Beetle brittle', cost: { chitin: 2, honey: 1 }, gives: { beetle_brittle: 1 }, flag: 'wildlife',
+      desc: 'Beetle shell cracked small and set in honey. Crunchy, and you could run all morning on it.' },
+    { id: 'sting_draught', kind: 'item', name: 'Sting draught', cost: { venom: 1, honey: 1 }, gives: { sting_draught: 1 }, flag: 'wildlife',
+      desc: 'A drop of wasp venom in honey. Your heart pounds and your legs won’t tire for a long time.' },
+    { id: 'glass_elixir', kind: 'item', name: 'Glass elixir', cost: { glass_shell: 1, glow_dust: 2, honey: 1 }, gives: { glass_elixir: 1 }, flag: 'wildlife',
+      desc: 'A glass snail’s shell ground fine with glow dust and honey. Warm, calming, and for a long while you see through the fog as if it weren’t there.' },
+    { id: 'feather_lure', kind: 'item', name: 'Feather lures', cost: { feather: 1, chitin: 1 }, gives: { bait: 6 }, flag: 'wildlife',
+      desc: 'A feather tied round a scrap of beetle shell. Six of them: fish take them as readily as bait.' },
+    { id: 'silk_rope', kind: 'item', name: 'Silk rope', cost: { silk: 3 }, gives: { rope: 1 }, flag: 'wildlife',
+      desc: 'Moth and spider silk twisted together. As good as coir rope for anything the village builds.' },
+    { id: 'glow_oil', kind: 'item', name: 'Glow oil', cost: { glow_dust: 3, seeds: 1 }, gives: { oil: 1 }, flag: 'wildlife',
+      desc: 'Glow dust pressed with seeds makes a lamp oil that burns as well as any.' },
   ];
   // Blocks (flag building, B1): every material as a block, a slab and stairs, stacking to 64.
   // A block from its raw stuff; two slabs from a block; four stairs from three blocks.

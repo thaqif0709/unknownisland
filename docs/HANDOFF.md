@@ -1547,6 +1547,28 @@ Tests: the `(bosspoise)` test in `tests/server/bossrhythm.test.js`.
   did (all idempotent). Default content is seeded separately on every start
   (`seedContent()` in `store.js`). Details: CONTRACTS.md section 14.
 
+## Wildlife (flag `wildlife`)
+More bugs and small animals, proper models for all of them, and loot. Still the bug system: the
+server holds one spot per creature and E catches it (`systems/bugs.js`).
+- **Content** (`content/bugs.js`): `BUGS` gained `hours: [from, to]` (the clock, for dawn-only
+  kinds), `maxH`, `weather: 'storm'` and `animal` (journal category `animals`, the "Creatures" tab).
+  `BUG_LOOT[key]` is what a catch gives (`rare: [item, n, chance]` on top). `bugKindsAt(x, z)` is
+  the one place the conditions are read. With the flag on a catch gives loot instead of +6 food.
+- **Items and recipes** (`world-gen.js`): glow dust, chitin, wing scales, silk, feathers, venom,
+  glass shell, lizard tail; recipes with `flag: 'wildlife'` turn them into tonics (existing `fed`
+  buffs), bait, rope and lamp oil. Nothing new in the effect system.
+- **Models** (`171-wildlife.js`): `UI.wildLooks[key] = { make(g, K), path(b, e), shy, lift, side,
+  still, r, anim }`, built from a small kit (`UI.wildKit`: `ell`, `rod`, `legs`, `feelers`, `wings`
+  drawn on a canvas). `170-bugs.js` uses a wild look when the flag is on (the old sphere models and
+  `UI.bugLooks` otherwise): it places the creature by `path`, adds the shy offset (animals back
+  away from you, birds lift), clamps it to 1.1 m from its server spot so it can always be caught,
+  turns it to face its travel, beats `userData.flap` wings and calls `anim`.
+- **Glow occlusion** (`050` `glowLayer.behind(material)`): halos are drawn after the screen pass
+  with no depth buffer, so the material samples the scene's depth texture itself and discards
+  pixels with something nearer (18 cm margin for the glowing thing's own body).
+- Tests: `tests/server/wildlife.test.js`; the hooks `bug` (put one down) and `bugKinds`.
+  To look at the models: `__dbg.wild()` lists what's drawn round you.
+
 ## Depth, cloud shadows and life in the air (the graphics pass)
 All in the screen pass (`020-ink-pass.js`) and one new part (`053-ambient-life.js`); nothing on the server.
 - **Contact shading** (`ao`, `aoK` uniforms): three pairs of depth samples either side of a pixel,

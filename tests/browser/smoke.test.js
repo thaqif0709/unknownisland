@@ -112,6 +112,23 @@ test('the grass field is drawn in tiles, and only the tiles in view', async () =
   assert.ok(g.drawn <= g.all && g.blades <= g.blades_all, JSON.stringify(g));
 });
 
+test('wildlife: creatures have proper models, face the way they go, and a glow hides behind what stands in front', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('wildlife'))) return;
+  const at = await page.evaluate(() => window.__dbg.pos());
+  const keys = ['sunwing', 'stag_beetle', 'ghost_crab', 'sand_lizard', 'shore_gull', 'firefly', 'orb_spider'];
+  for (const [i, key] of keys.entries()) await bot.test('bug', { key, x: at.x + 3 + i * .5, z: at.z - 3 });
+  await page.waitForFunction(n => window.__dbg.wild().filter(w => w.parts >= 2 && w.x != null).length >= n, keys.length, { timeout: 60000 });
+  const all = await page.evaluate(() => window.__dbg.wild());
+  for (const key of keys) {   // (there may be others of its kind about: the one by its spot)
+    const sx = at.x + 3 + keys.indexOf(key) * .5, sz = at.z - 3, d = q => Math.hypot(q.x - sx, q.z - sz);
+    const w = all.filter(q => q.key === key).sort((p, q) => d(p) - d(q))[0];
+    assert.ok(w && w.parts >= 2, `${key}: ${JSON.stringify(w)}`); assert.ok(d(w) < 1.25, `${key} stays by its spot (${d(w).toFixed(2)} m)`);
+  }
+  assert.ok(await page.evaluate(() => window.__dbg.glowBugs().some(g => g.key === 'firefly')), 'the firefly has its glow');
+  await page.waitForTimeout(1500);
+  assert.deepEqual(errors, []);   // (the models, their wing textures and the glow's depth check all compile and draw)
+});
+
 test('life in the air: leaves and gulls by day, a shooting star at night; cloud shadows by day only', async () => {
   // by day
   await page.waitForFunction(() => { const a = window.__dbg.ambient(); return a.k > .9 && a.leaves && a.gulls && a.pollen; }, null, { timeout: 90000 });

@@ -23,5 +23,45 @@ const BUGS = [
   // only in the Teeth (C6, flag region-teeth): up in the snow
   { key: 'snow_moth', when: 'night', biomes: ['highland', 'peak'], weight: 3, region: 'teeth', flag: 'region-teeth', minH: 260 },
   { key: 'ice_louse', when: 'day', biomes: ['highland', 'peak'], weight: 4, region: 'teeth', flag: 'region-teeth', minH: 200 },
+  // ---- flag wildlife: many more, on every part of the Landing (and a few of the Stairs') ----
+  // `hours: [from, to]` (the island's clock, 0-1): only then (dawn is about .22-.32, dusk .68-.8);
+  // `maxH`: no higher up than this; `animal`: listed under Creatures in the journal, not Bugs.
+  { key: 'sunwing', when: 'day', biomes: ['meadow', 'forest', 'spring'], weight: 4, flag: 'wildlife' },
+  { key: 'blue_morpho', when: 'day', biomes: ['forest'], weight: .8, flag: 'wildlife' },
+  { key: 'ladybird', when: 'day', biomes: ['meadow', 'spring'], weight: 3, flag: 'wildlife' },
+  { key: 'bumblebee', when: 'day', biomes: ['meadow', 'spring'], weight: 3, flag: 'wildlife' },
+  { key: 'paper_wasp', when: 'day', biomes: ['forest', 'meadow'], weight: 1.2, flag: 'wildlife' },
+  { key: 'cicada', when: 'day', biomes: ['forest'], weight: 2, flag: 'wildlife' },
+  { key: 'orb_spider', when: 'any', biomes: ['forest'], weight: 2, flag: 'wildlife' },
+  { key: 'stag_beetle', when: 'night', biomes: ['forest'], weight: 1, flag: 'wildlife' },
+  { key: 'silk_moth', when: 'night', biomes: ['meadow', 'forest'], weight: 1.5, flag: 'wildlife' },
+  { key: 'glow_worm', when: 'night', biomes: ['spring', 'forest'], weight: 2, flag: 'wildlife' },
+  { key: 'water_strider', when: 'day', biomes: ['spring'], weight: 3, nearWater: true, flag: 'wildlife' },
+  { key: 'dawn_mayfly', when: 'any', hours: [.22, .32], biomes: ['spring', 'beach', 'meadow'], weight: 7, nearWater: true, flag: 'wildlife' },
+  { key: 'jewel_scarab', when: 'day', biomes: ['beach', 'highland'], weight: .5, flag: 'wildlife' },
+  { key: 'hermit_crab', when: 'day', biomes: ['beach'], weight: 3, maxH: 1.2, animal: true, flag: 'wildlife' },
+  { key: 'ghost_crab', when: 'night', biomes: ['beach'], weight: 4, maxH: 1.2, animal: true, flag: 'wildlife' },
+  { key: 'sand_lizard', when: 'day', biomes: ['beach', 'highland', 'meadow'], weight: 1.6, animal: true, flag: 'wildlife' },
+  { key: 'rock_gecko', when: 'night', biomes: ['highland', 'forest'], weight: 1, animal: true, flag: 'wildlife' },
+  { key: 'shore_gull', when: 'day', biomes: ['beach'], weight: 1.5, animal: true, flag: 'wildlife' },
+  { key: 'meadow_finch', when: 'day', biomes: ['meadow', 'forest'], weight: 2, animal: true, flag: 'wildlife' },
+  { key: 'night_owl', when: 'night', biomes: ['forest'], weight: .4, animal: true, flag: 'wildlife' },
+  { key: 'field_mouse', when: 'any', biomes: ['meadow'], weight: 1.5, animal: true, flag: 'wildlife' },
+  { key: 'storm_petrel', when: 'any', biomes: ['beach'], weight: 5, weather: 'storm', animal: true, flag: 'wildlife' },
+  { key: 'cliff_swift', when: 'day', biomes: ['highland'], weight: 2, region: 'stair', minH: 60, animal: true, flag: 'wildlife' },
+  { key: 'rock_pika', when: 'day', biomes: ['meadow', 'highland'], weight: 1.5, region: 'stair', minH: 30, animal: true, flag: 'wildlife' },
 ];
-module.exports = { BUGS };
+// What catching each one gives (flag wildlife): { item: how many }, and now and then (`rare`: [item, n, chance]) something more.
+const BUG_LOOT = {
+  firefly: { glow_dust: 1 }, moon_moth: { glow_dust: 2, wing_scales: 1 }, cricket: { bait: 1 }, bark_beetle: { chitin: 1 }, dragonfly: { wing_scales: 1 },
+  glass_snail: { glass_shell: 1 }, rain_beetle: { chitin: 1 }, glow_mushroom: { glowcap: 1 }, lantern_fish: { lantern_fish: 1 },
+  stone_beetle: { chitin: 1 }, terrace_grasshopper: { bait: 2 }, wind_moth: { wing_scales: 2, silk: 1 },
+  lantern_beetle: { glow_dust: 2 }, glasswing: { wing_scales: 2 }, bark_mantis: { chitin: 2 }, snow_moth: { silk: 1 }, ice_louse: { bait: 1 },
+  sunwing: { wing_scales: 1 }, blue_morpho: { wing_scales: 3 }, ladybird: { chitin: 1 }, bumblebee: { honey: 1 }, paper_wasp: { venom: 1 }, cicada: { chitin: 1 },
+  orb_spider: { silk: 1 }, stag_beetle: { chitin: 2 }, silk_moth: { silk: 2 }, glow_worm: { glow_dust: 1 }, water_strider: { bait: 2 }, dawn_mayfly: { bait: 3 },
+  jewel_scarab: { chitin: 3, rare: ['glow_dust', 2, .5] },
+  hermit_crab: { chitin: 1, rare: ['salt', 1, .3] }, ghost_crab: { chitin: 1 }, sand_lizard: { lizard_tail: 1 }, rock_gecko: { lizard_tail: 1, rare: ['glow_dust', 1, .3] },
+  shore_gull: { feather: 1 }, meadow_finch: { feather: 1, rare: ['seeds', 2, .4] }, night_owl: { feather: 3 }, field_mouse: { seeds: 2 },
+  storm_petrel: { feather: 2 }, cliff_swift: { feather: 2 }, rock_pika: { herbs: 1 },
+};
+module.exports = { BUGS, BUG_LOOT };

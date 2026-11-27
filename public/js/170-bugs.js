@@ -6,22 +6,26 @@
     snailShell: new THREE.MeshBasicMaterial({ color: 0xCFE6EA, transparent: true, opacity: .6 }), snail: soft(0xE7DCC8), heart: new THREE.MeshBasicMaterial({ color: 0xD9605A }),
     rain_beetle: soft(0x3F5F6A), shroomCap: new THREE.MeshBasicMaterial({ color: 0x9FE3C8 }), shroomStem: new THREE.MeshBasicMaterial({ color: 0xE9F1DA }),
     lanternFish: soft(0x3E4A5A), lure: new THREE.MeshBasicMaterial({ color: 0xF3D27A }) };
-  const GLOW_BUGS = new Set(['firefly', 'moon_moth', 'glow_mushroom', 'lantern_fish']);
+  const GLOW_BUGS = new Set(['firefly', 'moon_moth', 'glow_mushroom', 'lantern_fish', 'glow_worm', 'lantern_beetle']);
   // The glowing ones shine: a soft halo round each, drawn on top of the night's fog (050's glowLayer,
   // after the ink pass; hidden behind hills and in caves), the
   // firefly's pulsing as it blinks, and a firefly lights the grass under it a little (a small light,
   // in the light budget with the fires: 390).
-  const GLOW = { firefly: [0xE8F27A, 1.9], moon_moth: [0xEDE6FF, 1], glow_mushroom: [0x9FE3C8, 1.1], lantern_fish: [0xF3D27A, 1.1] };
+  const GLOW = { firefly: [0xE8F27A, 1.9], moon_moth: [0xEDE6FF, 1], glow_mushroom: [0x9FE3C8, 1.1], lantern_fish: [0xF3D27A, 1.1], glow_worm: [0xB6FF7A, .7], lantern_beetle: [0xF2A04A, .9] };
   const haloTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.18, 'rgba(255,255,255,.75)'); r.addColorStop(.5, 'rgba(255,255,255,.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   function addGlow(b) {
     const [col, size] = GLOW[b.key] || [0xFFFFFF, .8];
-    b.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false }));
+    b.halo = new THREE.Sprite(glowLayer.behind(new THREE.SpriteMaterial({ map: haloTex, color: col, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false })));
     b.halo.scale.set(size, size, 1); b.haloSize = size; glowLayer.scene.add(b.halo);
     if (b.key === 'firefly') { b.light = new THREE.PointLight(col, 0, 4.5, 1.8); b.mesh.add(b.light); }
   }
+  // (flag wildlife: each kind's proper model and its own way of moving, 171-wildlife.js)
+  UI.wildLooks = {};
+  const wildLook = key => (WG.feature('wildlife') && UI.wildLooks[key]) || null;
   function makeBug(key) {
+    if (wildLook(key)) { const g = new THREE.Group(), body = new THREE.Group(); g.add(body); g.userData.body = body; wildLook(key).make(body, UI.wildKit); body.userData.wild = true; shadows(body); return g; }
     const g = new THREE.Group(), add = (geo, m, x, y, z) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
     if (key === 'firefly') { add(new THREE.SphereGeometry(.07, 8, 6), bugMats.firefly, 0, 0, 0); add(new THREE.SphereGeometry(.05, 6, 4), bugMats.bark_beetle, 0, .02, .06); }
     else if (key === 'moon_moth') { add(new THREE.SphereGeometry(.04, 6, 4), bugMats.moon_moth, 0, 0, 0);
@@ -47,7 +51,7 @@
     for (const [id, key, x, z] of list) {
       seen.add(id);
       if (!bugs.has(id)) { const mesh = makeBug(key); scene.add(mesh); if (GLOW_BUGS.has(key)) noInk.add(mesh);
-        const b = { id, key, x, z, type: 'bug', r: .3, mesh, state: {}, ph: Math.random() * 6.28 };
+        const b = { id, key, x, z, type: 'bug', r: (wildLook(key) && wildLook(key).r) || .3, mesh, state: {}, ph: Math.random() * 6.28 };
         if (GLOW_BUGS.has(key)) addGlow(b);
         bugs.set(id, b); }
     }
@@ -57,7 +61,30 @@
     bugs.forEach(b => {
       const e = elapsed + b.ph, gy = groundAt(b.x, b.z);
       let x = b.x, z = b.z, y = gy;
-      if (b.key === 'firefly' || b.key === 'moon_moth') { x += Math.sin(e * .7) * .8; z += Math.cos(e * .5) * .8; y += 1 + Math.sin(e * 1.3) * .3; }
+      const W = wildLook(b.key);
+      if (W) {
+        // round its spot, its own way; an animal backs off from you a little (and a bird goes up)
+        const dt = Math.min(.1, Math.max(0, elapsed - (b.at ?? elapsed))); b.at = elapsed;
+        const [dx, dy, dz] = W.path(b, e);
+        b.sx = b.sx || 0; b.sz = b.sz || 0; b.up = b.up || 0;
+        let wx = 0, wz = 0, wantUp = 0;
+        if (W.shy && state === 'play') {
+          const ax = b.x + dx + b.sx - px, az = b.z + dz + b.sz - pz, d = Math.hypot(ax, az);
+          if (d < W.shy) { const k = (1 - d / W.shy) * 1.3 / Math.max(d, .01); wx = ax * k; wz = az * k; wantUp = W.lift || 0; }
+        }
+        const ease = Math.min(1, dt * (wx || wz ? 6 : 1.2));
+        b.sx += (wx - b.sx) * ease; b.sz += (wz - b.sz) * ease; b.up += (wantUp - b.up) * Math.min(1, dt * (wantUp ? 4 : 1.5));
+        const lim = Math.hypot(dx + b.sx, dz + b.sz), k = lim > 1.1 ? 1.1 / lim : 1;   // (never further from its spot than you can reach it from)
+        x = b.x + (dx + b.sx) * k; z = b.z + (dz + b.sz) * k;
+        const gh = groundAt(x, z); y = Math.max(gh, b.key === 'water_strider' ? 0 : -9) + dy + b.up;
+        const mvx = x - (b.cx ?? x), mvz = z - (b.cz ?? z), sp = Math.hypot(mvx, mvz) / Math.max(dt, .001), moving = sp > .15;
+        if (!W.still && Math.hypot(mvx, mvz) > .0015) { const want = Math.atan2(mvx, mvz) + (W.side ? Math.PI / 2 : 0); let d = want - (b.head ?? want); d = Math.atan2(Math.sin(d), Math.cos(d)); b.head = (b.head ?? want) + d * Math.min(1, dt * 9); }
+        b.mesh.position.set(x, y, z); b.mesh.rotation.y = b.head || 0;
+        const u = b.mesh.userData.body.userData;
+        if (u.flap) for (const f of u.flap) f.m.rotation.z = f.sign * (f.off + Math.sin(e * f.sp) * f.amp);
+        if (W.anim) W.anim({ mesh: b.mesh.userData.body, key: b.key }, e, moving, b.up);
+      }
+      else if (b.key === 'firefly' || b.key === 'moon_moth') { x += Math.sin(e * .7) * .8; z += Math.cos(e * .5) * .8; y += 1 + Math.sin(e * 1.3) * .3; }
       else if (b.key === 'dragonfly') { x += Math.sin(e * .9) * 1.2; z += Math.sin(e * .6) * 1.2; y += .9 + Math.sin(e * 5) * .05; }
       else if (b.key === 'cricket') { y += .07 + Math.max(0, Math.sin(e * 2.2)) * .35; x += Math.sin(e * .3) * .6; }
       else if (b.key === 'glow_mushroom') { y = gy; }
@@ -65,7 +92,7 @@
       else if (b.key === 'glass_snail') { x += Math.sin(e * .08) * .3; y += .01; }
       else if (UI.bugLooks[b.key] && UI.bugLooks[b.key].move) [x, y, z] = UI.bugLooks[b.key].move(b, e, gy);
       else { x += Math.sin(e * .25) * .5; z += Math.cos(e * .2) * .5; y += .05; }
-      b.mesh.position.set(x, y, z); if (b.key !== 'glow_mushroom') b.mesh.rotation.y = e * .5;
+      if (!W) { b.mesh.position.set(x, y, z); if (b.key !== 'glow_mushroom') b.mesh.rotation.y = e * .5; }
       b.cx = x; b.cz = z;   // where it actually is, for catching
       if (b.halo) {
         const pulse = b.key === 'firefly' ? .35 + .65 * Math.pow(Math.max(0, Math.sin(e * 2.1)), 2) : .8 + .2 * Math.sin(e * 1.3);
@@ -78,4 +105,4 @@
     });
   }
 
-  setTimeout(() => { if (window.__dbg) __dbg.glowBugs = () => [...bugs.values()].filter(b => b.halo).map(b => ({ key: b.key, seen: !!b.seen, vis: b.halo.visible, x: b.cx, z: b.cz })); });   // debug only
+  setTimeout(() => { if (window.__dbg) __dbg.wild = () => [...bugs.values()].map(b => ({ id: b.id, key: b.key, x: b.cx, z: b.cz, y: b.mesh.position.y, head: b.head, up: b.up, parts: b.mesh.userData.body ? b.mesh.userData.body.children.length : 0 })); if (window.__dbg) __dbg.glowBugs = () => [...bugs.values()].filter(b => b.halo).map(b => ({ key: b.key, seen: !!b.seen, vis: b.halo.visible, x: b.cx, z: b.cz })); });   // debug only

@@ -9,7 +9,7 @@
 const { JOURNAL } = require('./journal');
 const { TIDE } = require('./tide');
 const { SLEEPER, SLEEPER_IDLE, SLEEPER_NOTES } = require('./sleeper');
-const { BUGS } = require('./bugs');
+const { BUGS, BUG_LOOT } = require('./bugs');
 const { ISLAND_NOTES } = require('./notes');
 const { TRIVIA } = require('./trivia');
 const { FISH } = require('./fish');
@@ -17,4 +17,4 @@ const { FISH } = require('./fish');
 // Journal entries that wait for a feature flag (a region pack's): key -> flag.
 const JOURNAL_FLAGS = Object.fromEntries(JOURNAL.filter(e => e.flag).map(e => [e.key, e.flag]));
 
-module.exports = { JOURNAL_FLAGS, JOURNAL, TIDE, BUGS, ISLAND_NOTES, SLEEPER, SLEEPER_IDLE, SLEEPER_NOTES, TRIVIA, FISH };
+module.exports = { JOURNAL_FLAGS, JOURNAL, TIDE, BUGS, BUG_LOOT, ISLAND_NOTES, SLEEPER, SLEEPER_IDLE, SLEEPER_NOTES, TRIVIA, FISH };

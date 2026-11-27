@@ -253,6 +253,22 @@
       }
       return false;
     };
-    return { scene, hidden };
+    // behind(material): a glow drawn with this material is cut off by anything nearer the camera
+    // (a creature, a tree, a wall standing in front of it), pixel by pixel, from the depth the
+    // island was just drawn with (020's colorRT). Without it a firefly shone through the Stilled.
+    const res = { value: new THREE.Vector2(1, 1) };
+    UI.onFrame(() => { renderer.getDrawingBufferSize(res.value); });
+    const behind = mat => {
+      mat.onBeforeCompile = sh => {
+        sh.uniforms.gDepth = { value: colorRT.depthTexture }; sh.uniforms.gRes = res; sh.uniforms.gNear = inkMat.uniforms.near; sh.uniforms.gFar = inkMat.uniforms.far;
+        // (in metres, with a hand's width to spare: the glowing thing's own body isn't in front of its glow)
+        sh.fragmentShader = `uniform sampler2D gDepth; uniform vec2 gRes; uniform float gNear, gFar;
+          float gLin(float d) { float z = d * 2.0 - 1.0; return 2.0 * gNear * gFar / (gFar + gNear - z * (gFar - gNear)); }
+          ` + sh.fragmentShader.replace('void main() {', 'void main() {\n  if (gLin(texture2D(gDepth, gl_FragCoord.xy / gRes).x) < gLin(gl_FragCoord.z) - 0.18) discard;');
+      };
+      mat.customProgramCacheKey = () => 'glow-behind';
+      return mat;
+    };
+    return { scene, hidden, behind };
   })();
 

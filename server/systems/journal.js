@@ -34,7 +34,8 @@ const methods = {
     const b = CONTENT.BUGS.find(x => x.key === key);
     if (b) {
       const when = b.when === 'night' ? 'At night' : b.when === 'day' ? 'By day' : 'Day or night';
-      const extra = b.weather === 'rain' ? ', only in the rain' : b.moon === 'full' ? ', only under a full moon' : '';
+      const extra = b.weather === 'rain' ? ', only in the rain' : b.weather === 'storm' ? ', only in a storm' : b.moon === 'full' ? ', only under a full moon' : b.nearWater ? ', near water' : '';
+      if (b.hours) return `At ${b.hours[1] < .5 ? 'dawn' : 'dusk'} in ${list(b.biomes.map(x => place[x] || x))}${extra}.`;
       return `${when} in ${list(b.biomes.map(x => place[x] || x))}${extra}.`;
     }
     const t = this.content.tide.find(x => x.entry === key);

@@ -108,7 +108,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <div class="cols">
     <b>Start</b><a href="#start">Getting started</a><a href="#controls">Controls</a><a href="#hud">The screen</a>
     <b>Surviving</b><a href="#survival">Food, water, health</a><a href="#water">Clean water &amp; buckets</a><a href="#moving">Moving, jumping, sitting</a><a href="#swimming" data-feature="swim">Swimming &amp; diving</a><a href="#rafts" data-feature="rafts">Rafts &amp; zip lines</a><a href="#time">Day, night, moon, weather</a>
-    <b>Making things</b><a href="#gather">Gathering</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#building" data-feature="building">Building</a><a href="#farming" data-feature="farming">Farming</a><a href="#items">Inventory &amp; giving</a>
+    <b>Making things</b><a href="#gather">Gathering</a><a href="#wildlife" data-feature="wildlife">Bugs and creatures</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#building" data-feature="building">Building</a><a href="#farming" data-feature="farming">Farming</a><a href="#items">Inventory &amp; giving</a>
     <b>The dark</b><a href="#fog">Fog &amp; dread</a><a href="#stilled">The Stilled</a><a href="#fighting" data-feature="combat">Fighting</a><a href="#bosses" data-feature="bosses">Bosses</a><a href="#creatures">Creature viewer</a><a href="#torches" data-feature="torchlight">Torches</a><a href="#lanterns">Stone lanterns</a><a href="#sleeper">Carving stones</a><a href="#village" data-feature="settlement">The village</a>
     <b>Collecting</b><a href="#tides">Tides</a><a href="#journal">Journal &amp; rarity</a><a href="#cloak">Cloak patches</a><a href="#fishing" data-feature="fishing">Fishing</a><a href="#minigames" data-feature="fishing">Landing a fish</a>
     <b>Together</b><a href="#friends">Friends &amp; chat</a><a href="#map">The map</a><a href="#world" data-feature="bigworld">Beyond the Landing</a><a href="#caves" data-feature="caves">Caves</a><a href="#stairs" data-feature="region-stair">The Stairs</a><a href="#wood" data-feature="region-wood">The Weeping Wood</a><a href="#teeth" data-feature="region-teeth">The Teeth</a><a href="#death">Getting hurt &amp; dying</a><a href="#settings">Settings</a>
@@ -209,7 +209,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <tr><td>Coconut</td><td>+<span data-r="COCONUT_FOOD"></span> food, +<span data-r="COCONUT_WATER"></span> water, 1 seed</td><td>Full-grown palms (<span data-r="COCONUTS"></span> each, refill every sunrise)</td></tr>
         <tr><td>Berries</td><td>+<span data-r="BERRY_FOOD"></span> food, 1 seed</td><td>Bushes (refill every sunrise)</td></tr>
         <tr><td>Silverfin</td><td>+20 food</td><td>Washed up by the tide</td></tr>
-        <tr><td>Bugs</td><td>+6 food, a little less dread</td><td>Catch them with <kbd>E</kbd> (see the Journal)</td></tr>
+        <tr><td>Bugs</td><td>A little less dread, and what each one gives</td><td>Catch them with <kbd>E</kbd> (see <a href="#wildlife">Bugs and creatures</a>)</td></tr>
       </table>
       <p data-feature="slots">Coconuts and berries are kept when you pick them (the hotbar first, then the bag), to eat when you like: hold one in your hand and hold <kbd>E</kbd> (a ring fills round the middle of the screen; a bite every second while you keep holding, until you're full), or tap it in the bag and press <b>Eat one</b>. Silverfin and bugs are still eaten on the spot.</p>
       <h3>Water</h3>
@@ -316,6 +316,32 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
       <p data-feature="tools">Axes, pickaxes and shovels only count while they're in your hand, and wear down as you use them (see <a href="#craft">Tools wear out</a>).</p>
       <p>You swing an axe sideways into trees and bare palms, and bring a pickaxe down onto rocks and ore. The tool shows in your hand while you swing even before you've made one, but you only get the bigger yield once you have it.</p>
       <p>Every tree, palm and bush has its own full-grown size, and felled ones regrow as saplings (trees in <span data-r="FLORA.tree.growDays"></span> days, palms <span data-r="FLORA.palm.growDays"></span>, bushes <span data-r="FLORA.bush.growDays"></span>). Palms only fruit when fully grown.</p>
+    </section>
+
+    <section id="wildlife" data-feature="wildlife"><h2>Bugs and creatures</h2>
+      <p>The island is full of small life: butterflies over the meadows, beetles on the logs, bees, crabs on the beach, lizards on warm stones, birds, mice in the long grass. Which ones are about depends on <b>where you are</b>, <b>the time of day</b>, <b>the weather</b> and <b>the moon</b>, so a place you know well by day has other things in it at night, at dawn, or in the rain.</p>
+      <p>Walk up to one and press <kbd>E</kbd> to catch it. Each kind goes in the <a href="#journal">Journal</a> the first time (bugs under <b>Bugs</b>, animals under <b>Creatures</b>, each with a hint about where and when it's found), and each gives <b>its own thing</b>. The animals shy away as you come close: a lizard or a crab scurries off a little, a bird flutters up. They don't go far.</p>
+      <table>
+        <tr><th>They give</th><th>From</th><th>It makes</th></tr>
+        <tr><td>Glow dust</td><td>Anything that shines at night</td><td><b>Glow tonic</b> (2 dust, 1 mint): the dark and the fog thinner for 5 minutes. <b>Glow oil</b> (3 dust, 1 seeds): 1 lamp oil.</td></tr>
+        <tr><td>Wing scales</td><td>Butterflies, moths, dragonflies</td><td><b>Wing-scale tea</b> (2 scales, 1 mint): calms you, and keeps you calm for 4 minutes.</td></tr>
+        <tr><td>Chitin</td><td>Beetles, crabs, the ladybird, the cicada</td><td><b>Beetle brittle</b> (2 chitin, 1 honey): filling, and energy for 4 minutes. <b>Feather lures</b> (with a feather).</td></tr>
+        <tr><td>Silk</td><td>Spiders and silk moths</td><td><b>Silk rope</b> (3 silk): 1 coir rope, for the village's projects.</td></tr>
+        <tr><td>Feathers</td><td>Birds</td><td><b>Feather lures</b> (1 feather, 1 chitin): 6 bait.</td></tr>
+        <tr><td>Sting venom</td><td>Wasps</td><td><b>Sting draught</b> (1 venom, 1 honey): energy for 7 minutes, and a racing heart.</td></tr>
+        <tr><td>Lizard tail</td><td>Lizards and geckos (they grow another)</td><td>Roast it at a fire: a good bite of food.</td></tr>
+        <tr><td>Honey, seeds, bait, herbs</td><td>Bumblebees, mice and finches, crickets and water bugs, the pika</td><td>What they already make.</td></tr>
+      </table>
+      <details class="spoiler"><summary>Where the rare ones are</summary>
+        <ul>
+          <li>The <b>blue morpho</b> flies deep in the forests by day; the <b>jewel scarab</b> rolls along open sand and bare hilltops in full sun.</li>
+          <li><b>Dawn mayflies</b> rise near water for about an hour as the sun comes up, and are gone. They're the best bait there is.</li>
+          <li>The <b>wood owl</b> sits low in the forest at night. The <b>stag beetle</b> walks the forest floor after dark.</li>
+          <li>The <b>storm petrel</b> only comes ashore on the beaches in a storm.</li>
+          <li>The <b>glass snail</b> (only in the rain) gives a glass shell: with glow dust and honey it makes a <b>glass elixir</b>, which lets you see through the fog for 10 minutes.</li>
+          <li data-feature="region-stair">On the Stairs: the <b>cliff swift</b> rests on the high terraces, and the <b>rock pika</b> gathers healing herbs.</li>
+        </ul>
+      </details>
     </section>
 
     <section id="craft"><h2>Crafting</h2>
@@ -1028,6 +1054,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li data-feature="wildlife"><b>The island is alive:</b> two dozen new bugs and small animals (butterflies, ladybirds, bumblebees, wasps, cicadas, spiders in their webs, stag beetles, glow-worms, mayflies at dawn, hermit crabs and ghost crabs, lizards, gulls, finches, an owl, mice&hellip;), and every bug that was already here has been redrawn with legs, feelers and wings that beat. They move their own way, face where they're going, and the animals shy from you. Each one gives its own thing when you catch it, and those make new tonics, lures, rope and lamp oil. See <a href="#wildlife">Bugs and creatures</a>.</li>
+        <li><b>Glows no longer shine through things:</b> a firefly behind one of the Stilled, a tree or a wall is hidden by it.</li>
         <li><b>A livelier island:</b> soft cloud shadows drift across the land and the sea by day; pollen floats in the light and a few leaves and petals ride the wind; gulls wheel high overhead in clear weather; and on a clear night a shooting star falls now and then.</li>
         <li><b>More depth:</b> corners where things meet (a trunk and the ground, a wall and its floor, a rock in the sand) are a little darker, so trees, rocks and buildings sit on the land instead of floating over it. The beach is warm sand again at midday (it had gone white in the sun), with paler and darker drifts and a damp band along the waterline.</li>
         <li><b>Runs lighter:</b> the painted look's brushstroke filter, its sun rays and its paint grain do the same job with far less work, and the grass field skips the part of it you aren't looking at. Low graphics leaves out the new shading and the things in the air.</li>

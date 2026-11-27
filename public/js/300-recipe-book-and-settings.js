@@ -31,12 +31,12 @@
   // much of it you have) and the Make button; under that, everything you're carrying, with the
   // things the chosen recipe uses ringed.
   const CRAFT_CATS = [['all', 'All'], ['food', 'Food'], ['fire', 'Fire & light'], ['tools', 'Tools'], ['weapons', 'Weapons'], ['gear', 'Gear & travel']];
-  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools', rivet_rod: 'tools', rivet_shovel: 'tools', rivet_pots: 'tools', lute: 'gear', seed_shaker: 'gear', log_drum: 'gear' };
+  const CRAFT_OF = { torch: 'fire', resin_torch: 'fire', pine_torch: 'fire', crystal_lamp: 'fire', oil: 'fire', rod: 'tools', bait: 'tools', mush_bait: 'tools', rivet_rod: 'tools', rivet_shovel: 'tools', rivet_pots: 'tools', feather_lure: 'tools', glow_oil: 'fire', lute: 'gear', seed_shaker: 'gear', log_drum: 'gear' };
   const craftCat = r => CRAFT_OF[r.id] || (r.gives && Object.keys(r.gives).every(k => WG.itemInfo(k).kind === 'food') ? 'food' : r.kind === 'fire' ? 'fire' : r.kind === 'tool' || r.kind === 'bucket' ? 'tools'
     : WG.itemInfo(r.id).kind === 'weapon' || (RULES.COMBAT && RULES.COMBAT.WEAPONS && RULES.COMBAT.WEAPONS[r.id]) || r.id === 'arrow' ? 'weapons' : 'gear');
   const CRAFT_PAGE = 15;
   const craft = { cat: 'all', page: 0, sel: null, hover: null, only: false };
-  const recipeIcon = r => itemIcon(r.kind === 'bucket' ? `bucket:${r.mat || r.id.replace('bucket_', '')}:none` : ({ rivet_rod: 'rod', rivet_shovel: 'shovel', rivet_pots: 'crab_pot' }[r.id] || r.id));
+  const recipeIcon = r => itemIcon(r.kind === 'bucket' ? `bucket:${r.mat || r.id.replace('bucket_', '')}:none` : ({ rivet_rod: 'rod', rivet_shovel: 'shovel', rivet_pots: 'crab_pot', feather_lure: 'bait', silk_rope: 'rope', glow_oil: 'oil' }[r.id] || r.id));
   const recipeState = r => {
     const owned = r.kind === 'tool' && has(r.id) && !WG.feature('tools');   // (with the tools flag, P3, they wear out: you can make another)
     const locked = !!(r.needs && !has(r.needs));

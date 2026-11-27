@@ -267,6 +267,10 @@ The painted art style is the `painted` flag, on: soft brushed light and shade, p
 rim of sunlight, a brushstroke filter and sun rays, no ink outlines, a painted sky with soft cumulus clouds, and a painted sea (turquoise shallows, deep blue, shore foam) (031-painted-style.js and
 the ink pass). Players can turn it off under Settings > Graphics; Low quality skips the filter.
 
+Wildlife is the `wildlife` flag, on: about forty bugs and small animals by place, hour, weather
+and moon (`server/content/bugs.js`), each with a model and its own movement (`171-wildlife.js`),
+each giving its own loot, which makes tonics, lures, rope and lamp oil.
+
 On top of either style the screen pass adds contact shading (corners a little darker) and soft
 cloud shadows drifting over the land by day, and `053-ambient-life.js` puts pollen, leaves, gulls
 and the odd shooting star in the air. Low quality leaves these out.
