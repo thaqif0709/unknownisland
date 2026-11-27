@@ -1,7 +1,7 @@
   // ================= The painted sea (flag painted) =================
   // With the painted style on (031), the sea is painted to match the gallery's look:
-  //  - its colour from how deep the water is: clear turquoise over the sand, teal further out,
-  //    deep blue past the drop (a small depth map round the camera, `heightAt` under the sea,
+  //  - its colour from how deep the water is: clear turquoise over the sand, teal over the reef
+  //    banks, deep blue over the open floor, dark navy over the trenches (a small depth map round the camera, `heightAt` under the sea,
   //    redrawn a few rows a frame when you've moved on);
   //  - brushed ripples and long streaks along the swell, the sky's own horizon colour
   //    reflected where you look across it, and sun glints that sparkle;
@@ -11,7 +11,7 @@
   // Its light (sun, shadows, night, fires) is the toon light the sea already gets, so it darkens
   // with everything else. 080's inked wave crests become soft white curls. Off, the old sea.
   (() => {
-    const N = 128, CELL = 3, SIZE = N * CELL, DEEP = 8;   // the map: 384 m round the camera; depths up to 8 m
+    const N = 128, CELL = 3, SIZE = N * CELL, DEEP = 14;   // the map: 384 m round the camera; depths up to 14 m (the trenches: SWIM.MAX_DEPTH)
     const maps = [0, 1].map(() => { const d = new Uint8Array(N * N * 4); const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; return t; });
     const W = {
       wOn: { value: 0 }, wTime: { value: 0 }, wMap: { value: maps[0] }, wBox: { value: new THREE.Vector3(-1e5, -1e5, 1) },
@@ -48,6 +48,7 @@
             float fres = pow(1. - max(dot(Nw, Vw), 0.), 3.);
             vec3 wc = mix(vec3(.45, .82, .76), vec3(.16, .57, .68), smoothstep(.15, 1.8, dep));
             wc = mix(wc, vec3(.07, .3, .52), smoothstep(1.8, 6.5, dep));
+            wc = mix(wc, vec3(.025, .1, .27), smoothstep(7., 12.5, dep));   // over the trenches, a dark navy: you can read the sea floor's shape from the colour of the water
             float st = pN(vec3(vPW.x * .035 + wTime * .015, 3., vPW.z * .45));   // long streaks along the swell
             wc *= (.88 + st * .24) * lum * .95;
             wc = mix(wc, wSky * min(lum * 1.2, 1.1), clamp(fres * .7, 0., .75));   // the sky, across it

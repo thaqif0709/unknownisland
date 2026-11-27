@@ -92,6 +92,8 @@ jaws with teeth, jointed limbs):
 
 - **Tree crowns** are clumped masses of foliage with leaves standing out all over them (oaks,
   blossom trees, giants, cypresses), and keep that shape further off.
+- **Depth you can see**: the water is turquoise over shallows, teal over reefs, deep blue over the
+  open floor and navy over trenches; diving, it gets darker and closer the deeper you go.
 - **The reef shows from above**: looking down from the surface or a raft, the water is clear
   enough to see the corals and fish; towards the horizon the surface takes over.
 

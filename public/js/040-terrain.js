@@ -5,6 +5,7 @@
   const C = h => new THREE.Color(h);
   // (the sand's colours are what it is in shade: the sun and the sky together light it half as bright
   // again, and a paler sand came out white at midday)
+  const cReefSand = C(0xC9C2A2), cAbyss = C(0x2A3F52);
   const cSand = C(0xB09C76), cSandB = C(0xBFAE8B), cWet = C(0x8F7C5B), cDeep = C(0x7E9EAE), cGrassA = C(0xA3B27E), cGrassB = C(0x7F9A64),
     cForest = C(0x6F8A5A), cHigh = C(0x9AA283), cRock = C(0xA9A193), cMoss = C(0x7C9A6B), cSnow = C(0xF1F4F6);
   // (flag grass3: the ground under the field of blades, 092, is the blades' own deep greens, so where
@@ -14,7 +15,14 @@
   const tmp = new THREE.Color();
   function smoothT(a, b, x) { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
   function colorAt(x, z, h) {
-    if (h < .05) return tmp.copy(cWet).lerp(cDeep, clamp(-h / 2.5, 0, 1));
+    if (h < .05) {
+      tmp.copy(cWet).lerp(cDeep, clamp(-h / 2.5, 0, 1));
+      if (h < -1.5 && WG.feature('seafloor')) {   // the sea floor: pale coral sand on the reef banks, darker and bluer the deeper it lies
+        tmp.lerp(cReefSand, WG.seaShape(x, z).reef * .7 * (1 - smoothT(5, 7, -h)));
+        tmp.lerp(cAbyss, smoothT(6.5, 13, -h) * .85);
+      }
+      return tmp;
+    }
     const g3 = WG.feature('grass3'), gA = g3 ? cGrassA3 : cGrassA;
     if (h < .95) {
       // the beach: paler and darker drifts of dry sand, and a damp band along the waterline

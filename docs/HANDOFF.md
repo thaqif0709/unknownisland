@@ -1629,6 +1629,10 @@ after the single-kind files): `leshy`, `shuck`, `draugr`, `fetch`. Numbers in `R
   `trench`; journal category `sea`. Their looks have `sea: true`, which keeps them below the
   surface (170). Loot as for wildlife; `deep_scale` makes the diver's draught, a `fed` buff
   `breath` that slows breath loss to `SWIM.DRAUGHT` (swimming.js).
+- Depth you can see: the painted sea's depth map runs to 14 m and the water goes navy past 7 m
+  (139); under water the fog darkens and closes in with the camera's depth (388: 32 m of view at
+  the surface, 11 m at 13 m down); the sea floor's own colour is pale on the reefs and dark in the
+  deep (040 `colorAt`).
 - From above, the painted sea (139) lets you see down into it: its alpha falls with how steeply you
   look down (`Vw.y`) and rises with depth (to .93 at 7.5 m), so the reef shows under you and the
   surface closes over towards the horizon.

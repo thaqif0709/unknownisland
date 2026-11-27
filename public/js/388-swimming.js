@@ -156,9 +156,12 @@
     const camUnder = on && !myCave && !Cut.on && camera.position.y < -.02 && heightAt(camera.position.x, camera.position.z) < camera.position.y;
     if (camUnder) {
       if (!fogSaved) { fogSaved = { near: scene.fog.near, far: scene.fog.far }; seaMat.side = THREE.DoubleSide; }
-      const depth = Math.min(1, -camera.position.y / 10), light = .35 + .65 * clamp((sun.intensity - .15) / .58, 0, 1);
-      waterCol.copy(shallowCol).lerp(deepCol, depth).multiplyScalar(light);
-      scene.fog.color.copy(waterCol); scene.background = waterCol; scene.fog.near = 1; scene.fog.far = 26 - depth * 8;
+      // the deeper you are, the darker and closer the water: bright and clear just under the surface
+      // (you see 32 m), dim blue half way, and down in the trenches a dark you can only see 11 m into
+      const depth = Math.min(1, -camera.position.y / 13), light = .35 + .65 * clamp((sun.intensity - .15) / .58, 0, 1);
+      waterCol.copy(shallowCol).lerp(deepCol, Math.min(1, depth * 1.25)).multiplyScalar(light * (1 - depth * .62));
+      scene.fog.color.copy(waterCol); scene.background = waterCol; scene.fog.near = 1; scene.fog.far = 32 - depth * 21;
+      swim.deep = depth;
       clouds.forEach(c => { c.visible = false; }); mist.visible = false; sunDisc.visible = moonDisc.visible = sunGlow.visible = sunRays.visible = moonGlow.visible = false;
       if (typeof paintedSky !== 'undefined') paintedSky.dome.visible = false;
       inkMat.uniforms.seeFar.value = Math.min(inkMat.uniforms.seeFar.value, .12);   // (the island's fog hangs over the water, not in it)

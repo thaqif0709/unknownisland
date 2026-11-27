@@ -138,6 +138,22 @@ test('under the sea: the reef grows from the seed, and its creatures have models
     return { reef, n: a.length, same: JSON.stringify(a) === JSON.stringify(b), kinds: [...new Set(a.map(i => i[0]))], looks: ['clownfish', 'sea_turtle', 'moon_jelly', 'anglerfish', 'manta_ray'].every(k => window.UI.wildLooks[k] && window.UI.wildLooks[k].sea) };
   });
   assert.ok(r.n >= 5 && r.same && r.looks, JSON.stringify(r));
+  // sculpted skins face outward (inside-out, the near side is culled and you see through to the far eye)
+  const inward = await page.evaluate(() => {
+    const bad = [], a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), cen = new THREE.Vector3();
+    for (const k of ['clownfish', 'blue_tang', 'sea_turtle', 'anglerfish', 'shore_gull', 'sand_lizard']) {
+      const g = new THREE.Group(); window.UI.wildLooks[k].make(g, window.UI.wildKit); g.updateMatrixWorld(true);
+      g.traverse(o => {
+        if (!o.isMesh || o.material.side !== THREE.FrontSide || !o.geometry.index || o.geometry.index.count < 150) return;
+        const P = o.geometry.attributes.position, I = o.geometry.index, W = o.matrixWorld; new THREE.Box3().setFromObject(o).getCenter(cen);
+        let out = 0, inn = 0;
+        for (let t = 0; t < I.count; t += 3) { a.fromBufferAttribute(P, I.getX(t)).applyMatrix4(W); b.fromBufferAttribute(P, I.getX(t + 1)).applyMatrix4(W); c.fromBufferAttribute(P, I.getX(t + 2)).applyMatrix4(W); n.crossVectors(b.clone().sub(a), c.clone().sub(a)); if (n.dot(a.add(b).add(c).multiplyScalar(1 / 3).sub(cen)) >= 0) out++; else inn++; }
+        if (inn > out) bad.push(k);
+      });
+    }
+    return bad;
+  });
+  assert.deepEqual(inward, [], 'no skin is inside-out');
   assert.deepEqual(errors, []);
 });
 
