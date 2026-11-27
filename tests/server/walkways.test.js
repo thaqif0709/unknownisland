@@ -3,6 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const WG = require('../../server/shared/world-gen');
 const W = WG.RULES.WOOD.WALKWAY;
+WG.setFeatures(WG.resolveFeatures('-seafloor'));   // (these giants stand on the old flat sea floor, so every platform is at one height: the test's sums assume level ground)
 
 const giants = [{ id: 10, x: 1400, z: -1350 }, { id: 11, x: 1430, z: -1340 }, { id: 12, x: 1520, z: -1300 }, { id: 13, x: 1405, z: -1355 }];
 
