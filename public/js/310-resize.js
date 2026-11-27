@@ -78,5 +78,8 @@
     recarve: (id, text, st) => { const c = carvings.get(id); setCarvings([{ id, key: c.key, x: c.x, z: c.z, face: c.mesh.rotation.y, text, state: st || 'active', tally: [2, 5] }], id, 'new'); }, face: () => face, gy: () => groundAt(px, pz), board: () => board, openPanel: w => togglePanel(w), patches: l => { myPatches = l; setPatches(hero, l); },
     looks: () => ({ UI, WG, mulberry32 }), lanterns: () => lanterns, previewLantern: (id, lit) => { const l = lanterns.get(id); setLantern({ ...l, lit, fuel: 400 }); },
     chips: () => chipMeshes.filter(m => m.visible), target: () => target, cooldown: () => cooldown, swingKindFor: o => swingKindFor(o), cave: () => caveDbg(),
+    // (how long the screen filter alone takes, ms a pass: drawn n times over and waited for)
+    postMs: (n = 8) => { const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); renderer.setRenderTarget(null); for (let i = 0; i < n; i++) renderer.render(inkScene, inkCam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t0) / n; },
+    sceneMs: (n = 3) => { const gl = renderer.getContext(), px = new Uint8Array(4), t0 = performance.now(); renderer.setRenderTarget(colorRT); for (let i = 0; i < n; i++) renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); renderer.setRenderTarget(null); return (performance.now() - t0) / n; },   // (and the island itself, one colour pass)
     pr: () => PR, travel: () => ({ climb: climb && climb.kind, glide, y: hop.y, energy: nrg.energy }), setEnergy: v => { nrg.energy = v; nrg.exhausted = v <= 0; } }; }
 

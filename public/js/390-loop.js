@@ -126,6 +126,15 @@
     inkMat.uniforms.seeFar.value = inGame() && (myPatches.includes('moon_wing') || (UI.fed && UI.fed() === 'sight')) ? .65 : 1;   // (a glowcap broth, flag forage: 393)
     inkMat.uniforms.night.value = WG.nightFactor(t);
     inkMat.uniforms.time.value = elapsed;
+    {   // contact shading and cloud shadows (020): not on Low, nor once Auto has cut the screen filters back (031 fxCut)
+      const U = inkMat.uniforms, pe = camera.projectionMatrix.elements, AO_R = .55;   // (how far round a pixel it looks, m)
+      U.ao.value = lowGfx || fxCut >= 2 ? 0 : .55;
+      U.aoK.value.set(.5 * AO_R * pe[0], .5 * AO_R * pe[5]);
+      // cloud shadows: under an open sky by day only (rain cloud shades everything alike), not underground or under water
+      const open = inGame() && !myCave && !(typeof swim !== 'undefined' && swim.under) && !(Cut.on && Cut.under > .3);
+      const want = open && !lowGfx ? clamp(sunDir.y * 4, 0, 1) * (env.storm || env.rain ? 0 : env.fogStorm ? .4 : 1) * .24 : 0;
+      U.cloudSh.value += (want - U.cloudSh.value) * Math.min(1, dt * .8);
+    }
     if (knockT > 0) knockT -= dt;
     updatePhantom(dt);
     updateExtra(dt);

@@ -104,3 +104,26 @@ test('the grass is one field of blades round you (and the old clumps are gone)',
   assert.equal(g.old, 0, 'the old grass clumps are not drawn');
   assert.deepEqual(errors, []);
 });
+
+test('the grass field is drawn in tiles, and only the tiles in view', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('grass3'))) return;
+  const g = await page.evaluate(() => ({ ...window.UI.grassField.tiles(), blades_all: window.UI.grassField.count() }));
+  assert.ok(g.all > 1, `tiles: ${g.all}`);
+  assert.ok(g.drawn <= g.all && g.blades <= g.blades_all, JSON.stringify(g));
+});
+
+test('life in the air: leaves and gulls by day, a shooting star at night; cloud shadows by day only', async () => {
+  // by day
+  await page.waitForFunction(() => { const a = window.__dbg.ambient(); return a.k > .9 && a.leaves && a.gulls && a.pollen; }, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.__dbg.post().cloudSh > .05, null, { timeout: 90000 });
+  // at night: no gulls, no pollen, no cloud shadows; a shooting star can fall
+  await bot.test('set', { time: .98, weather: 'clear' });
+  await page.waitForFunction(() => { const a = window.__dbg.ambient(); return !a.gulls && !a.pollen && window.__dbg.post().cloudSh < .02; }, null, { timeout: 90000 });
+  const before = await page.evaluate(() => window.__dbg.ambient().stars);
+  await page.evaluate(() => window.__dbg.ambient().shoot(true));
+  assert.equal(await page.evaluate(() => window.__dbg.ambient().stars), before + 1);
+  await page.waitForFunction(() => !window.__dbg.ambient().star, null, { timeout: 90000 });   // (and it burns out)
+  await bot.test('set', { time: .51, weather: 'clear' });
+  await page.waitForFunction(() => window.__dbg.ambient().gulls, null, { timeout: 90000 });
+  assert.deepEqual(errors, []);
+});

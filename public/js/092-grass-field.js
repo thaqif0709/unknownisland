@@ -6,8 +6,8 @@
   // fading out onto sand, up steep rock and cliffs, high bare stone and snow, round springs and into
   // cave mouths. Built in small square cells (CELL m) round you, each grown once from its own seed so
   // the blades stay put as you move; thick close by and thinner further off (a few wider blades
-  // standing in for many), easing out to nothing at the edge of the field. All drawn as one instanced
-  // mesh in the toon material, so it takes the day's light, the shadows and the fog like the ground.
+  // standing in for many), easing out to nothing at the edge of the field. Drawn as instanced meshes
+  // (a tile of cells each, so what's out of view is skipped) in the toon material, so it takes the day's light, the shadows and the fog like the ground.
   // The blades are too thin to ink (noInk). Replaces the grass of 091 and 090.
   const GRASS3 = (() => {
     const on = () => WG.feature('grass3');
@@ -52,6 +52,7 @@
       gPush: { value: Array.from({ length: MAXP }, () => new THREE.Vector4(0, 0, 0, 0)) },
     };
     const mat = soft(0xffffff, { vertexColors: true, side: THREE.DoubleSide });
+    mat.defines = Object.assign(mat.defines || {}, { PAINT_PLAIN: '' });   // (no paint grain on the blades: 031)
     mat.onBeforeCompile = sh => {
       Object.assign(sh.uniforms, U);
       sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
@@ -175,33 +176,52 @@
       return c;
     };
 
-    // ---- the field round you, drawn as one mesh ----
-    let mesh = null, cap = 0, rankAttr = null;
+    // ---- the field round you, drawn in tiles ----
+    // The cells are drawn TILE x TILE to a mesh (16 m squares), each with its own bounds, so a tile
+    // that's out of view (behind you, mostly: the field lies all round) isn't drawn at all, and when
+    // a cell is grown or thinned only its own tile is filled and sent again, not the whole field.
+    const TILE = 4, tiles = new Map();   // tile key -> { mesh, cap, rank, dirty }
     const live = new Map();   // cell key -> 'near' | 'far'
-    function ensure(n) {
-      if (mesh && cap >= n) return;
-      if (mesh) { scene.remove(mesh); noInk.delete(mesh); mesh.geometry.dispose(); mesh.dispose(); }
-      cap = Math.ceil(n * 1.3) + 1024;
+    const tileOf = key => { const [ci, cj] = key.split(',').map(Number); return Math.floor(ci / TILE) + ',' + Math.floor(cj / TILE); };
+    const touch = key => { const tk = tileOf(key); let tl = tiles.get(tk); if (!tl) tiles.set(tk, tl = { mesh: null, cap: 0, rank: null, dirty: true }); tl.dirty = true; };
+    function drop(tl) { if (tl.mesh) { scene.remove(tl.mesh); noInk.delete(tl.mesh); tl.mesh.geometry.dispose(); tl.mesh.dispose(); tl.mesh = null; tl.cap = 0; } }
+    function ensure(tl, n) {
+      if (tl.mesh && tl.cap >= n) return;
+      drop(tl);
+      tl.cap = Math.ceil(n * 1.25) + 256;
       const g = bladeGeometry();
-      rankAttr = new THREE.InstancedBufferAttribute(new Float32Array(cap), 1);
-      g.setAttribute('aRank', rankAttr);
-      mesh = new THREE.InstancedMesh(g, mat, cap);
-      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-      mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.userData.noCull = true;   // (spread all round you; drawn whole, culled by its own fade)
+      tl.rank = new THREE.InstancedBufferAttribute(new Float32Array(tl.cap), 1);
+      g.setAttribute('aRank', tl.rank);
+      g.boundingSphere = new THREE.Sphere();
+      const mesh = tl.mesh = new THREE.InstancedMesh(g, mat, tl.cap);
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(tl.cap * 3), 3);
+      mesh.receiveShadow = true; mesh.userData.noCull = true; mesh.matrixAutoUpdate = false;   // (left to the camera's own view check, by the bounds below: not 389's fog cull, the field has its own fade)
       scene.add(mesh); noInk.add(mesh);
     }
     function rebuild() {
-      let n = 0;
-      const parts = [];
-      for (const [key, lod] of live) { const [ci, cj] = key.split(',').map(Number), p = cellAt(ci, cj)[lod]; parts.push(p); n += p.n; }
-      ensure(n);
-      const M = mesh.instanceMatrix.array, Cl = mesh.instanceColor.array, R = rankAttr.array;
-      let at = 0;
-      for (const p of parts) { M.set(p.M, at * 16); Cl.set(p.C, at * 3); R.set(p.R, at); at += p.n; }
-      mesh.count = at; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; rankAttr.needsUpdate = true;
-      mesh.visible = at > 0;
+      const by = new Map();
+      for (const [key, lod] of live) { const tk = tileOf(key), tl = tiles.get(tk); if (!tl || !tl.dirty) continue; let l = by.get(tk); if (!l) by.set(tk, l = []); const [ci, cj] = key.split(',').map(Number); l.push(cellAt(ci, cj)[lod]); }
+      for (const [tk, tl] of tiles) {
+        if (!tl.dirty) continue;
+        tl.dirty = false;
+        const parts = by.get(tk);
+        let n = 0; if (parts) for (const p of parts) n += p.n;
+        if (!n) { drop(tl); tiles.delete(tk); continue; }
+        ensure(tl, n);
+        const mesh = tl.mesh, M = mesh.instanceMatrix.array, Cl = mesh.instanceColor.array, R = tl.rank.array;
+        let at = 0, lo = Infinity, hi = -Infinity;
+        for (const p of parts) {
+          M.set(p.M, at * 16); Cl.set(p.C, at * 3); R.set(p.R, at); at += p.n;
+          for (let q = 13; q < p.M.length; q += 16 * 8) { const y = p.M[q]; if (y < lo) lo = y; if (y > hi) hi = y; }   // (the ground's height across the tile, from every eighth blade)
+        }
+        mesh.count = at; mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; tl.rank.needsUpdate = true;
+        // its bounds: the tile's square, the ground's rise across it, the tallest blade and its lean
+        const [ti, tj] = tk.split(',').map(Number), W = TILE * F.CELL, bs = mesh.geometry.boundingSphere;
+        bs.center.set((ti + .5) * W, (lo + hi) / 2 + .4, (tj + .5) * W); bs.radius = Math.hypot(W * .7072, (hi - lo) / 2 + 1) + 1.5;
+      }
     }
-    function clearAll() { live.clear(); if (mesh) { mesh.count = 0; mesh.visible = false; } }
+    function clearAll() { live.clear(); for (const tl of tiles.values()) drop(tl); tiles.clear(); }
+    const count = () => { let n = 0; for (const tl of tiles.values()) if (tl.mesh) n += tl.mesh.count; return n; };
 
     const trails = new Map();   // frog id -> where it was lately
     let check = 0, lastMult = 0, dirty = false, want = new Map(), todo = [], sinceFill = 0, BUDGET = 3;
@@ -209,7 +229,7 @@
     UI.onFrame(dt => tick(dt));
     function tick(dt) {
       U.gTime.value += dt;
-      if (!on()) { if (live.size) clearAll(); return; }
+      if (!on()) { if (live.size || tiles.size) clearAll(); return; }
       // the frogs pushing through: you and the nearest others
       const cxp = Cut.on && Cut.focus ? Cut.focus.x : px, czp = Cut.on && Cut.focus ? Cut.focus.z : pz;
       U.gCenter.value.set(cxp, czp);
@@ -237,7 +257,7 @@
       if ((check -= dt) <= 0) {
         check = .3;
         const m = mult();
-        if (m !== lastMult) { lastMult = m; F.DENSITY = 48 * m; cellCache.clear(); live.clear(); dirty = true; }
+        if (m !== lastMult) { lastMult = m; F.DENSITY = 48 * m; cellCache.clear(); for (const key of live.keys()) touch(key); live.clear(); dirty = true; }
         const S = F.CELL, ci0 = Math.floor(cxp / S), cj0 = Math.floor(czp / S), reach = Math.ceil(F.FAR / S) + 1;
         want = new Map();
         for (let j = -reach; j <= reach; j++) for (let i = -reach; i <= reach; i++) {
@@ -245,18 +265,20 @@
           if (d > F.FAR + S * .75) continue;
           want.set((ci0 + i) + ',' + (cj0 + j), [d < F.NEAR + 6 ? 'near' : 'far', d]);
         }
-        for (const key of live.keys()) if (!want.has(key)) { live.delete(key); dirty = true; }
+        for (const key of live.keys()) if (!want.has(key)) { live.delete(key); touch(key); dirty = true; }
         todo = [...want].filter(([k, [l]]) => live.get(k) !== l).sort((a, b) => a[1][1] - b[1][1]);   // (closest first)
       }
       // grow new cells (and cells changing ring) every frame, within a few milliseconds, so it never stalls a frame
       const t0 = performance.now();
-      while (todo.length && performance.now() - t0 < BUDGET) { const [k, [l]] = todo.shift(); cellAt(...k.split(',').map(Number)); live.set(k, l); dirty = true; }
+      while (todo.length && performance.now() - t0 < BUDGET) { const [k, [l]] = todo.shift(); cellAt(...k.split(',').map(Number)); live.set(k, l); touch(k); dirty = true; }
       // and fill the mesh again now and then while that goes on, and once it's done
       sinceFill += dt;
       if (dirty && (!todo.length || sinceFill > .25)) { rebuild(); dirty = false; sinceFill = 0; }
     }
     // (for tests and screenshots: grow the whole field round you now)
     const fill = () => { const b = BUDGET; BUDGET = 1e9; check = 0; tick(0); BUDGET = b; };
-    return { on, F, live, fill, count: () => (mesh && mesh.visible ? mesh.count : 0), grow };
+    return { on, F, live, fill, count, grow, 
+      // (for tests: how many tiles there are, how many the camera sees, and the blades in those)
+      tiles: () => { const fr = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), seen = [...tiles.values()].filter(tl => tl.mesh && fr.intersectsSphere(tl.mesh.geometry.boundingSphere)); return { all: tiles.size, drawn: seen.length, blades: seen.reduce((n, tl) => n + tl.mesh.count, 0) }; } };
   })();
   UI.grassField = GRASS3;

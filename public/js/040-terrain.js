@@ -3,7 +3,9 @@
   // terrain (1-unit grid) load as you approach and unload behind you.
   const CH = 32, VIEW = 4, PROP_VIEW = 3, DECOR_VIEW = 2;
   const C = h => new THREE.Color(h);
-  const cSand = C(0xE9D7AE), cWet = C(0xD4BE92), cDeep = C(0x7E9EAE), cGrassA = C(0xA3B27E), cGrassB = C(0x7F9A64),
+  // (the sand's colours are what it is in shade: the sun and the sky together light it half as bright
+  // again, and a paler sand came out white at midday)
+  const cSand = C(0xB09C76), cSandB = C(0xBFAE8B), cWet = C(0x8F7C5B), cDeep = C(0x7E9EAE), cGrassA = C(0xA3B27E), cGrassB = C(0x7F9A64),
     cForest = C(0x6F8A5A), cHigh = C(0x9AA283), cRock = C(0xA9A193), cMoss = C(0x7C9A6B), cSnow = C(0xF1F4F6);
   // (flag grass3: the ground under the field of blades, 092, is the blades' own deep greens, so where
   // the field thins out far off the land carries on the same colour: matched to the blades as they
@@ -14,7 +16,12 @@
   function colorAt(x, z, h) {
     if (h < .05) return tmp.copy(cWet).lerp(cDeep, clamp(-h / 2.5, 0, 1));
     const g3 = WG.feature('grass3'), gA = g3 ? cGrassA3 : cGrassA;
-    if (h < .95) return tmp.copy(cSand).lerp(gA, smoothT(.75, .95, h));
+    if (h < .95) {
+      // the beach: paler and darker drifts of dry sand, and a damp band along the waterline
+      tmp.copy(cSand).lerp(cSandB, smoothT(.3, .7, fbm(x * .09 + 31, z * .09 + 7)));
+      tmp.lerp(cWet, 1 - smoothT(.08, .42, h + (fbm(x * .35, z * .35 + 3) - .5) * .12));
+      return tmp.lerp(gA, smoothT(.75, .95, h));
+    }
     tmp.copy(gA).lerp(g3 ? cGrassB3 : cGrassB, fbm(x * .12 + 5, z * .12));
     tmp.lerp(g3 ? cForest3 : cForest, smoothT(.46, .56, WG.forestMask(x, z)) * .7);
     tmp.lerp(cHigh, smoothT(8, 11, h));

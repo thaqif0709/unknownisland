@@ -4,7 +4,9 @@
   // toon shader so nothing has to opt in:
   //  - light and shade as soft brushed edges instead of three flat steps: the edge wanders with a
   //    brush noise in world space, the shade a cool blue-violet, the light warm;
-  //  - a little paint grain over every colour;
+  //  - a little paint grain over every colour (a material with the define PAINT_PLAIN goes without
+  //    the grain and the wandering edge: the grass blades, 092, too thin for either to show and
+  //    drawn many deep, so the noise was most of what a meadow cost);
   //  - a faint rim of sunlight round the silhouettes, stronger in the golden hours.
   // The ink pass (020) then draws no ink lines at all, like the gallery (and so the normal pass is
   // skipped, 390), until dread above 0.3 brings them creeping back; smooths the picture into
@@ -32,10 +34,14 @@
           #endif
           vPW = (modelMatrix * pq).xyz; }`);
     T.fragmentShader = T.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        #ifndef PAINT_PLAIN
         if (pOn.x > .5) {   // (the painted style, 031: paint grain, and the brush noise the light's edge follows)
-          pBrush = (pN(vPW * 1.6) - .5) * .5 + (pN(vPW * 5.3) - .5) * .22;
-          diffuseColor.rgb *= 1.0 + (pN(vPW * 3.5 + 7.0) - .5) * .14 + (pN(vPW * 12.0) - .5) * .05;
-        }`)
+          // (three noises, the middle one used twice: the edge's wobble and the fine grain don't need one each)
+          float pFine = pN(vPW * 5.3) - .5;
+          pBrush = (pN(vPW * 1.6) - .5) * .5 + pFine * .22;
+          diffuseColor.rgb *= 1.0 + (pN(vPW * 3.5 + 7.0) - .5) * .14 - pFine * .05;
+        }
+        #endif`)
       .replace('vec3 outgoingLight =', `if (pOn.x > .5 && pOn.z > .001) {   // (the painted style: a rim of light round the silhouette)
           float pr = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 3.0);
           reflectedLight.directDiffuse += vec3(1.0, .8, .55) * pr * pOn.z * (.5 + .5 * diffuseColor.rgb);
@@ -48,10 +54,12 @@
       varying vec3 vPW;
       uniform vec4 pOn; uniform vec3 pShade, pLit;
       float pBrush = 0.0;
-      float pH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      // (value noise: the eight corners of the cell hashed four at a time, two sines instead of eight)
       float pN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(mix(pH(i), pH(i + vec3(1,0,0)), f.x), mix(pH(i + vec3(0,1,0)), pH(i + vec3(1,1,0)), f.x), f.y),
-                   mix(mix(pH(i + vec3(0,0,1)), pH(i + vec3(1,0,1)), f.x), mix(pH(i + vec3(0,1,1)), pH(i + vec3(1,1,1)), f.x), f.y), f.z); }
+        float n = mod(dot(i, vec3(1.0, 57.0, 113.0)), 4096.0);   // (kept small: a sine of a huge number is rough on phones)
+        vec4 a = fract(sin(vec4(n, n + 1.0, n + 57.0, n + 58.0)) * 43758.5453), b = fract(sin(vec4(n + 113.0, n + 114.0, n + 170.0, n + 171.0)) * 43758.5453);
+        vec4 ab = mix(a, b, f.z); vec2 r = mix(ab.xz, ab.yw, f.x);
+        return mix(r.x, r.y, f.y); }
       vec3 getGradientIrradiance(vec3 normal, vec3 lightDirection) {
         float dotNL = dot(normal, lightDirection);
         if (pOn.x > .5) {   // painted: a soft brushed edge, cool shade, warm light, a warm highlight

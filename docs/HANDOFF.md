@@ -1547,6 +1547,32 @@ Tests: the `(bosspoise)` test in `tests/server/bossrhythm.test.js`.
   did (all idempotent). Default content is seeded separately on every start
   (`seedContent()` in `store.js`). Details: CONTRACTS.md section 14.
 
+## Depth, cloud shadows and life in the air (the graphics pass)
+All in the screen pass (`020-ink-pass.js`) and one new part (`053-ambient-life.js`); nothing on the server.
+- **Contact shading** (`ao`, `aoK` uniforms): three pairs of depth samples either side of a pixel,
+  compared in 1/depth (exact for a flat surface, so sloping ground doesn't shade itself); where both
+  of a pair are nearer, it's a corner, and it darkens (cool, like the painted shade). Gated to 1.2 m
+  so a far background isn't a corner; fades out 35-60 m; not on the grass blades or the Stilled
+  (their alpha marks). Off on Low and once Auto has cut the filters (`fxCut >= 2`). `AO_R` in 390.
+- **Cloud shadows** (`cloudSh`): two noises over the world position, drifting the way the clouds do
+  (051's `CLOUDS.WIND`). By day under open sky only: 390 eases it to 0 at night, in rain, underground, under water, on Low.
+- **The brushstroke filter** takes 9 samples, not 25: the eight outer ones lie between pixels (so each
+  is already an average) and each of the four squares is four of them. Sun rays take 12 steps, each
+  pixel starting at a slightly different point. Measured alone (`__dbg.postMs()`), the pass took
+  under half the time in software rendering, with the two new effects in it.
+- **Paint noise** (031): three noises a pixel instead of four, each hashing its cell's eight corners
+  in two vector sines. A material with the define `PAINT_PLAIN` skips it: the grass blades do.
+- **The grass field in tiles** (092): 4 x 4 cells (16 m) to an instanced mesh with its own bounding
+  sphere, so three.js skips tiles out of view, and a cell growing or thinning refills only its tile
+  (the whole field used to be sent again). `UI.grassField.tiles()` says how many are in view.
+- **The beach** (040 `colorAt`): the sand's colours are its albedo under about 1.5x light (the old
+  pale sand clipped to white at noon); two dry tones mixed by noise and a damp band by the waterline.
+- **Life in the air** (053): pollen and leaves (quads in a box wrapped round the camera), nine gulls
+  (two triangles each, circling a middle that drifts after you) and a shooting star (clear nights,
+  every 18-58 s), each one mesh moved in its vertex shader. `__dbg.ambient()`, `.shoot(true)`.
+- Timing here: `__dbg.postMs()` and `__dbg.sceneMs()` draw one pass several times and wait for it.
+  Whole-frame times in the tests' software Chromium vary by a quarter run to run; don't trust them.
+
 ## The model gallery (flag `gallery`)
 `/gallery` serves `public/gallery.html`: a stand-alone three.js page (with
 `/vendor/OrbitControls.js` from node_modules) showing the island's own models in the painted

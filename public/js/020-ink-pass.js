@@ -27,12 +27,12 @@
       farFog: { value: 0 }, fogFrontU: { value: -2 },   // far view (W3): fog beyond the fog map from height
       inkFade: { value: new THREE.Vector2(60, 120) },
       // the painted style (flag painted, 031): 1 no ink lines; 2 also brushstrokes, sun rays, a colour grade
-      paint: { value: 0 }, kStep: { value: 1 }, sunUv: { value: new THREE.Vector2(.5, .5) }, sunVis: { value: 0 }, rays: { value: 0 }, rayCol: { value: new THREE.Color(0xFFD9A0) },   // lines fade out between these distances (m): near ones only with the inknear flag (RULES.INK)
+      paint: { value: 0 }, ao: { value: 0 }, aoK: { value: new THREE.Vector2(.3, .5) }, cloudSh: { value: 0 }, kStep: { value: 1 }, sunUv: { value: new THREE.Vector2(.5, .5) }, sunVis: { value: 0 }, rays: { value: 0 }, rayCol: { value: new THREE.Color(0xFFD9A0) },   // lines fade out between these distances (m): near ones only with the inknear flag (RULES.INK)
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: `
       uniform sampler2D tColor, tDepth, tNormal, fogTex;
-      uniform vec2 res, fogOrigin, inkFade, sunUv; uniform float width, near, far, useNormals, fogSize, night, time, dread, seeFar, farFog, fogFrontU, paint, kStep, sunVis, rays;
+      uniform vec2 res, fogOrigin, inkFade, sunUv, aoK; uniform float width, near, far, useNormals, fogSize, night, time, dread, seeFar, farFog, fogFrontU, paint, kStep, sunVis, rays, ao, cloudSh;
       uniform vec3 ink, camPos, rayCol; uniform mat4 invProj, camWorld;
       varying vec2 vUv;
       float lin(vec2 uv){ float z = texture2D(tDepth, uv).x * 2. - 1.; return 2. * near * far / (far + near - z * (far - near)); }
@@ -60,30 +60,51 @@
         float raw = texture2D(tDepth, uv).x;
         float d0 = lin(uv);
         bool sky = d0 >= far * .98;
+        vec3 wp = camPos;
+        if (!sky) { vec4 v = invProj * vec4(uv * 2. - 1., raw * 2. - 1., 1.); v /= v.w; wp = (camWorld * v).xyz; }
+        float shade = 0.;   // how much this pixel is darkened: by what stands close round it, and by a cloud passing over
+        // ---- contact shading: where things meet (a trunk and the ground, a wall and its floor, a rock
+        // in the sand) the corner is a little darker. Three pairs of points either side of the pixel: on
+        // a flat surface the two are as much nearer as further, in a corner both are nearer.
+        // (not the Stilled, not the grass blades: every blade would shade its neighbour) ----
+        if (ao > .01 && !sky && c4.a > .85 && d0 < 60.) {
+          float w0 = 1. / d0, occ = 0.;
+          for (int i = 0; i < 3; i++) {
+            vec2 o = (i == 0 ? vec2(1., .0) : i == 1 ? vec2(.5, .866) * .7 : vec2(-.5, .866) * .45) * aoK / max(d0, 1.2);   // (right up close, your own hands in first person, it looks no wider)
+            float d1 = lin(uv + o), d2 = lin(uv - o);
+            float g = step(abs(d1 - d0), 1.2) * step(abs(d2 - d0), 1.2);   // (something far in front or far behind is not a corner)
+            occ += max(0., (1. / d1 + 1. / d2 - 2. * w0) * d0 * d0) * g;
+          }
+          shade = clamp(occ * 1.6, 0., 1.) * ao * (1. - smoothstep(35., 60., d0));
+        }
+        // ---- cloud shadows: soft patches of shade drifting over the land and the sea with the wind ----
+        if (cloudSh > .01 && !sky) {
+          vec2 cp = wp.xz * .009 + time * vec2(.011, .004);
+          float cn = noise(cp) * .62 + noise(cp * 2.7 + 13.) * .38;
+          shade = 1. - (1. - shade) * (1. - smoothstep(.5, .7, cn) * cloudSh);
+        }
         if (paint > 1.5) {
           // ---- painted: brushstrokes (a Kuwahara filter: each pixel takes the calmest of the four
           // squares round it, so flat patches of colour with crisp edges between them) ----
+          // (nine taps, not twenty-five: the eight round the middle are taken between pixels, so each is
+          // already the average of the pixels it lies across, and each square is four of them)
           if (!sky) {
-            vec3 m0 = vec3(0.), m1 = vec3(0.), m2 = vec3(0.), m3 = vec3(0.), s0 = vec3(0.), s1 = vec3(0.), s2 = vec3(0.), s3 = vec3(0.);
-            for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
-              vec3 a = texture2D(tColor, uv + vec2(float(i), float(j)) * kStep / res).rgb, a2 = a * a;
-              if (i <= 0 && j <= 0) { m0 += a; s0 += a2; }
-              if (i >= 0 && j <= 0) { m1 += a; s1 += a2; }
-              if (i <= 0 && j >= 0) { m2 += a; s2 += a2; }
-              if (i >= 0 && j >= 0) { m3 += a; s3 += a2; }
-            }
-            m0 /= 9.; m1 /= 9.; m2 /= 9.; m3 /= 9.;
-            vec3 v; float vv, best;
-            v = abs(s0 / 9. - m0 * m0); best = v.r + v.g + v.b; col = m0;
-            v = abs(s1 / 9. - m1 * m1); vv = v.r + v.g + v.b; if (vv < best) { best = vv; col = m1; }
-            v = abs(s2 / 9. - m2 * m2); vv = v.r + v.g + v.b; if (vv < best) { best = vv; col = m2; }
-            v = abs(s3 / 9. - m3 * m3); vv = v.r + v.g + v.b; if (vv < best) { col = m3; }
+            vec2 ks = kStep * 1.5 / res;
+            vec3 k00 = texture2D(tColor, uv + vec2(-ks.x, -ks.y)).rgb, k10 = texture2D(tColor, uv + vec2(0., -ks.y)).rgb, k20 = texture2D(tColor, uv + vec2(ks.x, -ks.y)).rgb;
+            vec3 k01 = texture2D(tColor, uv + vec2(-ks.x, 0.)).rgb, k21 = texture2D(tColor, uv + vec2(ks.x, 0.)).rgb;
+            vec3 k02 = texture2D(tColor, uv + vec2(-ks.x, ks.y)).rgb, k12 = texture2D(tColor, uv + vec2(0., ks.y)).rgb, k22 = texture2D(tColor, uv + vec2(ks.x, ks.y)).rgb;
+            vec3 kc = col, kq = kc * kc, m, v; float vv, best;
+            m = (k00 + k10 + k01 + kc) * .25; v = abs((k00 * k00 + k10 * k10 + k01 * k01 + kq) * .25 - m * m); best = v.r + v.g + v.b; col = m;
+            m = (k20 + k10 + k21 + kc) * .25; v = abs((k20 * k20 + k10 * k10 + k21 * k21 + kq) * .25 - m * m); vv = v.r + v.g + v.b; if (vv < best) { best = vv; col = m; }
+            m = (k02 + k12 + k01 + kc) * .25; v = abs((k02 * k02 + k12 * k12 + k01 * k01 + kq) * .25 - m * m); vv = v.r + v.g + v.b; if (vv < best) { best = vv; col = m; }
+            m = (k22 + k12 + k21 + kc) * .25; v = abs((k22 * k22 + k12 * k12 + k21 * k21 + kq) * .25 - m * m); vv = v.r + v.g + v.b; if (vv < best) { col = m; }
           }
           // ---- sun rays: open sky between here and the sun, carried along the line ----
           if (sunVis > .01 && rays > .01) {
-            vec2 dl = (sunUv - uv) / 20., su = uv; float acc = 0., w = 1.;
-            for (int k = 0; k < 20; k++) { su += dl; acc += step(far * .98, lin(su)) * w; w *= .93; }
-            col += rayCol * acc / 20. * rays * sunVis * .8;
+            // (twelve steps towards the sun, each pixel starting a little further along than its neighbour, so the steps don't show as bands)
+            vec2 dl = (sunUv - uv) / 12., su = uv + dl * (hash(gl_FragCoord.xy) - .5); float acc = 0., w = 1.;
+            for (int k = 0; k < 12; k++) { su += dl; acc += step(far * .98, lin(su)) * w; w *= .88; }
+            col += rayCol * acc / 12. * rays * sunVis * .8;
             col += rayCol * smoothstep(.55, .0, length((uv - sunUv) * vec2(res.x / res.y, 1.))) * .14 * rays * sunVis;
           }
           // ---- the grade: a little richer, cool in the shadows, warm in the lights ----
@@ -92,12 +113,11 @@
           col = mix(col, col * vec3(.92, .98, 1.08), (1. - smoothstep(.2, .55, gl)) * .45);
           col = mix(col, col * vec3(1.05, 1.02, .94), smoothstep(.6, .95, gl) * .4);
         }
+        col *= mix(vec3(1.), vec3(.6, .64, .78), shade);   // (shade is cool, as the painted shadows are)
         // ---- fog: density along the view, from where you stand and where you look ----
         float fCam = fogField(camPos);
         float fog = fCam * .85;
         if (!sky) {
-          vec4 v = invProj * vec4(uv * 2. - 1., raw * 2. - 1., 1.); v /= v.w;
-          vec3 wp = (camWorld * v).xyz;
           float fPix = fogField(wp);
           fog = max(max(fPix * smoothstep(1.5, 18., d0), fCam * smoothstep(2., 16., d0)), fPix * .35);
         }

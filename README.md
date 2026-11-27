@@ -267,6 +267,10 @@ The painted art style is the `painted` flag, on: soft brushed light and shade, p
 rim of sunlight, a brushstroke filter and sun rays, no ink outlines, a painted sky with soft cumulus clouds, and a painted sea (turquoise shallows, deep blue, shore foam) (031-painted-style.js and
 the ink pass). Players can turn it off under Settings > Graphics; Low quality skips the filter.
 
+On top of either style the screen pass adds contact shading (corners a little darker) and soft
+cloud shadows drifting over the land by day, and `053-ambient-life.js` puts pollen, leaves, gulls
+and the odd shooting star in the air. Low quality leaves these out.
+
 Trees of many heights are the `treeheights` flag, on: each tree's height comes from
 `RULES.TREES` (most small, about a third tall); every trunk stands taller than a frog before
 the leaves start, and a tree 2.5 frogs tall or more can't be cut down.
