@@ -40,6 +40,8 @@ for (const name of ['stilled', 'dummy', 'crawler', 'leaning', 'hung', 'frozen'])
   if (!def.kind || !def.states || !def.states[def.start || 'idle']) throw new Error(`mobs/${name}.js: needs kind, states and a start state`);
   KINDS[def.kind] = def;
 }
+// the night folk (flag nightfolk): four kinds from one file
+for (const def of require('./nightfolk').defs) KINDS[def.kind] = def;
 // and every boss (C0): a boss file is a mob definition too (server/bosses/)
 const BOSSY = new Set();   // a boss and the parts it brings (they have the boss's own bar, not one over their heads)
 for (const b of Object.values(require('../bosses').BOSSES)) { KINDS[b.kind] = b; BOSSY.add(b.kind); for (const k of b.kinds || []) { KINDS[k.kind] = k; BOSSY.add(k.kind); } }

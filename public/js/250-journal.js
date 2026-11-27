@@ -1,6 +1,6 @@
   // ================= Journal (a tattoo flash sheet) =================
   let journal = { entries: [], firsts: {}, mine: {} };
-  const JCATS = [['bugs', 'Bugs'], ['animals', 'Creatures'], ['sea', 'Under the sea'], ['moon', 'Under the full moon'], ['shells', 'Shells'], ['glass', 'Sea glass'], ['tide', 'From the tide'], ['fish', 'On the line'], ['dishes', 'Dishes you’ve made'], ['strange', 'Strange tides'], ['relics', 'Left by the stones'], ['stilled', 'Things in the fog']];
+  const JCATS = [['bugs', 'Bugs'], ['animals', 'Creatures'], ['sea', 'Under the sea'], ['moon', 'Under the full moon'], ['shells', 'Shells'], ['glass', 'Sea glass'], ['tide', 'From the tide'], ['fish', 'On the line'], ['dishes', 'Dishes you’ve made'], ['strange', 'Strange tides'], ['relics', 'Left by the stones'], ['stilled', 'Things in the fog'], ['night', 'The night folk']];
   const iconCache = new Map();
   // Each entry gets a small inked design, drawn once.
   const ITEM_FACES = new Set(['reef_crab', 'squid', 'pufferfish', 'sea_eel', 'rainbow_trout', 'golden_koi', 'red_snapper', 'sunfish', ...WG.RECIPES.filter(r => r.flag === 'forage').map(r => r.id)]);

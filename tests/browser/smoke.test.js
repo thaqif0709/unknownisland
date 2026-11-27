@@ -141,6 +141,20 @@ test('under the sea: the reef grows from the seed, and its creatures have models
   assert.deepEqual(errors, []);
 });
 
+test('the night folk are drawn, their eyes shine, and each has a voice', async () => {
+  if (!await page.evaluate(() => window.WorldGen.feature('nightfolk'))) return;
+  const at = await page.evaluate(() => window.__dbg.pos());
+  await bot.test('set', { time: .95, weather: 'clear' });   // (they're gone by day)
+  const ids = [];
+  for (const [i, kind] of ['leshy', 'shuck', 'draugr', 'fetch'].entries()) ids.push((await bot.test('spawn', { kind, x: at.x + 14 + i * 2, z: at.z - 10 - i * 2 })).mob.id);
+  await page.waitForFunction(ids => ids.every(id => { const m = window.UI.mobs.all().get(id); return m && m.mesh.userData.nf && window.UI.nightfolk.halos.has(id); }), ids, { timeout: 60000 });
+  await page.waitForFunction(() => ['leshy', 'shuck', 'draugr'].every(k => window.UI.nightfolk.heard.includes(k)), null, { timeout: 60000 });
+  for (const id of ids) await bot.test('mobHit', { mob: id, amount: 999, source: ['sword'] });
+  await page.waitForFunction(ids => ids.every(id => !window.UI.mobs.all().has(id) && !window.UI.nightfolk.halos.has(id)), ids, { timeout: 60000 });   // (gone, and their eye-glows with them)
+  await bot.test('set', { time: .51, weather: 'clear', health: 100 });
+  assert.deepEqual(errors, []);
+});
+
 test('life in the air: leaves and gulls by day, a shooting star at night; cloud shadows by day only', async () => {
   // by day
   await page.waitForFunction(() => { const a = window.__dbg.ambient(); return a.k > .9 && a.leaves && a.gulls && a.pollen; }, null, { timeout: 90000 });

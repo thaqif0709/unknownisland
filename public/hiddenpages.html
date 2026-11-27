@@ -108,7 +108,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <div class="cols">
     <b>Start</b><a href="#start">Getting started</a><a href="#controls">Controls</a><a href="#hud">The screen</a>
     <b>Surviving</b><a href="#survival">Food, water, health</a><a href="#water">Clean water &amp; buckets</a><a href="#moving">Moving, jumping, sitting</a><a href="#swimming" data-feature="swim">Swimming &amp; diving</a><a href="#rafts" data-feature="rafts">Rafts &amp; zip lines</a><a href="#time">Day, night, moon, weather</a>
-    <b>Making things</b><a href="#gather">Gathering</a><a href="#wildlife" data-feature="wildlife">Bugs and creatures</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#building" data-feature="building">Building</a><a href="#farming" data-feature="farming">Farming</a><a href="#items">Inventory &amp; giving</a>
+    <b>Making things</b><a href="#gather">Gathering</a><a href="#wildlife" data-feature="wildlife">Bugs and creatures</a><a href="#nightfolk" data-feature="nightfolk">The night folk</a><a href="#craft">Crafting</a><a href="#fires">Fires</a><a href="#building" data-feature="building">Building</a><a href="#farming" data-feature="farming">Farming</a><a href="#items">Inventory &amp; giving</a>
     <b>The dark</b><a href="#fog">Fog &amp; dread</a><a href="#stilled">The Stilled</a><a href="#fighting" data-feature="combat">Fighting</a><a href="#bosses" data-feature="bosses">Bosses</a><a href="#creatures">Creature viewer</a><a href="#torches" data-feature="torchlight">Torches</a><a href="#lanterns">Stone lanterns</a><a href="#sleeper">Carving stones</a><a href="#village" data-feature="settlement">The village</a>
     <b>Collecting</b><a href="#tides">Tides</a><a href="#journal">Journal &amp; rarity</a><a href="#cloak">Cloak patches</a><a href="#fishing" data-feature="fishing">Fishing</a><a href="#minigames" data-feature="fishing">Landing a fish</a>
     <b>Together</b><a href="#friends">Friends &amp; chat</a><a href="#map">The map</a><a href="#world" data-feature="bigworld">Beyond the Landing</a><a href="#caves" data-feature="caves">Caves</a><a href="#stairs" data-feature="region-stair">The Stairs</a><a href="#wood" data-feature="region-wood">The Weeping Wood</a><a href="#teeth" data-feature="region-teeth">The Teeth</a><a href="#death">Getting hurt &amp; dying</a><a href="#settings">Settings</a>
@@ -252,7 +252,7 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="swimming" data-feature="swim"><h2>Swimming and diving</h2>
       <ul>
         <li><b>Swimming:</b> walk out past the shallows (water deeper than about a metre) and you swim instead of being stopped. You float at the surface doing a breaststroke, at <span data-r="SWIM.SPEED"></span> m a second (slower than walking), faster with <kbd>Shift</kbd> while you have energy. Swimming uses <span data-r="SWIM.ENERGY"></span> energy a second, and treading water <span data-r="SWIM.TREAD"></span>.</li>
-        <li><b>Diving:</b> hold <kbd>Z</kbd> (the <b>Dive</b> button on a phone) to go under, down to <span data-r="SWIM.MAX_DEPTH"></span> m or the sea floor. <kbd>Space</kbd> swims you back up; let go of both and you float up on your own. Under the water the view turns a deep sea-green, the surface shines overhead, and bubbles rise from you.</li>
+        <li><b>Diving:</b> hold <kbd>Z</kbd> (the <b>Dive</b> button on a phone) to go under, down to <span data-r="SWIM.MAX_DEPTH"></span> m or the sea floor. <kbd>Space</kbd> swims you back up; let go of both and you float up on your own. Once you're under, <b>forward swims where you're looking</b>: tip the view down to go deeper, level to hold your depth, up to rise. From the surface, look steeply down and swim forward to go under without <kbd>Z</kbd>. Under the water the view turns a deep sea-green, the surface shines overhead, and bubbles rise from you.</li>
         <li><b>Breath:</b> you can stay under for <span data-r="SWIM.BREATH"></span> seconds. The bubbles at the top of the screen show what's left (they turn red when it's short); at the surface it comes back <span data-r="SWIM.REFILL"></span> times as fast. Out of breath, you drown: <span data-r="SWIM.DROWN"></span> health a second until you come up.</li>
         <li>Friends see you swimming, and see you under the water.</li>
       </ul>
@@ -524,6 +524,26 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
         <li data-feature="mobfight"><b>Up close, they fight.</b> Within <span data-r="MOBFIGHT.STILLED.NEAR"></span> m, looking at one doesn't hold it any more: it creeps on at <span data-r="MOBFIGHT.STILLED.CREEP"></span> m/s. Within <span data-r="MOBFIGHT.STILLED.RANGE"></span> m it raises both arms over its head (a white wedge on the ground, <span data-r="MOBFIGHT.STILLED.WIND"></span> s) and brings them down: <span data-r="MOBFIGHT.STILLED.DMG"></span> damage, unless you guard, parry or roll. One attack in every <span data-r="MOBFIGHT.STILLED.GRAB_EVERY"></span> is a <b>grab</b> instead (a red strip): roll out of it or you're knocked down. After each blow it stands open for <span data-r="MOBFIGHT.STILLED.RECOVER"></span> s: that's your moment. It doesn't vanish after a hit any more; it keeps coming until it breaks.</li>
         <li data-feature="combat">They come for you more slowly while you're in light (a torch in hand, or a fire or lantern close by): at <span data-r="COMBAT.LIGHT_SLOW"></span>&times; their pace.</li>
       </ul></details>
+    </section>
+
+    <section id="nightfolk" data-feature="nightfolk"><h2>The night folk</h2>
+      <p>From your second night on, the Stilled are not the only things out after dark. Now and then, one at a time, something from the old stories comes walking. You'll hear it before you see it, and you'll see its eyes before the rest of it.</p>
+      <ul>
+        <li><b>They hunt the nearest frog</b> they've noticed (from about <span data-r="NIGHTFOLK.NOTICE"></span> m), and they fight as the island's other creatures do: a white blow you can guard, parry or roll, a red grab you can only roll out of. See <a href="#fighting">Fighting</a>.</li>
+        <li><b>They will not step into the light</b> of a burning fire, a lit stone lantern or the village. They stand at the edge of it and wait. A torch in your hand doesn't stop them, but light and fire hurt them more.</li>
+        <li>There are never more than <span data-r="NIGHTFOLK.MAX"></span> about, and they're gone at dawn. Bring one down and the night is quiet for a couple of minutes.</li>
+        <li>Each leaves its own thing in a sack where it fell, and goes in the Journal under <b>The night folk</b>.</li>
+      </ul>
+      <details class="spoiler"><summary>What they are, and what they leave</summary>
+        <table>
+          <tr><th>Which</th><th>Where</th><th>How it fights</th><th>Leaves</th></tr>
+          <tr><td><b>The Leshy</b></td><td>Forests</td><td>As tall as a tree, slow, and its blows are the heaviest on the island. Keep moving; hit it while it recovers.</td><td>Heartwood, wood</td></tr>
+          <tr><td><b>Black Shuck</b></td><td>Meadows and hills</td><td>A black hound with red eyes, faster than you can run. Quick bites, and every third it pulls you down.</td><td>Fangs</td></tr>
+          <tr><td><b>The Draugr</b></td><td>Beaches</td><td>Walks up out of the surf with one arm out. Every other attack is a grab.</td><td>Grave silver, sometimes tide scrap</td></tr>
+          <tr><td><b>The Fetch</b></td><td>Anywhere</td><td>It walks up like another frog in a cloak. About 5 m away it stands up into what it really is. If a frog you don't know is walking straight at you in the dark, it isn't a frog.</td><td>A blank mask</td></tr>
+        </table>
+        <p><b>Ward charm</b> (2 fangs, 1 heartwood, 1 rope): carry it and they only notice you from half as far. <b>Silver tonic</b> (1 grave silver, 1 mint, 1 honey; makes 2): takes the dread out of you and keeps it out for 10 minutes. <b>Brave broth</b> (1 heartwood, 2 roast mushrooms, 1 wild garlic): a big hot meal that keeps the cold off for 8 minutes.</p>
+      </details>
     </section>
 
     <section id="fighting" data-feature="combat"><h2>Fighting</h2>
@@ -1072,6 +1092,8 @@ details.spoiler summary:focus-visible{outline:3px solid var(--blue);outline-offs
     <section id="changelog"><h2>Changelog</h2>
       <p class="muted">Newest first.</p>
       <ul class="log">
+        <li><b>Swimming follows the camera:</b> under water, forward now swims where you're looking, down, level or up, so you steer a dive with the view instead of only with Dive and Jump.</li>
+        <li data-feature="nightfolk"><b>The night folk:</b> from your second night, things from the old stories walk the island after dark, one at a time: something antlered in the forests, a black hound on the open ground, a drowned thing on the beaches, and something that looks like a frog until it's close. Their eyes shine in the dark and each has its own voice. You can fight them, or keep them off with a fire: they won't step into the light. Each leaves its own thing, for a ward charm, a silver tonic and a brave broth. See <a href="#nightfolk">The night folk</a>.</li>
         <li data-feature="seafloor"><b>An ocean to explore:</b> the sea floor now has reef banks, open sand and deep trenches where it was flat, with corals, sea fans, sponges, anemones, kelp and seagrass growing on it. Twelve sea creatures live there by depth and time of day (reef fish, seahorses, an octopus, lobsters, starfish, urchins, moon jellies, a sea turtle, a manta ray, and something with a light in the trenches). Dive with <kbd>Z</kbd>. A <b>diver's draught</b>, made from what the deep ones give, makes your breath last far longer. See <a href="#swimming">Swimming and diving</a>.</li>
         <li><b>Softer trees:</b> the leafy crowns of the trees are lit as rounded masses of light and shade, where each little triangle used to show as its own flat tone.</li>
         <li data-feature="wildlife"><b>The island is alive:</b> two dozen new bugs and small animals (butterflies, ladybirds, bumblebees, wasps, cicadas, spiders in their webs, stag beetles, glow-worms, mayflies at dawn, hermit crabs and ghost crabs, lizards, gulls, finches, an owl, mice&hellip;), and every bug that was already here has been redrawn with legs, feelers and wings that beat. They move their own way, face where they're going, and the animals shy from you. Each one gives its own thing when you catch it, and those make new tonics, lures, rope and lamp oil. See <a href="#wildlife">Bugs and creatures</a>.</li>

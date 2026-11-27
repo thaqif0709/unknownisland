@@ -253,3 +253,15 @@
     I.beetle_brittle = (g, fill) => { fill('#C98A3A', () => { g.moveTo(10, 40); g.lineTo(30, 16); g.lineTo(54, 26); g.lineTo(44, 50); g.lineTo(20, 52); g.closePath(); }); g.lineWidth = 2; for (const [x, y] of [[26, 32], [38, 30], [32, 42], [42, 40]]) fill('#3E2A20', () => g.ellipse(x, y, 4, 2.5, .5, 0, 7)); g.lineWidth = 3; };
     I.feather_lure = I.feather; I.silk_rope = I.silk; I.glow_oil = I.glow_dust;
   })();
+  // ---- icons for what the night folk leave (flag nightfolk) ----
+  (() => {
+    const I = UI.itemIcons;
+    I.heartwood = (g, fill) => { fill('#6A4A2E', () => g.ellipse(32, 34, 21, 15, -.3, 0, 7)); g.lineWidth = 2; for (const r of [14, 9, 4]) { g.beginPath(); g.ellipse(32, 34, r, r * .7, -.3, 0, 7); g.stroke(); } fill('#B8402A', () => g.arc(32, 34, 2.5, 0, 7)); g.lineWidth = 3; };
+    I.shuck_fang = (g, fill) => { fill('#EFE8D6', () => { g.moveTo(22, 12); g.bezierCurveTo(40, 14, 44, 36, 36, 56); g.bezierCurveTo(30, 40, 24, 28, 22, 12); }); fill('#2A2226', () => g.ellipse(26, 13, 9, 5, .3, 0, 7)); };
+    I.grave_silver = (g, fill) => { fill('#C9D2D6', () => g.arc(32, 32, 19, 0, 7)); g.lineWidth = 2; g.beginPath(); g.arc(32, 32, 13, 0, 7); g.stroke(); g.beginPath(); g.moveTo(32, 22); g.lineTo(32, 42); g.moveTo(24, 29); g.lineTo(40, 29); g.stroke(); fill('#5E8A6A', () => g.ellipse(44, 44, 5, 3, .6, 0, 7)); g.lineWidth = 3; };
+    I.fetch_mask = (g, fill) => { fill('#F4F0E6', () => { g.moveTo(32, 8); g.bezierCurveTo(52, 10, 52, 44, 32, 58); g.bezierCurveTo(12, 44, 12, 10, 32, 8); }); };
+    I.ward_charm = (g, fill) => { g.beginPath(); g.arc(32, 22, 16, Math.PI, 0); g.stroke(); fill('#6A4A2E', () => g.arc(32, 34, 8, 0, 7)); for (const sx of [-1, 1]) fill('#EFE8D6', () => { g.moveTo(32 + sx * 6, 40); g.lineTo(32 + sx * 16, 42); g.lineTo(32 + sx * 9, 58); g.closePath(); }); };
+    const bottle = (liquid) => (g, fill) => { fill('#B88A5A', () => g.rect(27, 8, 10, 8)); fill('#DCEBEA', () => { g.moveTo(26, 16); g.lineTo(38, 16); g.lineTo(38, 24); g.bezierCurveTo(52, 30, 50, 56, 32, 56); g.bezierCurveTo(14, 56, 12, 30, 26, 24); g.closePath(); }); g.fillStyle = liquid; g.beginPath(); g.moveTo(17, 38); g.lineTo(47, 38); g.bezierCurveTo(47, 52, 40, 54, 32, 54); g.bezierCurveTo(24, 54, 17, 52, 17, 38); g.fill(); };
+    I.silver_tonic = bottle('#C9D2D6');
+    I.brave_broth = (g, fill) => { fill('#8A5A3A', () => { g.moveTo(10, 30); g.lineTo(54, 30); g.bezierCurveTo(54, 50, 44, 56, 32, 56); g.bezierCurveTo(20, 56, 10, 50, 10, 30); }); fill('#C98A4A', () => g.ellipse(32, 30, 22, 7, 0, 0, 7)); g.lineWidth = 2; for (const x of [24, 32, 40]) { g.beginPath(); g.moveTo(x, 22); g.quadraticCurveTo(x + 4, 16, x, 10); g.stroke(); } g.lineWidth = 3; };
+  })();

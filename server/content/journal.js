@@ -127,5 +127,10 @@ const JOURNAL = [
   { key: 'moon_jelly', flag: 'seafloor', category: 'sea', name: 'Moon jelly', rarity: 'common', description: 'A pale bell that pulses up through the dark water at night, lit from inside. Hundreds of them, some nights.' },
   { key: 'manta_ray', flag: 'seafloor', category: 'sea', name: 'Manta ray', rarity: 'rare', description: 'A black shape wider than a raft, beating its wings over the deep water. It turns to look at you, and goes on.' },
   { key: 'anglerfish', flag: 'seafloor', category: 'sea', name: 'Anglerfish', rarity: 'rare', description: 'Down in the trenches, a small light hangs in the dark. Behind the light there are teeth.' },
+  // ---- flag nightfolk: the first one of each you bring down (category 'night') ----
+  { key: 'leshy_slain', flag: 'nightfolk', category: 'night', name: 'The Leshy', rarity: 'rare', description: 'It stood among the trees and you took it for one, until it turned its antlers. The forest was quiet for a long time after it fell.' },
+  { key: 'shuck_slain', flag: 'nightfolk', category: 'night', name: 'Black Shuck', rarity: 'rare', description: 'A black hound the size of a boulder with eyes like two coals. You heard it howl long before you saw it, and it had seen you long before that.' },
+  { key: 'draugr_slain', flag: 'nightfolk', category: 'night', name: 'The Draugr', rarity: 'rare', description: 'It walked up out of the surf, hung with weed, very slowly, with one arm out. It had silver on it that the sea had not taken.' },
+  { key: 'fetch_slain', flag: 'nightfolk', category: 'night', name: 'The Fetch', rarity: 'rare', description: 'It came across the dark like a friend, in a cloak like yours, and waved. Then it stood up taller than a frog should. Under the hood there was only a blank mask.' },
 ];
 module.exports = { JOURNAL };

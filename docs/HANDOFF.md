@@ -1569,6 +1569,27 @@ server holds one spot per creature and E catches it (`systems/bugs.js`).
 - Tests: `tests/server/wildlife.test.js`; the hooks `bug` (put one down) and `bugKinds`.
   To look at the models: `__dbg.wild()` lists what's drawn round you.
 
+## The night folk (flag `nightfolk`, with `combat`)
+Four hostile kinds from one file, `server/mobs/nightfolk.js` (`defs`, registered in `mobs/index.js`
+after the single-kind files): `leshy`, `shuck`, `draugr`, `fetch`. Numbers in `RULES.NIGHTFOLK`
+(when they come, how many, each kind's hp, speed, biomes and drop) and `RULES.MOBFIGHT.<KIND>`
+(the shared fight in `mobs/fight.js`).
+- States: `lurk` (drifting, looking for a frog within NOTICE) -> `hunt` -> `windup` -> `recover`,
+  `stagger` on a hit. The Fetch goes `lurk` -> `mimic` (walking up at frog pace) -> `turn` -> `hunt`.
+- `stepTo` never moves a mob into `lit()` ground (a burning fire, a lit lantern, the village), so
+  they stop at the edge of the light; `view()` sends 1 while one is held there.
+- The spawner is the first kind's `tick`: from day FROM_DAY, night factor over NIGHT, one every
+  EVERY s, the kind picked from those whose `biomes` fit the spot. All removed at dawn.
+- `onDeath`: a sack of the kind's drop, the killer's journal entry (`<kind>_slain`, category
+  `night`), and REST seconds with no new one.
+- A carried `ward_charm` halves NOTICE for that frog.
+- Client `public/js/mobs/nightfolk.js`: models from `UI.wildKit` parts on pivots, one `pose` for
+  all four (walk cycle from how fast the mesh moves, wind-up and recovery from the state), eye
+  glows in the glow layer (removed when the mob goes), and voices synthesised in WebAudio
+  (`tone`, `hiss`): a call on arrival and every 10-19 s, a snarl on `windup`, the Fetch's screech
+  on `turn`, and a distant wail now and then while any is about. `UI.nightfolk.heard` lists them.
+- Tests: `tests/server/nightfolk.test.js`, and a smoke test.
+
 ## Under the sea (flag `seafloor`)
 - **The floor** (`world-gen.js`): `heightAt` is now a wrapper. `landHeightAt` is the old function;
   where it had levelled out below -5.2 m, `seaFloor` adds reef banks (up to about -2.2), rolling

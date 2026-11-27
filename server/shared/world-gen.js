@@ -158,6 +158,7 @@
     // On the server the FEATURES env var overrides these ("slots,combat" or "-slots").
     // See docs/roadmap/CONTRACTS.md section 1.
     FEATURES: {
+      nightfolk: true,   // four things from old stories walk the island after dark from the second night, to fight or keep off with a fire: the Leshy (forests), Black Shuck (meadows and hills), the Draugr (beaches) and the Fetch, which looks like a frog until it's close; each leaves its own thing (server/mobs/nightfolk.js, mobs/nightfolk.js; needs combat)
       seafloor: true,    // the open sea's floor has a shape: reef banks, rolling sand and trenches down to 14 m, where it was flat at 6 m (heightAt's seaFloor); corals, kelp and sea creatures live on it (172-sea-life.js, content/bugs.js)
       wildlife: true,    // many more bugs and small animals (butterflies, beetles, crabs, lizards, birds...), each with a proper model that moves its own way and shies from you; catching one gives its own loot (glow dust, chitin, wing scales, silk, feathers, venom...), and the loot makes tonics, lures, rope and lamp oil (content/bugs.js, systems/bugs.js, 171-wildlife.js)
       dance: false,      // the villagers dance round the fire at a celebration (Reed plays for them, sparks fly up); off, a celebration is just Hob's feast
@@ -347,6 +348,26 @@
       HUNG: { RANGE: 2, WIND: .7, REACH: 2.3, ARC: .7, DMG: 10, RECOVER: 1, GRAB_EVERY: 0, GRAB_WIND: 1, DROP_DMG: 8, GROUND: 6 },   // its drop (red) hurts DROP_DMG; down, it fights for GROUND s
       LEANING: { RANGE: 2, WIND: .8, REACH: 2.6, ARC: .6, DMG: 11, RECOVER: 1.2, GRAB_EVERY: 0, GRAB_WIND: 1 },   // between gusts, it strikes at a frog beside it
       FROZEN: { RANGE: 1.8, WIND: .9, REACH: 2.2, ARC: .65, DMG: 8, RECOVER: 1.4, GRAB_EVERY: 0, GRAB_WIND: 1 },   // (its blow takes your warmth too: TEETH.FROZEN.DRAIN)
+      // the night folk (flag nightfolk): the Leshy slow and heavy, Black Shuck quick with a pull-down every third, the Draugr grabbing every other, the Fetch fast and sharp
+      LESHY: { RANGE: 2.6, WIND: 1.15, REACH: 3.3, ARC: .9, DMG: 22, RECOVER: 1.7, GRAB_EVERY: 0, GRAB_WIND: 1 },
+      SHUCK: { RANGE: 2.2, WIND: .55, REACH: 2.6, ARC: .6, DMG: 12, RECOVER: .8, GRAB_EVERY: 3, GRAB_WIND: .8 },
+      DRAUGR: { RANGE: 2, WIND: .9, REACH: 2.4, ARC: .7, DMG: 15, RECOVER: 1.2, GRAB_EVERY: 2, GRAB_WIND: 1.1 },
+      FETCH: { RANGE: 1.9, WIND: .5, REACH: 2.3, ARC: .7, DMG: 16, RECOVER: 1, GRAB_EVERY: 0, GRAB_WIND: 1 },
+    },
+    // The night folk (flag nightfolk; server/mobs/nightfolk.js). From day FROM_DAY, once the night is
+    // NIGHT dark: the first after FIRST s, then one every EVERY s or so, PER_PLAYER a frog out of doors
+    // and never more than MAX, SPAWN_MIN-SPAWN_MAX m from a frog. They notice a frog NOTICE m off
+    // (WARD: with a ward charm). The Fetch walks at FETCH_WALK until FETCH_TURN m, then takes
+    // FETCH_TURN_S to show itself. REST: seconds of quiet after one is killed.
+    NIGHTFOLK: {
+      FROM_DAY: 2, NIGHT: .75, FIRST: 40, EVERY: 70, PER_PLAYER: 1, MAX: 3, SPAWN_MIN: 24, SPAWN_MAX: 40, NOTICE: 34, WARD: .5, REST: 120,
+      FETCH_WALK: 3.4, FETCH_TURN: 5.5, FETCH_TURN_S: 1.3,
+      KINDS: {
+        leshy: { name: 'The Leshy', hp: 70, speed: 2.3, radius: .7, biomes: ['forest'], drop: { heartwood: [1, 2], wood: [2, 4] } },
+        shuck: { name: 'Black Shuck', hp: 34, speed: 5.4, radius: .6, biomes: ['meadow', 'highland'], drop: { shuck_fang: [1, 2] } },
+        draugr: { name: 'The Draugr', hp: 44, speed: 2.8, radius: .45, biomes: ['beach'], drop: { grave_silver: [1, 2], scrap: [0, 1] } },
+        fetch: { name: 'The Fetch', hp: 26, speed: 4.2, radius: .4, biomes: ['meadow', 'forest', 'beach', 'spring', 'highland'], drop: { fetch_mask: [1, 1] } },
+      },
     },
     COMBAT: {
       WEAPONS: {
@@ -635,6 +656,7 @@
     // what the island's creatures give (flag wildlife), and what's made of it
     glow_dust: 'Glow dust', chitin: 'Chitin', wing_scales: 'Wing scales', silk: 'Silk', feather: 'Feathers', venom: 'Sting venom', glass_shell: 'Glass shell',
     lizard_tail: 'Lizard tail', roast_tail: 'Roast lizard tail',
+    heartwood: 'Heartwood', shuck_fang: 'Shuck’s fang', grave_silver: 'Grave silver', fetch_mask: 'Blank mask', ward_charm: 'Ward charm', silver_tonic: 'Silver tonic', brave_broth: 'Brave broth',   // (the night folk, flag nightfolk)
     reef_fish: 'Reef fish', jelly: 'Jellyfish jelly', deep_scale: 'Deep scale', diver_draught: 'Diver’s draught',   // (under the sea, flag seafloor)
     glow_tonic: 'Glow tonic', scale_tea: 'Wing-scale tea', beetle_brittle: 'Beetle brittle', sting_draught: 'Sting draught', glass_elixir: 'Glass elixir' };   // (only off the Fishing Dock, S6)   // (bent nails, a hinge, wire: Rivet makes things of it, S4)   // (from the oysters in the sea cave's rock pools)
   // More about an item than its name (all optional): kind 'food' is eaten from a slot (food,
@@ -689,6 +711,7 @@
   };
   ITEM_INFO.forager_stew.fed = ['warm', 180];
   Object.assign(ITEM_INFO, {   // (flag wildlife)
+    ward_charm: { stack: 1 }, silver_tonic: { kind: 'food', food: 4, water: 12, calm: 50, warm: 20, fed: ['calm', 600] }, brave_broth: { kind: 'food', food: 30, water: 10, calm: 30, warm: 30, fed: ['warm', 480] },
     reef_fish: { kind: 'food', food: 6, cooks: 'cooked_fish' }, jelly: { kind: 'food', food: 2, water: 10 }, diver_draught: { kind: 'food', food: 4, water: 10, fed: ['breath', 300] },
     lizard_tail: { kind: 'food', food: 3, cooks: 'roast_tail' }, roast_tail: { kind: 'food', food: 14 },
     glow_tonic: { kind: 'food', food: 2, water: 8, fed: ['sight', 300] }, scale_tea: { kind: 'food', food: 2, water: 20, calm: 25, fed: ['calm', 240] },
@@ -876,6 +899,13 @@
       desc: 'Grilled squid on taro "rice" stained black with its ink. Fills your energy, and running costs no food for five minutes. Made at the Cooking Shelter.' },
     { id: 'puffer_sashimi', kind: 'item', name: 'Pufferfish sashimi', cost: { cooked_puffer: 1, salt: 1 }, at: 'cookhouse', gives: { puffer_sashimi: 1 }, flag: 'forage',
       desc: 'Pufferfish cut thin by someone who knows how. A brave dish: it takes a lot of dread away, and for six minutes dread rises half as fast. Made at the Cooking Shelter.' },
+    // from what the night folk leave (flag nightfolk)
+    { id: 'ward_charm', kind: 'item', name: 'Ward charm', cost: { shuck_fang: 2, heartwood: 1, rope: 1 }, gives: { ward_charm: 1 }, flag: 'nightfolk',
+      desc: 'Two of the black hound’s fangs and a knot of heartwood on a cord. Carry it, and the night folk only notice you from half as far.' },
+    { id: 'silver_tonic', kind: 'item', name: 'Silver tonic', cost: { grave_silver: 1, mint: 1, honey: 1 }, gives: { silver_tonic: 2 }, flag: 'nightfolk',
+      desc: 'A sliver of grave silver left to stand in mint and honey. It takes the fear right out of you, and keeps it out for ten minutes.' },
+    { id: 'brave_broth', kind: 'item', name: 'Brave broth', cost: { heartwood: 1, roast_mushroom: 2, garlic: 1 }, gives: { brave_broth: 1 }, flag: 'nightfolk',
+      desc: 'Heartwood shavings simmered with mushrooms and wild garlic. Hot, filling, and the cold can’t get at you for a long while.' },
     // from under the sea (flag seafloor)
     { id: 'diver_draught', kind: 'item', name: 'Diver’s draught', cost: { deep_scale: 1, seaweed: 2, mint: 1 }, gives: { diver_draught: 2 }, flag: 'seafloor',
       desc: 'A scale from something that lives in the deep, steeped with seaweed and mint. For five minutes your breath lasts two and a half times as long under water.' },

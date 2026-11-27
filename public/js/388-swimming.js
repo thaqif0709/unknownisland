@@ -2,13 +2,14 @@
   // Deep water (deeper than RULES.SWIM.DEEP) isn't a wall any more: you swim in it, out to the
   // world's edge (SWIM.RANGE). At the surface you float, swimming slower than you walk (Shift: faster,
   // for energy, which swimming uses). Hold dive (Z; the Dive button on a phone) to go under, Space
-  // (Jump) to come up; let go of both and you float back up. Under water your breath runs down (the
+  // (Jump) to come up; let go of both and you float back up. Once under, forward swims where the
+  // camera looks (down, level or up). Under water your breath runs down (the
   // bubbles at the top of the screen, from the server: swimming.js); out of it you drown. Down there
   // the view goes a deep sea-green, the sea's surface shines overhead and bubbles rise from you.
   // Movement and poses plug in where walking, jumping and climbing are (390, 380, 385, 120):
   // swimActive(), stepSwim(), poseTravel's 'swim' and 'dive'.
   const SW = () => RULES.SWIM;
-  const swim = { on: false, y: 0, moving: false, breath: null, max: 25, diveBtn: false, under: false };
+  const swim = { on: false, y: 0, moving: false, breath: null, max: 25, diveBtn: false, under: false, level: 1 };
   // deep water at (x, z) you can swim in (the server has the same rule: swimming.js swimOk)
   const swimWater = (x, z) => WG.feature('swim') && !myCave && heightAt(x, z) <= SW().DEEP && Math.hypot(x - SPAWN.x, z - SPAWN.z) < SW().RANGE;
   // swimming now: in deep water, not on a raft, flying, climbing, or up on the dock
@@ -26,7 +27,16 @@
     const down = free && (held('dive') || swim.diveBtn), up = free && (keys[prefs.binds.jump] || jumpBtnHeld);
     const lowest = Math.max(S.SURFACE - S.MAX_DEPTH, groundAt(px, pz) + .75 + .35);   // (never into the sea floor)
     if (swim.y > S.SURFACE) swim.y = Math.max(S.SURFACE, swim.y - 7 * dt);   // dropping in from above
-    else swim.y += (up ? S.RISE : down ? -S.DIVE : S.FLOAT) * dt;
+    else {
+      // Under the water, forward goes where the camera looks: tip the view down and you swim down,
+      // level and you hold your depth, up and you rise (back does the opposite). From the surface,
+      // looking steeply down and swimming forward takes you under. Dive and Jump still work as before;
+      // with nothing held you float up.
+      const fwd = free ? (held('forward') || keys.ArrowUp ? 1 : 0) - (held('back') || keys.ArrowDown ? 1 : 0) - joy.y : 0;
+      const under = swim.y < S.SURFACE - .25, steer = Math.abs(fwd) > .08 && (under || (pitch > .7 && fwd > 0));
+      swim.level = steer ? Math.max(.25, Math.cos(pitch)) : 1;   // (and that much slower across: 390)
+      swim.y += (up ? S.RISE : down ? -S.DIVE : steer ? -Math.sin(pitch) * Math.max(-1, Math.min(1, fwd)) * swimSpeed(running) : S.FLOAT) * dt;
+    }
     swim.y = Math.min(S.SURFACE, Math.max(Math.min(lowest, S.SURFACE), swim.y));
     h.y = swim.y; h.v = 0; h.air = false; h.floor = 0; h.charge = -1; h.land = 0; h.abs = null; h.fwd = 0;
   }
